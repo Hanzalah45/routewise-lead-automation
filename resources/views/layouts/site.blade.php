@@ -1,8 +1,11 @@
 @php
-    $title = trim($__env->yieldContent('title'));
+    $title = trim(html_entity_decode($__env->yieldContent('title'), ENT_QUOTES));
     $fullTitle = $title ? $title.' · '.config('app.name') : config('app.name').': every lead answered by the right person, on the clock';
-    $description = trim($__env->yieldContent('description')) ?: 'Routewise scores each new lead, routes it to the right person, runs a first-response clock and keeps your CRM in sync, with the reason for every decision on the record.';
-    $canonical = url()->current();
+    $description = trim(html_entity_decode($__env->yieldContent('description'), ENT_QUOTES)) ?: 'Routewise scores each new lead, routes it to the right person, runs a first-response clock and keeps your CRM in sync, with the reason for every decision on the record.';
+    $canonical = \App\Site\Seo::canonical(request());
+    $crumbs = \App\Site\Seo::breadcrumbs(request());
+    $indexable = \App\Site\Seo::indexable();
+    $ogType = request()->routeIs('site.article') ? 'article' : 'website';
     $signup = config('routewise.signup_enabled') && ! config('routewise.public_demo');
     $ogImage = asset('images/og-routewise.png');
 @endphp
@@ -14,15 +17,24 @@
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ $description }}">
     <link rel="canonical" href="{{ $canonical }}">
-    <meta property="og:type" content="website">
+    @unless($indexable)<meta name="robots" content="noindex, nofollow">@endunless
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="{{ config('app.name') }}">
     <meta property="og:title" content="{{ $fullTitle }}">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Routewise: every lead answered by the right person, on the clock">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $fullTitle }}">
+    <meta name="twitter:description" content="{{ $description }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @yield('head')
+    @if($crumbs)<script type="application/ld+json">{!! \App\Site\StructuredData::breadcrumbs($crumbs) !!}</script>@endif
     @vite(['resources/css/site.scss', 'resources/js/site.js'])
 </head>
 <body>
@@ -31,11 +43,11 @@
 <header class="site-header">
     <div class="wrap bar">
         <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home">@include('partials.mark', ['size' => 30, 'ink' => '#0B1220'])<span>routewise</span></a>
-        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><i class="bi bi-list fs-4"></i></button>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <nav class="site-nav" id="site-nav" aria-label="Main">
             <ul class="site-menu">
                 <li>
-                    <button class="m-link" type="button" data-dropdown aria-expanded="false" aria-controls="sub-product" @if(request()->routeIs('site.platform', 'site.integrations', 'site.security')) aria-current="page" @endif>Product <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                    <button class="m-link" type="button" data-dropdown aria-expanded="false" aria-controls="sub-product" @if(request()->routeIs('site.platform', 'site.integrations', 'site.security')) aria-current="page" @endif>Product <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                     <ul class="m-sub" id="sub-product">
                         <li><a href="{{ route('site.platform') }}"><strong>Platform</strong><span>What exists today and what does not</span></a></li>
                         <li><a href="{{ route('site.integrations') }}"><strong>Integrations</strong><span>Every connection, with its real status</span></a></li>
@@ -63,6 +75,11 @@
 </header>
 
 <main id="main">
+    @if(count($crumbs) > 1)
+        <nav class="crumbs wrap" aria-label="Breadcrumb">
+            <ol>@foreach($crumbs as $crumb)<li>@if($loop->last)<span aria-current="page">{{ $crumb['name'] }}</span>@else<a href="{{ $crumb['url'] }}">{{ $crumb['name'] }}</a>@endif</li>@endforeach</ol>
+        </nav>
+    @endif
     @yield('content')
 </main>
 

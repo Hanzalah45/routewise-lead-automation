@@ -24,4 +24,6 @@
 
 <h2>Be honest about limits</h2>
 <p>With a few hundred leads, a score is a prioritisation aid, not a prediction. Use it to decide who is answered first, and let a person decide who is worth a call.</p>
+
+<p>In Routewise the rules, their points and a simulator are on one screen: <a href="{{ route('site.platform') }}#scoring">how scoring works</a>.</p>
 @endsection

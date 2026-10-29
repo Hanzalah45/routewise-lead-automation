@@ -39,7 +39,6 @@ $form-label-font-size: 0.82rem;
 @import 'bootstrap/scss/buttons';
 @import 'bootstrap/scss/helpers';
 @import 'bootstrap/scss/utilities/api';
-@import 'bootstrap-icons/font/bootstrap-icons.css';
 @import '@fontsource-variable/geist/index.css';
 @import '@fontsource-variable/geist-mono/index.css';
 @import '@fontsource/instrument-serif/latin-400.css';
@@ -98,8 +97,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 .site-menu > li { position: relative; }
 .site-menu .m-link { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.5rem 0.8rem; color: var(--ink); text-decoration: none; font-size: 0.95rem; font-weight: 500; background: none; border: 0; cursor: pointer; }
 .site-menu .m-link:hover, .site-menu .m-link[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--saffron); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.site-menu .m-link .bi { font-size: 0.7rem; transition: transform 0.15s; }
-.site-menu .m-link[aria-expanded='true'] .bi { transform: rotate(180deg); }
+.site-menu .m-link .chev { transition: transform 0.15s; }
+.site-menu .m-link[aria-expanded='true'] .chev { transform: rotate(180deg); }
 .m-sub { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); min-width: 21rem; background: var(--paper-3); border: 1px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.4rem; list-style: none; margin: 0; }
 .m-sub.is-open { display: block; }
 .m-sub a { display: block; padding: 0.7rem 0.8rem; text-decoration: none; color: var(--ink); }
@@ -316,3 +315,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 .form-check-input { width: 1.55rem; height: 1.55rem; margin-top: 0.1rem; }
 .form-check-label { padding-left: 0.35rem; }
 .site-footer .legal a { display: inline-block; padding: 0.25rem 0; }
+
+// breadcrumbs
+.crumbs { padding-top: 1.25rem; font-size: 0.85rem; }
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; color: var(--muted); }
+.crumbs li + li::before { content: '/'; margin-right: 0.4rem; color: var(--rule); }
+.crumbs a { color: var(--muted); }
+.crumbs [aria-current] { color: var(--ink); }

@@ -19,8 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\ResolveWorkspace::class);
         $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: \App\Http\Middleware\ResolveWorkspace::class);
         $middleware->alias(['workspace.required' => \App\Http\Middleware\RequireWorkspace::class]);
-        $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
-        $middleware->appendToGroup('api', \App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);   // global, so a 404 for an unknown path is covered too
         $middleware->appendToGroup('web', \App\Http\Middleware\SweepDueRetries::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\SweepDueRetries::class);
     })

@@ -12,6 +12,9 @@ return [
 
     'legal_updated' => '2026-10-29',
 
+    // null: indexable only when APP_ENV is production. Set SITE_INDEXABLE=false to keep a production-like copy out of search engines.
+    'indexable' => env('SITE_INDEXABLE'),
+
     'plans' => [
         [
             'key' => 'trial',
@@ -61,8 +64,10 @@ return [
     ],
 
     'resources' => [
-        ['slug' => 'speed-to-lead', 'title' => 'What "speed to lead" means, and how to measure it', 'summary' => 'Why the first response matters, what to count, and a simple way to set a deadline your team can keep.', 'minutes' => 4],
-        ['slug' => 'lead-scoring-basics', 'title' => 'Lead scoring without a data science team', 'summary' => 'A short set of rules you can explain to a salesperson, and how to check they work.', 'minutes' => 5],
-        ['slug' => 'signing-webhooks', 'title' => 'Signing webhooks so nobody can fake a lead', 'summary' => 'Why a shared secret is not enough, and how a signature plus a timestamp stops replays.', 'minutes' => 4],
+        ['slug' => 'speed-to-lead', 'title' => 'What "speed to lead" means, and how to measure it', 'summary' => 'Why the first response matters, what to count, and a simple way to set a deadline your team can keep.', 'minutes' => 4, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
+        ['slug' => 'lead-scoring-basics', 'title' => 'Lead scoring without a data science team', 'summary' => 'A short set of rules you can explain to a salesperson, and how to check they work.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
+        ['slug' => 'signing-webhooks', 'title' => 'Signing webhooks so nobody can fake a lead', 'summary' => 'Why a shared secret is not enough, and how a signature plus a timestamp stops replays.', 'minutes' => 4, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
+        ['slug' => 'lead-routing-methods', 'title' => 'Round robin, capacity or region: how to route leads', 'summary' => 'Three ways to decide who gets a new lead, what each one gets wrong, and how to combine them.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
+        ['slug' => 'pipeline-report-basics', 'title' => 'Reading a pipeline report without fooling yourself', 'summary' => 'What weighted value, win rate and stalled deals can and cannot tell you, especially with few deals.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
     ],
 ];

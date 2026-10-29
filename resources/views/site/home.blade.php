@@ -2,6 +2,7 @@
 
 @section('head')
 <script type="application/ld+json">{!! \App\Site\StructuredData::software() !!}</script>
+<script type="application/ld+json">{!! \App\Site\StructuredData::organization() !!}</script>
 <link rel="preload" as="image" href="{{ asset('images/product/lead-escalated-1600.webp') }}" imagesrcset="{{ asset('images/product/lead-escalated-800.webp') }} 800w, {{ asset('images/product/lead-escalated-1600.webp') }} 1600w" imagesizes="(min-width: 992px) 58vw, 100vw">
 @endsection
 

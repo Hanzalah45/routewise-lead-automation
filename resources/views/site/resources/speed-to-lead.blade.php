@@ -25,4 +25,6 @@
     <li>Averages that one weekend lead can distort. Use the median and the share answered within the deadline.</li>
     <li>Blaming a person before checking that the lead reached the right one.</li>
 </ul>
+
+<p>Routewise runs this clock for you: <a href="{{ route('site.platform') }}#routing">deadlines per tier, working hours and escalation</a>.</p>
 @endsection

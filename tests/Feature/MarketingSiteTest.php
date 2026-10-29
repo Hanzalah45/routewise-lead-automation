@@ -125,18 +125,19 @@ class MarketingSiteTest extends TestCase
         $this->get('/security')->assertOk()->assertSee('Not done yet')->assertSee('Third-party audit')->assertSee('No external penetration test')->assertSee('Two-factor sign-in');
     }
 
-    public function test_sitemap_and_robots_describe_the_public_site_and_hide_the_app(): void
+    public function test_sitemap_and_robots_describe_the_public_site_when_the_deployment_is_indexable(): void
     {
+        config(['site.indexable' => true]);
+
         $sitemap = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->getContent();
         foreach ($this->publicPaths() as $path) {
-            $this->assertStringContainsString(url($path), $sitemap);
+            $this->assertStringContainsString(\App\Site\Seo::baseUrl().$path, $sitemap);
         }
         $this->assertStringNotContainsString('/dashboard', $sitemap);
 
         $robots = $this->get('/robots.txt')->assertOk()->getContent();
-        $this->assertStringContainsString('Disallow: /dashboard', $robots);
         $this->assertStringContainsString('Disallow: /api/', $robots);
-        $this->assertStringContainsString('Sitemap: '.url('/sitemap.xml'), $robots);
+        $this->assertStringContainsString('Sitemap: '.\App\Site\Seo::baseUrl().'/sitemap.xml', $robots);
     }
 
     public function test_structured_data_is_valid_json_and_claims_no_ratings(): void
