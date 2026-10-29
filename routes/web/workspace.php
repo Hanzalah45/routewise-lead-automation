@@ -8,6 +8,7 @@ use App\Http\Controllers\Crm\CompanyController;
 use App\Http\Controllers\Crm\ContactController;
 use App\Http\Controllers\Crm\ContactTransferController;
 use App\Http\Controllers\Crm\PipelineController;
+use App\Http\Controllers\Crm\PipelineReportController;
 use App\Http\Controllers\Crm\DealController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EngageSettingsController;
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/deals/{deal}', [DealController::class, 'show'])->name('deals.show');
 
     Route::get('/automations', [AutomationController::class, 'index'])->name('automations.index');
+    Route::get('/reports/pipeline', PipelineReportController::class)->name('reports.pipeline');
     Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
     Route::get('/deliveries', [LogController::class, 'deliveries'])->name('deliveries.index');
     Route::get('/outbox', [LogController::class, 'outbox'])->name('outbox.index');
