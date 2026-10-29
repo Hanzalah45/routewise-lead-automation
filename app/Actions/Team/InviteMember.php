@@ -19,6 +19,8 @@ class InviteMember
             throw RuleViolation::onField('email', 'That person is already a member of this workspace.');
         }
 
+        app(\App\Services\Billing\Entitlements::class)->ensureCanAdd('members', 1, $workspace);
+
         // One live invitation per address: sending again replaces the old link.
         $workspace->invitations()->where('email', $email)->whereNull('accepted_at')->whereNull('revoked_at')->update(['revoked_at' => now()]);
 

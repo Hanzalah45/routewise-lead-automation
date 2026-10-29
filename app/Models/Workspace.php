@@ -77,6 +77,17 @@ class Workspace extends Model
         return $this->isTrialing() && $this->trial_ends_at->isPast();
     }
 
+    /** True when nothing may be changed: the free trial has ended, or a paid period ran out. Everything stays visible. */
+    public function isReadOnly(): bool
+    {
+        return $this->trialExpired() || (bool) (config("plans.plans.{$this->plan}.read_only") ?? false);
+    }
+
+    public function subscription(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Subscription::class);
+    }
+
     /** Adds a user (or re-activates a revoked membership). */
     public function addMember(User $user, string $role, ?User $invitedBy = null): WorkspaceUser
     {

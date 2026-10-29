@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\WebhookDelivery;
+use App\Services\Billing\Entitlements;
 use App\Services\Crm\CrmSyncService;
 use App\Services\Leads\LeadPipeline;
 use App\Services\Webhooks\SignatureVerifier;
@@ -75,6 +76,12 @@ class WebhookController extends Controller
             return response()->json(['error' => $outcome, 'reason' => $check], 401);
         }
         $src->forceFill(['last_used_at' => now()])->save();
+
+        if (! app(Entitlements::class)->canAdd('leads_per_month')) {
+            $log('plan_limit', 429, $src, null, 'monthly lead limit reached');
+
+            return response()->json(['error' => 'plan_limit_reached', 'message' => 'The monthly lead limit of this workspace\'s plan is reached. The lead was not stored; send it again after the plan changes.'], 429);
+        }
 
         $payload = json_decode($body, true);
         if (! is_array($payload) || array_is_list($payload)) {

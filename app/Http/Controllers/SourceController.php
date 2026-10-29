@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Sources\CreateSource;
 use App\Models\LeadSource;
 use App\Services\Webhooks\SignatureVerifier;
 use Illuminate\Http\RedirectResponse;
@@ -20,16 +21,11 @@ class SourceController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, CreateSource $create): RedirectResponse
     {
         $data = $request->validate(['name' => ['required', 'string', 'max:80']]);
 
-        $slug = Str::slug($data['name']);
-        $slug = LeadSource::withoutGlobalScope('workspace')->where('slug', $slug)->exists() ? $slug.'-'.Str::lower(Str::random(4)) : $slug;
-        $source = new LeadSource(['name' => $data['name'], 'slug' => $slug, 'active' => true]);
-        $secret = LeadSource::generateSecret();
-        $source->setSecret($secret);
-        $source->save();
+        [$source, $secret] = $create->handle($data['name'], $request->user());
 
         return redirect()->route('sources.index')->with('status', "Source \"{$source->name}\" created.")->with('revealed', [$source->id => $secret]);
     }

@@ -13,6 +13,9 @@ Schedule::command('leads:sync-pending')->everyMinute()->withoutOverlapping();
 // Speed to lead: escalate leads whose first-response deadline passed.
 Schedule::command('sla:check')->everyMinute()->withoutOverlapping();
 
+// Paid periods that ran out make the workspace read-only.
+Schedule::command('billing:expire')->hourly()->withoutOverlapping();
+
 if (config('routewise.public_demo')) {
     Schedule::command('routewise:demo-reset')->dailyAt('03:00');
 }

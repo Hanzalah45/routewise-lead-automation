@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Crm\ActivityController;
 use App\Http\Controllers\Crm\CompanyController;
 use App\Http\Controllers\Crm\ContactController;
@@ -112,6 +113,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/pipeline/stages', [PipelineController::class, 'addStage'])->name('pipeline.stages.store');
         Route::post('/pipeline/stages/{stage}/move', [PipelineController::class, 'moveStage'])->name('pipeline.stages.move');
         Route::delete('/pipeline/stages/{stage}', [PipelineController::class, 'destroyStage'])->name('pipeline.stages.destroy');
+
+        Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
+        Route::post('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
 
         Route::get('/workspace', [WorkspaceController::class, 'edit'])->name('workspace.edit');
         Route::put('/workspace', [WorkspaceController::class, 'update'])->name('workspace.update');

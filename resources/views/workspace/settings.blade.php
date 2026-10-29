@@ -35,7 +35,7 @@
                 @else
                     <div class="mb-2"><span class="tag">{{ ucfirst($workspace->plan) }}</span></div>
                 @endif
-                <p class="text-muted-2 mb-0">Subscriptions and invoices are not built yet. When they are, nothing will be charged without your explicit consent.</p>
+                <p class="text-muted-2 mb-0">See <a href="{{ route('billing.show') }}">Billing and usage</a> for limits and plans. Online payment is not available yet, and nothing is charged without your explicit agreement.</p>
             </div>
         </section>
         @if($hasSample)

@@ -3,6 +3,7 @@
 namespace App\Services\Crm\Native;
 
 use App\Models\Contact;
+use App\Services\Billing\Entitlements;
 use App\Support\Countries;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -19,7 +20,7 @@ class ContactCsv
     public const MAX_ROWS = 1000;
     private const MAX_REPORTED_ERRORS = 25;
 
-    public function __construct(private readonly ResolveCompany $companies) {}
+    public function __construct(private readonly ResolveCompany $companies, private readonly Entitlements $entitlements) {}
 
     /** @param  resource  $out */
     public function export($out): void
@@ -97,10 +98,19 @@ class ContactCsv
             return;
         }
 
-        $company = $this->companies->handle($data['company'] ?? null);
-        unset($data['company']);
         $contact = Contact::firstOrNew(['email' => $data['email']]);
         $isNew = ! $contact->exists;
+        if ($isNew && ! $this->entitlements->canAdd('contacts')) {
+            $result['skipped']++;
+            if (count($result['errors']) < self::MAX_REPORTED_ERRORS) {
+                $result['errors'][] = ['line' => $line, 'message' => 'The contact limit of your plan is reached.'];
+            }
+
+            return;
+        }
+
+        $company = $this->companies->handle($data['company'] ?? null);
+        unset($data['company']);
         if ($isNew) {
             $contact->source = 'import';
         }

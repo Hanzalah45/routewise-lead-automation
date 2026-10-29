@@ -13,7 +13,7 @@ use RuntimeException;
  */
 class RuleViolation extends RuntimeException
 {
-    private function __construct(string $message, public readonly ?string $field = null)
+    protected function __construct(string $message, public readonly ?string $field = null)
     {
         parent::__construct($message);
     }

@@ -81,6 +81,7 @@
                     @can('manage')
                         <li><a class="dropdown-item" href="{{ route('workspace.edit') }}"><i class="bi bi-gear me-2"></i>Workspace</a></li>
                         <li><a class="dropdown-item" href="{{ route('members.index') }}"><i class="bi bi-person-plus me-2"></i>Team</a></li>
+                        <li><a class="dropdown-item" href="{{ route('billing.show') }}"><i class="bi bi-credit-card me-2"></i>Billing and usage</a></li>
                         <li><a class="dropdown-item" href="{{ route('audit.index') }}"><i class="bi bi-journal-text me-2"></i>Audit log</a></li>
                     @endcan
                     <li><hr class="dropdown-divider my-1"></li>

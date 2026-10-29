@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RequireWorkspace
 {
     /** Routes that must keep working after the trial ends. */
-    private const ALWAYS_ALLOWED = ['logout', 'workspaces.switch', 'workspace.edit', 'workspace.update', 'members.leave'];
+    private const ALWAYS_ALLOWED = ['logout', 'workspaces.switch', 'workspace.edit', 'workspace.update', 'members.leave', 'billing.checkout'];
 
     public function __construct(private readonly CurrentWorkspace $current) {}
 
@@ -26,8 +26,8 @@ class RequireWorkspace
             return redirect()->route('onboarding.create');
         }
 
-        if ($workspace->trialExpired() && ! $request->isMethodSafe() && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
-            return back()->with('error', 'Your free trial has ended, so this workspace is read-only. Paid plans are not available yet: contact us to continue.');
+        if ($workspace->isReadOnly() && ! $request->isMethodSafe() && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
+            return back()->with('error', $workspace->plan === 'expired' ? 'Your plan has ended, so this workspace is read-only. Contact us to renew it.' : 'Your free trial has ended, so this workspace is read-only. Paid plans are not available yet: contact us to continue.');
         }
 
         return $next($request);

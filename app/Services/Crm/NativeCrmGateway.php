@@ -5,6 +5,7 @@ namespace App\Services\Crm;
 use App\Models\Contact;
 use App\Models\Deal;
 use App\Models\Lead;
+use App\Services\Billing\Entitlements;
 use App\Services\Crm\Native\PipelineProvisioner;
 use App\Services\Crm\Native\ResolveCompany;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class NativeCrmGateway implements CrmGateway
 {
-    public function __construct(private readonly PipelineProvisioner $pipelines, private readonly ResolveCompany $companies) {}
+    public function __construct(private readonly PipelineProvisioner $pipelines, private readonly ResolveCompany $companies, private readonly Entitlements $entitlements) {}
 
     public function upsertContact(Lead $lead): string
     {
@@ -29,6 +30,10 @@ class NativeCrmGateway implements CrmGateway
             $company = $this->companies->handle($lead->company, $lead->is_free_email ? null : $lead->company_domain, $lead->owner_id);
 
             $contact = Contact::firstOrNew(['email' => $email]);
+            if (! $contact->exists && ! $this->entitlements->canAdd('contacts')) {
+                // Visible, not silent: the lead is marked dead with this reason and can be retried after the plan changes.
+                throw new CrmPermanentException('The contact limit of your plan is reached, so this lead could not be saved to the CRM.', 402);
+            }
             $contact->fill([
                 'first_name' => $lead->first_name ?: $contact->first_name,
                 'last_name' => $lead->last_name ?: $contact->last_name,

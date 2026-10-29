@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Services\Billing;
+
+use App\Exceptions\LimitReached;
+use App\Models\Contact;
+use App\Models\Invitation;
+use App\Models\Lead;
+use App\Models\LeadSource;
+use App\Models\Workspace;
+use App\Models\WorkspaceUser;
+use App\Support\CurrentWorkspace;
+
+/**
+ * What the current workspace's plan allows, and how much of it is used. This is the one place limits are decided; actions and the
+ * intake endpoint ask it, so a limit holds no matter which screen or API call tried to go past it.
+ */
+class Entitlements
+{
+    private const WHAT = ['members' => 'team members', 'leads_per_month' => 'leads a month', 'sources' => 'lead sources', 'contacts' => 'contacts'];
+
+    public function __construct(private readonly CurrentWorkspace $current) {}
+
+    /** @return array<string,mixed> the plan definition from config/plans.php */
+    public function plan(?Workspace $workspace = null): array
+    {
+        $workspace ??= $this->current->require();
+
+        return config("plans.plans.{$workspace->plan}") ?? config('plans.plans.expired');
+    }
+
+    /** @return int|null null means unlimited */
+    public function limit(string $key, ?Workspace $workspace = null): ?int
+    {
+        return $this->plan($workspace)['limits'][$key] ?? null;
+    }
+
+    /** Usage is counted inside the workspace, so it can never include another customer's records. */
+    public function usage(string $key, ?Workspace $workspace = null): int
+    {
+        $workspace ??= $this->current->require();
+
+        return $this->current->runAs($workspace, fn () => match ($key) {
+            'members' => WorkspaceUser::where('status', 'active')->where('workspace_id', $workspace->id)->count()
+                + Invitation::where('workspace_id', $workspace->id)->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now())->count(),
+            'leads_per_month' => Lead::where('received_at', '>=', now()->startOfMonth())->count(),
+            'sources' => LeadSource::count(),
+            'contacts' => Contact::count(),
+            default => 0,
+        });
+    }
+
+    public function remaining(string $key, ?Workspace $workspace = null): ?int
+    {
+        $limit = $this->limit($key, $workspace);
+
+        return $limit === null ? null : max(0, $limit - $this->usage($key, $workspace));
+    }
+
+    public function canAdd(string $key, int $count = 1, ?Workspace $workspace = null): bool
+    {
+        $remaining = $this->remaining($key, $workspace);
+
+        return $remaining === null || $remaining >= $count;
+    }
+
+    /** @throws LimitReached */
+    public function ensureCanAdd(string $key, int $count = 1, ?Workspace $workspace = null): void
+    {
+        if (! $this->canAdd($key, $count, $workspace)) {
+            throw LimitReached::for($key, (int) $this->limit($key, $workspace), self::WHAT[$key] ?? $key);
+        }
+    }
+
+    /** @return list<array{key:string,label:string,usage:int,limit:?int,percent:?int}> for the Billing page */
+    public function report(?Workspace $workspace = null): array
+    {
+        return collect(config('plans.limit_labels'))->map(function (string $label, string $key) use ($workspace) {
+            $limit = $this->limit($key, $workspace);
+            $usage = $this->usage($key, $workspace);
+
+            return ['key' => $key, 'label' => $label, 'usage' => $usage, 'limit' => $limit, 'percent' => $limit ? min(100, (int) round($usage / $limit * 100)) : ($limit === 0 ? 100 : null)];
+        })->values()->all();
+    }
+}
