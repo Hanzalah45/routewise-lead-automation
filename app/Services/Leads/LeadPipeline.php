@@ -5,6 +5,9 @@ namespace App\Services\Leads;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\OutboxMessage;
+use App\Services\Ai\LeadQualifier;
+use App\Services\Engage\SlaService;
+use App\Services\Messaging\ConversationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -18,9 +21,34 @@ class LeadPipeline
         private readonly LeadNormalizer $normalizer,
         private readonly LeadScorer $scorer,
         private readonly LeadRouter $router,
+        private readonly LeadQualifier $qualifier,
+        private readonly SlaService $sla,
+        private readonly ConversationService $conversations,
     ) {}
 
+    /**
+     * Stores, scores and routes the lead in one transaction. Then, outside it (these steps may call outside services and
+     * must never undo a stored lead): read the message, start the first-response clock, send the instant reply.
+     */
     public function ingest(LeadSource $source, array $payload, ?string $externalId = null): Lead
+    {
+        $lead = $this->store($source, $payload, $externalId);
+
+        if ($lead->status === Lead::STATUS_ROUTED) {
+            try {
+                $this->qualifier->qualify($lead);
+                $this->sla->start($lead->refresh());
+                $this->conversations->autoReply($lead->refresh()->load('owner'));
+            } catch (\Throwable $e) {
+                report($e);
+                $lead->record('engage_failed', 'Qualification, response clock or instant reply failed: '.mb_substr($e->getMessage(), 0, 140).'. The lead itself was kept and routed.');
+            }
+        }
+
+        return $lead->refresh();
+    }
+
+    private function store(LeadSource $source, array $payload, ?string $externalId): Lead
     {
         return DB::transaction(function () use ($source, $payload, $externalId) {
             $n = $this->normalizer->normalise($payload);

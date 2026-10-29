@@ -16,6 +16,21 @@
         <div class="note d-flex gap-1 flex-wrap mt-1">@foreach(['dead' => 'bad', 'retrying' => 'warn', 'held' => ''] as $k => $c)@if($attentionBreakdown[$k] > 0)<span class="tag {{ $c }}">{{ $attentionBreakdown[$k] }} {{ $k }}</span>@endif @endforeach</div></div>
 </div>
 
+<section class="panel mb-3">
+    <div class="panel-head">
+        <div><h2>Speed to lead</h2><div class="sub">How fast new leads get a first human contact. A missed deadline reassigns the lead and alerts the manager.</div></div>
+        <a href="{{ route('leads.index', ['sla' => 'open']) }}" class="btn btn-outline-secondary btn-sm">Waiting for contact</a>
+    </div>
+    <div class="panel-body">
+        <div class="sla-strip">
+            <div class="cell"><div class="k">Median first contact</div><div class="v">{{ \App\Services\Engage\SlaMetrics::human($sla['median_seconds']) }}</div></div>
+            <div class="cell"><div class="k">Within deadline</div><div class="v">@if($sla['met_pct'] === null)&mdash;@else{{ $sla['met_pct'] }}<small>%</small>@endif</div></div>
+            <div class="cell {{ $sla['open_breached'] > 0 ? 'bad' : '' }}"><div class="k">Overdue now</div><div class="v">{{ $sla['open_breached'] }}</div></div>
+            <div class="cell"><div class="k">Escalated (14 days)</div><div class="v">{{ $sla['escalated'] }}</div></div>
+        </div>
+    </div>
+</section>
+
 <div class="row g-3 mb-3">
     <div class="col-xl-8">
         <section class="panel h-100">

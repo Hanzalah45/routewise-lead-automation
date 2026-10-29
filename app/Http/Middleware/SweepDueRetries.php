@@ -29,6 +29,7 @@ class SweepDueRetries
 
         try {
             app(CrmSyncService::class)->runDue(null, 5);
+            app(\App\Services\Engage\SlaService::class)->checkDue(null, 5);
             SchedulerHealth::beat();
         } catch (\Throwable $e) {
             report($e);   // never let a sweep problem affect the request that triggered it

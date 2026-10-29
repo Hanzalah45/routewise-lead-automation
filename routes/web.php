@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EngageSettingsController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MockCrmAdminController;
@@ -27,6 +29,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/leads/{lead:uuid}/assign', [LeadController::class, 'assign'])->name('leads.assign');
     Route::post('/leads/{lead:uuid}/spam', [LeadController::class, 'spam'])->name('leads.spam');
     Route::post('/leads/{lead:uuid}/rescore', [LeadController::class, 'rescore'])->name('leads.rescore');
+    Route::post('/leads/{lead:uuid}/contacted', [LeadController::class, 'contacted'])->name('leads.contacted');
+    Route::post('/leads/{lead:uuid}/requalify', [LeadController::class, 'requalify'])->middleware('throttle:30,1')->name('leads.requalify');
+    Route::post('/leads/{lead:uuid}/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('leads.message');
+    Route::post('/leads/{lead:uuid}/simulate-reply', [LeadController::class, 'simulateReply'])->middleware('throttle:30,1')->name('leads.simulate-reply');
+
+    Route::get('/response-sla', [EngageSettingsController::class, 'edit'])->name('engage.settings');
+    Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
+    Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
 
     Route::get('/owners', [OwnerController::class, 'index'])->name('owners.index');
     Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');

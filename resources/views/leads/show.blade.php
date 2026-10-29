@@ -60,6 +60,30 @@
             </div>
         </section>
 
+        @if($lead->ai)
+            @php($ai = $lead->ai)
+            <section class="panel mb-3">
+                <div class="panel-head">
+                    <div><h2>Qualification</h2><div class="sub">{{ $lead->ai_provider }}@unless($ai['is_ai'] ?? false) &middot; keyword rules, not a model @endunless</div></div>
+                    <form method="post" action="{{ route('leads.requalify', $lead) }}" data-busy="Reading">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-stars me-1"></i>Read again</button></form>
+                </div>
+                <div class="panel-body">
+                    <p class="fw-medium mb-3">{{ $ai['summary'] }}</p>
+                    <div class="ai-grid mb-3">
+                        <div class="ai-cell"><span class="k">Intent</span><span class="v">{{ \App\Services\Ai\LeadQualifier::INTENT_LABELS[$ai['intent']] ?? ucfirst($ai['intent']) }}</span></div>
+                        <div class="ai-cell"><span class="k">Urgency</span><span class="v">{{ ucfirst($ai['urgency']) }}</span></div>
+                        <div class="ai-cell"><span class="k">Budget</span><span class="v">{{ ['explicit' => 'Stated', 'implied' => 'Implied', 'none' => 'None'][$ai['budget_signal']] ?? '—' }}</span></div>
+                        <div class="ai-cell"><span class="k">Timeline</span><span class="v">{{ $ai['timeline'] ?? '—' }}</span></div>
+                        <div class="ai-cell"><span class="k">Team size</span><span class="v">{{ $ai['team_size'] ?? '—' }}</span></div>
+                        <div class="ai-cell"><span class="k">Confidence</span><span class="v">{{ (int) round(($ai['confidence'] ?? 0) * 100) }}%</span></div>
+                    </div>
+                    <div class="fs-sm"><b>Suggested next step:</b> {{ $ai['next_step'] }}</div>
+                    @if($ai['fallback'] ?? false)<div class="mt-2"><span class="tag warn">The AI provider failed, so the keyword reader answered</span></div>@endif
+                    @if(in_array($ai['intent'], ['job_seeker', 'support', 'spam'], true))<div class="mt-2"><span class="tag bad">Probably not a sales lead. Check before spending time.</span></div>@endif
+                </div>
+            </section>
+        @endif
+
         <section class="panel mb-3">
             <div class="panel-head"><h2>Score</h2><span class="sub">Rule based. Every point is listed.</span></div>
             <div class="panel-body">
@@ -82,6 +106,34 @@
     </div>
 
     <div class="col-xl-5">
+        @if($lead->sla_status !== 'none')
+            @php($due = $lead->first_response_due_at)
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>Speed to lead</h2>@if($lead->fast_track)<span class="tag warn"><i class="bi bi-lightning-charge-fill"></i> Fast track</span>@endif</div>
+                <div class="panel-body">
+                    @if($lead->first_response_at)
+                        <div class="sla-state {{ $lead->sla_status }}"><i class="bi {{ $lead->sla_status === 'met' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill' }}"></i>
+                            <div><div class="big">{{ \App\Services\Engage\SlaMetrics::human((int) $lead->received_at->diffInSeconds($lead->first_response_at, true)) }}</div>
+                            <div class="fs-sm">to first contact by {{ $lead->first_response_by }} ({{ $lead->first_response_channel }}), {{ $lead->sla_status === 'met' ? 'within the deadline' : 'after the deadline' }}</div></div></div>
+                    @elseif($due)
+                        <div class="sla-state {{ $due->isPast() ? 'breached' : 'pending' }}"><i class="bi bi-stopwatch"></i>
+                            <div><div class="big">{{ $due->isPast() ? 'Overdue by '.$due->diffForHumans(null, true) : 'Due in '.$due->diffForHumans(null, true) }}</div>
+                            <div class="fs-sm">{{ $lead->owner?->name }} should make first contact by {{ $due->format('j M, H:i') }}.</div></div></div>
+                    @else
+                        <div class="sla-state breached"><i class="bi bi-exclamation-octagon-fill"></i><div><div class="big">Missed twice</div><div class="fs-sm">The manager has been alerted. Contact the lead to close this.</div></div></div>
+                    @endif
+                    @if($lead->escalation_level >= 1)<div class="fs-sm text-muted-2 mt-2"><i class="bi bi-arrow-up-right-circle me-1"></i>Escalated {{ $lead->escalated_at?->diffForHumans() }} (level {{ $lead->escalation_level }}).</div>@endif
+                    @unless($lead->first_response_at)
+                        <form method="post" action="{{ route('leads.contacted', $lead) }}" class="d-flex gap-2 mt-3">@csrf
+                            <select name="channel" class="form-select form-select-sm" style="max-width:120px" aria-label="Channel"><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
+                            <input name="note" class="form-control form-control-sm" maxlength="200" placeholder="Optional note" aria-label="Note">
+                            <button class="btn btn-accent btn-sm text-nowrap" type="submit"><i class="bi bi-check2 me-1"></i>Mark contacted</button>
+                        </form>
+                    @endunless
+                </div>
+            </section>
+        @endif
+
         <section class="panel mb-3">
             <div class="panel-head"><h2>Owner and CRM</h2></div>
             <div class="panel-body">
@@ -98,6 +150,35 @@
                 </dl>
             </div>
         </section>
+
+        @unless(in_array($lead->status, ['spam', 'duplicate'], true))
+            <section class="panel mb-3">
+                <div class="panel-head"><div><h2>Conversation</h2><div class="sub">{{ $channel->name() }}@if($channel->isSimulated()) &middot; nothing is actually sent @endif</div></div></div>
+                @if($lead->messages->isEmpty())
+                    <div class="empty"><i class="bi bi-chat-dots"></i>No messages yet.</div>
+                @else
+                    <div class="chat">
+                        @foreach($lead->messages as $m)
+                            <div class="bubble {{ $m->direction }}">{{ $m->body }}<span class="meta">{{ $m->sender }} &middot; {{ $m->created_at->format('j M, H:i') }} &middot; {{ $m->status === 'recorded' ? 'simulated' : $m->status }}@if($m->error) &middot; {{ $m->error }}@endif</span></div>
+                        @endforeach
+                    </div>
+                @endif
+                @if($canMessage)
+                    <form method="post" action="{{ route('leads.message', $lead) }}" class="d-flex gap-2 p-3 border-top">@csrf
+                        <input name="body" class="form-control form-control-sm" maxlength="1000" required placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact." aria-label="Message">
+                        <button class="btn btn-accent btn-sm" type="submit"><i class="bi bi-send me-1"></i>Send</button>
+                    </form>
+                    @if($channel->isSimulated())
+                        <form method="post" action="{{ route('leads.simulate-reply', $lead) }}" class="d-flex gap-2 px-3 pb-3">@csrf
+                            <input name="body" class="form-control form-control-sm" maxlength="1000" required placeholder="Demo: reply as the customer, e.g. We are 25 people and want to start next month" aria-label="Simulated customer reply">
+                            <button class="btn btn-outline-secondary btn-sm text-nowrap" type="submit">Simulate reply</button>
+                        </form>
+                    @endif
+                @else
+                    <div class="p-3 border-top fs-sm text-muted-2">This lead cannot be messaged: it needs consent and a valid phone number.</div>
+                @endif
+            </section>
+        @endunless
 
         <section class="panel mb-3">
             <div class="panel-head"><h2>Timeline</h2></div>

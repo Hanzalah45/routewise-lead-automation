@@ -29,6 +29,8 @@
                 </a>
                 <a class="side-link {{ request()->routeIs('owners.*') ? 'active' : '' }}" href="{{ route('owners.index') }}"><i class="bi bi-people"></i> Owners</a>
                 <a class="side-link {{ request()->routeIs('scoring.*') ? 'active' : '' }}" href="{{ route('scoring.index') }}"><i class="bi bi-sliders2"></i> Scoring rules</a>
+                <a class="side-link {{ request()->routeIs('engage.*') ? 'active' : '' }}" href="{{ route('engage.settings') }}"><i class="bi bi-stopwatch"></i> Response SLA</a>
+                <a class="side-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.sources') }}"><i class="bi bi-bar-chart-line"></i> Source report</a>
             </div>
             <div class="nav-group">
                 <div class="label">Integrations</div>

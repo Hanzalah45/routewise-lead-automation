@@ -31,7 +31,7 @@ class WebhookIntakeTest extends TestCase
         $this->assertNotNull($lead->crm_contact_id);
         $this->assertNotNull($lead->crm_deal_id);
         $this->assertSame('+493055501187', $lead->phone_e164);
-        $this->assertSame(['received', 'scored', 'routed', 'synced'], $lead->events->pluck('type')->all());
+        $this->assertSame(['received', 'scored', 'routed', 'qualified', 'sla_started', 'autoreply', 'synced'], $lead->events->pluck('type')->all());
         $this->assertDatabaseHas('webhook_deliveries', ['outcome' => 'accepted', 'http_status' => 201, 'lead_id' => $lead->id]);
         $this->assertDatabaseHas('mock_crm_contacts', ['email' => 'elena@northbeam-logistics.example', 'owner_id' => 'own_pri']);
         $this->assertDatabaseHas('outbox_messages', ['channel' => 'slack', 'lead_id' => $lead->id]);

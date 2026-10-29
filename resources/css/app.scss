@@ -324,3 +324,26 @@ body { background: linear-gradient(180deg, #eef1f6 0, var(--paper) 260px) no-rep
 ::selection { background: rgba(232, 163, 23, 0.35); }
 .kpis .kpi { min-height: 132px; }
 .funnel-row.final .track i { background: var(--saffron); }
+
+// ---------------------------------------------------------------- Speed to lead, qualification, conversation
+.sla-state { display: flex; gap: 0.8rem; align-items: center; padding: 0.8rem 1rem; border-radius: 0.65rem; border: 1px solid var(--line); }
+.sla-state i { font-size: 1.5rem; }
+.sla-state .big { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+.sla-state.pending { background: var(--warn-bg); border-color: #f1dca1; color: #6d4b06; }
+.sla-state.met { background: var(--ok-bg); border-color: #bfe3d0; color: #14603f; }
+.sla-state.breached { background: var(--bad-bg); border-color: #f1c4bd; color: #7c231a; }
+.ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.6rem; }
+.ai-cell { border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.5rem 0.7rem; background: #fafbfd; }
+.ai-cell .k { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.07em; color: #7a859c; margin-bottom: 0.15rem; }
+.ai-cell .v { font-weight: 600; font-size: 0.86rem; }
+.chat { display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem; max-height: 380px; overflow: auto; background: #f4f6fa; }
+.bubble { max-width: 88%; padding: 0.55rem 0.75rem; border-radius: 0.85rem; font-size: 0.84rem; line-height: 1.42; border: 1px solid var(--line); background: #fff; }
+.bubble.out { align-self: flex-end; background: #e8f4ed; border-color: #cde6d9; border-bottom-right-radius: 0.2rem; }
+.bubble.in { align-self: flex-start; border-bottom-left-radius: 0.2rem; }
+.bubble .meta { display: block; font-size: 0.66rem; color: #7a859c; margin-top: 0.3rem; }
+.sla-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+.sla-strip .cell { border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.7rem 0.9rem; background: var(--surface); }
+.sla-strip .cell .k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #7a859c; }
+.sla-strip .cell .v { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; }
+.sla-strip .cell.bad .v { color: var(--bad); }
+@media (max-width: 767px) { .sla-strip { grid-template-columns: repeat(2, 1fr); } }

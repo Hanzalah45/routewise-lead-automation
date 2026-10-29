@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Lead;
+use App\Models\Message;
+use App\Services\Messaging\ConversationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+/**
+ * WhatsApp Business Cloud API webhook.
+ *  GET  /api/v1/whatsapp/webhook   Meta's one-time verification (hub.challenge), checked against ROUTEWISE_WHATSAPP_VERIFY_TOKEN.
+ *  POST /api/v1/whatsapp/webhook   Incoming messages and delivery receipts, verified with X-Hub-Signature-256 (HMAC-SHA256
+ *                                  of the raw body with the app secret). Off (404) until the app secret is configured.
+ * Built from Meta's public documentation and tested with signed fake payloads; not run against a live WhatsApp account.
+ */
+class WhatsAppWebhookController extends Controller
+{
+    public function verify(Request $request): Response
+    {
+        $cfg = config('routewise.messaging.whatsapp');
+        if (blank($cfg['verify_token'])) {
+            abort(404);
+        }
+
+        if ($request->query('hub_mode') === 'subscribe' && hash_equals((string) $cfg['verify_token'], (string) $request->query('hub_verify_token'))) {
+            return response((string) $request->query('hub_challenge'), 200)->header('Content-Type', 'text/plain');
+        }
+
+        abort(403);
+    }
+
+    public function receive(Request $request, ConversationService $conversations): JsonResponse
+    {
+        $secret = config('routewise.messaging.whatsapp.app_secret');
+        if (blank($secret)) {
+            abort(404);
+        }
+
+        $body = $request->getContent();
+        $expected = 'sha256='.hash_hmac('sha256', $body, (string) $secret);
+        if (! hash_equals($expected, (string) $request->header('X-Hub-Signature-256'))) {
+            return response()->json(['error' => 'invalid_signature'], 401);
+        }
+
+        $stored = 0;
+        foreach ((array) json_decode($body, true)['entry'] ?? [] as $entry) {
+            foreach ($entry['changes'] ?? [] as $change) {
+                $value = $change['value'] ?? [];
+                foreach ($value['messages'] ?? [] as $incoming) {
+                    $stored += $this->storeIncoming($incoming, $conversations) ? 1 : 0;
+                }
+                foreach ($value['statuses'] ?? [] as $status) {
+                    $this->applyStatus($status);
+                }
+            }
+        }
+
+        return response()->json(['ok' => true, 'stored' => $stored]);
+    }
+
+    private function storeIncoming(array $incoming, ConversationService $conversations): bool
+    {
+        $id = $incoming['id'] ?? null;
+        $from = preg_replace('/\D/', '', (string) ($incoming['from'] ?? ''));
+        $text = $incoming['text']['body'] ?? null;
+        if ($from === '' || ! is_string($text) || $text === '') {
+            return false;   // only plain text is handled
+        }
+        if ($id && Message::where('external_id', $id)->exists()) {
+            return false;   // Meta redelivers; each message is stored once
+        }
+
+        $lead = Lead::where('phone_e164', '+'.$from)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->latest('id')->first();
+        if (! $lead) {
+            return false;
+        }
+
+        $conversations->recordInbound($lead, $text, $id);
+
+        return true;
+    }
+
+    private function applyStatus(array $status): void
+    {
+        $map = ['sent' => 'sent', 'delivered' => 'delivered', 'read' => 'read', 'failed' => 'failed'];
+        $new = $map[$status['status'] ?? ''] ?? null;
+        if ($new && ! empty($status['id'])) {
+            Message::where('external_id', $status['id'])->where('direction', 'out')->update(['status' => $new]);
+        }
+    }
+}

@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Services\Messaging;
+
+use App\Models\Lead;
+use App\Models\Message;
+use App\Models\OutboxMessage;
+use App\Services\Ai\LeadQualifier;
+use App\Services\Engage\EngageSettings;
+use App\Services\Engage\SlaService;
+use Illuminate\Support\Str;
+
+/**
+ * The lead's conversation: an instant first reply, replies from the lead, and messages from agents.
+ *  - Only leads who gave consent and have a valid phone number are ever messaged.
+ *  - An agent's message counts as the first contact for the response clock; the assistant's automatic reply does not.
+ *  - When the lead replies, the answer is read again with the replies included, so team size, timeline and urgency can sharpen.
+ */
+class ConversationService
+{
+    public function __construct(
+        private readonly MessageChannel $channel,
+        private readonly EngageSettings $settings,
+        private readonly LeadQualifier $qualifier,
+        private readonly SlaService $sla,
+    ) {}
+
+    public function channel(): MessageChannel
+    {
+        return $this->channel;
+    }
+
+    public function canMessage(Lead $lead): bool
+    {
+        return $lead->consent === true && filled($lead->phone_e164) && $lead->tier !== 'spam'
+            && ! in_array($lead->status, [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD], true);
+    }
+
+    /** Sends the assistant's instant reply once per lead, if auto-reply is on and the lead may be messaged. */
+    public function autoReply(Lead $lead): ?Message
+    {
+        if (! $this->settings->autoReplyEnabled() || ! $this->canMessage($lead) || $lead->messages()->where('kind', 'auto')->exists()) {
+            return null;
+        }
+
+        $message = $this->deliver($lead, $this->firstMessage($lead), 'auto', 'Routewise assistant');
+        $lead->record('autoreply', $message->status === 'failed'
+            ? "The instant reply could not be sent: {$message->error}"
+            : ($this->channel->isSimulated() ? 'Instant reply recorded (simulated, nothing was sent).' : 'Instant reply sent on WhatsApp.'));
+
+        return $message;
+    }
+
+    /** An agent writes to the lead. A message that went out counts as first contact. */
+    public function sendManual(Lead $lead, string $body, string $by): Message
+    {
+        $message = $this->deliver($lead, trim($body), 'manual', $by);
+        if ($message->status === 'failed') {
+            $lead->record('message_failed', "Message from {$by} could not be sent: {$message->error}");
+        } else {
+            $this->sla->markContacted($lead->refresh(), $by, 'whatsapp', 'sent a WhatsApp message');
+        }
+
+        return $message;
+    }
+
+    /** The lead wrote back (a real webhook from WhatsApp, or the demo's "simulate a reply"). */
+    public function recordInbound(Lead $lead, string $body, ?string $externalId = null): Message
+    {
+        $body = Str::limit(trim($body), 2000, '');
+        $message = Message::create([
+            'lead_id' => $lead->id, 'direction' => 'in', 'channel' => 'whatsapp', 'kind' => 'inbound', 'body' => $body,
+            'status' => 'received', 'sender' => $lead->fullName(), 'external_id' => $externalId,
+        ]);
+        $lead->record('customer_replied', 'The lead replied on WhatsApp: '.Str::limit($body, 110));
+
+        $replies = $lead->messages()->where('direction', 'in')->pluck('body')->all();
+        $this->qualifier->qualify($lead->refresh(), $replies);
+
+        if ($lead->owner) {
+            OutboxMessage::create([
+                'lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $lead->owner->email,
+                'subject' => "{$lead->fullName()} replied on WhatsApp", 'body' => Str::limit($body, 200),
+            ]);
+        }
+
+        return $message;
+    }
+
+    private function deliver(Lead $lead, string $body, string $kind, string $sender): Message
+    {
+        $result = $this->channel->send($lead, $body, $kind);
+
+        return Message::create([
+            'lead_id' => $lead->id, 'direction' => 'out', 'channel' => 'whatsapp', 'kind' => $kind, 'body' => $body,
+            'status' => $result['status'], 'sender' => $sender, 'external_id' => $result['external_id'], 'error' => $result['error'],
+        ]);
+    }
+
+    private function firstMessage(Lead $lead): string
+    {
+        $name = $lead->first_name ?: 'there';
+        $brand = $this->settings->brand();
+        $owner = $lead->owner ? explode(' ', trim($lead->owner->name))[0] : null;
+        $intent = $lead->ai['intent'] ?? 'unclear';
+
+        $question = match ($intent) {
+            'buying' => 'Roughly how many people would use it, and when would you like to start?',
+            'researching' => 'What are you hoping to solve?',
+            default => 'Could you tell us a little more about what you need?',
+        };
+
+        return "Hi {$name}, thanks for contacting {$brand}! "
+            .($owner ? "{$owner} will reach out to you shortly. " : 'Someone will reach out to you shortly. ')
+            ."So we can help faster: {$question}";
+    }
+}

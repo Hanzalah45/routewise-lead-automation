@@ -31,8 +31,13 @@ return [
     | to reuse the pipeline. First attempt is inline; retries run from `leads:sync-pending` with backoff.
     */
     'crm' => [
-        // mock (bundled, default) | hubspot | pipedrive. Real adapters are untested against live accounts.
+        // mock (bundled, default) | hubspot | pipedrive | zoho. Real adapters are untested against live accounts.
         'driver' => env('ROUTEWISE_CRM_DRIVER', 'mock'),
+        'zoho' => [
+            'client_id' => env('ROUTEWISE_ZOHO_CLIENT_ID'), 'client_secret' => env('ROUTEWISE_ZOHO_CLIENT_SECRET'), 'refresh_token' => env('ROUTEWISE_ZOHO_REFRESH_TOKEN'),
+            'api_url' => env('ROUTEWISE_ZOHO_API_URL', 'https://www.zohoapis.com'), 'accounts_url' => env('ROUTEWISE_ZOHO_ACCOUNTS_URL', 'https://accounts.zoho.com'),
+            'deal_stage' => env('ROUTEWISE_ZOHO_DEAL_STAGE', 'Qualification'),
+        ],
         'hubspot' => ['token' => env('ROUTEWISE_HUBSPOT_TOKEN'), 'pipeline' => env('ROUTEWISE_HUBSPOT_PIPELINE', 'default'), 'deal_stage' => env('ROUTEWISE_HUBSPOT_DEAL_STAGE', 'appointmentscheduled')],
         'pipedrive' => ['token' => env('ROUTEWISE_PIPEDRIVE_TOKEN'), 'base_url' => env('ROUTEWISE_PIPEDRIVE_URL', 'https://api.pipedrive.com/v1')],
         'base_url' => env('ROUTEWISE_CRM_URL'),   // mock driver only: empty = call the bundled Mock CRM in-process
@@ -40,6 +45,57 @@ return [
         'timeout_seconds' => 8,
         'max_attempts' => 5,
         'backoff_seconds' => [30, 120, 600, 1800],   // wait before attempt 2, 3, 4, 5
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Speed to lead
+    |--------------------------------------------------------------------------
+    | Minutes the owner has to make first contact, by tier. A missed deadline reassigns the lead to the next best owner
+    | and alerts the manager; if nobody answers by the second deadline the manager is alerted again. These are defaults:
+    | an admin can change them on the Response SLA page.
+    */
+    'sla' => [
+        'minutes' => ['hot' => 5, 'warm' => 30, 'cold' => 240],
+        'fast_track_minutes' => 5,        // buying intent with high urgency, whatever the tier
+        'second_level_minutes' => 15,     // window given to the new owner before the manager is alerted again
+        'manager_email' => env('ROUTEWISE_MANAGER_EMAIL', 'manager@routewise.test'),
+        'business_hours' => ['enabled' => false, 'start' => '09:00', 'end' => '18:00', 'days' => [1, 2, 3, 4, 5], 'timezone' => null],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Lead qualification (AI)
+    |--------------------------------------------------------------------------
+    | demo (default): a rule-based reader, always labelled "not AI". openai / anthropic send the lead's message to that
+    | provider and ask for JSON only. The message is treated as untrusted text. A provider failure never blocks a lead.
+    | The public demo always uses demo.
+    */
+    'ai' => [
+        'driver' => env('ROUTEWISE_AI_DRIVER', 'demo'),
+        'timeout_seconds' => 8,
+        'openai' => ['key' => env('ROUTEWISE_OPENAI_KEY'), 'model' => env('ROUTEWISE_OPENAI_MODEL', 'gpt-4o-mini'), 'url' => env('ROUTEWISE_OPENAI_URL', 'https://api.openai.com/v1')],
+        'anthropic' => ['key' => env('ROUTEWISE_ANTHROPIC_KEY'), 'model' => env('ROUTEWISE_ANTHROPIC_MODEL', 'claude-haiku-5-5'), 'url' => env('ROUTEWISE_ANTHROPIC_URL', 'https://api.anthropic.com/v1')],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Instant reply (WhatsApp)
+    |--------------------------------------------------------------------------
+    | simulated (default): messages are recorded and shown in the lead's conversation, nothing is sent.
+    | cloud: WhatsApp Business Cloud API. Needs a Meta business account, an approved template and a phone number id.
+    | Only leads who consented are messaged.
+    */
+    'messaging' => [
+        'driver' => env('ROUTEWISE_MESSAGING_DRIVER', 'simulated'),
+        'auto_reply' => true,
+        'brand' => 'our sales team',
+        'whatsapp' => [
+            'api_url' => env('ROUTEWISE_WHATSAPP_API_URL', 'https://graph.facebook.com/v21.0'),
+            'token' => env('ROUTEWISE_WHATSAPP_TOKEN'), 'phone_number_id' => env('ROUTEWISE_WHATSAPP_PHONE_ID'),
+            'app_secret' => env('ROUTEWISE_WHATSAPP_APP_SECRET'), 'verify_token' => env('ROUTEWISE_WHATSAPP_VERIFY_TOKEN'),
+            'template' => env('ROUTEWISE_WHATSAPP_TEMPLATE'), 'template_language' => env('ROUTEWISE_WHATSAPP_TEMPLATE_LANG', 'en'),
+        ],
     ],
 
     /*

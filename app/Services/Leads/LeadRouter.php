@@ -14,8 +14,11 @@ use App\Models\Owner;
  */
 class LeadRouter
 {
-    /** @return array{owner:?Owner,reason:string} */
-    public function choose(Lead $lead): array
+    /**
+     * @param  list<int>  $exclude  owner ids that must not be picked (used when escalating a missed first response)
+     * @return array{owner:?Owner,reason:string}
+     */
+    public function choose(Lead $lead, array $exclude = []): array
     {
         $segment = $this->segment($lead);
 
@@ -23,7 +26,7 @@ class LeadRouter
             ->selectRaw('owner_id, count(*) as total')->groupBy('owner_id')->pluck('total', 'owner_id');
 
         $pool = Owner::where('active', true)->orderBy('id')->get()
-            ->filter(fn (Owner $o) => ($load[$o->id] ?? 0) < $o->capacity_per_day);
+            ->filter(fn (Owner $o) => ! in_array($o->id, $exclude, true) && ($load[$o->id] ?? 0) < $o->capacity_per_day);
 
         if ($pool->isEmpty()) {
             return ['owner' => null, 'reason' => 'No active owner has capacity left today, so the lead is unassigned.'];

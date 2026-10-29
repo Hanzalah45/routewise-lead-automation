@@ -10,6 +10,8 @@ Artisan::command('inspire', function () {
 
 // Retries for leads whose CRM delivery failed. Run `php artisan schedule:work` (or a cron entry) alongside the app.
 Schedule::command('leads:sync-pending')->everyMinute()->withoutOverlapping();
+// Speed to lead: escalate leads whose first-response deadline passed.
+Schedule::command('sla:check')->everyMinute()->withoutOverlapping();
 
 if (config('routewise.public_demo')) {
     Schedule::command('routewise:demo-reset')->dailyAt('03:00');

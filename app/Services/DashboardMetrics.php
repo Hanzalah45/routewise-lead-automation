@@ -58,6 +58,7 @@ class DashboardMetrics
                 ['label' => 'Routed to an owner', 'value' => $routed],
                 ['label' => 'Saved in the CRM', 'value' => $synced],
             ],
+            'sla' => app(\App\Services\Engage\SlaMetrics::class)->summary(self::DAYS),
             'tiers' => $this->tiers($since),
             'sources' => $this->sources($since),
             'attempts' => $this->attempts(),

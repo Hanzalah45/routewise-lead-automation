@@ -33,6 +33,12 @@ class Lead extends Model
             'routed_at' => 'datetime',
             'synced_at' => 'datetime',
             'received_at' => 'datetime',
+            'ai' => 'array',
+            'fast_track' => 'boolean',
+            'qualified_at' => 'datetime',
+            'first_response_due_at' => 'datetime',
+            'first_response_at' => 'datetime',
+            'escalated_at' => 'datetime',
         ];
     }
 
@@ -61,6 +67,11 @@ class Lead extends Model
         return $this->hasMany(CrmSyncAttempt::class)->orderBy('id');
     }
 
+    public function messages()
+    {
+        return $this->hasMany(Message::class)->orderBy('id');
+    }
+
     public function fullName(): string
     {
         $name = trim(($this->first_name ?? '').' '.($this->last_name ?? ''));
@@ -71,6 +82,12 @@ class Lead extends Model
     public function record(string $type, string $message, array $meta = []): LeadEvent
     {
         return $this->events()->create(['type' => $type, 'message' => $message, 'meta' => $meta ?: null]);
+    }
+
+    /** True while the first-response clock is running and nobody has answered yet. */
+    public function awaitingFirstResponse(): bool
+    {
+        return $this->first_response_at === null && in_array($this->sla_status, ['pending', 'breached'], true);
     }
 
     /** Leads whose CRM sync can be retried by a person. */

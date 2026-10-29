@@ -8,7 +8,12 @@ use App\Models\Owner;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\WebhookDelivery;
+use App\Models\LeadEvent;
+use App\Models\Message;
 use App\Services\Crm\CrmSyncService;
+use App\Services\Engage\SlaClock;
+use App\Services\Engage\SlaService;
+use App\Services\Messaging\ConversationService;
 use App\Services\Leads\LeadPipeline;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -127,6 +132,8 @@ class DatabaseSeeder extends Seeder
         $this->deliver($pipeline, $sync, $sources['typeform'], ['first_name' => 'Laura', 'last_name' => 'Bianchi', 'email' => 'laura.bianchi@trattoria-nonna.example', 'company' => 'Trattoria Nonna', 'job_title' => 'Owner', 'country' => 'IT', 'message' => 'Interested in a quote for reservation leads.', 'consent' => true], now()->subHours(5));
 
 
+        $this->engageHistory();
+
         // Rejected deliveries, so the delivery log shows what a hostile or misconfigured sender looks like.
         foreach ([
             ['website', 'invalid_signature', 401, 'mismatch', now()->subDays(3)->setTime(3, 14)],
@@ -174,6 +181,15 @@ class DatabaseSeeder extends Seeder
             DB::table('crm_sync_attempts')->where('id', $attempt->id)->update(['created_at' => $at->copy()->addSeconds(2 + $i * 60)]);
         }
         DB::table('outbox_messages')->where('lead_id', $lead->id)->update(['created_at' => $at->copy()->addSeconds(1)]);
+        DB::table('messages')->where('lead_id', $lead->id)->update(['created_at' => $at->copy()->addSeconds(4), 'updated_at' => $at->copy()->addSeconds(4)]);
+
+        $lead->refresh();
+        if ($lead->first_response_due_at && $lead->routed_at) {
+            $lead->forceFill([
+                'first_response_due_at' => app(SlaClock::class)->dueAt($lead->routed_at, app(SlaService::class)->minutesFor($lead)),
+                'qualified_at' => $at->copy()->addSeconds(1),
+            ])->saveQuietly();
+        }
 
         return $lead->refresh();
     }
@@ -183,4 +199,65 @@ class DatabaseSeeder extends Seeder
         Setting::put('mock_crm.mode', $mode);
         Setting::put('mock_crm.fail_remaining', (string) $remaining);
     }
-}
+
+    /**
+     * Speed-to-lead history: older leads were contacted (some late), a few customers replied to the instant message, and
+     * two recent hot leads show the live states: one still inside its deadline, one that was missed and escalated.
+     */
+    private function engageHistory(): void
+    {
+        $sla = app(SlaService::class);
+        $clock = app(SlaClock::class);
+        $delays = ['hot' => [1, 2, 2, 3, 2, 9, 1, 3, 2, 12], 'warm' => [10, 18, 14, 22, 41, 12, 16], 'cold' => [60, 95, 150, 320, 120]];
+        $channels = ['call', 'whatsapp', 'email'];
+        $n = ['hot' => 0, 'warm' => 0, 'cold' => 0];
+
+        $old = Lead::with('owner')->whereNotNull('first_response_due_at')->whereNull('first_response_at')
+            ->where('received_at', '<', now()->subHours(3))->orderBy('received_at')->get();
+        foreach ($old as $lead) {
+            $tier = isset($delays[$lead->tier]) ? $lead->tier : 'cold';
+            $minutes = $delays[$tier][$n[$tier]++ % count($delays[$tier])] + ($lead->id % 3);
+            $sla->markContacted($lead, $lead->owner?->name ?? 'Sales', $channels[$lead->id % 3], null, $lead->received_at->copy()->addMinutes($minutes)->addSeconds(($lead->id * 7) % 50));
+            $this->backdateNewEvents($lead, $lead->received_at->copy()->addMinutes($minutes));
+        }
+
+        // A few customers answered the instant WhatsApp message.
+        foreach ([
+            ['elena.fischer@northbeam-logistics.example', 'Thanks! About 40 seats, and we would like to start this month.', 4],
+            ['marcus@brightpath-dental.example', 'We are a team of 12. Budget is approved for next quarter.', 9],
+            ['sofia.alvarez@harborview-realty.example', 'Around 25 agents. We need it live before our campaign starts on the 20th.', 3],
+            ['hannah.cole@cedarpoint-capital.example', 'Just two of us in marketing for now, pricing please.', 26],
+        ] as [$email, $text, $minutes]) {
+            if ($lead = Lead::where('email', $email)->first()) {
+                $this->reply($lead, $text, $minutes);
+            }
+        }
+
+        // Live states: one hot lead still inside its deadline, one that nobody answered (missed, then escalated).
+        $pipeline = app(LeadPipeline::class);
+        $source = LeadSource::where('slug', 'website')->firstOrFail();
+        $this->deliver($pipeline, app(CrmSyncService::class), $source, ['name' => 'Zoe Mitchell', 'email' => 'zoe.mitchell@lakeside-logistics.example', 'phone' => '+1 312 555 0143', 'company' => 'Lakeside Logistics', 'job_title' => 'VP Sales', 'country' => 'US', 'message' => 'We want pricing and a demo this week for a team of 18.', 'consent' => true], now()->subSeconds(90));
+        $this->deliver($pipeline, app(CrmSyncService::class), $source, ['name' => 'Ibrahim Qureshi', 'email' => 'ibrahim.qureshi@gulfline-freight.example', 'phone' => '+971 4 555 0188', 'company' => 'Gulfline Freight', 'job_title' => 'Chief Executive Officer', 'country' => 'AE', 'message' => 'Urgent: we need pricing and a demo today for 30 seats. Budget approved.', 'consent' => true], now()->subMinutes(40));
+        $sla->checkDue(now());
+    }
+
+    /** Records a reply from the lead, placed $minutesAfter minutes after the lead arrived. */
+    private function reply(Lead $lead, string $text, int $minutesAfter): void
+    {
+        $lastEvent = (int) LeadEvent::max('id');
+        $message = app(ConversationService::class)->recordInbound($lead->refresh(), $text);
+        $at = $lead->received_at->copy()->addMinutes($minutesAfter);
+
+        $message->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
+        foreach (LeadEvent::where('id', '>', $lastEvent)->where('lead_id', $lead->id)->orderBy('id')->get() as $i => $event) {
+            DB::table('lead_events')->where('id', $event->id)->update(['created_at' => $at->copy()->addSeconds($i)]);
+        }
+        DB::table('outbox_messages')->where('lead_id', $lead->id)->where('subject', 'like', '%replied on WhatsApp')->update(['created_at' => $at]);
+        $lead->forceFill(['qualified_at' => $at])->saveQuietly();
+    }
+
+    /** Moves the 'contacted' event just recorded to the same moment as the contact. */
+    private function backdateNewEvents(Lead $lead, Carbon $at): void
+    {
+        DB::table('lead_events')->where('lead_id', $lead->id)->where('type', 'contacted')->update(['created_at' => $at]);
+    }}

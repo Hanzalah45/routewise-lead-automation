@@ -22,8 +22,9 @@
         <select name="tier" class="form-select" aria-label="Tier"><option value="">Any tier</option>@foreach(['hot', 'warm', 'cold', 'spam'] as $t)<option value="{{ $t }}" @selected(request('tier') === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
         <select name="source" class="form-select" aria-label="Source"><option value="">Any source</option>@foreach($sources as $s)<option value="{{ $s->id }}" @selected(request('source') == $s->id)>{{ $s->name }}</option>@endforeach</select>
         <select name="owner" class="form-select" aria-label="Owner"><option value="">Any owner</option><option value="none" @selected(request('owner') === 'none')>Unassigned</option>@foreach($owners as $o)<option value="{{ $o->id }}" @selected(request('owner') == $o->id)>{{ $o->name }}</option>@endforeach</select>
+        <select name="sla" class="form-select" aria-label="Response"><option value="">Any response</option><option value="open" @selected(request('sla') === 'open')>Waiting for first contact</option><option value="breached" @selected(request('sla') === 'breached')>Missed deadline</option><option value="fast" @selected(request('sla') === 'fast')>Fast track</option></select>
         <button class="btn btn-primary btn-sm">Apply</button>
-        @if(request()->hasAny(['q', 'tier', 'source', 'owner']))<a href="{{ route('leads.index', array_filter(['status' => request('status')])) }}" class="btn btn-link btn-sm">Clear</a>@endif
+        @if(request()->hasAny(['q', 'tier', 'source', 'owner', 'sla']))<a href="{{ route('leads.index', array_filter(['status' => request('status')])) }}" class="btn btn-link btn-sm">Clear</a>@endif
     </form>
 
     <div class="table-scroll">
@@ -42,6 +43,8 @@
                 <td>
                     <x-status :status="$lead->status"/>
                     @if($lead->status === 'retrying' && $lead->next_retry_at)<span class="cell-sub mt-1">next try {{ $lead->next_retry_at->diffForHumans() }}</span>@endif
+                    @if($lead->awaitingFirstResponse())<span class="tag {{ $lead->sla_status === 'breached' ? 'bad' : 'warn' }} mt-1">{{ $lead->sla_status === 'breached' ? 'Missed deadline' : 'Contact due '.$lead->first_response_due_at?->diffForHumans(null, true) }}</span>@endif
+                    @if($lead->fast_track)<span class="tag warn mt-1"><i class="bi bi-lightning-charge-fill"></i> Fast track</span>@endif
                 </td>
                 <td class="text-end text-nowrap"><span class="cell-sub" title="{{ $lead->received_at }}">{{ $lead->received_at->diffForHumans() }}</span></td>
             </tr>
