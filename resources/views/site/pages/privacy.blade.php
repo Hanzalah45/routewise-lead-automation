@@ -5,7 +5,7 @@
 @section('content')
 @include('site.partials.draft-banner')
 <section class="section-tight">
-    <div class="container prose">
+    <div class="wrap prose">
         <h1 class="fs-1">Privacy policy (draft)</h1>
         <h2>What we collect</h2>
         <ul>

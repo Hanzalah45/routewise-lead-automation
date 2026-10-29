@@ -19,7 +19,10 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('site.sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('site.robots');
 
-// /features, /pricing, /security ... one route per catalogued page, named site.<slug>.
+// The old address of the Platform page keeps working.
+Route::permanentRedirect('/features', '/platform');
+
+// /platform, /pricing, /security ... one route per catalogued page, named site.<slug>.
 foreach (array_keys(PageCatalog::all()) as $slug) {
     Route::get("/{$slug}", [PageController::class, 'show'])->defaults('page', $slug)->name("site.{$slug}");
 }

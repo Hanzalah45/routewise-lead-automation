@@ -122,7 +122,7 @@ class MarketingSiteTest extends TestCase
 
     public function test_the_security_page_lists_what_is_not_done_as_well_as_what_is(): void
     {
-        $this->get('/security')->assertOk()->assertSee('Not done yet')->assertSee('No third-party audit')->assertSee('No two-factor');
+        $this->get('/security')->assertOk()->assertSee('Not done yet')->assertSee('Third-party audit')->assertSee('No external penetration test')->assertSee('Two-factor sign-in');
     }
 
     public function test_sitemap_and_robots_describe_the_public_site_and_hide_the_app(): void
@@ -153,6 +153,94 @@ class MarketingSiteTest extends TestCase
     {
         $this->get('/resources/not-an-article')->assertNotFound();
         $this->get('/not-a-page')->assertNotFound();
+    }
+
+    public function test_the_old_features_address_redirects_permanently_to_the_platform_page(): void
+    {
+        $this->get('/features')->assertStatus(301)->assertRedirect('/platform');
+    }
+
+    public function test_every_internal_link_and_anchor_on_the_public_site_resolves(): void
+    {
+        $base = url('/');
+        foreach ($this->publicPaths() as $path) {
+            $html = $this->get($path)->getContent();
+            preg_match_all('/<a [^>]*href="([^"]+)"/', $html, $links);
+            foreach (array_unique($links[1]) as $href) {
+                $href = html_entity_decode($href);
+                if (str_starts_with($href, '#') || str_starts_with($href, 'mailto:') || ! (str_starts_with($href, '/') || str_starts_with($href, $base))) {
+                    continue;
+                }
+                $target = explode('#', str_replace($base, '', $href))[0] ?: '/';
+                $status = $this->get($target)->getStatusCode();
+                $this->assertContains($status, [200, 302], "{$path} links to {$href} which answers {$status}");
+            }
+        }
+    }
+
+    public function test_in_page_anchors_point_at_ids_that_exist(): void
+    {
+        foreach (['/platform', '/solutions'] as $path) {
+            $html = $this->get($path)->getContent();
+            preg_match_all('/href="#([a-z0-9-]+)"/', $html, $anchors);
+            foreach (array_unique($anchors[1]) as $id) {
+                $this->assertStringContainsString('id="'.$id.'"', $html, "{$path} has an anchor to #{$id} with no target");
+            }
+        }
+        // links from other pages to anchors on these pages
+        foreach (['/' => ['/platform' => ['scoring'], '/solutions' => ['agencies', 'real-estate', 'software-sales', 'revenue-leaders']]] as $from => $targets) {
+            foreach ($targets as $page => $ids) {
+                $html = $this->get($page)->getContent();
+                foreach ($ids as $id) {
+                    $this->assertStringContainsString('id="'.$id.'"', $html);
+                }
+            }
+        }
+    }
+
+    public function test_product_images_are_real_files_with_dimensions_srcset_and_alt_text(): void
+    {
+        foreach (['/', '/platform', '/solutions'] as $path) {
+            $html = $this->get($path)->getContent();
+            preg_match_all('/<img [^>]*>/', $html, $imgs);
+            $this->assertNotEmpty($imgs[0], "{$path} should show the product");
+            foreach ($imgs[0] as $tag) {
+                $this->assertMatchesRegularExpression('/\swidth="\d+"/', $tag);
+                $this->assertMatchesRegularExpression('/\sheight="\d+"/', $tag);
+                $this->assertMatchesRegularExpression('/\salt="[^"]{20,}"/', $tag, 'alt text must describe the screen');
+                $this->assertStringContainsString('srcset=', $tag);
+                preg_match_all('#src(?:set)?="([^"]+)"#', $tag, $m);
+                foreach (preg_split('/[\s,]+/', implode(' ', $m[1])) as $part) {
+                    if (str_contains($part, '/images/')) {
+                        $this->assertFileExists(public_path(parse_url($part, PHP_URL_PATH)), "Missing image {$part}");
+                    }
+                }
+            }
+        }
+    }
+
+    public function test_the_header_dropdown_is_a_real_disclosure_button_and_the_mobile_menu_is_labelled(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        $this->assertMatchesRegularExpression('/<button class="m-link" type="button" data-dropdown aria-expanded="false" aria-controls="sub-product"/', $html);
+        $this->assertStringContainsString('id="sub-product"', $html);
+        $this->assertMatchesRegularExpression('/data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu"/', $html);
+        $this->assertStringContainsString('aria-label="Main"', $html);
+        foreach (['platform', 'integrations', 'security'] as $slug) {
+            $this->assertStringContainsString(route("site.{$slug}"), $html);
+        }
+    }
+
+    public function test_the_contact_form_has_a_loading_state_hook_and_an_error_summary_that_takes_focus(): void
+    {
+        $html = $this->get('/contact')->getContent();
+        $this->assertStringContainsString('data-loading', $html);
+        $this->assertStringContainsString('data-loading-text="Sending"', $html);
+
+        $errors = $this->from('/contact')->followingRedirects()->post('/contact', ['rendered_at' => time() - 30])->getContent();
+        $this->assertStringContainsString('data-error-summary', $errors);
+        $this->assertStringContainsString('aria-invalid="true"', $errors);
     }
 
     // ------------------------------------------------------------------ contact form

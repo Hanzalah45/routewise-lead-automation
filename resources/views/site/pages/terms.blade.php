@@ -5,7 +5,7 @@
 @section('content')
 @include('site.partials.draft-banner')
 <section class="section-tight">
-    <div class="container prose">
+    <div class="wrap prose">
         <h1 class="fs-1">Terms of service (draft)</h1>
         <h2>1. Who we are</h2>
         <p>Routewise is provided by {{ config('site.company') }} ("we"). By creating a workspace you ("you") agree to these terms for the free trial.</p>

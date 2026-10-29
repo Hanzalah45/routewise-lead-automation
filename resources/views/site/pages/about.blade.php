@@ -3,27 +3,38 @@
 @section('description', $meta['description'])
 
 @section('content')
-<section class="hero pb-4">
-    <div class="container">
-        <p class="eyebrow">About</p>
-        <h1>Small, honest software for a narrow job.</h1>
-        <p class="lede mt-3">Routewise is built by {{ config('site.company') }}. It does one job: get each new lead to the right person quickly, and make the speed visible.</p>
+<section class="page-hero">
+    <div class="wrap">
+        <p class="label">About</p>
+        <h1>Small software, <em>honest about itself.</em></h1>
+        <p class="lede">Routewise is built by {{ config('site.company') }}. It does one job well: get each new lead to the right person quickly, and make the speed visible.</p>
     </div>
 </section>
 
-<section class="section-tight">
-    <div class="container prose">
-        <h2>Principles</h2>
-        <ul>
-            <li><strong>Explain every decision.</strong> A score, a route or a held lead always comes with its reason.</li>
-            <li><strong>Label what is simulated.</strong> If something has only been tested with fake responses, the product and this site say so.</li>
-            <li><strong>No invented proof.</strong> There are no logos, testimonials, ratings or statistics on this site because we do not have any we could stand behind.</li>
-            <li><strong>Keep customers apart.</strong> Isolation is a tested rule of the data layer, not a promise in a policy.</li>
-            <li><strong>Ask before charging.</strong> Nothing is billed without explicit consent.</li>
+<section class="section">
+    <div class="wrap">
+        <x-site.section-head no="01" title="What we believe" />
+        <ul class="ruled">
+            <li><span>Explain every decision</span><p>A score, a route or a held lead always comes with its reason, so a person can disagree with it.</p></li>
+            <li><span>Label what is simulated</span><p>If something has only been tested with fake responses, the product and this site say so.</p></li>
+            <li><span>No invented proof</span><p>There are no logos, testimonials, ratings or statistics here, because we have none we could stand behind.</p></li>
+            <li><span>Keep customers apart</span><p>Isolation is a tested rule of the data layer, not a sentence in a policy.</p></li>
+            <li><span>Ask before charging</span><p>Nothing is billed without explicit consent.</p></li>
         </ul>
-        <h2>Where it stands</h2>
-        <p>Routewise is early. It is a working product with a free trial, a public demo and an automated test suite. It is not yet proven by a roster of paying customers, and we would rather you hear that from us.</p>
-        <p><a class="btn btn-ink" href="{{ route('site.contact') }}">Talk to us</a></p>
+    </div>
+</section>
+
+<section class="section on-paper-2 rule-top">
+    <div class="wrap">
+        <x-site.section-head no="02" title="Where it stands" />
+        <div class="split">
+            <p class="statement">Early, working, and <em>not yet proven</em> by paying customers.</p>
+            <div class="stack-lg">
+                <p>Routewise has a free trial, a public demo and an automated test suite. It does not yet have a roster of customers, a third-party security audit or live-verified CRM and WhatsApp connections, and we would rather you heard that from us.</p>
+                <p>The direction is a fuller CRM and revenue workspace. That is a plan, listed as such on the <a href="{{ route('site.platform') }}#not-yet">Platform page</a>, not a feature.</p>
+                <p><a class="btn btn-ink" href="{{ route('site.contact') }}">Talk to us</a></p>
+            </div>
+        </div>
     </div>
 </section>
 @endsection

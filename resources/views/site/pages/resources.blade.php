@@ -1,28 +1,45 @@
 @extends('layouts.site')
 @section('title', 'Resources')
-@section('description', 'Short, practical guides on speed to lead, lead scoring and signing webhooks.')
+@section('description', 'Short, practical guides on speed to lead, lead scoring and signing webhooks. No gated downloads and no email wall.')
 
 @section('content')
-<section class="hero pb-4">
-    <div class="container">
-        <p class="eyebrow">Resources</p>
-        <h1>Short guides, written to be useful on their own.</h1>
-        <p class="lede mt-3">No gated downloads and no email wall.</p>
+@php($lead = $articles[0])
+<section class="page-hero">
+    <div class="wrap">
+        <p class="label">Resources</p>
+        <h1>Guides written to be <em>useful on their own.</em></h1>
+        <p class="lede">No gated downloads and no email wall. A few short pieces on the problems Routewise is built around.</p>
     </div>
 </section>
-<section class="section-tight">
-    <div class="container">
-        <div class="row g-4">
-            @foreach($articles as $a)
-                <div class="col-md-6 col-lg-4">
-                    <article class="card-s">
-                        <p class="fine mb-2">{{ $a['minutes'] }} min read</p>
-                        <h2 class="fs-5"><a href="{{ route('site.article', $a['slug']) }}">{{ $a['title'] }}</a></h2>
-                        <p>{{ $a['summary'] }}</p>
-                    </article>
-                </div>
-            @endforeach
+
+<section class="section">
+    <div class="wrap">
+        <div class="feature-article">
+            <div>
+                <p class="label">Start here · {{ $lead['minutes'] }} min read</p>
+                <h2 class="mt-3"><a href="{{ route('site.article', $lead['slug']) }}">{{ $lead['title'] }}</a></h2>
+            </div>
+            <div>
+                <p class="lede">{{ $lead['summary'] }}</p>
+                <a class="link-arrow" href="{{ route('site.article', $lead['slug']) }}">Read the guide</a>
+            </div>
         </div>
+    </div>
+</section>
+
+<section class="section rule-top">
+    <div class="wrap">
+        <x-site.section-head no="01" title="All guides" />
+        <ul class="index-list">
+            @foreach($articles as $i => $a)
+                <li>
+                    <span class="mono muted">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                    <div><a href="{{ route('site.article', $a['slug']) }}">{{ $a['title'] }}</a><p>{{ $a['summary'] }}</p></div>
+                    <span class="fine">{{ $a['minutes'] }} min</span>
+                </li>
+            @endforeach
+        </ul>
+        <p class="fine mt-4">This is the whole library today. We add a guide when we have something worth saying, not to fill a page.</p>
     </div>
 </section>
 @endsection

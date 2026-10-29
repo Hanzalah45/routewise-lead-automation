@@ -3,37 +3,94 @@
 @section('description', $meta['description'])
 
 @section('content')
-<section class="hero pb-4">
-    <div class="container">
-        <p class="eyebrow">Solutions</p>
-        <h1>Built for teams where the first reply decides the sale.</h1>
-        <p class="lede mt-3">These are typical situations Routewise is designed for. They are scenarios, not customer stories: we have no customers to quote yet and will not invent any.</p>
+<section class="page-hero">
+    <div class="wrap">
+        <p class="label">Solutions</p>
+        <h1>Four situations where the first reply <em>decides the deal.</em></h1>
+        <p class="lede">These are scenarios Routewise is designed for, written from how the product works. They are not customer stories. We have no customers to quote yet and will not invent any.</p>
     </div>
 </section>
 
-<section class="section-tight">
-    <div class="container">
-        <div class="row g-4">
-            @foreach([
-                ['Agencies', 'bi-briefcase', 'Leads for several clients arrive from many forms.', 'Create a workspace per client so rules, owners and reports never mix. Add the client as a viewer if they want to watch response times.'],
-                ['Real estate', 'bi-house-door', 'Enquiries come in by region and property type.', 'Route by region to the right agent, balance by daily capacity, and escalate an unanswered enquiry before it goes to another agency.'],
-                ['Software sales', 'bi-laptop', 'Demo requests mix with students and spam.', 'Score on job title and company, hold throwaway addresses, and send the strong ones to a rep with a 15-minute deadline.'],
-                ['Service businesses', 'bi-tools', 'Quote requests arrive after hours.', 'Business-hours-aware deadlines start the clock when the office opens, so the team is measured fairly.'],
-            ] as [$name, $icon, $problem, $how])
-                <div class="col-md-6"><div class="card-s"><span class="icon-s"><i class="bi {{ $icon }}"></i></span><h3>{{ $name }}</h3><p><strong>Situation:</strong> {{ $problem }}</p><p>{{ $how }}</p></div></div>
-            @endforeach
+<section class="section" id="agencies" style="scroll-margin-top:5rem">
+    <div class="wrap">
+        <x-site.section-head no="01" title="Agencies running leads for several clients" />
+        <div class="split">
+            <div class="stack-lg">
+                <p class="statement">One workspace <em>per client</em>, so nothing mixes.</p>
+                <p>Rules, owners, sources and reports belong to a workspace. Create one for each client, invite the client as a viewer if they want to watch response times.</p>
+            </div>
+            <ul class="ruled">
+                <li><span>The problem</span><p>Leads from many forms and many clients arrive in one place, with one set of rules.</p></li>
+                <li><span>In Routewise</span><p>Separate workspaces with separate secrets. Switch between them from the account menu.</p></li>
+                <li><span>Roles</span><p>Viewer is read-only, so a client can watch without changing anything.</p></li>
+                <li><span>Limit today</span><p>A person can own up to five workspaces. There is no consolidated multi-client report yet.</p></li>
+            </ul>
         </div>
     </div>
 </section>
 
-<section class="section band-paper">
-    <div class="container">
-        <h2>Is it a fit?</h2>
-        <div class="row g-4 mt-1">
-            <div class="col-md-6"><h3>A good fit if</h3><ul><li>Leads arrive from web forms or tools that can send a webhook.</li><li>You already have a CRM, or are happy to start with the bundled sandbox.</li><li>You want response time to be measured and visible.</li></ul></div>
-            <div class="col-md-6"><h3>Not yet a fit if</h3><ul><li>You need a full CRM with deals and pipelines inside the same product.</li><li>You need a paid plan today. Billing is not open.</li><li>You need a live HubSpot, Pipedrive, Zoho or WhatsApp connection proven in production. Those adapters are built and tested with faked responses only.</li></ul></div>
+<section class="section on-paper-2 rule-top" id="real-estate" style="scroll-margin-top:5rem">
+    <div class="wrap">
+        <x-site.section-head no="02" title="Real estate and local services" />
+        <div class="split flip">
+            <pre class="spec"><span class="c"># routing, in words the team can read</span>
+lead from  <span class="k">US</span>, segment <span class="k">residential</span>
+  &rarr; owner who covers US
+  &rarr; with capacity left today
+  &rarr; else the next best owner
+
+<span class="c"># a buying-intent lead</span>
+deadline   <span class="k">5 min</span> (fast track)
+missed     reassign, alert the manager</pre>
+            <div class="stack-lg">
+                <p class="statement">Route by <em>region and capacity</em> before another agency answers.</p>
+                <p>Enquiries arrive by area and type. Owners declare the regions and segments they cover and how many leads a day they can take. The next best owner is picked automatically when a deadline is missed.</p>
+                <p class="fine">The block shows the idea in plain text. In the product you set this in the Owners and Response SLA screens.</p>
+            </div>
         </div>
     </div>
 </section>
-@include('site.partials.cta')
+
+<section class="section" id="software-sales" style="scroll-margin-top:5rem">
+    <div class="wrap">
+        <x-site.section-head no="03" title="Software sales teams" />
+        <div class="split">
+            <div class="stack-lg">
+                <p class="statement">Tell a buyer from a student, <em>then time the reply.</em></p>
+                <p>Demo requests mix with students, competitors and spam. Scoring rules reward a decision-maker title, a company domain and buying words, and subtract points for personal or disposable addresses. The simulator lets a rep check a rule against a made-up lead before it goes live.</p>
+            </div>
+            <x-site.plate image="leads" sizes="(min-width: 992px) 58vw, 100vw" alt="The Routewise lead list with tier, status, owner and first-response deadline for each lead">
+                <b>Fig.</b> The lead list: tier, owner and deadline in one row (demo data).
+            </x-site.plate>
+        </div>
+    </div>
+</section>
+
+<section class="section on-ink" id="revenue-leaders" style="scroll-margin-top:5rem">
+    <div class="wrap">
+        <x-site.section-head no="04" title="Revenue leaders" />
+        <div class="split flip">
+            <x-site.plate image="source-report" :height="622" sizes="(min-width: 992px) 58vw, 100vw" alt="The Routewise source report comparing lead sources by volume, quality and how quickly their leads get a first response">
+                <b>Fig.</b> Source report: which sources are answered fast, and which are not (demo data).
+            </x-site.plate>
+            <div class="stack-lg">
+                <p class="statement" style="color:#fff">See where leads <em>wait</em>, by source.</p>
+                <p>The source report compares sources by volume, quality and time to first contact. A source that is always answered slowly usually points at routing, not at people.</p>
+                <p class="fine">Pipeline and revenue forecasting are planned and not part of the product today. See the <a href="{{ route('site.platform') }}#not-yet" style="color:#fff">Platform page</a>.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap">
+        <x-site.section-head no="05" title="Is it a fit?" />
+        <div class="row g-5">
+            <div class="col-md-6"><h3>A good fit if</h3><ul class="ruled mt-3"><li><span>Intake</span><p>Leads arrive from web forms or tools that can send a webhook.</p></li><li><span>CRM</span><p>You have one already, or are happy to start with the bundled sandbox.</p></li><li><span>Goal</span><p>You want response time measured and visible.</p></li></ul></div>
+            <div class="col-md-6"><h3>Not yet a fit if</h3><ul class="ruled mt-3"><li><span>CRM</span><p>You need contacts, deals and pipelines inside the same product.</p></li><li><span>Plan</span><p>You need a paid plan today. Billing is not open.</p></li><li><span>Live proof</span><p>You need HubSpot, Pipedrive, Zoho or WhatsApp proven in production. Those adapters are built and tested with faked responses only.</p></li></ul></div>
+        </div>
+    </div>
+</section>
+
+@include('site.partials.closing')
 @endsection

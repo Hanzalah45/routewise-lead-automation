@@ -12,7 +12,7 @@ final class PageCatalog
     public static function all(): array
     {
         return [
-            'features' => ['view' => 'site.pages.features', 'title' => 'Features', 'description' => 'Scoring, routing, a first-response clock, CRM sync and an audit trail, with every decision explained. See what Routewise does and what it does not.', 'nav' => 1, 'priority' => '0.8'],
+            'platform' => ['view' => 'site.pages.platform', 'title' => 'Platform', 'description' => 'How Routewise receives, scores, routes and times every lead, shown on the real product, with what exists today kept apart from what does not.', 'nav' => 1, 'priority' => '0.9'],
             'solutions' => ['view' => 'site.pages.solutions', 'title' => 'Solutions', 'description' => 'How agencies, real-estate teams, software sales teams and service businesses use Routewise to answer new leads faster.', 'nav' => 2, 'priority' => '0.7'],
             'integrations' => ['view' => 'site.pages.integrations', 'title' => 'Integrations', 'description' => 'Signed webhooks, n8n, HubSpot, Pipedrive, Zoho and WhatsApp, each marked honestly as available, built or planned.', 'nav' => 3, 'priority' => '0.7'],
             'pricing' => ['view' => 'site.pages.pricing', 'title' => 'Pricing', 'description' => 'A free 14-day trial with no card. Paid plans are not open yet, and we say so instead of inventing prices.', 'nav' => 4, 'priority' => '0.8'],

@@ -2,122 +2,125 @@
 
 @section('head')
 <script type="application/ld+json">{!! \App\Site\StructuredData::software() !!}</script>
+<link rel="preload" as="image" href="{{ asset('images/product/lead-escalated-1600.webp') }}" imagesrcset="{{ asset('images/product/lead-escalated-800.webp') }} 800w, {{ asset('images/product/lead-escalated-1600.webp') }} 1600w" imagesizes="(min-width: 992px) 58vw, 100vw">
 @endsection
 
 @section('content')
 @php($signup = config('routewise.signup_enabled') && ! config('routewise.public_demo'))
+
 <section class="hero">
-    <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-6">
-                <p class="eyebrow">Lead-to-CRM automation</p>
-                <h1>Answer every lead fast. Lose none.</h1>
-                <p class="lede mt-3">Routewise scores each new lead, sends it to the right person, starts a first-response clock and keeps your CRM in sync. Every decision comes with its reason.</p>
+    <div class="wrap">
+        <div class="hero-grid">
+            <div>
+                <p class="label">Lead response, routing and proof</p>
+                <h1>Every lead answered by the right person, <em>on the clock.</em></h1>
+                <p class="lede">Routewise scores each new lead, routes it to an owner, starts a first-response deadline and writes the lead to your CRM. Every decision keeps its reason.</p>
                 <div class="cta-row">
-                    @if($signup)
-                        <a class="btn btn-saffron btn-lg" href="{{ route('register') }}">Start free trial</a>
-                    @endif
+                    @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@endif
                     <a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a demo</a>
                 </div>
-                <p class="fine mt-3">14 days free, no card. @if(config('routewise.public_demo'))<a href="{{ route('login') }}">Try the live demo</a>.@endif</p>
+                <p class="fine mt-3">14 days free, no card. @if(config('routewise.public_demo'))<a href="{{ route('login') }}">Open the live demo</a>.@endif</p>
             </div>
-            <div class="col-lg-6">
-                <figure class="route-figure" role="img" aria-label="A new lead is scored, routed to an owner and written to the CRM while a response clock runs">
-                    <svg viewBox="0 0 520 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <rect x="14" y="116" width="116" height="68" rx="10" fill="#1b2740" stroke="#2f3f60"/>
-                        <text x="72" y="145" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">New lead</text>
-                        <text x="72" y="166" text-anchor="middle" fill="#aab4c9" font-size="11">form · webhook</text>
-                        <path d="M130 150h46" stroke="#e8a317" stroke-width="3" stroke-linecap="round"/>
-                        <rect x="176" y="116" width="116" height="68" rx="10" fill="#1b2740" stroke="#2f3f60"/>
-                        <text x="234" y="145" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Score</text>
-                        <text x="234" y="166" text-anchor="middle" fill="#aab4c9" font-size="11">rules you can read</text>
-                        <path d="M292 150h30l24-62h50M346 150l24 62h50" stroke="#e8a317" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <rect x="396" y="56" width="110" height="64" rx="10" fill="#1b2740" stroke="#2f3f60"/>
-                        <text x="451" y="84" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Right owner</text>
-                        <text x="451" y="103" text-anchor="middle" fill="#aab4c9" font-size="11">region · capacity</text>
-                        <rect x="396" y="180" width="110" height="64" rx="10" fill="#1b2740" stroke="#2f3f60"/>
-                        <text x="451" y="208" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Your CRM</text>
-                        <text x="451" y="227" text-anchor="middle" fill="#aab4c9" font-size="11">retried if it fails</text>
-                        <circle cx="72" cy="52" r="22" stroke="#e8a317" stroke-width="3"/>
-                        <path d="M72 38v14l9 6" stroke="#e8a317" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <text x="104" y="57" fill="#dfe5f1" font-size="12">first-response clock</text>
-                    </svg>
-                    <figcaption>The path every lead takes. This is a diagram of how the product works, not a customer screenshot.</figcaption>
-                </figure>
+            <div class="hero-plate">
+                <x-site.plate image="lead-escalated" :eager="true" :pins="[[96.2, 33.6], [63.5, 69], [96.2, 52.8]]" alt="The Routewise lead record for a hot lead whose first-response deadline has been escalated, showing the contact, a reading of the message and the assigned owner">
+                    <b>Fig. 1</b> A lead record in the Routewise app, with demo data. The three marked areas are explained below.
+                </x-site.plate>
             </div>
         </div>
-    </div>
-</section>
-
-<section class="section band-paper">
-    <div class="container">
-        <p class="eyebrow">The problem</p>
-        <h2 class="mb-3">Leads go cold in the gap between "received" and "answered".</h2>
-        <div class="row g-4 mt-2">
-            <div class="col-md-4"><div class="card-s"><span class="icon-s"><i class="bi bi-inbox"></i></span><h3>Lost in the inbox</h3><p>Form submissions land in email, a spreadsheet or a CRM nobody checks until Monday.</p></div></div>
-            <div class="col-md-4"><div class="card-s"><span class="icon-s"><i class="bi bi-shuffle"></i></span><h3>Handed to the wrong person</h3><p>Without rules, the hot lead from Germany goes to whoever saw it first.</p></div></div>
-            <div class="col-md-4"><div class="card-s"><span class="icon-s"><i class="bi bi-eye-slash"></i></span><h3>Nobody knows how fast you are</h3><p>If the first response is not timed, it cannot be improved.</p></div></div>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="container">
-        <p class="eyebrow">How it works</p>
-        <h2 class="mb-4">From form to follow-up in four steps</h2>
-        <ol class="steps">
-            <li><h3>Receive</h3><p>Leads arrive by signed webhook, so only your own forms and tools can create them. Duplicates and obvious spam are caught on the way in.</p></li>
-            <li><h3>Score</h3><p>Plain rules add or subtract points. Open any lead and see exactly which rules fired.</p></li>
-            <li><h3>Route</h3><p>The lead goes to an owner by region, segment and daily capacity. Reassign in one click.</p></li>
-            <li><h3>Follow up</h3><p>A response deadline starts. If it is missed, the lead escalates and shows up on the dashboard.</p></li>
+        <ol class="legend cols mt-5" style="margin-top:3rem">
+            <li><span><b>The clock</b>Who owes the first contact, by when, and what happened when the deadline was missed.</span></li>
+            <li><span><b>The reading</b>Intent, urgency, budget and timeline pulled from the message by rules, labelled as not AI.</span></li>
+            <li><span><b>The owner</b>Who it was routed to, and the CRM record it became, in the same place.</span></li>
         </ol>
-    </div>
-</section>
-
-<section class="section band-ink">
-    <div class="container">
-        <div class="row g-5 align-items-center">
-            <div class="col-lg-6">
-                <p class="eyebrow">Honest by design</p>
-                <h2>We tell you what is real and what is simulated.</h2>
-                <p class="lede mt-3">Most tools hide the gap between a demo and production. Routewise labels it.</p>
-            </div>
-            <div class="col-lg-6">
-                <ul class="list-unstyled d-grid gap-3 mb-0">
-                    <li><i class="bi bi-check-circle-fill text-warning me-2"></i><strong>Available:</strong> signed webhooks, scoring, routing, response clock, audit log, roles, the bundled sandbox CRM.</li>
-                    <li><i class="bi bi-dash-circle-fill me-2" style="color:#aab4c9"></i><strong>Built, not yet run on a live account:</strong> HubSpot, Pipedrive, Zoho and WhatsApp adapters. Tested with faked responses.</li>
-                    <li><i class="bi bi-circle me-2" style="color:#aab4c9"></i><strong>Planned:</strong> Slack alerts, Google Sheets export, billing.</li>
-                </ul>
-                <a class="btn btn-saffron mt-4" href="{{ route('site.integrations') }}">See every integration's status</a>
-            </div>
+        <div class="facts">
+            <div><b>Signed intake</b><span>HMAC signature and timestamp on every lead.</span></div>
+            <div><b>Explainable scoring</b><span>Rules you can read, with a simulator.</span></div>
+            <div><b>Business-hours clock</b><span>Deadlines that respect when the office is open.</span></div>
+            <div><b>Audit log</b><span>Who invited, changed and removed, and when.</span></div>
         </div>
     </div>
 </section>
 
 <section class="section">
-    <div class="container">
-        <p class="eyebrow">What is inside</p>
-        <h2 class="mb-4">The parts that matter on day one</h2>
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-4"><div class="card-s"><span class="icon-s"><i class="bi bi-sliders2"></i></span><h3>Explainable scoring</h3><p>Rules, weights and a simulator. No black box.</p></div></div>
-            <div class="col-md-6 col-lg-4"><div class="card-s"><span class="icon-s"><i class="bi bi-stopwatch"></i></span><h3>Speed-to-lead SLA</h3><p>Business-hours aware deadlines, escalation and a source report.</p></div></div>
-            <div class="col-md-6 col-lg-4"><div class="card-s"><span class="icon-s"><i class="bi bi-arrow-repeat"></i></span><h3>CRM sync that retries</h3><p>If the CRM is down, leads wait and retry with backoff instead of vanishing.</p></div></div>
-            <div class="col-md-6 col-lg-4"><div class="card-s"><span class="icon-s"><i class="bi bi-people"></i></span><h3>Teams and roles</h3><p>Owner, admin, manager, member and viewer, with invitations.</p></div></div>
-            <div class="col-md-6 col-lg-4"><div class="card-s"><span class="icon-s"><i class="bi bi-shield-lock"></i></span><h3>Separate workspaces</h3><p>Each customer's data is isolated, and tested to be.</p></div></div>
-            <div class="col-md-6 col-lg-4"><div class="card-s"><span class="icon-s"><i class="bi bi-journal-text"></i></span><h3>Audit log</h3><p>Who invited, changed a role or removed a member, and when.</p></div></div>
+    <div class="wrap">
+        <x-site.section-head no="01" title="The gap between received and answered" />
+        <div class="split">
+            <p class="statement">Most leads are not lost to a bad product. They are lost to a <em>slow, unmeasured</em> first reply.</p>
+            <div class="stack-lg">
+                <p>A form submission lands in an inbox, a spreadsheet or a CRM nobody opens until Monday. The hottest lead goes to whoever saw it first. Nobody can say how long people actually waited, so nobody can improve it.</p>
+                <p>Routewise puts one rule in that gap: a lead has an owner and a deadline from the moment it arrives, and a missed deadline is recorded, not forgotten.</p>
+            </div>
         </div>
-        <p class="mt-4"><a href="{{ route('site.features') }}">All features, including what is not built yet &rarr;</a></p>
     </div>
 </section>
 
-<section class="section band-paper">
-    <div class="container text-center">
-        <h2>Try it with sample leads in a couple of minutes.</h2>
-        <p class="lede mx-auto mt-3">Start a free workspace, load clearly labelled sample data, and watch a lead get scored and routed.</p>
-        <div class="cta-row justify-content-center d-flex flex-wrap gap-3 mt-4">
-            @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@endif
-            <a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a demo</a>
+<section class="section on-paper-2 rule-top">
+    <div class="wrap">
+        <x-site.section-head no="02" title="A lead's first minutes, step by step" />
+        <ol class="rail">
+            <li class="hot"><div class="t">00:00</div><h3>Received</h3><p>A signed request from the website form. The signature and timestamp are checked and duplicates are linked.</p></li>
+            <li class="hot"><div class="t">00:01</div><h3>Scored</h3><p>Company email, senior title and buying words add points. The result is a tier, with the reasons attached.</p></li>
+            <li><div class="t">00:02</div><h3>Routed</h3><p>An owner is chosen by region, segment and daily capacity. A buying-intent lead gets a five-minute fast-track deadline.</p></li>
+            <li class="late"><div class="t">00:07</div><h3>Missed, then escalated</h3><p>No first contact: the lead moves to the next best owner, the manager is alerted, and the record keeps the miss.</p></li>
+        </ol>
+        <p class="fine mt-4">Illustrative sequence using the product's default deadlines. Every deadline, rule and working-hours window is configurable.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap">
+        <x-site.section-head no="03" title="Read the reasons, change the rules" />
+        <div class="split flip">
+            <x-site.plate image="scoring" :pins="[[55, 36.6], [74, 72.2], [95.6, 83.7]]" alt="The Routewise scoring rules page: a list of rules with point values and switches, and a panel that scores a sample lead and lists the rules that fired">
+                <b>Fig. 2</b> Scoring rules, with the simulator that scores a made-up lead and lists every rule that fired.
+            </x-site.plate>
+            <div>
+                <ol class="legend" style="margin-top:0">
+                    <li><span><b>Plain rules, plain numbers</b>Each rule adds or removes points. Change a value and see the effect before you save.</span></li>
+                    <li><span><b>A tier, not a mystery</b>Hot from 70 points, warm from 35. Spam signals override the tier.</span></li>
+                    <li><span><b>The working shown</b>Every lead keeps the list of rules that fired, so a salesperson can see why it was ranked where it was.</span></li>
+                </ol>
+                <p class="mt-4"><a class="link-arrow" href="{{ route('site.platform') }}#scoring">How scoring works</a></p>
+            </div>
         </div>
     </div>
 </section>
+
+<section class="section on-ink">
+    <div class="wrap">
+        <x-site.section-head no="04" title="What is real, what is built, what is planned" />
+        <div class="ledger">
+            <div>
+                <span class="mark mark-available">Available</span>
+                <ul><li>Signed webhook intake</li><li>Scoring, routing and the response clock</li><li>Duplicate and spam handling</li><li>Teams, roles and an audit log</li><li>Separate workspaces for each customer</li><li>The bundled sandbox CRM</li></ul>
+            </div>
+            <div>
+                <span class="mark mark-built">Built, not yet live-tested</span>
+                <ul><li>HubSpot, Pipedrive and Zoho adapters</li><li>WhatsApp Business (Cloud API)</li><li>Optional AI reading of messages</li></ul>
+                <p class="fine mt-3">Written to the providers' documentation and tested with faked responses, not on a live account.</p>
+            </div>
+            <div>
+                <span class="mark mark-planned">Planned</span>
+                <ul><li>Contacts, companies and deals in Routewise</li><li>Pipeline and forecasting</li><li>A visual workflow builder</li><li>Paid plans and billing</li></ul>
+            </div>
+        </div>
+        <p class="mt-4"><a class="link-arrow" href="{{ route('site.integrations') }}">Every integration and its status</a></p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap">
+        <x-site.section-head no="05" title="Where it fits" />
+        <div class="on-ink" style="background:transparent">
+            <div style="background:var(--ink);padding:0 clamp(1.25rem, 3vw, 2.5rem)">
+                <a class="serif-row" href="{{ route('site.solutions') }}#agencies"><span class="n">01</span><span class="t">Agencies running leads for clients</span><span class="d">A workspace per client, so rules and reports never mix.</span></a>
+                <a class="serif-row" href="{{ route('site.solutions') }}#real-estate"><span class="n">02</span><span class="t">Real estate and local services</span><span class="d">Route by region and capacity before another agency answers.</span></a>
+                <a class="serif-row" href="{{ route('site.solutions') }}#software-sales"><span class="n">03</span><span class="t">Software sales teams</span><span class="d">Separate buyers from students and spam, then time the reply.</span></a>
+                <a class="serif-row" href="{{ route('site.solutions') }}#revenue-leaders" style="border-bottom:0"><span class="n">04</span><span class="t">Revenue leaders</span><span class="d">See response time by source, and where leads wait.</span></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@include('site.partials.closing')
 @endsection

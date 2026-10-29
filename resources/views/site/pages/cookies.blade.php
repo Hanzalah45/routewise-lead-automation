@@ -4,10 +4,10 @@
 
 @section('content')
 <section class="section-tight">
-    <div class="container prose">
-        <h1 class="fs-1">Cookies</h1>
-        <p>Routewise sets only the cookies it needs to work. There are no advertising, analytics or tracking cookies, so there is no cookie banner asking you to accept them.</p>
-        <table class="table-s mt-4">
+    <div class="wrap prose">
+        <h1>Cookie preferences</h1>
+        <p>Routewise sets only the cookies it needs to work. There are no advertising, analytics or tracking cookies, so there is no cookie banner asking you to accept them and no choice to make.</p>
+        <table class="tbl mt-4">
             <thead><tr><th scope="col">Cookie</th><th scope="col">Purpose</th><th scope="col">Lifetime</th></tr></thead>
             <tbody>
                 <tr><td class="mono">{{ \Illuminate\Support\Str::slug(config('app.name'), '_') }}_session</td><td>Keeps you signed in and holds one-time messages.</td><td>Browser session (or the configured session lifetime)</td></tr>

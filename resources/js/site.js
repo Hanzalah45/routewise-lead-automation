@@ -1,17 +1,55 @@
-// Marketing site: the only script is the mobile menu toggle. Everything else works without JavaScript.
-const toggle = document.querySelector('[data-nav-toggle]');
-const menu = document.getElementById('site-menu');
+// Marketing site behaviour. Every page still works without this file; it only adds the menu, dropdown and form feedback.
 
-if (toggle && menu) {
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+// Mobile menu
+const toggle = document.querySelector('[data-nav-toggle]');
+const nav = document.getElementById('site-nav');
+if (toggle && nav) {
     toggle.addEventListener('click', () => {
-        const open = menu.classList.toggle('is-open');
+        const open = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', String(open));
     });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && menu.classList.contains('is-open')) {
-            menu.classList.remove('is-open');
-            toggle.setAttribute('aria-expanded', 'false');
-            toggle.focus();
-        }
-    });
 }
+
+// Product dropdown: a button that discloses a list of links
+const dropdowns = $$('[data-dropdown]');
+const closeDropdowns = (except = null) => dropdowns.forEach((btn) => {
+    if (btn === except) return;
+    btn.setAttribute('aria-expanded', 'false');
+    document.getElementById(btn.getAttribute('aria-controls'))?.classList.remove('is-open');
+});
+dropdowns.forEach((btn) => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    closeDropdowns(btn);
+    btn.setAttribute('aria-expanded', String(open));
+    document.getElementById(btn.getAttribute('aria-controls'))?.classList.toggle('is-open', open);
+}));
+document.addEventListener('click', () => closeDropdowns());
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const openBtn = dropdowns.find((b) => b.getAttribute('aria-expanded') === 'true');
+    closeDropdowns();
+    if (openBtn) openBtn.focus();
+    else if (nav?.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        toggle?.setAttribute('aria-expanded', 'false');
+        toggle?.focus();
+    }
+});
+
+// Forms: show that something is happening, and stop double submits
+$$('form[data-loading]').forEach((form) => form.addEventListener('submit', () => {
+    const button = form.querySelector('button[type=submit]');
+    if (!button || button.disabled) return;
+    button.classList.add('is-loading');
+    button.setAttribute('aria-busy', 'true');
+    const label = button.querySelector('.label-text');
+    if (label && button.dataset.loadingText) label.textContent = button.dataset.loadingText;
+    // Disable after the browser has collected the form values.
+    setTimeout(() => { button.disabled = true; }, 0);
+}));
+
+// Errors: move focus to the summary so keyboard and screen-reader users land on them
+document.querySelector('[data-error-summary]')?.focus();

@@ -8,8 +8,8 @@
 
 @section('content')
 <article class="section-tight">
-    <div class="container prose">
-        <p class="eyebrow"><a href="{{ route('site.resources') }}">Resources</a></p>
+    <div class="wrap prose">
+        <p class="label"><a href="{{ route('site.resources') }}">Resources</a></p>
         <h1 class="fs-1">{{ $article['title'] }}</h1>
         <p class="fine">{{ $article['minutes'] }} min read</p>
         @yield('body')
