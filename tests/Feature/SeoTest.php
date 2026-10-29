@@ -55,7 +55,7 @@ class SeoTest extends TestCase
             $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $response->getContent(), $path);
         }
         $this->get('/sitemap.xml')->assertNotFound();
-        $this->assertSame("User-agent: *\nDisallow: /\n", $this->get('/robots.txt')->getContent());
+        $this->assertSame("User-agent: *\nAllow: /\n", $this->get('/robots.txt')->getContent(), 'A noindex page must stay fetchable, so robots.txt blocks nothing');
     }
 
     public function test_production_is_indexable_by_default_and_can_be_switched_off(): void
@@ -83,6 +83,40 @@ class SeoTest extends TestCase
             $this->get($path)->assertRedirect(route('login'));   // a crawler or a stranger gets the sign-in page, never the data
         }
         $this->assertStringNotContainsString('/dashboard', $this->get('/robots.txt')->getContent(), 'Private paths are not advertised in robots.txt');
+    }
+
+    public function test_every_authenticated_route_refuses_a_guest_whatever_robots_says(): void
+    {
+        $checked = 0;
+        foreach (\Illuminate\Support\Facades\Route::getRoutes() as $route) {
+            $middleware = $route->gatherMiddleware();
+            if (! in_array('GET', $route->methods(), true) || ! in_array('auth', $middleware, true)) {
+                continue;
+            }
+            $uri = '/'.preg_replace('/\{[^}]+\}/', 'x', $route->uri());
+            $response = $this->get($uri);
+            $this->assertNotEquals(200, $response->getStatusCode(), "{$uri} answered a guest with the page");
+            $this->assertContains($response->getStatusCode(), [301, 302, 401, 403, 404], $uri);
+            if ($response->isRedirection()) {
+                $this->assertStringContainsString('login', (string) $response->headers->get('Location'), "{$uri} must send a guest to sign in");
+            }
+            $checked++;
+        }
+        $this->assertGreaterThan(15, $checked, 'the route walk found too few authenticated routes to mean anything');
+    }
+
+    public function test_robots_txt_blocks_nothing_so_noindex_can_be_read_and_the_sitemap_lists_only_public_pages(): void
+    {
+        $this->assertStringNotContainsString('Disallow', $this->get('/robots.txt')->getContent());
+        $this->get('/api/v1/whatsapp/webhook')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+        $sitemap = $this->get('/sitemap.xml')->getContent();
+        preg_match_all('#<loc>([^<]+)</loc>#', $sitemap, $m);
+        $allowed = array_map(fn ($p) => Seo::baseUrl().$p, $this->publicPaths());
+        $this->assertEqualsCanonicalizing($allowed, $m[1], 'the sitemap must list exactly the public pages');
+        foreach (['/login', '/register', '/dashboard', '/api', '/billing', '/invitations', '/forgot-password'] as $private) {
+            $this->assertStringNotContainsString($private, $sitemap);
+        }
     }
 
     // ------------------------------------------------------------------ canonical URLs

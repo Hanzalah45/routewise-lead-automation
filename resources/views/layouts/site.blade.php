@@ -42,7 +42,7 @@
 
 <header class="site-header">
     <div class="wrap bar">
-        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home">@include('partials.mark', ['size' => 30, 'ink' => '#0B1220'])<span>routewise</span></a>
+        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/routewise-logo-clear.png') }}" width="1102" height="192" alt="Routewise"></a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <nav class="site-nav" id="site-nav" aria-label="Main">
             <ul class="site-menu">
@@ -86,31 +86,37 @@
 <footer class="site-footer">
     <div class="wrap">
         <div class="row g-5">
-            <div class="col-lg-5">
-                <p class="big">Lead response, with the working shown.</p>
-                <p class="mt-3">Routewise is early software with an honest status for everything it does. Ask us anything.</p>
+            <div class="col-12 col-lg-4">
+                <a class="footer-logo" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/routewise-logo-clear-reversed.png') }}" width="1102" height="192" alt="Routewise" loading="lazy"></a>
+                <p class="footer-desc">Lead response software with a built-in CRM.</p>
+                @if($signup)<a class="btn btn-saffron" href="{{ route('register') }}">Start free trial</a>@else<a class="btn btn-saffron" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a demo</a>@endif
             </div>
-            <div class="col-6 col-lg-2 offset-lg-1">
+            <div class="col-6 col-md-3 col-lg-2">
                 <h2>Product</h2>
                 <ul>
                     <li><a href="{{ route('site.platform') }}">Platform</a></li>
+                    <li><a href="{{ route('site.solutions') }}">Solutions</a></li>
                     <li><a href="{{ route('site.integrations') }}">Integrations</a></li>
                     <li><a href="{{ route('site.pricing') }}">Pricing</a></li>
-                    <li><a href="{{ route('site.security') }}">Security</a></li>
-                    <li><a href="{{ route('site.solutions') }}">Solutions</a></li>
                 </ul>
             </div>
-            <div class="col-6 col-lg-2">
+            <div class="col-6 col-md-3 col-lg-2">
+                <h2>Resources</h2>
+                <ul>
+                    <li><a href="{{ route('site.resources') }}">Guides</a></li>
+                    <li><a href="{{ route('site.availability') }}">Availability</a></li>
+                    <li><a href="{{ route('site.security') }}">Security</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
                 <h2>Company</h2>
                 <ul>
                     <li><a href="{{ route('site.about') }}">About</a></li>
-                    <li><a href="{{ route('site.resources') }}">Resources</a></li>
                     <li><a href="{{ route('site.contact') }}">Contact</a></li>
                     <li><a href="{{ route('login') }}">Sign in</a></li>
-                    @if($signup)<li><a href="{{ route('register') }}">Start free trial</a></li>@endif
                 </ul>
             </div>
-            <div class="col-6 col-lg-2">
+            <div class="col-6 col-md-3 col-lg-2">
                 <h2>Legal</h2>
                 <ul>
                     <li><a href="{{ route('site.terms') }}">Terms (draft)</a></li>
@@ -121,7 +127,6 @@
         </div>
         <div class="legal">
             <span>&copy; {{ date('Y') }} {{ config('site.company') }}</span>
-            <span>Some integrations are built but not yet verified on live accounts. <a href="{{ route('site.integrations') }}">See exact status</a>.</span>
         </div>
     </div>
 </footer>

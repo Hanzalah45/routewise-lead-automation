@@ -27,6 +27,10 @@ dropdowns.forEach((btn) => btn.addEventListener('click', (e) => {
     document.getElementById(btn.getAttribute('aria-controls'))?.classList.toggle('is-open', open);
 }));
 document.addEventListener('click', () => closeDropdowns());
+// Keyboard: tabbing out of the open menu closes it, so it never hangs over the page while focus is elsewhere.
+dropdowns.forEach((btn) => btn.closest('li')?.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !btn.closest('li').contains(e.relatedTarget)) closeDropdowns();
+}));
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const openBtn = dropdowns.find((b) => b.getAttribute('aria-expanded') === 'true');

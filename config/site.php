@@ -53,12 +53,11 @@ return [
     // status: available | built | planned
     'integrations' => [
         ['name' => 'Signed webhooks', 'group' => 'Intake', 'status' => 'available', 'note' => 'HMAC-SHA256 signature and timestamp. Works with anything that can send a POST.'],
-        ['name' => 'n8n', 'group' => 'Intake', 'status' => 'available', 'note' => 'Example workflows included; run end to end against a real n8n instance.'],
+        ['name' => 'n8n', 'group' => 'Intake', 'status' => 'available', 'note' => 'Example workflows included. Run inside a real n8n (one version, on a desktop machine); not tried on n8n Cloud.'],
         ['name' => 'Zapier and Make', 'group' => 'Intake', 'status' => 'planned', 'note' => 'No dedicated app yet. A webhook step works if it can sign the request.'],
         ['name' => 'Routewise CRM (built in)', 'group' => 'CRM', 'status' => 'available', 'note' => 'The default destination: leads become contacts, companies and deals in your workspace, with a pipeline board, tasks, CSV import and export.'],
-        ['name' => 'Mock CRM', 'group' => 'CRM', 'status' => 'available', 'note' => 'A sandbox used for demos and tests. You do not need it: the built-in CRM is the default.'],
         ['name' => 'WhatsApp Business (Cloud API)', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Needs your own Meta business account. Built from Meta\'s documentation and tested with signed fake payloads, not a live number.'],
-        ['name' => 'Email notifications', 'group' => 'Messaging', 'status' => 'available', 'note' => 'Verification, password reset and invitations.'],
+        ['name' => 'Email notifications', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Verification, password reset and invitations, tested with a fake mailer. Not yet sent through a real mail provider.'],
         ['name' => 'Slack', 'group' => 'Messaging', 'status' => 'planned', 'note' => 'Alerts for breached response deadlines.'],
         ['name' => 'Google Sheets', 'group' => 'Data', 'status' => 'planned', 'note' => 'Export.'],
     ],

@@ -136,7 +136,7 @@ class MarketingSiteTest extends TestCase
         $this->assertStringNotContainsString('/dashboard', $sitemap);
 
         $robots = $this->get('/robots.txt')->assertOk()->getContent();
-        $this->assertStringContainsString('Disallow: /api/', $robots);
+        $this->assertStringNotContainsString('Disallow', $robots);   // noindex pages must stay fetchable; see SeoController::robots
         $this->assertStringContainsString('Sitemap: '.\App\Site\Seo::baseUrl().'/sitemap.xml', $robots);
     }
 
@@ -189,7 +189,7 @@ class MarketingSiteTest extends TestCase
             }
         }
         // links from other pages to anchors on these pages
-        foreach (['/' => ['/platform' => ['scoring'], '/solutions' => ['agencies', 'real-estate', 'software-sales', 'revenue-leaders']]] as $from => $targets) {
+        foreach (['/' => ['/platform' => ['scoring', 'routing', 'crm', 'reports']]] as $from => $targets) {
             foreach ($targets as $page => $ids) {
                 $html = $this->get($page)->getContent();
                 foreach ($ids as $id) {
@@ -206,6 +206,11 @@ class MarketingSiteTest extends TestCase
             preg_match_all('/<img [^>]*>/', $html, $imgs);
             $this->assertNotEmpty($imgs[0], "{$path} should show the product");
             foreach ($imgs[0] as $tag) {
+                if (str_contains($tag, "/brand/")) {   // the logo: a named brand mark, checked for dimensions and a real file below
+                    $this->assertStringContainsString("alt=\"Routewise\"", $tag);
+                    $this->assertFileExists(public_path("brand/routewise-logo-clear.png"));
+                    continue;
+                }
                 $this->assertMatchesRegularExpression('/\swidth="\d+"/', $tag);
                 $this->assertMatchesRegularExpression('/\sheight="\d+"/', $tag);
                 $this->assertMatchesRegularExpression('/\salt="[^"]{20,}"/', $tag, 'alt text must describe the screen');

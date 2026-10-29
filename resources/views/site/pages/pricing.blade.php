@@ -79,7 +79,7 @@
         <ul class="ruled">
             <li><span>Do I need a card for the trial?</span><p>No. We do not ask for one and have no way to charge you.</p></li>
             <li><span>What happens after 14 days?</span><p>The workspace becomes read-only. You can still see your leads and manage your account. Nothing is deleted.</p></li>
-            <li><span>Can I get my data out?</span><p>There is no export button yet. Email us through the contact form and we will send it.</p></li>
+            <li><span>Can I get my data out?</span><p>Contacts export as a CSV file from the CRM. For everything else, such as leads, deals and activity, email us through the contact form and we will send it. A full self-service export does not exist yet.</p></li>
             <li><span>Is there a contract?</span><p>Nothing to sign, because no paid plan exists. Our <a href="{{ route('site.terms') }}">draft terms</a> cover the trial.</p></li>
         </ul>
     </div>
