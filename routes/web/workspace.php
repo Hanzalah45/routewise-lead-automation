@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\Crm\ActivityController;
+use App\Http\Controllers\Crm\CompanyController;
+use App\Http\Controllers\Crm\ContactController;
+use App\Http\Controllers\Crm\DealController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EngageSettingsController;
 use App\Http\Controllers\LeadController;
@@ -36,6 +40,38 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('message');
         Route::post('/simulate-reply', [LeadController::class, 'simulateReply'])->middleware('throttle:30,1')->name('simulate-reply');
     });
+
+    // CRM: everyone reads; members and above create, edit, move and delete.
+    Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
+    Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+    Route::get('/deals', [DealController::class, 'index'])->name('deals.index');
+    Route::middleware('can:act')->group(function () {
+        Route::get('/contacts/new', [ContactController::class, 'create'])->name('contacts.create');
+        Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
+        Route::get('/contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
+        Route::put('/contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
+        Route::delete('/contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
+        Route::post('/contacts/{contact}/activities', [ActivityController::class, 'forContact'])->middleware('throttle:60,1')->name('contacts.activities.store');
+
+        Route::get('/companies/new', [CompanyController::class, 'create'])->name('companies.create');
+        Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
+        Route::get('/companies/{company}/edit', [CompanyController::class, 'edit'])->name('companies.edit');
+        Route::put('/companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
+        Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+
+        Route::get('/deals/new', [DealController::class, 'create'])->name('deals.create');
+        Route::post('/deals', [DealController::class, 'store'])->name('deals.store');
+        Route::get('/deals/{deal}/edit', [DealController::class, 'edit'])->name('deals.edit');
+        Route::put('/deals/{deal}', [DealController::class, 'update'])->name('deals.update');
+        Route::post('/deals/{deal}/move', [DealController::class, 'move'])->name('deals.move');
+        Route::delete('/deals/{deal}', [DealController::class, 'destroy'])->name('deals.destroy');
+        Route::post('/deals/{deal}/activities', [ActivityController::class, 'forDeal'])->middleware('throttle:60,1')->name('deals.activities.store');
+
+        Route::post('/activities/{activity}/toggle', [ActivityController::class, 'toggle'])->name('activities.toggle');
+    });
+    Route::get('/contacts/{contact}', [ContactController::class, 'show'])->name('contacts.show');
+    Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
+    Route::get('/deals/{deal}', [DealController::class, 'show'])->name('deals.show');
 
     Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
     Route::get('/deliveries', [LogController::class, 'deliveries'])->name('deliveries.index');

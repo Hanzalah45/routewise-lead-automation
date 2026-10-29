@@ -12,7 +12,9 @@ use App\Support\CurrentWorkspace;
 use App\Models\WebhookDelivery;
 use App\Models\LeadEvent;
 use App\Models\Message;
+use App\Services\Crm\CrmClient;
 use App\Services\Crm\CrmSyncService;
+use App\Services\Crm\CrmTransport;
 use App\Services\Engage\SlaClock;
 use App\Services\Engage\SlaService;
 use App\Services\Messaging\ConversationService;
@@ -167,7 +169,8 @@ class DatabaseSeeder extends Seeder
     {
         $lead = $pipeline->ingest($source, $payload);
         if ($lead->status === Lead::STATUS_ROUTED) {
-            $lead = $sync->sync($lead);
+            // Normal leads are saved into the workspace's own CRM. The deliberate failures need something that can fail, so they go to the Mock CRM.
+            $lead = ($this->mockFailures ? new CrmSyncService(new CrmClient(app(CrmTransport::class))) : $sync)->sync($lead);
         }
 
         WebhookDelivery::create([
@@ -211,8 +214,11 @@ class DatabaseSeeder extends Seeder
         return $lead->refresh();
     }
 
+    private bool $mockFailures = false;
+
     private function crm(string $mode, int $remaining): void
     {
+        $this->mockFailures = $mode !== 'ok' && $remaining !== 0;
         Setting::put('mock_crm.mode', $mode);
         Setting::put('mock_crm.fail_remaining', (string) $remaining);
     }

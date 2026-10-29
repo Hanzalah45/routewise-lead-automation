@@ -23,7 +23,9 @@ class DemoResetTest extends TestCase
         app(\App\Support\CurrentWorkspace::class)->set($demo);
         $this->assertSame(36, Lead::count());
         $this->assertSame(['dead', 'duplicate', 'held', 'retrying', 'spam', 'synced'], Lead::distinct()->orderBy('status')->pluck('status')->all());
-        $this->assertGreaterThan(20, MockCrmContact::count());
+        $this->assertGreaterThan(20, \App\Models\Contact::count(), 'Leads are saved into the own CRM of the workspace');
+        $this->assertGreaterThan(0, \App\Models\Deal::count());
+        $this->assertGreaterThan(0, MockCrmContact::count(), 'The deliberate failures go through the Mock CRM');
 
         // The speed-to-lead demo data: qualified leads, instant replies with a few customer answers, and a live escalation.
         $this->assertGreaterThan(25, Lead::whereNotNull('ai')->count());

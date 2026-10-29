@@ -22,6 +22,7 @@ trait SetsUpRoutewise
     {
         $this->workspace = $this->makeWorkspace('Test workspace', 'internal');
         app(CurrentWorkspace::class)->set($this->workspace);
+        config(['routewise.crm.driver' => 'mock']);   // the existing intake tests exercise the Mock CRM; the native CRM has its own tests
     }
 
     /** Creates another customer's workspace (does not switch to it). */

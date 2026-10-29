@@ -347,3 +347,14 @@ body { background: linear-gradient(180deg, #eef1f6 0, var(--paper) 260px) no-rep
 .sla-strip .cell .v { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; }
 .sla-strip .cell.bad .v { color: var(--bad); }
 @media (max-width: 767px) { .sla-strip { grid-template-columns: repeat(2, 1fr); } }
+
+// ---------------------------------------------------------------- CRM deal board
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 0.9rem; overflow-x: auto; padding-bottom: 0.75rem; align-items: start; }
+.board-col { background: #eef1f6; border-radius: 0.7rem; min-width: 230px; }
+.board-col header { padding: 0.85rem 0.9rem 0.6rem; border-bottom: 1px solid #dde2ec; }
+.board-col h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0; color: var(--text-2); }
+.board-col.kind-won header { border-bottom-color: var(--ok); }
+.board-col.kind-lost header { border-bottom-color: var(--bad); }
+.board-cards { padding: 0.6rem; display: grid; gap: 0.55rem; }
+.deal-card { background: #fff; border: 1px solid var(--line); border-radius: 0.55rem; padding: 0.7rem 0.8rem; }
+.deal-card .cell-main { display: block; margin-bottom: 0.15rem; }

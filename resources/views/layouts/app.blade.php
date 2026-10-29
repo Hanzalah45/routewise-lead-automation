@@ -23,6 +23,12 @@
                 <a class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
             </div>
             <div class="nav-group">
+                <div class="label">CRM</div>
+                <a class="side-link {{ request()->routeIs('contacts.*') ? 'active' : '' }}" href="{{ route('contacts.index') }}"><i class="bi bi-person-lines-fill"></i> Contacts</a>
+                <a class="side-link {{ request()->routeIs('companies.*') ? 'active' : '' }}" href="{{ route('companies.index') }}"><i class="bi bi-buildings"></i> Companies</a>
+                <a class="side-link {{ request()->routeIs('deals.*') ? 'active' : '' }}" href="{{ route('deals.index') }}"><i class="bi bi-kanban"></i> Deals</a>
+            </div>
+            <div class="nav-group">
                 <div class="label">Leads</div>
                 <a class="side-link {{ request()->routeIs('leads.*') ? 'active' : '' }}" href="{{ route('leads.index') }}"><i class="bi bi-inbox"></i> All leads
                     @if($navAttention > 0)<span class="count" title="Leads that need a person">{{ $navAttention }}</span>@endif
@@ -44,7 +50,11 @@
         <div class="side-foot">
             <div class="mode-chip">
                 <span class="dot"></span>
-                <div><strong>Simulated integrations</strong>The CRM is a bundled mock and notifications are only recorded. Nothing leaves this app.</div>
+                @if(\App\Services\Crm\CrmConnection::config()['driver'] === 'native')
+                    <div><strong>Your CRM is here</strong>Leads are saved to Contacts, Companies and Deals in this app. @if(app(\App\Services\Messaging\MessageChannel::class)->isSimulated())Messages are only recorded, not sent.@endif</div>
+                @else
+                    <div><strong>Simulated integrations</strong>The CRM is a bundled mock and notifications are only recorded. Nothing leaves this app.</div>
+                @endif
             </div>
         </div>
     </aside>

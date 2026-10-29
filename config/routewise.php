@@ -42,8 +42,8 @@ return [
     | to reuse the pipeline. First attempt is inline; retries run from `leads:sync-pending` with backoff.
     */
     'crm' => [
-        // mock (bundled, default) | hubspot | pipedrive | zoho. Real adapters are untested against live accounts.
-        'driver' => env('ROUTEWISE_CRM_DRIVER', 'mock'),
+        // native (Routewise's own CRM, default) | mock (demo sandbox) | hubspot | pipedrive | zoho. Outside adapters are untested against live accounts.
+        'driver' => env('ROUTEWISE_CRM_DRIVER', 'native'),
         'zoho' => [
             'client_id' => env('ROUTEWISE_ZOHO_CLIENT_ID'), 'client_secret' => env('ROUTEWISE_ZOHO_CLIENT_SECRET'), 'refresh_token' => env('ROUTEWISE_ZOHO_REFRESH_TOKEN'),
             'api_url' => env('ROUTEWISE_ZOHO_API_URL', 'https://www.zohoapis.com'), 'accounts_url' => env('ROUTEWISE_ZOHO_ACCOUNTS_URL', 'https://accounts.zoho.com'),
