@@ -56,7 +56,10 @@ class CrmSyncService
         $this->log($lead, $attempt, 'success', 200, $ms, null);
         $lead->record('synced', "Saved to the CRM (contact {$lead->crm_contact_id}, deal {$dealId}) on attempt {$attempt}.");
 
-        return $lead->refresh();
+        $lead->refresh();
+        app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.synced', $lead, "lead:{$lead->id}:synced");
+
+        return $lead;
     }
 
     /** A person pressed "Retry now": allow a fresh set of attempts, keeping the saved contact id. */

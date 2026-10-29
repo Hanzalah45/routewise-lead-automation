@@ -12,21 +12,21 @@ return [
     'plans' => [
         'trial' => [
             'name' => 'Free trial', 'purchasable' => false, 'draft' => false,
-            'limits' => ['members' => 5, 'leads_per_month' => 500, 'sources' => 3, 'contacts' => 2000],
+            'limits' => ['members' => 5, 'leads_per_month' => 500, 'sources' => 3, 'contacts' => 2000, 'automations' => 3],
         ],
         'starter' => [
             'name' => 'Starter', 'purchasable' => false, 'draft' => true,
-            'limits' => ['members' => 5, 'leads_per_month' => 1000, 'sources' => 5, 'contacts' => 10000],
+            'limits' => ['members' => 5, 'leads_per_month' => 1000, 'sources' => 5, 'contacts' => 10000, 'automations' => 10],
         ],
         'growth' => [
             'name' => 'Growth', 'purchasable' => false, 'draft' => true,
-            'limits' => ['members' => 25, 'leads_per_month' => 10000, 'sources' => 20, 'contacts' => 100000],
+            'limits' => ['members' => 25, 'leads_per_month' => 10000, 'sources' => 20, 'contacts' => 100000, 'automations' => 50],
         ],
         // The company running Routewise for itself, and the public demo: no limits.
-        'internal' => ['name' => 'Internal', 'purchasable' => false, 'draft' => false, 'limits' => ['members' => null, 'leads_per_month' => null, 'sources' => null, 'contacts' => null]],
-        'demo' => ['name' => 'Public demo', 'purchasable' => false, 'draft' => false, 'limits' => ['members' => null, 'leads_per_month' => null, 'sources' => null, 'contacts' => null]],
+        'internal' => ['name' => 'Internal', 'purchasable' => false, 'draft' => false, 'limits' => ['members' => null, 'leads_per_month' => null, 'sources' => null, 'contacts' => null, 'automations' => null]],
+        'demo' => ['name' => 'Public demo', 'purchasable' => false, 'draft' => false, 'limits' => ['members' => null, 'leads_per_month' => null, 'sources' => null, 'contacts' => null, 'automations' => null]],
         // A paid period or trial that ended: everything stays visible, nothing can be changed.
-        'expired' => ['name' => 'Expired', 'purchasable' => false, 'draft' => false, 'read_only' => true, 'limits' => ['members' => 0, 'leads_per_month' => 0, 'sources' => 0, 'contacts' => 0]],
+        'expired' => ['name' => 'Expired', 'purchasable' => false, 'draft' => false, 'read_only' => true, 'limits' => ['members' => 0, 'leads_per_month' => 0, 'sources' => 0, 'contacts' => 0, 'automations' => 0]],
     ],
 
     'limit_labels' => [
@@ -34,5 +34,6 @@ return [
         'leads_per_month' => 'Leads received this month',
         'sources' => 'Lead sources',
         'contacts' => 'Contacts in the CRM',
+        'automations' => 'Automations',
     ],
 ];

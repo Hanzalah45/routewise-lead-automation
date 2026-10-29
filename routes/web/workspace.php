@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\AutomationController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Crm\ActivityController;
 use App\Http\Controllers\Crm\CompanyController;
@@ -79,6 +80,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
     Route::get('/deals/{deal}', [DealController::class, 'show'])->name('deals.show');
 
+    Route::get('/automations', [AutomationController::class, 'index'])->name('automations.index');
     Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
     Route::get('/deliveries', [LogController::class, 'deliveries'])->name('deliveries.index');
     Route::get('/outbox', [LogController::class, 'outbox'])->name('outbox.index');
@@ -113,6 +115,13 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/pipeline/stages', [PipelineController::class, 'addStage'])->name('pipeline.stages.store');
         Route::post('/pipeline/stages/{stage}/move', [PipelineController::class, 'moveStage'])->name('pipeline.stages.move');
         Route::delete('/pipeline/stages/{stage}', [PipelineController::class, 'destroyStage'])->name('pipeline.stages.destroy');
+
+        Route::get('/automations/new', [AutomationController::class, 'create'])->name('automations.create');
+        Route::post('/automations', [AutomationController::class, 'store'])->name('automations.store');
+        Route::get('/automations/{automation}/edit', [AutomationController::class, 'edit'])->name('automations.edit');
+        Route::put('/automations/{automation}', [AutomationController::class, 'update'])->name('automations.update');
+        Route::post('/automations/{automation}/toggle', [AutomationController::class, 'toggle'])->name('automations.toggle');
+        Route::delete('/automations/{automation}', [AutomationController::class, 'destroy'])->name('automations.destroy');
 
         Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
         Route::post('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');

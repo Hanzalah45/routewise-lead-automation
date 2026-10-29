@@ -17,7 +17,7 @@ use App\Support\CurrentWorkspace;
  */
 class Entitlements
 {
-    private const WHAT = ['members' => 'team members', 'leads_per_month' => 'leads a month', 'sources' => 'lead sources', 'contacts' => 'contacts'];
+    private const WHAT = ['members' => 'team members', 'leads_per_month' => 'leads a month', 'sources' => 'lead sources', 'contacts' => 'contacts', 'automations' => 'automations'];
 
     public function __construct(private readonly CurrentWorkspace $current) {}
 
@@ -46,6 +46,7 @@ class Entitlements
             'leads_per_month' => Lead::where('received_at', '>=', now()->startOfMonth())->count(),
             'sources' => LeadSource::count(),
             'contacts' => Contact::count(),
+            'automations' => \App\Models\Automation::count(),
             default => 0,
         });
     }

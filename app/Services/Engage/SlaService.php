@@ -91,6 +91,8 @@ class SlaService
 
         foreach ($due as $lead) {
             $lead->escalation_level === 0 ? $this->firstEscalation($lead, $now) : $this->managerEscalation($lead, $now);
+            $lead->refresh();
+            app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.escalated', $lead, "lead:{$lead->id}:escalated:{$lead->escalation_level}");
         }
 
         return $due->count();

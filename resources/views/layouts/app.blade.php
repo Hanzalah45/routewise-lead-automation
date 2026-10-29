@@ -27,6 +27,7 @@
                 <a class="side-link {{ request()->routeIs('contacts.*') ? 'active' : '' }}" href="{{ route('contacts.index') }}"><i class="bi bi-person-lines-fill"></i> Contacts</a>
                 <a class="side-link {{ request()->routeIs('companies.*') ? 'active' : '' }}" href="{{ route('companies.index') }}"><i class="bi bi-buildings"></i> Companies</a>
                 <a class="side-link {{ request()->routeIs('deals.*') ? 'active' : '' }}" href="{{ route('deals.index') }}"><i class="bi bi-kanban"></i> Deals</a>
+                <a class="side-link {{ request()->routeIs('automations.*') ? 'active' : '' }}" href="{{ route('automations.index') }}"><i class="bi bi-lightning-charge"></i> Automations</a>
             </div>
             <div class="nav-group">
                 <div class="label">Leads</div>
