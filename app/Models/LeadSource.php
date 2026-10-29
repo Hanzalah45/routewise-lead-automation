@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 
 class LeadSource extends Model
 {
+    use \App\Models\Concerns\BelongsToWorkspace;
+
     protected $guarded = [];
 
     protected function casts(): array

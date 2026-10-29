@@ -136,7 +136,8 @@ class EngageUiTest extends TestCase
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/simulate-reply", ['body' => 'We are 30 people, start next month'])->assertSessionHas('status');
         $this->assertSame(30, $lead->refresh()->ai['team_size']);
 
-        config(['routewise.messaging.driver' => 'cloud', 'routewise.messaging.whatsapp.token' => 't', 'routewise.messaging.whatsapp.phone_number_id' => '1']);
+        config(['routewise.messaging.driver' => 'cloud']);
+        $this->connectWhatsApp();
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/simulate-reply", ['body' => 'Fake'])->assertSessionHas('error');
         $this->assertSame(1, $lead->messages()->where('direction', 'in')->count());
     }

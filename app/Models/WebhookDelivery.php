@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class WebhookDelivery extends Model
 {
+    use \App\Models\Concerns\BelongsToWorkspace;
+
     public $timestamps = false;
 
     protected $guarded = [];

@@ -26,7 +26,6 @@ class EngageSettingsController extends Controller
 
     public function update(Request $request, EngageSettings $settings): RedirectResponse
     {
-        $this->authorize('manage');
 
         $data = $request->validate([
             'minutes_hot' => ['required', 'integer', 'min:1', 'max:1440'], 'minutes_warm' => ['required', 'integer', 'min:1', 'max:2880'],

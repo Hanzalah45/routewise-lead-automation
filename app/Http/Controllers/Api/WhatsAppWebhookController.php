@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\Message;
+use App\Models\Setting;
+use App\Models\Workspace;
+use App\Support\CurrentWorkspace;
 use App\Services\Messaging\ConversationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +18,7 @@ use Illuminate\Http\Response;
  *  GET  /api/v1/whatsapp/webhook   Meta's one-time verification (hub.challenge), checked against ROUTEWISE_WHATSAPP_VERIFY_TOKEN.
  *  POST /api/v1/whatsapp/webhook   Incoming messages and delivery receipts, verified with X-Hub-Signature-256 (HMAC-SHA256
  *                                  of the raw body with the app secret). Off (404) until the app secret is configured.
+ *                                  Each event is filed under the workspace that connected the phone number id in its metadata.
  * Built from Meta's public documentation and tested with signed fake payloads; not run against a live WhatsApp account.
  */
 class WhatsAppWebhookController extends Controller
@@ -47,19 +51,42 @@ class WhatsAppWebhookController extends Controller
         }
 
         $stored = 0;
-        foreach ((array) json_decode($body, true)['entry'] ?? [] as $entry) {
+        foreach ((array) (json_decode($body, true)['entry'] ?? []) as $entry) {
             foreach ($entry['changes'] ?? [] as $change) {
                 $value = $change['value'] ?? [];
-                foreach ($value['messages'] ?? [] as $incoming) {
-                    $stored += $this->storeIncoming($incoming, $conversations) ? 1 : 0;
+
+                // One Meta app serves every customer: the phone number id in the event says whose message it is. An event for a
+                // number no workspace has connected is dropped, never guessed at.
+                $workspace = $this->workspaceFor((string) ($value['metadata']['phone_number_id'] ?? ''));
+                if (! $workspace) {
+                    continue;
                 }
-                foreach ($value['statuses'] ?? [] as $status) {
-                    $this->applyStatus($status);
-                }
+
+                $stored += app(CurrentWorkspace::class)->runAs($workspace, function () use ($value, $conversations) {
+                    $count = 0;
+                    foreach ($value['messages'] ?? [] as $incoming) {
+                        $count += $this->storeIncoming($incoming, $conversations) ? 1 : 0;
+                    }
+                    foreach ($value['statuses'] ?? [] as $status) {
+                        $this->applyStatus($status);
+                    }
+
+                    return $count;
+                });
             }
         }
 
         return response()->json(['ok' => true, 'stored' => $stored]);
+    }
+
+    private function workspaceFor(string $phoneNumberId): ?Workspace
+    {
+        if ($phoneNumberId === '') {
+            return null;
+        }
+        $id = Setting::withoutGlobalScope('workspace')->where('key', 'whatsapp.phone_number_id')->where('value', $phoneNumberId)->value('workspace_id');
+
+        return $id ? Workspace::where('id', $id)->where('status', 'active')->first() : null;
     }
 
     private function storeIncoming(array $incoming, ConversationService $conversations): bool

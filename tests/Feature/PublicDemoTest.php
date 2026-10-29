@@ -4,11 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\SetsUpRoutewise;
 use Tests\TestCase;
 
 class PublicDemoTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SetsUpRoutewise;
 
     private function agent(): User
     {

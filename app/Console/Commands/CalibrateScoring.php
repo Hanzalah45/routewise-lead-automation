@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Lead;
 use App\Models\ScoringRule;
+use App\Models\Workspace;
+use App\Support\CurrentWorkspace;
 use App\Services\Leads\LeadNormalizer;
 use Illuminate\Console\Command;
 
@@ -17,11 +19,25 @@ use Illuminate\Console\Command;
  */
 class CalibrateScoring extends Command
 {
-    protected $signature = 'routewise:calibrate {csv : Path to a CSV with email and outcome columns} {--min-sample=30 : Minimum leads on each side before a suggestion is trusted}';
+    protected $signature = 'routewise:calibrate {csv : Path to a CSV with email and outcome columns} {--min-sample=30 : Minimum leads on each side before a suggestion is trusted} {--workspace= : Workspace slug or id (optional when there is only one)}';
 
     protected $description = 'Compare scoring tiers and rules with real won/lost outcomes and suggest point values (advisory only).';
 
     public function handle(LeadNormalizer $normalizer): int
+    {
+        $workspace = $this->option('workspace')
+            ? Workspace::where('slug', $this->option('workspace'))->orWhere('uuid', $this->option('workspace'))->first()
+            : (Workspace::count() === 1 ? Workspace::first() : null);
+        if (! $workspace) {
+            $this->error('Say which workspace to use with --workspace=<slug>. Scoring rules and leads belong to one workspace.');
+
+            return self::FAILURE;
+        }
+
+        return app(CurrentWorkspace::class)->runAs($workspace, fn () => $this->calibrate($normalizer));
+    }
+
+    private function calibrate(LeadNormalizer $normalizer): int
     {
         $path = $this->argument('csv');
         if (! is_file($path) || ($handle = fopen($path, 'r')) === false) {

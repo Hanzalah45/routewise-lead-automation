@@ -22,11 +22,10 @@ class SourceController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('manage');
         $data = $request->validate(['name' => ['required', 'string', 'max:80']]);
 
         $slug = Str::slug($data['name']);
-        $slug = LeadSource::where('slug', $slug)->exists() ? $slug.'-'.Str::lower(Str::random(4)) : $slug;
+        $slug = LeadSource::withoutGlobalScope('workspace')->where('slug', $slug)->exists() ? $slug.'-'.Str::lower(Str::random(4)) : $slug;
         $source = new LeadSource(['name' => $data['name'], 'slug' => $slug, 'active' => true]);
         $secret = LeadSource::generateSecret();
         $source->setSecret($secret);
@@ -37,7 +36,6 @@ class SourceController extends Controller
 
     public function rotate(LeadSource $source): RedirectResponse
     {
-        $this->authorize('manage');
         $secret = LeadSource::generateSecret();
         $source->setSecret($secret);
         $source->save();
@@ -47,7 +45,6 @@ class SourceController extends Controller
 
     public function toggle(LeadSource $source): RedirectResponse
     {
-        $this->authorize('manage');
         $source->update(['active' => ! $source->active]);
 
         return redirect()->route('sources.index')->with('status', $source->active ? "{$source->name} is accepting leads." : "{$source->name} is paused. Requests are refused with 403.");
@@ -56,7 +53,6 @@ class SourceController extends Controller
     /** Sends a real, correctly signed request through the public endpoint so the whole path is exercised. */
     public function test(Request $request, LeadSource $source, SignatureVerifier $signatures): RedirectResponse
     {
-        $this->authorize('manage');
         $stamp = Str::lower(Str::random(5));
         $payload = [
             'name' => 'Test Lead', 'email' => "test.lead+{$stamp}@routewise-demo.example", 'phone' => '+1 415 555 0100',

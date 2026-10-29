@@ -7,6 +7,8 @@ use App\Models\LeadSource;
 use App\Models\Owner;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\Workspace;
+use App\Support\CurrentWorkspace;
 use App\Models\WebhookDelivery;
 use App\Models\LeadEvent;
 use App\Models\Message;
@@ -27,9 +29,24 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(['email' => 'admin@routewise.test'], ['name' => 'Amara Okafor', 'password' => 'password', 'role' => User::ROLE_ADMIN]);
-        User::updateOrCreate(['email' => 'agent@routewise.test'], ['name' => 'Jonas Weber', 'password' => 'password', 'role' => User::ROLE_AGENT]);
+        $admin = User::updateOrCreate(['email' => 'admin@routewise.test'], ['name' => 'Amara Okafor', 'password' => 'password']);
+        $agent = User::updateOrCreate(['email' => 'agent@routewise.test'], ['name' => 'Jonas Weber', 'password' => 'password']);
 
+        // Everything below belongs to one clearly labelled demo workspace (never mixed with customer workspaces).
+        $workspace = Workspace::firstOrNew(['slug' => config('routewise.demo_workspace_slug')]);
+        if (! $workspace->exists) {
+            $workspace->forceFill(['name' => 'Routewise demo', 'country' => 'US', 'timezone' => 'UTC', 'plan' => 'demo', 'is_demo' => true, 'status' => 'active'])->save();
+        }
+        foreach ([[$admin, 'owner'], [$agent, 'member']] as [$user, $role]) {
+            $user->forceFill(['email_verified_at' => now(), 'current_workspace_id' => $workspace->id])->save();
+            $workspace->addMember($user, $role);
+        }
+
+        app(CurrentWorkspace::class)->runAs($workspace, fn () => $this->populate());
+    }
+
+    private function populate(): void
+    {
         $this->call(ScoringRuleSeeder::class);
 
         foreach ([

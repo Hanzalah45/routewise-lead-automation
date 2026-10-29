@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\Crm\CrmSyncService;
 use App\Services\SchedulerHealth;
+use App\Support\Tenancy;
 use Illuminate\Console\Command;
 
 class SyncPendingLeads extends Command
@@ -18,7 +19,7 @@ class SyncPendingLeads extends Command
     public function handle(CrmSyncService $sync): int
     {
         do {
-            $count = $sync->runDue(null, (int) $this->option('limit'));
+            $count = Tenancy::each(Tenancy::withDueRetries(), fn () => $sync->runDue(null, (int) $this->option('limit')));
             SchedulerHealth::beat();
             $this->info(now()->format('H:i:s')." {$count} lead(s) retried.");
 

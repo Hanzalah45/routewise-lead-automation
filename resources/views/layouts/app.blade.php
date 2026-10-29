@@ -61,12 +61,18 @@
                     <span class="avatar">{{ $user->initials() }}</span>
                     <span class="d-none d-md-block text-start lh-sm">
                         <span class="d-block fw-medium text-body fs-sm">{{ $user->name }}</span>
-                        <span class="d-block fs-xs text-muted-2">{{ ucfirst($user->role) }}</span>
+                        <span class="d-block fs-xs text-muted-2">{{ ucfirst($user->roleIn() ?? 'member') }}</span>
                     </span>
                     <i class="bi bi-chevron-down fs-xs text-muted-2 d-none d-md-block"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
+                    @include('partials.workspace-menu')
                     <li class="px-3 py-2 fs-xs text-muted-2">{{ $user->email }}</li>
+                    @can('manage')
+                        <li><a class="dropdown-item" href="{{ route('workspace.edit') }}"><i class="bi bi-gear me-2"></i>Workspace</a></li>
+                        <li><a class="dropdown-item" href="{{ route('members.index') }}"><i class="bi bi-person-plus me-2"></i>Team</a></li>
+                        <li><a class="dropdown-item" href="{{ route('audit.index') }}"><i class="bi bi-journal-text me-2"></i>Audit log</a></li>
+                    @endcan
                     <li><hr class="dropdown-divider my-1"></li>
                     <li><form method="post" action="{{ route('logout') }}">@csrf<button class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button></form></li>
                 </ul>
@@ -79,6 +85,7 @@
                     <div><strong>Public demo.</strong> Synthetic data only. The CRM is a bundled mock, notifications are only recorded, and the data resets daily. You are signed in as an agent, so owner, rule and secret settings are read-only.</div>
                 </div>
             @endif
+            @include('partials.trial-banner')
             @yield('content')
         </main>
     </div>

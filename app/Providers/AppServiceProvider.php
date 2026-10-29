@@ -28,25 +28,22 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(CrmGateway::class, function ($app) {
-            $crm = config('routewise.crm');
+        $this->app->singleton(\App\Support\CurrentWorkspace::class);
 
-            return match ($crm['driver']) {
-                'hubspot' => new HubSpotGateway((string) $crm['hubspot']['token'], pipeline: $crm['hubspot']['pipeline'], dealStage: $crm['hubspot']['deal_stage']),
-                'pipedrive' => new PipedriveGateway((string) $crm['pipedrive']['token'], $crm['pipedrive']['base_url']),
-                'zoho' => new ZohoGateway((string) $crm['zoho']['client_id'], (string) $crm['zoho']['client_secret'], (string) $crm['zoho']['refresh_token'], $crm['zoho']['api_url'], $crm['zoho']['accounts_url'], $crm['zoho']['deal_stage']),
-                default => new CrmClient($app->make(CrmTransport::class)),
-            };
-        });
+        $this->app->bind(CrmGateway::class, fn () => \App\Services\Crm\CrmConnection::gateway());   // this workspace's own CRM, else the Mock CRM
 
         // Messages are only recorded unless the WhatsApp Cloud API is configured (never in the public demo).
         $this->app->bind(MessageChannel::class, function () {
-            $m = config('routewise.messaging');
-            $wa = $m['whatsapp'];
+            // Messages are only recorded unless THIS workspace connected its own WhatsApp Business account (never in the public demo).
+            if (config('routewise.messaging.driver') !== 'cloud' || config('routewise.public_demo') || ! \App\Services\Messaging\WhatsAppConnection::isConnected()) {
+                return new SimulatedChannel();
+            }
+            $template = \App\Services\Messaging\WhatsAppConnection::template();
 
-            return $m['driver'] === 'cloud' && ! config('routewise.public_demo') && filled($wa['token']) && filled($wa['phone_number_id'])
-                ? new WhatsAppCloudChannel($wa['token'], $wa['phone_number_id'], $wa['api_url'], $wa['template'], $wa['template_language'])
-                : new SimulatedChannel();
+            return new WhatsAppCloudChannel(
+                \App\Services\Messaging\WhatsAppConnection::token(), \App\Services\Messaging\WhatsAppConnection::phoneNumberId(),
+                config('routewise.messaging.whatsapp.api_url'), $template['name'] ?? null, $template['language'] ?? 'en',
+            );
         });
 
         // Real HTTP when ROUTEWISE_CRM_URL is set; otherwise the bundled Mock CRM is called in-process.
@@ -62,7 +59,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
-        Gate::define('manage', fn (User $user) => $user->isAdmin());
+        Gate::define('manage', fn (User $user) => $user->isAdmin());                       // owner or admin
+        Gate::define('act', fn (User $user) => $user->canAct());                            // member and above; viewers are read-only
+        Gate::define('own', fn (User $user) => $user->roleIn() === 'owner');                // owners only
 
         View::composer('layouts.app', fn ($view) => $view->with('navAttention', Lead::whereIn('status', [Lead::STATUS_DEAD, Lead::STATUS_RETRYING, Lead::STATUS_HELD])->count()));
 

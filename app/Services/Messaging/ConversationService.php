@@ -19,15 +19,15 @@ use Illuminate\Support\Str;
 class ConversationService
 {
     public function __construct(
-        private readonly MessageChannel $channel,
         private readonly EngageSettings $settings,
         private readonly LeadQualifier $qualifier,
         private readonly SlaService $sla,
     ) {}
 
+    /** This workspace's channel: its own WhatsApp connection if it has one, else the simulated one. */
     public function channel(): MessageChannel
     {
-        return $this->channel;
+        return app(MessageChannel::class);
     }
 
     public function canMessage(Lead $lead): bool
@@ -46,7 +46,7 @@ class ConversationService
         $message = $this->deliver($lead, $this->firstMessage($lead), 'auto', 'Routewise assistant');
         $lead->record('autoreply', $message->status === 'failed'
             ? "The instant reply could not be sent: {$message->error}"
-            : ($this->channel->isSimulated() ? 'Instant reply recorded (simulated, nothing was sent).' : 'Instant reply sent on WhatsApp.'));
+            : ($this->channel()->isSimulated() ? 'Instant reply recorded (simulated, nothing was sent).' : 'Instant reply sent on WhatsApp.'));
 
         return $message;
     }
@@ -89,7 +89,7 @@ class ConversationService
 
     private function deliver(Lead $lead, string $body, string $kind, string $sender): Message
     {
-        $result = $this->channel->send($lead, $body, $kind);
+        $result = $this->channel()->send($lead, $body, $kind);
 
         return Message::create([
             'lead_id' => $lead->id, 'direction' => 'out', 'channel' => 'whatsapp', 'kind' => $kind, 'body' => $body,

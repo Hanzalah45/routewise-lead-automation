@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Lead;
+use App\Models\Workspace;
+
+/**
+ * Background work has no signed-in user, so it has no workspace either. These helpers find the workspaces that actually have
+ * work waiting and run a callback for each one inside CurrentWorkspace::runAs(), so every query in it is scoped.
+ */
+class Tenancy
+{
+    /** Workspaces with a CRM retry that is due. */
+    public static function withDueRetries(int $limit = 25): array
+    {
+        return Lead::withoutGlobalScope('workspace')->where('status', Lead::STATUS_RETRYING)->where('next_retry_at', '<=', now())
+            ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
+    }
+
+    /** Workspaces with a first-response deadline that has passed. */
+    public static function withDueSla(int $limit = 25): array
+    {
+        return Lead::withoutGlobalScope('workspace')->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached'])
+            ->whereNotNull('first_response_due_at')->where('first_response_due_at', '<=', now())
+            ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
+    }
+
+    /**
+     * @param  list<int>  $workspaceIds
+     * @return int the sum of what the callback returned (for example leads processed)
+     */
+    public static function each(array $workspaceIds, callable $callback): int
+    {
+        $total = 0;
+        foreach (Workspace::whereIn('id', $workspaceIds)->where('status', 'active')->get() as $workspace) {
+            $total += (int) app(CurrentWorkspace::class)->runAs($workspace, $callback);
+        }
+
+        return $total;
+    }
+}

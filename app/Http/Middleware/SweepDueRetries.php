@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Services\Crm\CrmSyncService;
+use App\Services\Engage\SlaService;
 use App\Services\SchedulerHealth;
+use App\Support\Tenancy;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -28,8 +30,9 @@ class SweepDueRetries
         }
 
         try {
-            app(CrmSyncService::class)->runDue(null, 5);
-            app(\App\Services\Engage\SlaService::class)->checkDue(null, 5);
+            // Background work has no signed-in user: run it once per workspace that has something due.
+            Tenancy::each(Tenancy::withDueRetries(), fn () => app(CrmSyncService::class)->runDue(null, 5));
+            Tenancy::each(Tenancy::withDueSla(), fn () => app(SlaService::class)->checkDue(null, 5));
             SchedulerHealth::beat();
         } catch (\Throwable $e) {
             report($e);   // never let a sweep problem affect the request that triggered it

@@ -20,7 +20,6 @@ class ScoringController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        $this->authorize('manage');
         $data = $request->validate([
             'rules' => ['required', 'array'],
             'rules.*.points' => ['required', 'integer', 'between:-100,100'],

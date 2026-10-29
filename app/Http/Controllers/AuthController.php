@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Auth\AttemptLogin;
+use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,19 +17,9 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(LoginRequest $request, AttemptLogin $attempt): RedirectResponse
     {
-        if (config('routewise.public_demo')) {
-            return back()->withErrors(['email' => 'Password sign-in is disabled on the public demo. Use "Try the demo".']);
-        }
-
-        $credentials = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
-
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
-        }
-
-        $request->session()->regenerate();
+        $attempt->handle($request, $request->validated('email'), $request->validated('password'), $request->boolean('remember'));
 
         return redirect()->intended(route('dashboard'));
     }
@@ -38,7 +30,8 @@ class AuthController extends Controller
         abort_unless(config('routewise.public_demo'), 404);
 
         $user = User::where('email', config('routewise.demo_login_email'))->first();
-        abort_unless($user && ! $user->isAdmin(), 503, 'The demo is resetting. Try again in a moment.');
+        $workspace = $user?->currentWorkspace();
+        abort_unless($user && $workspace && ! $user->isAdmin($workspace), 503, 'The demo is resetting. Try again in a moment.');
 
         Auth::login($user);
         $request->session()->regenerate();

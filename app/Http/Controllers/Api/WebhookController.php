@@ -9,6 +9,8 @@ use App\Models\WebhookDelivery;
 use App\Services\Crm\CrmSyncService;
 use App\Services\Leads\LeadPipeline;
 use App\Services\Webhooks\SignatureVerifier;
+use App\Support\CurrentWorkspace;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +25,25 @@ class WebhookController extends Controller
 {
     public function __invoke(Request $request, string $source, SignatureVerifier $signatures, LeadPipeline $pipeline, CrmSyncService $crm): JsonResponse
     {
+        // The source's slug is all a sender knows, and it decides the workspace. Look it up across workspaces, then do
+        // everything else as that workspace so every query below is scoped to it.
+        $src = LeadSource::withoutGlobalScope('workspace')->with('workspace')->where('slug', $source)->first();
+        if (! $src || ! $src->workspace) {
+            // No workspace to file this under: record it as platform-level telemetry that no customer can see.
+            $body = $request->getContent();
+            DB::table('webhook_deliveries')->insert([
+                'workspace_id' => null, 'lead_source_id' => null, 'source_slug' => mb_substr($source, 0, 80), 'ip' => $request->ip(),
+                'outcome' => 'unknown_source', 'http_status' => 404, 'payload_sha256' => hash('sha256', $body), 'payload_bytes' => strlen($body), 'created_at' => now(),
+            ]);
+
+            return response()->json(['error' => 'unknown_source'], 404);
+        }
+
+        return app(CurrentWorkspace::class)->runAs($src->workspace, fn () => $this->receive($request, $source, $src, $signatures, $pipeline, $crm));
+    }
+
+    private function receive(Request $request, string $source, LeadSource $src, SignatureVerifier $signatures, LeadPipeline $pipeline, CrmSyncService $crm): JsonResponse
+    {
         $body = $request->getContent();
         $log = fn (string $outcome, int $status, ?LeadSource $src = null, ?Lead $lead = null, ?string $error = null) => WebhookDelivery::create([
             'lead_source_id' => $src?->id, 'source_slug' => mb_substr($source, 0, 80), 'ip' => $request->ip(),
@@ -30,11 +51,10 @@ class WebhookController extends Controller
             'payload_sha256' => hash('sha256', $body), 'payload_bytes' => strlen($body), 'error' => $error,
         ]);
 
-        $src = LeadSource::where('slug', $source)->first();
-        if (! $src) {
-            $log('unknown_source', 404);
+        if (! $src->workspace->isActive()) {
+            $log('workspace_suspended', 403, $src);
 
-            return response()->json(['error' => 'unknown_source'], 404);
+            return response()->json(['error' => 'workspace_suspended'], 403);
         }
         if (! $src->active) {
             $log('inactive_source', 403, $src);

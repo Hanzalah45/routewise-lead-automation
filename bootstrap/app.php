@@ -15,6 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Hosted behind a TLS-terminating proxy (Render and similar): trust it so URLs and cookies use https.
         $middleware->trustProxies(at: '*');
+        // The workspace must be known before route-model binding, so it joins the web group and is ordered ahead of SubstituteBindings.
+        $middleware->appendToGroup('web', \App\Http\Middleware\ResolveWorkspace::class);
+        $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: \App\Http\Middleware\ResolveWorkspace::class);
+        $middleware->alias(['workspace.required' => \App\Http\Middleware\RequireWorkspace::class]);
+        $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\SweepDueRetries::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\SweepDueRetries::class);
     })

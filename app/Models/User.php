@@ -3,20 +3,25 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use App\Support\CurrentWorkspace;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+/**
+ * A person with a login. Accounts are global; what a person may do is decided per workspace by their membership role
+ * (owner, admin, manager, member, viewer). current_workspace_id and email verification are never mass-assignable.
+ */
+#[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory;
-
-    public const ROLE_ADMIN = 'admin';
-    public const ROLE_AGENT = 'agent';
+    use HasFactory, Notifiable;
 
     protected function casts(): array
     {
@@ -26,9 +31,46 @@ class User extends Authenticatable
         ];
     }
 
-    public function isAdmin(): bool
+    public function memberships(): HasMany
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $this->hasMany(WorkspaceUser::class);
+    }
+
+    /** The workspace this person is working in: the one they chose if they still belong to it, else their first active one. */
+    public function currentWorkspace(): ?Workspace
+    {
+        $memberships = $this->memberships()->where('status', 'active')->whereHas('workspace', fn ($q) => $q->where('status', 'active'))->with('workspace')->orderBy('id')->get();
+        $chosen = $memberships->firstWhere('workspace_id', $this->current_workspace_id) ?? $memberships->first();
+
+        return $chosen?->workspace;
+    }
+
+    /** Role in a workspace (default: the one being acted for); null when not an active member. */
+    public function roleIn(?Workspace $workspace = null): ?string
+    {
+        $workspace ??= app(CurrentWorkspace::class)->get();
+        if (! $workspace) {
+            return null;
+        }
+
+        return $this->memberships()->where('workspace_id', $workspace->id)->where('status', 'active')->value('role');
+    }
+
+    public function rank(?Workspace $workspace = null): int
+    {
+        return Workspace::ROLE_RANK[$this->roleIn($workspace)] ?? 0;
+    }
+
+    /** Owner or admin: can change settings, owners, rules, sources and members. */
+    public function isAdmin(?Workspace $workspace = null): bool
+    {
+        return $this->rank($workspace) >= Workspace::ROLE_RANK['admin'];
+    }
+
+    /** Member or above: can work leads (contact, reassign, retry). Viewers are read-only. */
+    public function canAct(): bool
+    {
+        return $this->rank() >= Workspace::ROLE_RANK['member'];
     }
 
     public function initials(): string

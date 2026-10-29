@@ -39,7 +39,8 @@
                     <div class="col-4"><div class="eyebrow">API calls</div><div class="fs-4 fw-semibold num">{{ $totals['requests'] }}</div></div>
                 </div>
                 <pre class="code mb-0">Base URL   {{ $endpoint }}
-Auth       Authorization: Bearer {{ $token }}
+Auth       Authorization: Bearer {{ $token ?? '(platform token, not shown for customer workspaces)' }}
+Workspace  X-Routewise-Workspace: {{ $workspaceId }}
 
 POST /contacts   upsert by email           201 | 200 | 422
 GET  /contacts   ?email=                   200 | 404

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Lead extends Model
 {
+    use \App\Models\Concerns\BelongsToWorkspace;
+
     protected $guarded = [];
 
     public const STATUS_RECEIVED = 'received';

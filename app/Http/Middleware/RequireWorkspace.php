@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Support\CurrentWorkspace;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Pages that show customer data need a workspace. A signed-in, verified person who belongs to none yet is sent to create one.
+ * While the free trial is over, the app is read-only: reading, exporting nothing new, and managing the account stay possible;
+ * changes to leads, rules and sources do not. (Paid plans arrive with billing; until then this is the honest limit.)
+ */
+class RequireWorkspace
+{
+    /** Routes that must keep working after the trial ends. */
+    private const ALWAYS_ALLOWED = ['logout', 'workspaces.switch', 'workspace.edit', 'workspace.update', 'members.leave'];
+
+    public function __construct(private readonly CurrentWorkspace $current) {}
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        $workspace = $this->current->get();
+        if (! $workspace) {
+            return redirect()->route('onboarding.create');
+        }
+
+        if ($workspace->trialExpired() && ! $request->isMethodSafe() && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
+            return back()->with('error', 'Your free trial has ended, so this workspace is read-only. Paid plans are not available yet: contact us to continue.');
+        }
+
+        return $next($request);
+    }
+}

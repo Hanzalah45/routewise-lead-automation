@@ -2,61 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Leads\MarkLeadSpam;
+use App\Actions\Leads\ReassignLead;
+use App\Actions\Leads\RescoreLead;
+use App\Http\Requests\Leads\AssignLeadRequest;
+use App\Http\Requests\Leads\LeadFilterRequest;
+use App\Http\Requests\Leads\MessageRequest;
+use App\Http\Requests\Leads\RecordContactRequest;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\Owner;
-use App\Services\Crm\CrmGateway;
-use App\Services\Crm\CrmException;
-use App\Services\Crm\CrmSyncService;
+use App\Queries\LeadListQuery;
 use App\Services\Ai\LeadQualifier;
+use App\Services\Crm\CrmSyncService;
 use App\Services\Engage\SlaService;
 use App\Services\Messaging\ConversationService;
-use App\Services\Leads\LeadNormalizer;
-use App\Services\Leads\LeadScorer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/** HTTP only: read the request, call the service or action that holds the rule, answer with a redirect or a view. */
 class LeadController extends Controller
 {
-    public function index(Request $request): View
+    public function index(LeadFilterRequest $request, LeadListQuery $list): View
     {
-        $q = Lead::with(['owner', 'source']);
-
-        if ($status = $request->query('status')) {
-            $status === 'attention'
-                ? $q->whereIn('status', [Lead::STATUS_DEAD, Lead::STATUS_RETRYING, Lead::STATUS_HELD])
-                : $q->where('status', $status);
-        }
-        if ($tier = $request->query('tier')) {
-            $q->where('tier', $tier);
-        }
-        if ($source = $request->query('source')) {
-            $q->where('lead_source_id', $source);
-        }
-        if ($owner = $request->query('owner')) {
-            $owner === 'none' ? $q->whereNull('owner_id') : $q->where('owner_id', $owner);
-        }
-        if ($sla = $request->query('sla')) {
-            match ($sla) {
-                'breached' => $q->where('sla_status', 'breached'),
-                'open' => $q->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached']),
-                'fast' => $q->where('fast_track', true),
-                default => null,
-            };
-        }
-        if ($term = trim((string) $request->query('q'))) {
-            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
-            $q->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
-                ->orWhere('email', 'like', $like)->orWhere('company', 'like', $like)->orWhere('uuid', 'like', $like));
-        }
-
-        $counts = Lead::selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
+        $counts = $list->statusCounts();
 
         return view('leads.index', [
-            'leads' => $q->orderByDesc('received_at')->orderByDesc('id')->paginate(15)->withQueryString(),
+            'leads' => $list->page($request->validated()),
             'counts' => $counts,
-            'attention' => ($counts[Lead::STATUS_DEAD] ?? 0) + ($counts[Lead::STATUS_RETRYING] ?? 0) + ($counts[Lead::STATUS_HELD] ?? 0),
+            'attention' => $list->attention($counts),
             'total' => $counts->sum(),
             'sources' => LeadSource::orderBy('name')->get(),
             'owners' => Owner::orderBy('name')->get(),
@@ -83,68 +58,49 @@ class LeadController extends Controller
         }
         $lead = $sync->retryNow($lead, $request->user()->name);
 
-        return back()->with($lead->status === Lead::STATUS_SYNCED ? 'status' : 'error', $lead->status === Lead::STATUS_SYNCED
-            ? 'Saved to the CRM.'
-            : 'The CRM still failed: '.$lead->last_error);
+        return $lead->status === Lead::STATUS_SYNCED
+            ? back()->with('status', 'Saved to the CRM.')
+            : back()->with('error', 'The CRM still failed: '.$lead->last_error);
     }
 
-    public function assign(Request $request, Lead $lead, CrmGateway $crm): RedirectResponse
+    public function assign(AssignLeadRequest $request, Lead $lead, ReassignLead $reassign): RedirectResponse
     {
-        $data = $request->validate(['owner_id' => ['nullable', 'exists:owners,id']]);
-        $owner = $data['owner_id'] ? Owner::findOrFail($data['owner_id']) : null;
+        $owner = $request->validated('owner_id') ? Owner::findOrFail($request->validated('owner_id')) : null;
 
-        $lead->update(['owner_id' => $owner?->id]);
-        $lead->record('reassigned', $owner ? "Reassigned to {$owner->name} by {$request->user()->name}." : "Unassigned by {$request->user()->name}.");
-        if ($owner && $lead->first_response_at === null) {
-            app(SlaService::class)->start($lead->refresh(), now(), true);   // the new owner gets a fresh response window
-        }
-
-        if ($lead->crm_contact_id) {
-            try {
-                $crm->upsertContact($lead->refresh()->load('owner', 'source'));
-                $lead->record('crm_owner_updated', 'CRM contact owner updated.');
-            } catch (CrmException $e) {
-                $lead->record('crm_owner_update_failed', 'Owner changed here, but the CRM update failed: '.$e->getMessage());
-
-                return back()->with('error', 'Owner changed, but the CRM update failed. It will not be retried automatically.');
-            }
+        if (! $reassign->handle($lead, $owner, $request->user())) {
+            return back()->with('error', 'Owner changed, but the CRM update failed. It will not be retried automatically.');
         }
 
         return back()->with('status', $owner ? "Assigned to {$owner->name}." : 'Lead unassigned.');
     }
 
-    public function spam(Request $request, Lead $lead): RedirectResponse
+    public function spam(Request $request, Lead $lead, MarkLeadSpam $markSpam): RedirectResponse
     {
-        $lead->update(['status' => Lead::STATUS_SPAM, 'tier' => 'spam', 'next_retry_at' => null]);
-        $lead->record('spam', "Marked as spam by {$request->user()->name}. It stays in the CRM if it was already synced.");
+        $markSpam->handle($lead, $request->user());
 
         return back()->with('status', 'Marked as spam.');
     }
 
-    public function rescore(Request $request, Lead $lead, LeadNormalizer $normalizer, LeadScorer $scorer): RedirectResponse
+    public function rescore(Request $request, Lead $lead, RescoreLead $rescore): RedirectResponse
     {
-        $result = $scorer->score($normalizer->normalise($lead->raw_payload ?? []));
-        $before = $lead->score;
-        $lead->update(['score' => $result['score'], 'tier' => $result['spam'] ? 'spam' : $result['tier'], 'score_breakdown' => $result['breakdown']]);
-        $lead->record('rescored', "Re-scored by {$request->user()->name}: {$before} to {$lead->score}.");
+        $lead = $rescore->handle($lead, $request->user());
 
         return back()->with('status', "Score is now {$lead->score} ({$lead->tier}).");
     }
 
     /** A person records the first real contact: stops the response clock. */
-    public function contacted(Request $request, Lead $lead, SlaService $sla): RedirectResponse
+    public function contacted(RecordContactRequest $request, Lead $lead, SlaService $sla): RedirectResponse
     {
-        $data = $request->validate(['channel' => ['required', 'in:call,whatsapp,email,meeting'], 'note' => ['nullable', 'string', 'max:200']]);
         if ($lead->first_response_at !== null) {
             return back()->with('error', 'First contact was already recorded for this lead.');
         }
-        $lead = $sla->markContacted($lead, $request->user()->name, $data['channel'], $data['note'] ?? null);
+        $lead = $sla->markContacted($lead, $request->user()->name, $request->validated('channel'), $request->validated('note'));
 
         return back()->with('status', $lead->sla_status === 'met' ? 'First contact recorded within the deadline.' : 'First contact recorded (after the deadline).');
     }
 
     /** Reads the message (and any replies) again, for example after switching the AI provider. */
-    public function requalify(Request $request, Lead $lead, LeadQualifier $qualifier): RedirectResponse
+    public function requalify(Lead $lead, LeadQualifier $qualifier): RedirectResponse
     {
         $qualifier->qualify($lead, $lead->messages()->where('direction', 'in')->pluck('body')->all());
 
@@ -152,25 +108,26 @@ class LeadController extends Controller
     }
 
     /** An agent writes to the lead on WhatsApp (recorded only, unless the WhatsApp Cloud API is configured). */
-    public function message(Request $request, Lead $lead, ConversationService $conversations): RedirectResponse
+    public function message(MessageRequest $request, Lead $lead, ConversationService $conversations): RedirectResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:1000']]);
         if (! $conversations->canMessage($lead)) {
             return back()->with('error', 'This lead cannot be messaged: it needs consent and a valid phone number.');
         }
-        $message = $conversations->sendManual($lead, $data['body'], $request->user()->name);
+        $message = $conversations->sendManual($lead, $request->validated('body'), $request->user()->name);
 
-        return back()->with($message->status === 'failed' ? 'error' : 'status', $message->status === 'failed' ? 'The message could not be sent: '.$message->error : 'Message sent.');
+        return $message->status === 'failed'
+            ? back()->with('error', 'The message could not be sent: '.$message->error)
+            : back()->with('status', 'Message sent.');
     }
 
     /** Demo helper: records a reply "from the lead" so the conversation and re-qualification can be tried without WhatsApp. */
-    public function simulateReply(Request $request, Lead $lead, ConversationService $conversations): RedirectResponse
+    public function simulateReply(MessageRequest $request, Lead $lead, ConversationService $conversations): RedirectResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:1000']]);
         if (! $conversations->channel()->isSimulated() || ! $conversations->canMessage($lead)) {
             return back()->with('error', 'Replies can only be simulated for a messageable lead while the channel is simulated.');
         }
-        $conversations->recordInbound($lead, $data['body']);
+        $conversations->recordInbound($lead, $request->validated('body'));
 
         return back()->with('status', 'Reply recorded and the lead was read again.');
-    }}
+    }
+}

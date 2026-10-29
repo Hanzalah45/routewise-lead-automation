@@ -16,7 +16,11 @@ class DemoResetTest extends TestCase
 
         $this->artisan('routewise:demo-reset')->assertSuccessful();
 
-        $this->assertDatabaseHas('users', ['email' => 'agent@routewise.test', 'role' => User::ROLE_AGENT]);
+        $agent = User::where('email', 'agent@routewise.test')->firstOrFail();
+        $demo = \App\Models\Workspace::where('slug', 'routewise-demo')->firstOrFail();
+        $this->assertTrue($demo->is_demo);
+        $this->assertSame('member', $agent->roleIn($demo), 'The demo login is a plain member, never an admin');
+        app(\App\Support\CurrentWorkspace::class)->set($demo);
         $this->assertSame(36, Lead::count());
         $this->assertSame(['dead', 'duplicate', 'held', 'retrying', 'spam', 'synced'], Lead::distinct()->orderBy('status')->pluck('status')->all());
         $this->assertGreaterThan(20, MockCrmContact::count());

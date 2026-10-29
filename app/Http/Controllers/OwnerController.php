@@ -22,7 +22,6 @@ class OwnerController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('manage');
         $owner = Owner::create($this->validated($request) + ['active' => true]);
 
         return redirect()->route('owners.index')->with('status', "{$owner->name} added.");
@@ -30,7 +29,6 @@ class OwnerController extends Controller
 
     public function update(Request $request, Owner $owner): RedirectResponse
     {
-        $this->authorize('manage');
         $owner->update($this->validated($request, $owner) + ['active' => $request->boolean('active')]);
 
         return redirect()->route('owners.index')->with('status', "{$owner->name} updated.");
@@ -41,7 +39,7 @@ class OwnerController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:190', Rule::unique('owners', 'email')->ignore($owner?->id)],
+            'email' => ['required', 'email', 'max:190', Rule::unique('owners', 'email')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->ignore($owner?->id)],
             'regions' => ['nullable', 'string', 'max:120', 'regex:/^\s*([A-Za-z]{2}\s*(,\s*[A-Za-z]{2}\s*)*)?$/'],
             'segments' => ['nullable', 'string', 'max:60', 'regex:/^\s*((enterprise|smb)\s*(,\s*(enterprise|smb)\s*)*)?$/i'],
             'capacity_per_day' => ['required', 'integer', 'min:1', 'max:500'],

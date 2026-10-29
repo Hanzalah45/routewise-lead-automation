@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Owner extends Model
 {
+    use \App\Models\Concerns\BelongsToWorkspace;
+
     protected $guarded = [];
 
     protected function casts(): array

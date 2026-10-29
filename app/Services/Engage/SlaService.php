@@ -28,8 +28,12 @@ class SlaService
         private readonly EngageSettings $settings,
         private readonly SlaClock $clock,
         private readonly LeadRouter $router,
-        private readonly CrmGateway $crm,
     ) {}
+
+    private function crm(): CrmGateway
+    {
+        return app(CrmGateway::class);   // the current workspace's CRM, resolved when needed
+    }
 
     public function minutesFor(Lead $lead): int
     {
@@ -131,7 +135,7 @@ class SlaService
             return;
         }
         try {
-            $this->crm->upsertContact($lead->refresh()->load('owner', 'source'));
+            $this->crm()->upsertContact($lead->refresh()->load('owner', 'source'));
             $lead->record('crm_owner_updated', 'CRM contact owner updated after the escalation.');
         } catch (CrmException $e) {
             $lead->record('crm_owner_update_failed', 'Owner changed here, but the CRM update failed: '.$e->getMessage());

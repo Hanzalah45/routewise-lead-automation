@@ -1,0 +1,85 @@
+<?php
+
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EngageSettingsController;
+use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LogController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MockCrmAdminController;
+use App\Http\Controllers\OwnerController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ScoringController;
+use App\Http\Controllers\SourceController;
+use App\Http\Controllers\WorkspaceController;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * Everything here needs a signed-in, email-verified person who belongs to a workspace ("workspace.required").
+ * Reading is open to every role. "can:act" (member and above) guards changes to leads; "can:manage" (admin and owner) guards
+ * configuration and people. The same checks run again in the Gate, so a missing route guard would still not grant access to data
+ * outside the workspace: that is enforced by the model scope, not by the route.
+ */
+Route::middleware(['auth', 'verified', 'workspace.required'])->group(function () {
+    Route::redirect('/', '/dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Leads: everyone reads, members and above work them.
+    Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('/leads/{lead:uuid}', [LeadController::class, 'show'])->name('leads.show');
+    Route::middleware('can:act')->prefix('/leads/{lead:uuid}')->name('leads.')->group(function () {
+        Route::post('/retry', [LeadController::class, 'retry'])->middleware('throttle:30,1')->name('retry');
+        Route::post('/assign', [LeadController::class, 'assign'])->name('assign');
+        Route::post('/spam', [LeadController::class, 'spam'])->name('spam');
+        Route::post('/rescore', [LeadController::class, 'rescore'])->name('rescore');
+        Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');
+        Route::post('/requalify', [LeadController::class, 'requalify'])->middleware('throttle:30,1')->name('requalify');
+        Route::post('/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('message');
+        Route::post('/simulate-reply', [LeadController::class, 'simulateReply'])->middleware('throttle:30,1')->name('simulate-reply');
+    });
+
+    Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
+    Route::get('/deliveries', [LogController::class, 'deliveries'])->name('deliveries.index');
+    Route::get('/outbox', [LogController::class, 'outbox'])->name('outbox.index');
+
+    // Configuration pages are readable by every role (viewers see how things are set up) ...
+    Route::get('/response-sla', [EngageSettingsController::class, 'edit'])->name('engage.settings');
+    Route::get('/owners', [OwnerController::class, 'index'])->name('owners.index');
+    Route::get('/scoring', [ScoringController::class, 'index'])->name('scoring.index');
+    Route::post('/scoring/simulate', [ScoringController::class, 'simulate'])->middleware('throttle:60,1')->name('scoring.simulate');   // calculates only, changes nothing
+    Route::get('/sources', [SourceController::class, 'index'])->name('sources.index');
+    Route::get('/mock-crm', [MockCrmAdminController::class, 'index'])->name('mock-crm.index');
+
+    // The failure switch is a demo helper that members may use to show retries.
+    Route::put('/mock-crm', [MockCrmAdminController::class, 'update'])->middleware('can:act')->name('mock-crm.update');
+
+    // ... and the rest changed only by admins and owners.
+    Route::middleware('can:manage')->group(function () {
+        Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
+
+        Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');
+        Route::put('/owners/{owner}', [OwnerController::class, 'update'])->name('owners.update');
+
+        Route::put('/scoring', [ScoringController::class, 'update'])->name('scoring.update');
+
+        Route::post('/sources', [SourceController::class, 'store'])->name('sources.store');
+        Route::post('/sources/{source}/rotate', [SourceController::class, 'rotate'])->name('sources.rotate');
+        Route::post('/sources/{source}/toggle', [SourceController::class, 'toggle'])->name('sources.toggle');
+        Route::post('/sources/{source}/test', [SourceController::class, 'test'])->middleware('throttle:20,1')->name('sources.test');
+
+        Route::get('/workspace', [WorkspaceController::class, 'edit'])->name('workspace.edit');
+        Route::put('/workspace', [WorkspaceController::class, 'update'])->name('workspace.update');
+        Route::delete('/workspace/sample-data', [WorkspaceController::class, 'removeSampleData'])->name('workspace.sample.remove');
+
+        Route::get('/team', [MemberController::class, 'index'])->name('members.index');
+        Route::post('/team/invitations', [MemberController::class, 'invite'])->middleware('throttle:20,1')->name('members.invite');
+        Route::delete('/team/invitations/{invitation}', [MemberController::class, 'revokeInvitation'])->name('invitations.revoke');
+        Route::put('/team/members/{member}', [MemberController::class, 'updateRole'])->name('members.role');
+        Route::delete('/team/members/{member}', [MemberController::class, 'remove'])->name('members.remove');
+
+        Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
+    });
+
+    // Anyone can leave a workspace they belong to (unless they are its last owner).
+    Route::post('/team/leave', [MemberController::class, 'leave'])->name('members.leave');
+});

@@ -64,6 +64,10 @@
                     </div>
                     <button class="btn btn-primary w-100" type="submit">Sign in</button>
                 </form>
+                <p class="fs-sm text-muted-2 mt-4 mb-0">
+                    <a href="{{ route('password.request') }}">Forgot your password?</a>
+                    @if(config('routewise.signup_enabled'))<span class="mx-1">·</span><a href="{{ route('register') }}">Start a free trial</a>@endif
+                </p>
 
                 @if(app()->environment('local'))
                     <div class="eyebrow mt-5 mb-2">Local demo accounts</div>

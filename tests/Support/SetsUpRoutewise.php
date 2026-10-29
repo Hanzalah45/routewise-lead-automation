@@ -5,6 +5,8 @@ namespace Tests\Support;
 use App\Models\LeadSource;
 use App\Models\Owner;
 use App\Models\Setting;
+use App\Models\Workspace;
+use App\Support\CurrentWorkspace;
 use App\Services\Webhooks\SignatureVerifier;
 use Database\Seeders\ScoringRuleSeeder;
 use Illuminate\Testing\TestResponse;
@@ -12,6 +14,36 @@ use Illuminate\Testing\TestResponse;
 trait SetsUpRoutewise
 {
     protected string $secret = 'whsec_test_secret';
+
+    /** The workspace every test acts for unless it says otherwise. "internal" so platform CRM settings in config apply to it. */
+    protected Workspace $workspace;
+
+    protected function setUpSetsUpRoutewise(): void
+    {
+        $this->workspace = $this->makeWorkspace('Test workspace', 'internal');
+        app(CurrentWorkspace::class)->set($this->workspace);
+    }
+
+    /** Creates another customer's workspace (does not switch to it). */
+    protected function makeWorkspace(string $name = 'Other customer', string $plan = 'trial'): Workspace
+    {
+        $workspace = new Workspace(['name' => $name, 'country' => 'US', 'timezone' => 'UTC']);
+        $workspace->forceFill(['plan' => $plan, 'status' => 'active'])->save();
+
+        return $workspace;
+    }
+
+    /** Runs code as another workspace and comes back. */
+    protected function inWorkspace(Workspace $workspace, callable $callback): mixed
+    {
+        return app(CurrentWorkspace::class)->runAs($workspace, $callback);
+    }
+
+    /** Connects the current workspace's own WhatsApp number (phone number id "1"), as the connect screen will. */
+    protected function connectWhatsApp(string $phoneNumberId = '1', string $token = 't'): void
+    {
+        \App\Services\Messaging\WhatsAppConnection::save($phoneNumberId, $token);
+    }
 
     protected function seedScoring(): void
     {

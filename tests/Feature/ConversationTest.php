@@ -27,6 +27,7 @@ class ConversationTest extends TestCase
         parent::setUp();
         $this->seedScoring();
         $this->owner('Sam Ortega');
+        $this->connectWhatsApp();   // this workspace's own number; incoming webhooks are matched on its phone number id
     }
 
     private function lead(array $override = []): Lead
@@ -203,13 +204,14 @@ class ConversationTest extends TestCase
 
     public function test_the_channel_is_chosen_from_configuration_and_never_live_in_the_public_demo(): void
     {
-        config(['routewise.messaging.driver' => 'cloud', 'routewise.messaging.whatsapp.token' => 't', 'routewise.messaging.whatsapp.phone_number_id' => '1']);
+        config(['routewise.messaging.driver' => 'cloud']);
         $this->assertInstanceOf(WhatsAppCloudChannel::class, app(MessageChannel::class));
 
         config(['routewise.public_demo' => true]);
         $this->assertInstanceOf(SimulatedChannel::class, app(MessageChannel::class));
 
-        config(['routewise.public_demo' => false, 'routewise.messaging.whatsapp.token' => null]);
+        config(['routewise.public_demo' => false]);
+        \App\Services\Messaging\WhatsAppConnection::disconnect();
         $this->assertInstanceOf(SimulatedChannel::class, app(MessageChannel::class), 'Cloud without credentials stays simulated');
     }
 
@@ -217,7 +219,7 @@ class ConversationTest extends TestCase
 
     private function waPayload(string $from, string $text, string $id = 'wamid.IN1'): array
     {
-        return ['entry' => [['changes' => [['value' => ['messages' => [['from' => $from, 'id' => $id, 'type' => 'text', 'text' => ['body' => $text]]]]]]]]];
+        return ['entry' => [['changes' => [['value' => ['metadata' => ['phone_number_id' => '1'], 'messages' => [['from' => $from, 'id' => $id, 'type' => 'text', 'text' => ['body' => $text]]]]]]]]];
     }
 
     private function waPost(array $payload, ?string $secret = 'appsecret', ?string $signatureOverride = null)
@@ -258,7 +260,7 @@ class ConversationTest extends TestCase
         $this->lead();
 
         $this->waPost($this->waPayload('15550000000', 'hello'))->assertOk()->assertJsonPath('stored', 0);
-        $media = ['entry' => [['changes' => [['value' => ['messages' => [['from' => '493055501187', 'id' => 'wamid.IMG', 'type' => 'image']]]]]]]];
+        $media = ['entry' => [['changes' => [['value' => ['metadata' => ['phone_number_id' => '1'], 'messages' => [['from' => '493055501187', 'id' => 'wamid.IMG', 'type' => 'image']]]]]]]];
         $this->waPost($media)->assertOk()->assertJsonPath('stored', 0);
         $this->assertSame(0, Message::where('direction', 'in')->count());
     }
@@ -280,7 +282,7 @@ class ConversationTest extends TestCase
         $lead = $this->lead();
         $lead->messages->sole()->update(['external_id' => 'wamid.OUT1', 'status' => 'sent']);
 
-        $payload = ['entry' => [['changes' => [['value' => ['statuses' => [['id' => 'wamid.OUT1', 'status' => 'read']]]]]]]];
+        $payload = ['entry' => [['changes' => [['value' => ['metadata' => ['phone_number_id' => '1'], 'statuses' => [['id' => 'wamid.OUT1', 'status' => 'read']]]]]]]];
         $this->waPost($payload)->assertOk();
 
         $this->assertSame('read', $lead->messages()->sole()->status);

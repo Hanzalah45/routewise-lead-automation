@@ -10,6 +10,17 @@ return [
     | a daily reset is allowed, and the banner reminds visitors the data is synthetic.
     */
     'public_demo' => (bool) env('ROUTEWISE_PUBLIC_DEMO', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Self-service signup
+    |--------------------------------------------------------------------------
+    | Anyone can create an account and a workspace with a free trial. Off on the public demo (no email is sent there).
+    | trial_days is the length of the free trial; it is read when a workspace is created.
+    */
+    'signup_enabled' => (bool) env('ROUTEWISE_SIGNUP_ENABLED', true),
+    'trial_days' => (int) env('ROUTEWISE_TRIAL_DAYS', 14),
+    'demo_workspace_slug' => 'routewise-demo',
     'demo_login_email' => 'agent@routewise.test',
 
     /*
@@ -92,9 +103,7 @@ return [
         'brand' => 'our sales team',
         'whatsapp' => [
             'api_url' => env('ROUTEWISE_WHATSAPP_API_URL', 'https://graph.facebook.com/v21.0'),
-            'token' => env('ROUTEWISE_WHATSAPP_TOKEN'), 'phone_number_id' => env('ROUTEWISE_WHATSAPP_PHONE_ID'),
             'app_secret' => env('ROUTEWISE_WHATSAPP_APP_SECRET'), 'verify_token' => env('ROUTEWISE_WHATSAPP_VERIFY_TOKEN'),
-            'template' => env('ROUTEWISE_WHATSAPP_TEMPLATE'), 'template_language' => env('ROUTEWISE_WHATSAPP_TEMPLATE_LANG', 'en'),
         ],
     ],
 

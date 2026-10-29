@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\Engage\SlaService;
 use App\Services\SchedulerHealth;
+use App\Support\Tenancy;
 use Illuminate\Console\Command;
 
 class CheckResponseSla extends Command
@@ -14,7 +15,7 @@ class CheckResponseSla extends Command
 
     public function handle(SlaService $sla): int
     {
-        $count = $sla->checkDue(null, (int) $this->option('limit'));
+        $count = Tenancy::each(Tenancy::withDueSla(), fn () => $sla->checkDue(null, (int) $this->option('limit')));
         SchedulerHealth::beat();
         $this->info(now()->format('H:i:s')." {$count} lead(s) escalated.");
 

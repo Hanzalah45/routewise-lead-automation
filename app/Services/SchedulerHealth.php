@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Records when something last checked for due CRM retries (the scheduler, the worker loop, or the opportunistic
@@ -15,12 +15,12 @@ class SchedulerHealth
 
     public static function beat(): void
     {
-        Setting::put(self::KEY, (string) now()->timestamp);
+        Cache::forever(self::KEY, now()->timestamp);   // one heartbeat for the whole platform
     }
 
     public static function lastRun(): ?int
     {
-        $value = Setting::get(self::KEY);
+        $value = Cache::get(self::KEY);
 
         return $value ? (int) $value : null;
     }

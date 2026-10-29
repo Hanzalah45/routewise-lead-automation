@@ -15,7 +15,13 @@ use Illuminate\Support\Carbon;
  */
 class CrmSyncService
 {
-    public function __construct(private readonly CrmGateway $crm) {}
+    /** $fixed lets a test pass a gateway; normally the workspace's own gateway is resolved at the moment of use. */
+    public function __construct(private readonly ?CrmGateway $fixed = null) {}
+
+    private function crm(): CrmGateway
+    {
+        return $this->fixed ?? app(CrmGateway::class);
+    }
 
     public function sync(Lead $lead): Lead
     {
@@ -30,12 +36,12 @@ class CrmSyncService
         $started = hrtime(true);
 
         try {
-            $contactId = $lead->crm_contact_id ?? $this->crm->upsertContact($lead);
+            $contactId = $lead->crm_contact_id ?? $this->crm()->upsertContact($lead);
             if ($lead->crm_contact_id === null) {
                 $lead->update(['crm_contact_id' => $contactId]);
             }
 
-            $dealId = $lead->crm_deal_id ?? $this->crm->createDeal($lead, $contactId);
+            $dealId = $lead->crm_deal_id ?? $this->crm()->createDeal($lead, $contactId);
         } catch (CrmTransientException $e) {
             return $this->scheduleRetry($lead, $attempt, $e, $this->elapsed($started));
         } catch (CrmPermanentException $e) {

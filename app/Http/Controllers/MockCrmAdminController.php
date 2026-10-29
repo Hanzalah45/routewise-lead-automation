@@ -25,7 +25,8 @@ class MockCrmAdminController extends Controller
             'mode' => Setting::get('mock_crm.mode', 'ok'),
             'remaining' => (int) Setting::get('mock_crm.fail_remaining', '0'),
             'endpoint' => url('/api/mock-crm/v1'),
-            'token' => config('routewise.crm.token'),
+            'token' => in_array(app(\App\Support\CurrentWorkspace::class)->require()->plan, ['internal', 'demo'], true) ? config('routewise.crm.token') : null,   // the platform token is not for customers
+            'workspaceId' => app(\App\Support\CurrentWorkspace::class)->require()->uuid,
         ]);
     }
 
