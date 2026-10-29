@@ -143,8 +143,8 @@
                     <button class="btn btn-outline-secondary btn-sm" type="submit">Reassign</button>
                 </form>
                 <dl class="kv">
-                    <dt>Contact id</dt><dd>@if($lead->crm_contact_id)<span class="mono">{{ $lead->crm_contact_id }}</span>@else<span class="text-muted-2">Not created</span>@endif</dd>
-                    <dt>Deal id</dt><dd>@if($lead->crm_deal_id)<span class="mono">{{ $lead->crm_deal_id }}</span>@else<span class="text-muted-2">Not created</span>@endif</dd>
+                    <dt>Contact</dt><dd>@if($crmContact)<a href="{{ route('contacts.show', $crmContact) }}">{{ $crmContact->fullName() }}</a> <span class="text-muted-2">in your CRM</span>@elseif($lead->crm_contact_id)<span class="mono">{{ $lead->crm_contact_id }}</span>@else<span class="text-muted-2">Not created</span>@endif</dd>
+                    <dt>Deal</dt><dd>@if($crmDeal)<a href="{{ route('deals.show', $crmDeal) }}">{{ $crmDeal->name }}</a> <span class="text-muted-2">({{ $crmDeal->stage->name ?? '' }})</span>@elseif($lead->crm_deal_id)<span class="mono">{{ $lead->crm_deal_id }}</span>@else<span class="text-muted-2">Not created</span>@endif</dd>
                     <dt>Attempts</dt><dd>{{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }}</dd>
                     @if($lead->synced_at)<dt>Saved</dt><dd>{{ $lead->synced_at->format('j M, H:i:s') }}</dd>@endif
                 </dl>

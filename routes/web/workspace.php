@@ -4,6 +4,8 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Crm\ActivityController;
 use App\Http\Controllers\Crm\CompanyController;
 use App\Http\Controllers\Crm\ContactController;
+use App\Http\Controllers\Crm\ContactTransferController;
+use App\Http\Controllers\Crm\PipelineController;
 use App\Http\Controllers\Crm\DealController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EngageSettingsController;
@@ -46,6 +48,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
     Route::get('/deals', [DealController::class, 'index'])->name('deals.index');
     Route::middleware('can:act')->group(function () {
+        Route::get('/contacts/import', [ContactTransferController::class, 'form'])->name('contacts.import');
+        Route::post('/contacts/import', [ContactTransferController::class, 'import'])->middleware('throttle:10,1')->name('contacts.import.store');
+        Route::get('/contacts/export', [ContactTransferController::class, 'export'])->middleware('throttle:10,1')->name('contacts.export');
         Route::get('/contacts/new', [ContactController::class, 'create'])->name('contacts.create');
         Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
         Route::get('/contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
@@ -101,6 +106,12 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/sources/{source}/rotate', [SourceController::class, 'rotate'])->name('sources.rotate');
         Route::post('/sources/{source}/toggle', [SourceController::class, 'toggle'])->name('sources.toggle');
         Route::post('/sources/{source}/test', [SourceController::class, 'test'])->middleware('throttle:20,1')->name('sources.test');
+
+        Route::get('/pipeline', [PipelineController::class, 'edit'])->name('pipeline.edit');
+        Route::put('/pipeline', [PipelineController::class, 'update'])->name('pipeline.update');
+        Route::post('/pipeline/stages', [PipelineController::class, 'addStage'])->name('pipeline.stages.store');
+        Route::post('/pipeline/stages/{stage}/move', [PipelineController::class, 'moveStage'])->name('pipeline.stages.move');
+        Route::delete('/pipeline/stages/{stage}', [PipelineController::class, 'destroyStage'])->name('pipeline.stages.destroy');
 
         Route::get('/workspace', [WorkspaceController::class, 'edit'])->name('workspace.edit');
         Route::put('/workspace', [WorkspaceController::class, 'update'])->name('workspace.update');

@@ -4,7 +4,10 @@
 @section('content')
 @php($canAct = auth()->user()->canAct())
 <x-page-head title="Contacts" sub="People in your CRM. Leads that pass intake are saved here automatically.">
-    @if($canAct)<a class="btn btn-primary btn-sm" href="{{ route('contacts.create') }}"><i class="bi bi-plus-lg me-1"></i>Add contact</a>@endif
+    @if($canAct)
+        <a class="btn btn-outline-secondary btn-sm" href="{{ route('contacts.import') }}"><i class="bi bi-upload me-1"></i>Import / export</a>
+        <a class="btn btn-primary btn-sm" href="{{ route('contacts.create') }}"><i class="bi bi-plus-lg me-1"></i>Add contact</a>
+    @endif
 </x-page-head>
 
 <section class="panel panel-flush">

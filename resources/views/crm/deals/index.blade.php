@@ -4,6 +4,7 @@
 @section('content')
 @php($canAct = auth()->user()->canAct())
 <x-page-head title="Deals" :sub="$pipeline->name.'. Move a deal with the menu on its card. Totals are per currency; amounts are never converted.'">
+    @can('manage')<a class="btn btn-outline-secondary btn-sm" href="{{ route('pipeline.edit') }}"><i class="bi bi-sliders me-1"></i>Pipeline settings</a>@endcan
     @if($canAct)<a class="btn btn-primary btn-sm" href="{{ route('deals.create') }}"><i class="bi bi-plus-lg me-1"></i>New deal</a>@endif
 </x-page-head>
 

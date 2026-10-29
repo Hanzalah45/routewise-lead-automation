@@ -9,6 +9,8 @@ use App\Http\Requests\Leads\AssignLeadRequest;
 use App\Http\Requests\Leads\LeadFilterRequest;
 use App\Http\Requests\Leads\MessageRequest;
 use App\Http\Requests\Leads\RecordContactRequest;
+use App\Models\Contact;
+use App\Models\Deal;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\Owner;
@@ -48,6 +50,9 @@ class LeadController extends Controller
             'channel' => $conversations->channel(),
             'owners' => Owner::where('active', true)->orderBy('name')->get(),
             'duplicates' => Lead::where('duplicate_of_id', $lead->id)->orderBy('id')->get(),
+            // The ids the CRM answered with; in the native CRM they are the contact's and deal's public ids, so they can be linked.
+            'crmContact' => $lead->crm_contact_id ? Contact::where('uuid', $lead->crm_contact_id)->first() : null,
+            'crmDeal' => $lead->crm_deal_id ? Deal::where('uuid', $lead->crm_deal_id)->first() : null,
         ]);
     }
 

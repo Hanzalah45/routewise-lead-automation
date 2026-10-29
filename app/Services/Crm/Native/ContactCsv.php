@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Services\Crm\Native;
+
+use App\Models\Contact;
+use App\Support\Countries;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+/**
+ * Contact export and import as CSV.
+ * Export neutralises spreadsheet formulas (a cell starting with = + - @ is prefixed with an apostrophe), so opening the file in a
+ * spreadsheet cannot run anything. Import matches contacts by email (lower-cased), updates only the fields the file provides,
+ * validates every row on its own and reports exactly which lines were skipped and why.
+ */
+class ContactCsv
+{
+    public const COLUMNS = ['first_name', 'last_name', 'email', 'phone', 'job_title', 'company', 'country'];
+    public const MAX_ROWS = 1000;
+    private const MAX_REPORTED_ERRORS = 25;
+
+    public function __construct(private readonly ResolveCompany $companies) {}
+
+    /** @param  resource  $out */
+    public function export($out): void
+    {
+        fputcsv($out, [...self::COLUMNS, 'owner', 'source', 'added']);
+        Contact::with(['company', 'owner'])->orderBy('id')->chunk(500, function ($contacts) use ($out) {
+            foreach ($contacts as $c) {
+                fputcsv($out, array_map([$this, 'safe'], [
+                    $c->first_name, $c->last_name, $c->email, $c->phone, $c->job_title, $c->company?->name, $c->country,
+                    $c->owner?->name, $c->source, $c->created_at?->toDateString(),
+                ]));
+            }
+        });
+    }
+
+    /** @param  resource  $handle
+     * @return array{created:int,updated:int,skipped:int,errors:list<array{line:int,message:string}>,fatal:?string} */
+    public function import($handle): array
+    {
+        $result = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => [], 'fatal' => null];
+
+        $header = fgetcsv($handle);
+        if (! $header) {
+            return ['fatal' => 'The file is empty.'] + $result;
+        }
+        $header = array_map(fn ($h) => str_replace([' ', '-'], '_', mb_strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $h)))), $header);
+        if (! in_array('email', $header, true)) {
+            return ['fatal' => 'The first row must be a header that includes an "email" column. Known columns: '.implode(', ', self::COLUMNS).'.'] + $result;
+        }
+
+        $line = 1;
+        $rows = 0;
+        while (($cells = fgetcsv($handle)) !== false) {
+            $line++;
+            if ($cells === [null] || count(array_filter($cells, fn ($c) => trim((string) $c) !== '')) === 0) {
+                continue;   // blank line
+            }
+            if (++$rows > self::MAX_ROWS) {
+                return ['fatal' => 'The file has more than '.self::MAX_ROWS.' rows. Split it into smaller files.'] + $result;
+            }
+            $this->importRow($line, array_combine($header, array_pad(array_slice($cells, 0, count($header)), count($header), '')), $result);
+        }
+
+        return $result;
+    }
+
+    /** @param  array<string,string>  $row */
+    private function importRow(int $line, array $row, array &$result): void
+    {
+        $data = [];
+        foreach (self::COLUMNS as $col) {
+            if (array_key_exists($col, $row) && trim((string) $row[$col]) !== '') {
+                $data[$col] = trim((string) $row[$col]);
+            }
+        }
+        if (isset($data['email'])) {
+            $data['email'] = mb_strtolower($data['email']);
+        }
+        if (isset($data['country'])) {
+            $data['country'] = strtoupper($data['country']);
+        }
+
+        $validator = Validator::make($data, [
+            'email' => ['required', 'email:rfc', 'max:190'],
+            'first_name' => ['nullable', 'string', 'max:80'], 'last_name' => ['nullable', 'string', 'max:80'],
+            'phone' => ['nullable', 'string', 'max:40'], 'job_title' => ['nullable', 'string', 'max:120'], 'company' => ['nullable', 'string', 'max:160'],
+            'country' => ['nullable', Rule::in(array_keys(Countries::all()))],
+        ]);
+        if ($validator->fails()) {
+            $result['skipped']++;
+            if (count($result['errors']) < self::MAX_REPORTED_ERRORS) {
+                $result['errors'][] = ['line' => $line, 'message' => $validator->errors()->first()];
+            }
+
+            return;
+        }
+
+        $company = $this->companies->handle($data['company'] ?? null);
+        unset($data['company']);
+        $contact = Contact::firstOrNew(['email' => $data['email']]);
+        $isNew = ! $contact->exists;
+        if ($isNew) {
+            $contact->source = 'import';
+        }
+        $contact->fill($data + ($company ? ['company_id' => $company->id] : []))->save();
+        $result[$isNew ? 'created' : 'updated']++;
+    }
+
+    private function safe(?string $cell): string
+    {
+        $cell = (string) $cell;
+
+        return $cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$cell : $cell;
+    }
+}
