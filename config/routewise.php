@@ -42,15 +42,8 @@ return [
     | to reuse the pipeline. First attempt is inline; retries run from `leads:sync-pending` with backoff.
     */
     'crm' => [
-        // native (Routewise's own CRM, default) | mock (demo sandbox) | hubspot | pipedrive | zoho. Outside adapters are untested against live accounts.
+        // native (Routewise's own CRM, default) | mock (demo sandbox for demos and tests).
         'driver' => env('ROUTEWISE_CRM_DRIVER', 'native'),
-        'zoho' => [
-            'client_id' => env('ROUTEWISE_ZOHO_CLIENT_ID'), 'client_secret' => env('ROUTEWISE_ZOHO_CLIENT_SECRET'), 'refresh_token' => env('ROUTEWISE_ZOHO_REFRESH_TOKEN'),
-            'api_url' => env('ROUTEWISE_ZOHO_API_URL', 'https://www.zohoapis.com'), 'accounts_url' => env('ROUTEWISE_ZOHO_ACCOUNTS_URL', 'https://accounts.zoho.com'),
-            'deal_stage' => env('ROUTEWISE_ZOHO_DEAL_STAGE', 'Qualification'),
-        ],
-        'hubspot' => ['token' => env('ROUTEWISE_HUBSPOT_TOKEN'), 'pipeline' => env('ROUTEWISE_HUBSPOT_PIPELINE', 'default'), 'deal_stage' => env('ROUTEWISE_HUBSPOT_DEAL_STAGE', 'appointmentscheduled')],
-        'pipedrive' => ['token' => env('ROUTEWISE_PIPEDRIVE_TOKEN'), 'base_url' => env('ROUTEWISE_PIPEDRIVE_URL', 'https://api.pipedrive.com/v1')],
         'base_url' => env('ROUTEWISE_CRM_URL'),   // mock driver only: empty = call the bundled Mock CRM in-process
         'token' => env('ROUTEWISE_CRM_TOKEN', 'mock-crm-demo-token'),
         'timeout_seconds' => 8,

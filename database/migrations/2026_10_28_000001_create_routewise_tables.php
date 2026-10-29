@@ -132,7 +132,7 @@ return new class extends Migration
             $table->text('value')->nullable();
         });
 
-        // Bundled Mock CRM (stand-in for HubSpot / Pipedrive / Salesforce)
+        // Bundled Mock CRM (a sandbox for demos and tests)
         Schema::create('mock_crm_contacts', function (Blueprint $table) {
             $table->id();
             $table->string('external_id')->unique();

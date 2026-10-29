@@ -52,17 +52,9 @@ Production sources get random secrets (`whsec_` + 40 characters) shown once in t
 
 Two importable workflows are in [`n8n/`](n8n): a generic website form and a Typeform response, each mapping fields, signing with HMAC-SHA256, posting to Routewise and retrying 3 times. See [docs/N8N.md](docs/N8N.md). Both were imported and run inside n8n 2.35.7 (lead created, repeat de-duplicated); the failure/retry branch was not exercised there. See the verification note in that file.
 
-## Pointing it at a real CRM
+## Where leads go
 
-The sync service talks to a `CrmGateway` (two methods: `upsertContact`, `createDeal`). Pick the adapter with `ROUTEWISE_CRM_DRIVER`:
-
-| Driver | Settings | Notes |
-|---|---|---|
-| `mock` (default) | none | Bundled Mock CRM, called in-process. |
-| `hubspot` | `ROUTEWISE_HUBSPOT_TOKEN` (private app token with contacts and deals write scopes), optional `ROUTEWISE_HUBSPOT_PIPELINE`, `ROUTEWISE_HUBSPOT_DEAL_STAGE` | Contacts via batch upsert on email, deal associated with the contact. Owner id = numeric HubSpot owner id. |
-| `pipedrive` | `ROUTEWISE_PIPEDRIVE_TOKEN`, optional `ROUTEWISE_PIPEDRIVE_URL` | Person and organisation looked up before create, deal linked to both. Owner id = numeric Pipedrive user id. |
-
-**Both real adapters were written from the vendors' public API documentation and are tested only against faked HTTP responses (request shapes, id handling, error mapping, retry through the whole pipeline). They have never been run against a live HubSpot or Pipedrive account**, and no Salesforce adapter exists. Expect to adjust field names (for example custom properties for score and tier) on first contact with a real account. Neither vendor offers an idempotency key for creating deals, so a crash between "deal created" and "deal id saved" could duplicate one; the Mock CRM adapter has idempotency keys.
+By default every lead becomes a contact, a company and a deal in Routewise's own CRM (driver `native`). The sync service talks to a `CrmGateway` (two methods: `upsertContact`, `createDeal`). The only other implementation is the bundled Mock CRM (`ROUTEWISE_CRM_DRIVER=mock`), a sandbox for demos and tests. Adapters for outside CRMs were removed: Routewise does not connect to other CRMs.
 
 ## Calibrating the scoring rules on real outcomes
 
@@ -80,11 +72,11 @@ It matches leads by canonical email and prints win rate by tier and, for every r
 php artisan test
 ```
 
-123 tests: signature scheme, normaliser, scoring, routing (region, segment, capacity, load balancing), the full webhook path (bad/old/tampered signatures, validation, idempotency, duplicates, spam, consent, oversized bodies), CRM sync (backoff schedule, Retry-After, dead letter, partial progress, no duplicate contacts, bad credentials), the Mock CRM API, roles and every admin action, the HubSpot and Pipedrive adapters (faked HTTP), the retry sweep and heartbeat, the scoring calibration command, and the public demo mode. `docs/e2e-results.txt` holds a 43-check real-browser run (Chrome via Playwright): sending signed leads, failure simulator, retry, dead letter, role limits, secret rotation, mobile layout.
+123 tests: signature scheme, normaliser, scoring, routing (region, segment, capacity, load balancing), the full webhook path (bad/old/tampered signatures, validation, idempotency, duplicates, spam, consent, oversized bodies), CRM sync (backoff schedule, Retry-After, dead letter, partial progress, no duplicate contacts, bad credentials), the Mock CRM API, roles and every admin action, the retry sweep and heartbeat, the scoring calibration command, and the public demo mode. `docs/e2e-results.txt` holds a 43-check real-browser run (Chrome via Playwright): sending signed leads, failure simulator, retry, dead letter, role limits, secret rotation, mobile layout.
 
 ## Limitations (honest list)
 
-- **No real CRM has been connected.** The Mock CRM is exercised end to end. The HubSpot and Pipedrive adapters are tested against faked HTTP responses only and have never run against a live account. No Salesforce adapter.
+- **The built-in CRM is early.** No email sync, custom fields or mobile app. The Mock CRM is a demo sandbox only; Routewise does not connect to outside CRMs.
 - **Scoring rules are examples.** There is no real conversion data in this project. `routewise:calibrate` exists so the rules can be checked against real won/lost outcomes once you have them.
 - **Retries** run from the scheduler, the worker loop, or after page visits and incoming leads. If none of those happen (idle app, nothing running), nothing is retried until one does.
 - **n8n:** see docs/N8N.md for exactly what was and was not run inside n8n.

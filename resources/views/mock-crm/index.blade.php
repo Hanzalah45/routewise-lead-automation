@@ -2,7 +2,7 @@
 @section('title', 'Mock CRM')
 
 @section('content')
-<x-page-head title="Mock CRM" sub="A stand-in for HubSpot, Pipedrive or Salesforce, so the whole path can be shown and tested without a real account."/>
+<x-page-head title="Mock CRM" sub="A sandbox used for demos and tests. Real leads go to Routewise's own CRM."/>
 
 <div class="row g-3 mb-3">
     <div class="col-xl-5">

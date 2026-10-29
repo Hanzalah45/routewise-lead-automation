@@ -4,7 +4,7 @@ namespace App\Services\Crm;
 
 use App\Models\Lead;
 
-/** What the sync service needs from any CRM. Adapters: CrmClient (Mock CRM), HubSpotGateway, PipedriveGateway. */
+/** What the sync service needs from any CRM. Implementations: NativeCrmGateway (Routewise's own CRM, the default) and CrmClient (the demo Mock CRM). */
 interface CrmGateway
 {
     /**
