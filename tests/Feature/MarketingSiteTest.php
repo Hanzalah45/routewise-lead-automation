@@ -98,9 +98,9 @@ class MarketingSiteTest extends TestCase
         foreach (config('site.integrations') as $item) {
             $page->assertSee($item['name'])->assertSee($item['note']);
         }
-        $hubspot = collect(config('site.integrations'))->firstWhere('name', 'HubSpot');
-        $this->assertSame('built', $hubspot['status']);
-        $this->assertNotContains('available', collect(config('site.integrations'))->whereIn('name', ['HubSpot', 'Pipedrive', 'Zoho CRM', 'WhatsApp Business (Cloud API)'])->pluck('status')->all(), 'Nothing unverified may be labelled available');
+        $whatsapp = collect(config('site.integrations'))->firstWhere('name', 'WhatsApp Business (Cloud API)');
+        $this->assertSame('built', $whatsapp['status'], 'Unverified adapters are labelled built, never available');
+        $page->assertDontSee('HubSpot')->assertDontSee('Pipedrive')->assertDontSee('Zoho');
     }
 
     public function test_the_site_makes_no_unearned_social_proof_claims(): void

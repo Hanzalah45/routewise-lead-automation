@@ -14,7 +14,7 @@
             <div>
                 <p class="label">Lead response, routing and proof</p>
                 <h1>Every lead answered by the right person, <em>on the clock.</em></h1>
-                <p class="lede">Routewise scores each new lead, routes it to an owner, starts a first-response deadline and writes the lead to your CRM. Every decision keeps its reason.</p>
+                <p class="lede">Routewise scores each new lead, routes it to an owner, starts a first-response deadline and saves it into your own CRM inside Routewise. Every decision keeps its reason.</p>
                 <div class="cta-row">
                     @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@endif
                     <a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a demo</a>
@@ -86,22 +86,39 @@
     </div>
 </section>
 
+<section class="section on-paper-2 rule-top">
+    <div class="wrap">
+        <x-site.section-head no="04" title="Then it lives in your own CRM" />
+        <div class="split">
+            <div class="stack-lg">
+                <p class="statement">No outside CRM <em>required.</em></p>
+                <p>A lead that passes intake becomes a contact, a company and a deal in your workspace, once, with no duplicates. Move deals across a pipeline you can rename, add notes and tasks, import or export contacts as CSV, and let simple automations create the follow-up task for you.</p>
+                <p class="fine">It is an early CRM: contacts, companies, deals and tasks, with no email sync, custom fields or mobile app yet.</p>
+                <p><a class="link-arrow" href="{{ route('site.platform') }}#crm">See the CRM</a></p>
+            </div>
+            <x-site.plate image="deals" :pins="[[27.5, 35], [27.7, 54], [61.7, 36]]" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu">
+                <b>Fig. 3</b> The deals board on demo data: totals per stage, and a menu on every card to move it.
+            </x-site.plate>
+        </div>
+    </div>
+</section>
+
 <section class="section on-ink">
     <div class="wrap">
-        <x-site.section-head no="04" title="What is real, what is built, what is planned" />
+        <x-site.section-head no="05" title="What is real, what is built, what is planned" />
         <div class="ledger">
             <div>
                 <span class="mark mark-available">Available</span>
-                <ul><li>Signed webhook intake</li><li>Scoring, routing and the response clock</li><li>Duplicate and spam handling</li><li>Teams, roles and an audit log</li><li>Separate workspaces for each customer</li><li>The bundled sandbox CRM</li></ul>
+                <ul><li>Signed webhook intake</li><li>Scoring, routing and the response clock</li><li>Duplicate and spam handling</li><li>Built-in CRM: contacts, companies, deals, tasks</li><li>Pipeline report and rule-based automations</li><li>Teams, roles and an audit log</li><li>Separate workspaces for each customer</li></ul>
             </div>
             <div>
                 <span class="mark mark-built">Built, not yet live-tested</span>
-                <ul><li>HubSpot, Pipedrive and Zoho adapters</li><li>WhatsApp Business (Cloud API)</li><li>Optional AI reading of messages</li></ul>
+                <ul><li>WhatsApp Business (Cloud API)</li><li>Optional AI reading of messages</li></ul>
                 <p class="fine mt-3">Written to the providers' documentation and tested with faked responses, not on a live account.</p>
             </div>
             <div>
                 <span class="mark mark-planned">Planned</span>
-                <ul><li>Contacts, companies and deals in Routewise</li><li>Pipeline and forecasting</li><li>A visual workflow builder</li><li>Paid plans and billing</li></ul>
+                <ul><li>Forecasting beyond the weighted view</li><li>A visual workflow builder</li><li>Email sync and custom fields in the CRM</li><li>Online payment for paid plans</li></ul>
             </div>
         </div>
         <p class="mt-4"><a class="link-arrow" href="{{ route('site.integrations') }}">Every integration and its status</a></p>
@@ -110,7 +127,7 @@
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head no="05" title="Where it fits" />
+        <x-site.section-head no="06" title="Where it fits" />
         <div class="on-ink" style="background:transparent">
             <div style="background:var(--ink);padding:0 clamp(1.25rem, 3vw, 2.5rem)">
                 <a class="serif-row" href="{{ route('site.solutions') }}#agencies"><span class="n">01</span><span class="t">Agencies running leads for clients</span><span class="d">A workspace per client, so rules and reports never mix.</span></a>

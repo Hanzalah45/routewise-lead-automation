@@ -21,8 +21,10 @@
                         <li><a href="#scoring"><span>Scoring</span><span class="mono">02</span></a></li>
                         <li><a href="#routing"><span>Routing and the clock</span><span class="mono">03</span></a></li>
                         <li><a href="#visibility"><span>Visibility</span><span class="mono">04</span></a></li>
-                        <li><a href="#teams"><span>Teams and workspaces</span><span class="mono">05</span></a></li>
-                        <li><a href="#not-yet"><span>Not built yet</span><span class="mono">06</span></a></li>
+                        <li><a href="#crm"><span>Built-in CRM</span><span class="mono">05</span></a></li>
+                        <li><a href="#billing"><span>Plans and limits</span><span class="mono">06</span></a></li>
+                        <li><a href="#teams"><span>Teams and workspaces</span><span class="mono">07</span></a></li>
+                        <li><a href="#not-yet"><span>Not built yet</span><span class="mono">08</span></a></li>
                     </ul>
                 </nav>
             </aside>
@@ -90,8 +92,48 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <p class="mt-4">The figures in these screens come from seeded demo data. They are not results from customers.</p>
                     </section>
 
+                    <section id="crm" style="scroll-margin-top:6rem">
+                        <p class="label">05 · Built-in CRM <span class="mark mark-available ms-2">Available</span></p>
+                        <h2 class="display mt-2">Leads land in a CRM you already have.</h2>
+                        <p class="lede mt-3">By default a lead becomes a contact, a company and a deal inside your workspace, once, with no duplicates. No outside CRM is needed, and nothing is sent to one unless you set that up.</p>
+                        <div class="mt-4">
+                            <x-site.plate image="deals" sizes="(min-width: 992px) 50vw, 100vw" :pins="[[27.5, 35], [27.7, 54], [61.7, 36]]" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each showing its deal count, total value and weighted value, and cards with a stage menu">
+                                <b>Fig. 4</b> The deals board on demo data.
+                            </x-site.plate>
+                        </div>
+                        <ol class="legend mt-5">
+                            <li><span><b>Totals per stage</b>Deal count and value for each stage, summed per currency and never converted.</span></li>
+                            <li><span><b>Move a deal</b>A menu on every card moves it. Won and Lost close the deal, and moving it back reopens it; each move leaves a note.</span></li>
+                            <li><span><b>Weighted value</b>Each open stage multiplies its value by a win probability that you set under Pipeline settings.</span></li>
+                        </ol>
+                        <ul class="ruled mt-4">
+                            <li><span>Records</span><p>Contacts, companies and deals, with notes, calls, meetings and tasks that have due dates and show when overdue.</p></li>
+                            <li><span>Pipeline</span><p>A default pipeline per workspace. Admins rename, add, reorder and delete stages; a stage with deals cannot be deleted.</p></li>
+                            <li><span>CSV</span><p>Export contacts, and import them by email address: existing contacts are updated, new ones created, and any row that fails is reported by line number.</p></li>
+                            <li><span>Pipeline report</span><p>Open and weighted value, forecast by expected close month, win rate, which sources become won deals, deals by owner, and deals untouched for two weeks.</p></li>
+                            <li><span>Automations</span><p>Rule-based: when a lead is saved, misses its deadline or a deal changes stage, create a task, add a note, assign an owner or move the deal. They act only inside your CRM, every run is recorded, and one automation cannot trigger another.</p></li>
+                        </ul>
+                        <div class="mt-4">
+                            <x-site.plate image="pipeline-report" sizes="(min-width: 992px) 50vw, 100vw" :pins="[[48.9, 26], [78.5, 50], [50, 84]]" alt="The Routewise pipeline report with open deals, weighted value, win rate, an open pipeline table by stage, a forecast by expected close month and which sources become won deals">
+                                <b>Fig. 5</b> Pipeline report on demo data.
+                            </x-site.plate>
+                        </div>
+                        <ol class="legend mt-5">
+                            <li><span><b>Weighted value</b>A way to read the shape of the pipeline. The probabilities are your own estimates, so it is not a prediction.</span></li>
+                            <li><span><b>Forecast by month</b>Open deals grouped by the month they are expected to close; overdue and undated deals are kept apart.</span></li>
+                            <li><span><b>Sources that convert</b>Win rate and won value by the source on each deal's contact.</span></li>
+                        </ol>
+                        <p class="mt-4">The figures shown are synthetic demo data. It is an early CRM: there is no email sync, no custom fields and no mobile app yet.</p>
+                    </section>
+
+                    <section id="billing" style="scroll-margin-top:6rem">
+                        <p class="label">06 · Plans and limits <span class="mark mark-available ms-2">Available</span></p>
+                        <h2 class="display mt-2">Limits the system enforces.</h2>
+                        <p class="lede mt-3">Team members, lead sources, contacts, automations and leads per month are limited by plan in the backend, and a limit never fails silently: you get a message, a skipped row with its reason, or a clear error to the sender. There is no online payment yet. <a href="{{ route('site.pricing') }}">See pricing</a>.</p>
+                    </section>
+
                     <section id="teams" style="scroll-margin-top:6rem">
-                        <p class="label">05 · Teams and workspaces <span class="mark mark-available ms-2">Available</span></p>
+                        <p class="label">07 · Teams and workspaces <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">Separate customers, clear roles.</h2>
                         <ul class="ruled mt-4">
                             <li><span>Workspaces</span><p>Each customer's leads, owners, rules, sources and settings are separate. Isolation is enforced in the data layer and covered by automated tests.</p></li>
@@ -102,7 +144,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                     </section>
 
                     <section id="not-yet" style="scroll-margin-top:6rem">
-                        <p class="label">06 · Not built yet <span class="mark mark-planned ms-2">Planned</span></p>
+                        <p class="label">08 · Not built yet <span class="mark mark-planned ms-2">Planned</span></p>
                         <h2 class="display mt-2">Kept apart on purpose.</h2>
                         <p class="lede mt-3">These are on the roadmap. None of them exists in the product today, and nothing above depends on them.</p>
                         <div class="table-wrap mt-4">
@@ -110,11 +152,11 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                                 <caption class="visually-hidden">Planned capabilities</caption>
                                 <thead><tr><th scope="col">Capability</th><th scope="col">What it would be</th><th scope="col">Status</th></tr></thead>
                                 <tbody>
-                                    <tr><th scope="row">CRM core</th><td>Contacts, companies, deals and pipelines inside Routewise, with import and export.</td><td><span class="mark mark-planned">Planned</span></td></tr>
-                                    <tr><th scope="row">Forecasting</th><td>Pipeline and revenue forecasts built on that data.</td><td><span class="mark mark-planned">Planned</span></td></tr>
-                                    <tr><th scope="row">Workflow builder</th><td>A visual way to chain actions after a lead event.</td><td><span class="mark mark-planned">Planned</span></td></tr>
+                                    <tr><th scope="row">Forecasting models</th><td>Forecasts that learn from your history. Today there is a weighted view and a forecast by expected close date, based on your own probabilities.</td><td><span class="mark mark-planned">Planned</span></td></tr>
+                                    <tr><th scope="row">Visual workflow builder</th><td>A drag-and-drop way to chain actions. Today automations are written as rules in a form.</td><td><span class="mark mark-planned">Planned</span></td></tr>
+                                    <tr><th scope="row">CRM depth</th><td>Email sync, custom fields, a mobile app and a customer timeline across channels.</td><td><span class="mark mark-planned">Planned</span></td></tr>
                                     <tr><th scope="row">AI assistance beyond reading messages</th><td>Suggested next steps and summaries, with the reasoning shown.</td><td><span class="mark mark-planned">Planned</span></td></tr>
-                                    <tr><th scope="row">Billing and paid plans</th><td>Subscriptions and invoices.</td><td><span class="mark mark-planned">Planned</span></td></tr>
+                                    <tr><th scope="row">Online payment</th><td>Checkout and invoices for paid plans. Plans, limits and read-only expiry exist; no payment provider is connected.</td><td><span class="mark mark-planned">Planned</span></td></tr>
                                 </tbody>
                             </table>
                         </div>

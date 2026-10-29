@@ -30,8 +30,8 @@
         <div class="split">
             <p class="statement">Early, working, and <em>not yet proven</em> by paying customers.</p>
             <div class="stack-lg">
-                <p>Routewise has a free trial, a public demo and an automated test suite. It does not yet have a roster of customers, a third-party security audit or live-verified CRM and WhatsApp connections, and we would rather you heard that from us.</p>
-                <p>The direction is a fuller CRM and revenue workspace. That is a plan, listed as such on the <a href="{{ route('site.platform') }}#not-yet">Platform page</a>, not a feature.</p>
+                <p>Routewise has a free trial, a public demo and an automated test suite. It does not yet have a roster of customers, a third-party security audit or a live-verified WhatsApp connection, and we would rather you heard that from us.</p>
+                <p>Routewise now includes a built-in CRM in an early form. Where it goes next (better forecasting, a visual workflow builder, email sync) is a plan, listed as such on the <a href="{{ route('site.platform') }}#not-yet">Platform page</a>, not a feature.</p>
                 <p><a class="btn btn-ink" href="{{ route('site.contact') }}">Talk to us</a></p>
             </div>
         </div>

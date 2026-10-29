@@ -76,7 +76,7 @@ missed     reassign, alert the manager</pre>
             <div class="stack-lg">
                 <p class="statement" style="color:#fff">See where leads <em>wait</em>, by source.</p>
                 <p>The source report compares sources by volume, quality and time to first contact. A source that is always answered slowly usually points at routing, not at people.</p>
-                <p class="fine">Pipeline and revenue forecasting are planned and not part of the product today. See the <a href="{{ route('site.platform') }}#not-yet" style="color:#fff">Platform page</a>.</p>
+                <p class="fine">The pipeline report shows open and weighted value, win rate and stalled deals. It is a way to read the pipeline, not a forecast model; see the <a href="{{ route('site.platform') }}#not-yet" style="color:#fff">Platform page</a> for what is planned.</p>
             </div>
         </div>
     </div>
@@ -86,8 +86,8 @@ missed     reassign, alert the manager</pre>
     <div class="wrap">
         <x-site.section-head no="05" title="Is it a fit?" />
         <div class="row g-5">
-            <div class="col-md-6"><h3>A good fit if</h3><ul class="ruled mt-3"><li><span>Intake</span><p>Leads arrive from web forms or tools that can send a webhook.</p></li><li><span>CRM</span><p>You have one already, or are happy to start with the bundled sandbox.</p></li><li><span>Goal</span><p>You want response time measured and visible.</p></li></ul></div>
-            <div class="col-md-6"><h3>Not yet a fit if</h3><ul class="ruled mt-3"><li><span>CRM</span><p>You need contacts, deals and pipelines inside the same product.</p></li><li><span>Plan</span><p>You need a paid plan today. Billing is not open.</p></li><li><span>Live proof</span><p>You need HubSpot, Pipedrive, Zoho or WhatsApp proven in production. Those adapters are built and tested with faked responses only.</p></li></ul></div>
+            <div class="col-md-6"><h3>A good fit if</h3><ul class="ruled mt-3"><li><span>Intake</span><p>Leads arrive from web forms or tools that can send a webhook.</p></li><li><span>CRM</span><p>You are happy to keep your leads, contacts and deals in Routewise's own CRM.</p></li><li><span>Goal</span><p>You want response time measured and visible.</p></li></ul></div>
+            <div class="col-md-6"><h3>Not yet a fit if</h3><ul class="ruled mt-3"><li><span>CRM</span><p>You need a mature CRM with email sync, custom fields or a mobile app. The built-in one is early.</p></li><li><span>Plan</span><p>You need a paid plan today. Billing is not open.</p></li><li><span>Live proof</span><p>You need WhatsApp proven in production. That adapter is built and tested with faked responses only.</p></li></ul></div>
         </div>
     </div>
 </section>

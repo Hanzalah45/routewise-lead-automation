@@ -81,6 +81,8 @@ class DatabaseSeeder extends Seeder
         Setting::put('mock_crm.mode', 'ok');
         Setting::put('mock_crm.fail_remaining', '0');
 
+        $this->crmDemo();
+
         $total = Lead::count();
         $this->command?->info("{$total} demo leads created. Sign in with admin@routewise.test / password.");
     }
@@ -212,6 +214,48 @@ class DatabaseSeeder extends Seeder
         }
 
         return $lead->refresh();
+    }
+
+    /**
+     * Gives the deals that intake created realistic demo amounts, stages and a few notes and tasks, so the board and the pipeline
+     * report have something to show. All of it is synthetic, deterministic (no randomness) and only ever seeded into the demo.
+     */
+    private function crmDemo(): void
+    {
+        $pipeline = app(\App\Services\Crm\Native\PipelineProvisioner::class)->ensureDefault();
+        $stages = $pipeline->stages->keyBy('name');
+        $pattern = ['New', 'Qualified', 'Proposal', 'New', 'Won', 'Negotiation', 'Qualified', 'Lost', 'Proposal', 'Won', 'Qualified', 'Negotiation', 'New', 'Proposal'];
+        $amounts = [4800, 9600, 14400, 24000, 36000, 60000, 7200, 18000];
+
+        foreach (\App\Models\Deal::with('contact')->orderBy('id')->get() as $i => $deal) {
+            $stage = $stages[$pattern[$i % count($pattern)]];
+            $closed = $stage->isClosed();
+            $deal->forceFill([
+                'stage_id' => $stage->id, 'status' => $stage->kind, 'amount_cents' => $amounts[$i % count($amounts)] * 100, 'currency' => 'USD',
+                'expected_close_on' => $closed ? null : now()->addDays(8 + ($i * 5) % 70)->toDateString(),
+                'closed_at' => $closed ? now()->subDays(3 + ($i * 4) % 35) : null,
+                'lost_reason' => $stage->kind === 'lost' ? 'Chose a competitor' : null,
+                'updated_at' => $closed ? now()->subDays(3 + ($i * 4) % 35) : now()->subDays(($i * 3) % 20),
+            ])->saveQuietly();
+
+            if ($i % 3 === 0 && $deal->contact) {
+                \App\Models\Activity::create(['contact_id' => $deal->contact_id, 'deal_id' => $deal->id, 'kind' => 'note', 'body' => 'Discussed scope and timing on a call.']);
+            }
+            if ($i % 4 === 1 && ! $closed) {
+                \App\Models\Activity::create(['contact_id' => $deal->contact_id, 'deal_id' => $deal->id, 'kind' => 'task', 'body' => 'Send the proposal and book a follow-up.', 'due_at' => now()->addDays(($i % 3) - 1)]);
+            }
+        }
+
+        \App\Models\Automation::create([
+            'name' => 'Call hot leads within 2 hours', 'enabled' => true, 'trigger' => 'lead.synced',
+            'conditions' => [['field' => 'tier', 'op' => 'eq', 'value' => 'hot']],
+            'actions' => [['type' => 'create_task', 'body' => 'Call this lead and offer a demo', 'due_in_hours' => 2]],
+        ]);
+
+        // Let it run on a few existing hot leads through the real runner, so the run history is genuine.
+        foreach (Lead::where('tier', 'hot')->where('status', Lead::STATUS_SYNCED)->orderBy('id')->limit(4)->get() as $lead) {
+            app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.synced', $lead, "lead:{$lead->id}:synced");
+        }
     }
 
     private bool $mockFailures = false;

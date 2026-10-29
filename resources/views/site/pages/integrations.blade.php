@@ -40,7 +40,7 @@
         @endforeach
         <div class="split mt-5">
             <p class="statement">Your credentials are <em>yours alone.</em></p>
-            <p>A CRM key or WhatsApp token belongs to one workspace. It is stored encrypted and never reused for anyone else. Documentation for the webhook format is on the <a href="{{ route('site.platform') }}#intake">Platform page</a> and in the app's Sources screen.</p>
+            <p>A WhatsApp token belongs to one workspace. It is stored encrypted and never reused for anyone else. Documentation for the webhook format is on the <a href="{{ route('site.platform') }}#intake">Platform page</a> and in the app's Sources screen.</p>
         </div>
     </div>
 </section>

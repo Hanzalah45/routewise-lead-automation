@@ -58,13 +58,18 @@
                     <tr><th scope="row">Signed intake, scoring, routing, response clock</th><td class="yes">Included</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Roles, invitations, audit log</th><td class="yes">Included</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Workspaces per person</th><td>Up to 5</td><td class="no">Not defined yet</td></tr>
-                    <tr><th scope="row">Limits on leads or team members</th><td>None enforced today</td><td class="no">Not defined yet</td></tr>
-                    <tr><th scope="row">Your own CRM or WhatsApp connection</th><td>Settings only; the connect screens are not built yet</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Built-in CRM, pipeline, tasks, CSV, pipeline report</th><td class="yes">Included</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Rule-based automations</th><td>Up to {{ config('plans.plans.trial.limits.automations') }}</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Team members, including pending invitations</th><td>Up to {{ config('plans.plans.trial.limits.members') }}</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Leads received per month</th><td>Up to {{ number_format(config('plans.plans.trial.limits.leads_per_month')) }}</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Lead sources (webhook endpoints)</th><td>Up to {{ config('plans.plans.trial.limits.sources') }}</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Contacts in the CRM</th><td>Up to {{ number_format(config('plans.plans.trial.limits.contacts')) }}</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Connecting your own WhatsApp number</th><td>Settings only; the connect screens are not built yet</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Support</th><td>By email through the contact form, best effort</td><td class="no">Not defined yet</td></tr>
                 </tbody>
             </table>
         </div>
-        <p class="fine mt-3">A row says "Included" only when the product does it today. Anything the product does not enforce is stated as such rather than promised.</p>
+        <p class="fine mt-3">These limits are the ones the product enforces today, read from the same configuration the app uses. A row says "Included" only when the product does it today.</p>
     </div>
 </section>
 
