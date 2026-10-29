@@ -1,0 +1,21 @@
+@extends('layouts.site')
+@section('title', $meta['title'])
+@section('description', $meta['description'])
+
+@section('content')
+<section class="section-tight">
+    <div class="container prose">
+        <h1 class="fs-1">Cookies</h1>
+        <p>Routewise sets only the cookies it needs to work. There are no advertising, analytics or tracking cookies, so there is no cookie banner asking you to accept them.</p>
+        <table class="table-s mt-4">
+            <thead><tr><th scope="col">Cookie</th><th scope="col">Purpose</th><th scope="col">Lifetime</th></tr></thead>
+            <tbody>
+                <tr><td class="mono">{{ \Illuminate\Support\Str::slug(config('app.name'), '_') }}_session</td><td>Keeps you signed in and holds one-time messages.</td><td>Browser session (or the configured session lifetime)</td></tr>
+                <tr><td class="mono">XSRF-TOKEN</td><td>Protects forms against requests made by other sites.</td><td>Browser session</td></tr>
+                <tr><td class="mono">remember_web_*</td><td>Only if you tick "Keep me signed in".</td><td>Long-lived, until you sign out</td></tr>
+            </tbody>
+        </table>
+        <p class="mt-4">If we ever add analytics or marketing tools, this page will change and a consent choice will appear first.</p>
+    </div>
+</section>
+@endsection

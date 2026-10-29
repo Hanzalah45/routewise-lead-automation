@@ -57,7 +57,31 @@ Honest status of what has been built and verified. Nothing here is claimed witho
 ## Not built yet (so not claimed)
 
 CRM core (contacts, companies, deals, pipelines, import/export), billing and entitlements, workflow studio, AI agents and
-Revenue Autopilot, analytics beyond the source report, localisation, the public marketing website, CSP.
+Revenue Autopilot, analytics beyond the source report, localisation, CSP.
+
+## Public marketing website
+
+Built in this phase: Home, Features, Solutions, Integrations, Pricing, Security, Resources (3 guides), About, Contact/Demo,
+Terms, Privacy and Cookies. Code: `routes/web/site.php`, `app/Http/Controllers/Site`, `app/Site` (page catalog, structured
+data), `resources/views/site`, `config/site.php` (plans, integration statuses, resources: the single source of facts).
+
+Verified by `MarketingSiteTest` (19 tests): every page reachable, one h1, unique title, description and canonical on every page,
+skip link, labelled form fields, no image without alt, sign-up links point at the real signup and disappear when signup is off,
+pricing comes from config and never invents a price, integration statuses come from one source and unverified adapters are
+labelled "built", no social-proof phrases, legal pages marked draft, sitemap and robots, valid JSON-LD without ratings, contact
+form (validation, consent, storage, team-only email, honeypot, timing check, duplicate suppression, rate limit).
+Checked by eye at desktop and 375px width. Not measured: Lighthouse scores, screen-reader testing, real-device testing.
+
+Open items for the site:
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| 12 | Terms and Privacy are plain-language drafts, not lawyer-reviewed; the legal entity name and address are missing | High before launch | Open |
+| 13 | Contact requests are stored but there is no admin screen to read them; they arrive by email only if `SITE_CONTACT_EMAIL` is set | Medium | Open |
+| 14 | No product screenshots on the site yet (a diagram is used and labelled as one) | Low | Open |
+| 15 | No analytics, so no measure of conversion; chosen deliberately (no cookie banner needed) | Low | Accepted |
+| 16 | Company name defaults to "CoreHives" (`SITE_COMPANY`); confirm it is right | Low | Open |
+| 17 | Found by test: Blade treats `@context` as a directive and corrupted the JSON-LD | Medium | Fixed (built in PHP) |
 
 ## Release verdict
 

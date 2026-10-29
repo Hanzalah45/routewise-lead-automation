@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Route;
  * outside the workspace: that is enforced by the model scope, not by the route.
  */
 Route::middleware(['auth', 'verified', 'workspace.required'])->group(function () {
-    Route::redirect('/', '/dashboard');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Leads: everyone reads, members and above work them.

@@ -1,0 +1,228 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ContactRequest;
+use App\Models\User;
+use App\Notifications\ContactRequestReceived;
+use App\Site\PageCatalog;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Tests\TestCase;
+
+/** Acceptance checks for the public website: reachable, honest, searchable, accessible, and wired to the real product. */
+class MarketingSiteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @return list<string> */
+    private function publicPaths(): array
+    {
+        return array_merge(['/'], array_map(fn ($slug) => "/{$slug}", array_keys(PageCatalog::all())), ['/contact', '/resources'], array_map(fn ($a) => "/resources/{$a['slug']}", config('site.resources')));
+    }
+
+    private function contact(array $override = [], ?int $renderedAgo = 30)
+    {
+        return $this->post('/contact', $override + [
+            'interest' => 'demo', 'name' => 'Priya Shah', 'email' => 'Priya@Brightline.example', 'company' => 'Brightline', 'team_size' => '6-20',
+            'message' => 'We receive about 200 enquiries a month and would like to see routing.', 'consent' => '1', 'website' => '',
+            'rendered_at' => time() - $renderedAgo,
+        ]);
+    }
+
+    public function test_every_public_page_is_reachable_without_signing_in(): void
+    {
+        foreach ($this->publicPaths() as $path) {
+            $this->get($path)->assertOk();
+        }
+    }
+
+    public function test_every_page_has_one_h1_a_unique_title_a_description_and_a_canonical_link(): void
+    {
+        $titles = [];
+        foreach ($this->publicPaths() as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+
+            $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html), "{$path} needs exactly one h1");
+            $this->assertMatchesRegularExpression('/<meta name="description" content="[^"]{40,}"/', $html, "{$path} description");
+            $this->assertMatchesRegularExpression('#<link rel="canonical" href="https?://[^"]+"#', $html, "{$path} canonical");
+            $this->assertStringContainsString('<html lang="en">', $html);
+            $this->assertStringContainsString('class="skip-link"', $html);
+            $this->assertSame(0, preg_match_all('/<img(?![^>]*\balt=)/', $html), "{$path} has an image without alt text");
+
+            preg_match('#<title>(.*?)</title>#', $html, $m);
+            $titles[$path] = $m[1];
+        }
+        $this->assertSame(count($titles), count(array_unique($titles)), 'Page titles must be unique: '.json_encode($titles));
+    }
+
+    public function test_signed_in_people_are_sent_from_the_home_page_to_their_dashboard_but_can_read_public_pages(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/')->assertRedirect(route('dashboard'));
+        $this->get('/pricing')->assertOk()->assertSee('Open app');
+    }
+
+    public function test_the_calls_to_action_lead_to_the_real_signup_and_login(): void
+    {
+        $home = $this->get('/')->assertOk();
+        $home->assertSee(route('register'), false)->assertSee(route('login'), false);
+
+        $this->get(route('register'))->assertOk();
+        $this->get(route('login'))->assertOk();
+    }
+
+    public function test_when_signup_is_off_the_site_offers_a_demo_instead_of_a_dead_signup_link(): void
+    {
+        config(['routewise.signup_enabled' => false]);
+
+        $this->get('/')->assertOk()->assertDontSee(route('register'), false)->assertSee('Book a demo');
+        $this->get('/pricing')->assertOk()->assertDontSee(route('register'), false);
+    }
+
+    public function test_pricing_comes_from_the_plan_configuration_and_never_invents_a_price(): void
+    {
+        $this->get('/pricing')->assertOk()->assertSee('Free for 14 days')->assertSee('Not announced yet')->assertDontSee('$')->assertSee('No card');
+
+        $plans = config('site.plans');
+        $plans[1]['price'] = '$49 / month';
+        config(['site.plans' => $plans]);
+        $this->get('/pricing')->assertSee('$49 / month')->assertDontSee('Not announced yet');
+    }
+
+    public function test_integration_statuses_come_from_one_source_and_unverified_adapters_are_labelled_built(): void
+    {
+        $page = $this->get('/integrations')->assertOk();
+
+        foreach (config('site.integrations') as $item) {
+            $page->assertSee($item['name'])->assertSee($item['note']);
+        }
+        $hubspot = collect(config('site.integrations'))->firstWhere('name', 'HubSpot');
+        $this->assertSame('built', $hubspot['status']);
+        $this->assertNotContains('available', collect(config('site.integrations'))->whereIn('name', ['HubSpot', 'Pipedrive', 'Zoho CRM', 'WhatsApp Business (Cloud API)'])->pluck('status')->all(), 'Nothing unverified may be labelled available');
+    }
+
+    public function test_the_site_makes_no_unearned_social_proof_claims(): void
+    {
+        foreach ($this->publicPaths() as $path) {
+            $html = strtolower($this->get($path)->getContent());
+            foreach (['trusted by', 'as seen', 'customers love', '5-star', '★', 'soc 2 certified', 'iso 27001 certified', 'guaranteed'] as $claim) {
+                $this->assertStringNotContainsString($claim, $html, "{$path} contains the claim \"{$claim}\"");
+            }
+        }
+    }
+
+    public function test_legal_pages_are_labelled_as_drafts_and_the_cookie_page_matches_what_is_set(): void
+    {
+        $this->get('/terms')->assertSee('Draft.')->assertSee('not been reviewed by a lawyer');
+        $this->get('/privacy')->assertSee('Draft.')->assertSee('not been reviewed by a lawyer');
+        $this->get('/cookies')->assertSee('no cookie banner')->assertSee('XSRF-TOKEN');
+    }
+
+    public function test_the_security_page_lists_what_is_not_done_as_well_as_what_is(): void
+    {
+        $this->get('/security')->assertOk()->assertSee('Not done yet')->assertSee('No third-party audit')->assertSee('No two-factor');
+    }
+
+    public function test_sitemap_and_robots_describe_the_public_site_and_hide_the_app(): void
+    {
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->getContent();
+        foreach ($this->publicPaths() as $path) {
+            $this->assertStringContainsString(url($path), $sitemap);
+        }
+        $this->assertStringNotContainsString('/dashboard', $sitemap);
+
+        $robots = $this->get('/robots.txt')->assertOk()->getContent();
+        $this->assertStringContainsString('Disallow: /dashboard', $robots);
+        $this->assertStringContainsString('Disallow: /api/', $robots);
+        $this->assertStringContainsString('Sitemap: '.url('/sitemap.xml'), $robots);
+    }
+
+    public function test_structured_data_is_valid_json_and_claims_no_ratings(): void
+    {
+        foreach (['/', '/resources/speed-to-lead'] as $path) {
+            preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $this->get($path)->getContent(), $m);
+            $data = json_decode($m[1], true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame('https://schema.org', $data['@context']);
+            $this->assertArrayNotHasKey('aggregateRating', $data);
+        }
+    }
+
+    public function test_unknown_pages_and_articles_answer_404(): void
+    {
+        $this->get('/resources/not-an-article')->assertNotFound();
+        $this->get('/not-a-page')->assertNotFound();
+    }
+
+    // ------------------------------------------------------------------ contact form
+
+    public function test_a_valid_contact_request_is_stored_and_emailed_to_the_team_only(): void
+    {
+        Notification::fake();
+        config(['site.contact_email' => 'team@routewise.example']);
+
+        $this->contact()->assertRedirect(route('site.contact'))->assertSessionHas('sent');
+
+        $row = ContactRequest::sole();
+        $this->assertSame('priya@brightline.example', $row->email);
+        $this->assertSame('demo', $row->interest);
+        $this->assertNotNull($row->consented_at);
+        $this->assertSame(64, strlen($row->ip_hash), 'Only a keyed hash of the address is kept');
+        Notification::assertSentOnDemand(ContactRequestReceived::class);
+        Notification::assertCount(1);   // nothing is sent to the person who filled in the form
+    }
+
+    public function test_the_contact_form_validates_and_requires_consent(): void
+    {
+        $this->contact(['email' => 'not-an-email'])->assertSessionHasErrors('email');
+        $this->contact(['message' => 'short'])->assertSessionHasErrors('message');
+        $this->contact(['consent' => null])->assertSessionHasErrors('consent');
+        $this->contact(['interest' => 'sell-me-things'])->assertSessionHasErrors('interest');
+        $this->contact(['name' => ''])->assertSessionHasErrors('name');
+        $this->assertSame(0, ContactRequest::count());
+    }
+
+    public function test_bots_get_the_same_answer_but_nothing_is_stored(): void
+    {
+        Notification::fake();
+        config(['site.contact_email' => 'team@routewise.example']);
+
+        $this->contact(['website' => 'http://spam.example'])->assertRedirect(route('site.contact'))->assertSessionHas('sent');   // honeypot
+        $this->contact([], 0)->assertRedirect(route('site.contact'))->assertSessionHas('sent');                                  // submitted instantly
+        $this->contact([], 90000)->assertRedirect(route('site.contact'))->assertSessionHas('sent');                              // a day-old form
+        $this->contact(['rendered_at' => null])->assertSessionHas('sent');                                                        // no timestamp
+
+        $this->assertSame(0, ContactRequest::count());
+        Notification::assertNothingSent();
+    }
+
+    public function test_pressing_send_twice_stores_one_request(): void
+    {
+        $this->contact()->assertSessionHas('sent');
+        $this->contact()->assertSessionHas('sent');
+
+        $this->assertSame(1, ContactRequest::count());
+    }
+
+    public function test_the_contact_form_is_rate_limited(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            $this->contact(['message' => "Message number {$i}, long enough to pass."])->assertRedirect();
+        }
+
+        $this->contact(['message' => 'One message too many for this address.'])->assertStatus(429);
+    }
+
+    public function test_the_contact_page_shows_a_labelled_accessible_form_and_preselects_the_interest(): void
+    {
+        $html = $this->get('/contact?interest=paid_plans')->assertOk()->getContent();
+
+        foreach (['interest', 'name', 'email', 'message', 'consent'] as $field) {
+            $this->assertMatchesRegularExpression('/<label[^>]*for="'.$field.'"/', $html, "{$field} needs a visible label");
+        }
+        $this->assertMatchesRegularExpression('/<option value="paid_plans" selected>/', $html);
+        $this->assertStringContainsString('name="website"', $html);
+        $this->assertStringContainsString('aria-hidden="true"', $html);
+    }
+}
