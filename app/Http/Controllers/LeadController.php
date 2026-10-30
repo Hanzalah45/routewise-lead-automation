@@ -6,12 +6,14 @@ use App\Actions\Leads\CreateManualLead;
 use App\Actions\Leads\MarkLeadSpam;
 use App\Actions\Leads\ReassignLead;
 use App\Actions\Leads\RescoreLead;
+use App\Actions\Leads\SendLeadEmail;
 use App\Actions\Leads\SetLeadTemperature;
 use App\Http\Requests\Leads\AssignLeadRequest;
 use App\Http\Requests\Leads\CreateLeadRequest;
 use App\Http\Requests\Leads\LeadFilterRequest;
 use App\Http\Requests\Leads\MessageRequest;
 use App\Http\Requests\Leads\RecordContactRequest;
+use App\Http\Requests\Leads\SendEmailRequest;
 use App\Http\Requests\Leads\SetTemperatureRequest;
 use App\Models\Contact;
 use App\Models\Deal;
@@ -93,6 +95,17 @@ class LeadController extends Controller
         $set->handle($lead, $request->validated('temperature') ?: null, $request->validated('reason'), $request->user());
 
         return back()->with('status', $lead->refresh()->temperature ? 'Temperature set to '.ucfirst($lead->temperature).'.' : 'Manual temperature removed.');
+    }
+    /** A person emails the lead. The result says what really happened to the message. */
+    public function email(SendEmailRequest $request, Lead $lead, SendLeadEmail $send): RedirectResponse
+    {
+        $message = $send->handle($lead, $request->validated('subject'), $request->validated('body'), $request->user());
+
+        return match ($message->status) {
+            'failed' => back()->with('error', 'The email could not be sent: '.$message->error),
+            'recorded' => back()->with('error', 'The email was recorded but not delivered: the mail service in use sends nothing.'),
+            default => back()->with('status', 'Email handed to the mail service.'),
+        };
     }
     public function retry(Request $request, Lead $lead, CrmSyncService $sync): RedirectResponse
     {

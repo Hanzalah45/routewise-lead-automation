@@ -58,7 +58,7 @@ class IntegrationStatus
         $mailer = (string) config('mail.default');
         $delivers = ! in_array($mailer, ['log', 'array', 'null'], true);
 
-        return ['key' => 'mail', 'name' => 'Outgoing email (sign-in links and invitations)', 'state' => 'built',
+        return ['key' => 'mail', 'name' => 'Outgoing email (sign-in links, invitations and emails to leads)', 'state' => 'built',
             'summary' => $delivers ? 'Verification, password reset and invitation emails are handed to the configured mail service. Tested with a fake mailer, never confirmed with a real inbox.'
                 : 'The mail service is set to "'.$mailer.'", which does not deliver anything. People will not receive verification, reset or invitation emails until a real mail service is configured.',
             'facts' => ['Mail service' => $mailer, 'Delivers to inboxes' => $delivers ? 'Configured, not confirmed' : 'No'],

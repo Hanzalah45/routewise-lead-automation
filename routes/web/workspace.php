@@ -58,6 +58,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/assign', [LeadController::class, 'assign'])->name('assign');
         Route::post('/spam', [LeadController::class, 'spam'])->name('spam');
         Route::post('/rescore', [LeadController::class, 'rescore'])->name('rescore');
+        Route::post('/email', [LeadController::class, 'email'])->middleware('throttle:20,1')->name('email');
         Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
         Route::post('/temperature', [LeadController::class, 'temperature'])->name('temperature');
         Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');

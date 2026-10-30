@@ -169,13 +169,15 @@
         </section>
 
         @unless(in_array($lead->status, ['spam', 'duplicate'], true))
+            @include('leads.partials.email')
+
             <section class="panel mb-3">
                 <div class="panel-head"><div><h2>Conversation</h2><div class="sub">{{ $channel->name() }}@if($channel->isSimulated()) &middot; nothing is actually sent @endif</div></div></div>
-                @if($lead->messages->isEmpty())
+                @if($lead->messages->where('channel', 'whatsapp')->isEmpty())
                     <div class="empty"><i class="bi bi-chat-dots"></i>No messages yet.</div>
                 @else
                     <div class="chat">
-                        @foreach($lead->messages as $m)
+                        @foreach($lead->messages->where('channel', 'whatsapp') as $m)
                             <div class="bubble {{ $m->direction }}">{{ $m->body }}<span class="meta">{{ $m->sender }} &middot; {{ $m->created_at->format('j M, H:i') }} &middot; {{ $m->status === 'recorded' ? 'simulated' : $m->status }}@if($m->error) &middot; {{ $m->error }}@endif</span></div>
                         @endforeach
                     </div>
