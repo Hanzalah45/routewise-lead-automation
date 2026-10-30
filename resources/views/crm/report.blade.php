@@ -6,7 +6,7 @@
 <x-page-head title="Pipeline report" sub="What is in the pipeline, what has closed, and where deals are stuck. Amounts are summed per currency and never converted.">
     <form method="get" class="d-flex gap-2 align-items-center">
         <label class="fs-sm text-muted-2" for="days">Period</label>
-        <select class="form-select form-select-sm" id="days" name="days" onchange="this.form.submit()">@foreach($periods as $d => $label)<option value="{{ $d }}" @selected($r['days'] === $d)>{{ $label }}</option>@endforeach</select>
+        <select class="form-select form-select-sm" id="days" name="days" data-autosubmit>@foreach($periods as $d => $label)<option value="{{ $d }}" @selected($r['days'] === $d)>{{ $label }}</option>@endforeach</select>
         <noscript><button class="btn btn-outline-secondary btn-sm" type="submit">Apply</button></noscript>
     </form>
 </x-page-head>

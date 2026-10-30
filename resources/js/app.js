@@ -137,6 +137,11 @@ function initBusy() {
     });
 }
 
+// A select marked data-autosubmit sends its form when it changes (no inline handler, so the CSP can forbid them).
+document.addEventListener('change', (e) => {
+    if (e.target instanceof HTMLSelectElement && e.target.hasAttribute('data-autosubmit') && e.target.form) { e.target.form.submit(); }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     initFlash();
     initConfirm();

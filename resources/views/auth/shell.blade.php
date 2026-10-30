@@ -28,6 +28,6 @@
     </section>
 </div>
 <div class="toast-stack" id="toastStack"></div>
-<script>window.__flash = @json(['status' => session('status'), 'error' => $errors->any() ? $errors->first() : session('error')]);</script>
+<script nonce="{{ $cspNonce ?? '' }}">window.__flash = @json(['status' => session('status'), 'error' => $errors->any() ? $errors->first() : session('error')]);</script>
 </body>
 </html>

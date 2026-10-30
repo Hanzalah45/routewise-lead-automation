@@ -51,5 +51,5 @@
         </section>
     @endforeach
 </div>
-<script>document.querySelectorAll('select[data-move]').forEach(s => s.addEventListener('change', () => s.form.submit()));</script>
+<script nonce="{{ $cspNonce ?? '' }}">document.querySelectorAll('select[data-move]').forEach(s => s.addEventListener('change', () => s.form.submit()));</script>
 @endsection

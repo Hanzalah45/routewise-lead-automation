@@ -76,13 +76,13 @@
                         <button type="button" data-fill="agent@routewise.test"><span><strong>Agent</strong> · retry, reassign</span><span class="mono">agent@routewise.test</span></button>
                     </div>
                     <p class="fs-xs text-muted-2 mt-2">Seeded for local development only. Password: <span class="mono">password</span></p>
-                    <script>document.querySelectorAll('[data-fill]').forEach(b => b.addEventListener('click', () => { document.getElementById('email').value = b.dataset.fill; document.getElementById('password').value = 'password'; document.getElementById('password').focus(); }));</script>
+                    <script nonce="{{ $cspNonce ?? '' }}">document.querySelectorAll('[data-fill]').forEach(b => b.addEventListener('click', () => { document.getElementById('email').value = b.dataset.fill; document.getElementById('password').value = 'password'; document.getElementById('password').focus(); }));</script>
                 @endif
             @endif
         </div>
     </section>
 </div>
 <div class="toast-stack" id="toastStack"></div>
-<script>window.__flash = @json(['status' => session('status'), 'error' => $errors->any() ? $errors->first() : null]);</script>
+<script nonce="{{ $cspNonce ?? '' }}">window.__flash = @json(['status' => session('status'), 'error' => $errors->any() ? $errors->first() : null]);</script>
 </body>
 </html>

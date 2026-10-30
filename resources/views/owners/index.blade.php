@@ -54,7 +54,7 @@
         <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Save owner</button></div>
     </form></div>
 </div>
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.getElementById('ownerModal').addEventListener('show.bs.modal', (e) => {
     const o = JSON.parse(e.relatedTarget.dataset.owner), f = document.getElementById('ownerForm'), isNew = !o.id;
     f.action = isNew ? @json(route('owners.store')) : @json(url('/owners')) + '/' + o.id;

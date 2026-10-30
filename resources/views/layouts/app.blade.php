@@ -123,6 +123,6 @@
     </div></div>
 </div>
 
-<script>window.__flash = @json(['status' => session('status'), 'error' => session('error') ?? ($errors->any() ? $errors->first() : null)]);</script>
+<script nonce="{{ $cspNonce ?? '' }}">window.__flash = @json(['status' => session('status'), 'error' => session('error') ?? ($errors->any() ? $errors->first() : null)]);</script>
 </body>
 </html>
