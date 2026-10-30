@@ -179,7 +179,7 @@
             @include('leads.partials.calls')
 @include('leads.partials.email')
 
-            <section class="panel mb-3">
+            <section class="panel mb-3" id="conversation">
                 <div class="panel-head"><div><h2>Conversation</h2><div class="sub">{{ $channel->name() }}@if($channel->isSimulated()) &middot; nothing is actually sent @endif</div></div></div>
                 @if($lead->messages->where('channel', 'whatsapp')->isEmpty())
                     <div class="empty"><i class="bi bi-chat-dots"></i>No messages yet.</div>

@@ -103,6 +103,9 @@ class WhatsAppWebhookController extends Controller
 
         $lead = Lead::where('phone_e164', '+'.$from)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->latest('id')->first();
         if (! $lead) {
+            // No lead has this number: a person decides, so the message is parked in the inbox instead of being lost.
+            app(\App\Services\Messaging\InboundMessages::class)->park('whatsapp', '+'.$from, null, $text, $id, 'none');
+
             return false;
         }
 

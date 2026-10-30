@@ -22,6 +22,45 @@
                 <ul class="fs-sm mt-2 mb-0">@foreach($i['needs'] as $n)<li>{{ $n }}</li>@endforeach</ul>
             </details>
 
+            @if($i['key'] === 'mailbox')
+                <div class="mt-3 pt-3 border-top">
+                    @if($admin)
+                        <form method="post" action="{{ route('integrations.inbound.connect') }}" class="row g-2" autocomplete="off" novalidate>
+                            @csrf
+                            <div class="col-md-8"><label class="form-label fs-sm" for="ib-secret">Signing secret (you choose it, at least 16 characters)</label><input class="form-control form-control-sm @error('secret') is-invalid @enderror" id="ib-secret" name="secret" type="password" autocomplete="new-password" required>@error('secret')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. Put the same value into your mail service or automation. Never shown again.</div></div>
+                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $inboundUrl ? 'Replace secret' : 'Save and show the address' }}</button></div>
+                        </form>
+                        @if($inboundUrl)
+                            <p class="fs-sm mt-3 mb-1">Post each customer email here as JSON (<span class="mono">from, subject, text, message_id</span>), signed with header <span class="mono">X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body</span>:</p>
+                            <p class="mono fs-sm mb-2" style="word-break:break-all" id="inbound-url">{{ $inboundUrl }}</p>
+                            <form method="post" action="{{ route('integrations.inbound.disconnect') }}" data-confirm="This address stops accepting mail." data-confirm-title="Remove the inbound address?" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Remove</button></form>
+                        @endif
+                    @else
+                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
+                    @endif
+                </div>
+            @endif
+
+            @if($i['key'] === 'slack')
+                <div class="mt-3 pt-3 border-top">
+                    @if($admin)
+                        <form method="post" action="{{ route('integrations.slack.connect') }}" class="row g-2" autocomplete="off" novalidate>
+                            @csrf
+                            <div class="col-md-9"><label class="form-label fs-sm" for="sl-url">Slack incoming webhook address</label><input class="form-control form-control-sm @error('webhook') is-invalid @enderror" id="sl-url" name="webhook" type="password" autocomplete="new-password" required>@error('webhook')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. The address is a secret and is never shown again.</div></div>
+                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $i['state'] === 'connected' ? 'Replace webhook' : 'Save webhook' }}</button></div>
+                        </form>
+                        @if($i['state'] === 'connected')
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <form method="post" action="{{ route('integrations.slack.test') }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Send a test message</button></form>
+                                <form method="post" action="{{ route('integrations.slack.disconnect') }}" data-confirm="Slack alerts will be marked skipped." data-confirm-title="Remove the Slack webhook?" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Remove</button></form>
+                            </div>
+                        @endif
+                    @else
+                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
+                    @endif
+                </div>
+            @endif
+
             @if($i['key'] === 'zoom')
                 <div class="mt-3 pt-3 border-top">
                     @if($admin)

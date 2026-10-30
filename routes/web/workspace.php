@@ -41,6 +41,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
+    Route::get('/inbox', [\App\Http\Controllers\InboxController::class, 'index'])->name('inbox.index');
     Route::get('/leads/export', [LeadExportController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('leads.export');
     Route::middleware('can:act')->group(function () {
         Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');
@@ -132,11 +133,18 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::middleware('can:review')->group(function () {
         Route::post('/calls/{call}/attach', [CallController::class, 'attach'])->name('calls.attach');
         Route::post('/calls/{call}/review', [CallController::class, 'review'])->name('calls.review');
+        Route::post('/inbox/{message}/attach', [\App\Http\Controllers\InboxController::class, 'attach'])->name('inbox.attach');
+        Route::post('/inbox/{message}/dismiss', [\App\Http\Controllers\InboxController::class, 'dismiss'])->name('inbox.dismiss');
         Route::get('/calls/{call}/recording', [CallController::class, 'recording'])->middleware('throttle:30,1')->name('calls.recording');
     });
     Route::middleware('can:manage')->group(function () {
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
 
+        Route::post('/settings/integrations/inbound-email', [IntegrationController::class, 'connectInboundEmail'])->middleware('throttle:10,1')->name('integrations.inbound.connect');
+        Route::delete('/settings/integrations/inbound-email', [IntegrationController::class, 'disconnectInboundEmail'])->name('integrations.inbound.disconnect');
+        Route::post('/settings/integrations/slack', [IntegrationController::class, 'connectSlack'])->middleware('throttle:20,1')->name('integrations.slack.connect');
+        Route::post('/settings/integrations/slack/test', [IntegrationController::class, 'testSlack'])->middleware('throttle:20,1')->name('integrations.slack.test');
+        Route::delete('/settings/integrations/slack', [IntegrationController::class, 'disconnectSlack'])->name('integrations.slack.disconnect');
         Route::post('/settings/integrations/zoom', [IntegrationController::class, 'connectZoom'])->middleware('throttle:10,1')->name('integrations.zoom.connect');
         Route::delete('/settings/integrations/zoom', [IntegrationController::class, 'disconnectZoom'])->name('integrations.zoom.disconnect');
         Route::post('/settings/integrations/zoom/api', [IntegrationController::class, 'connectZoomApi'])->middleware('throttle:10,1')->name('integrations.zoom.api');

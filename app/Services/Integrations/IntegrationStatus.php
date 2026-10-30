@@ -22,7 +22,7 @@ class IntegrationStatus
     /** @return list<array{key:string,name:string,state:string,summary:string,facts:array<string,string>,needs:list<string>}> */
     public function all(): array
     {
-        return [$this->webhooks(), $this->whatsapp(), $this->mail(), $this->mailbox(), $this->zoom(), $this->calendar()];
+        return [$this->webhooks(), $this->whatsapp(), $this->mail(), $this->mailbox(), $this->slack(), $this->zoom(), $this->calendar()];
     }
 
     private function webhooks(): array
@@ -67,11 +67,25 @@ class IntegrationStatus
 
     private function mailbox(): array
     {
-        return ['key' => 'mailbox', 'name' => 'Gmail and Outlook mailboxes', 'state' => 'notbuilt',
-            'summary' => 'Reading and replying to customer email inside a lead, with threading, does not exist yet. Customer emails are not shown in Routewise.',
-            'facts' => [], 'needs' => ['A Google or Microsoft app registration (OAuth) approved for mailbox access, set up by the operator.', 'The mailbox owner\'s consent for each connected account.']];
+        $on = \App\Services\Email\InboundEmailConnection::isConnected();
+        $waiting = \App\Models\UnmatchedMessage::where('state', 'open')->count();
+
+        return ['key' => 'mailbox', 'name' => 'Customer replies by email (inbound address)', 'state' => $on ? 'connected' : 'setup',
+            'summary' => 'Routewise does not read Gmail or Outlook mailboxes. Instead a mail service or automation tool forwards each customer email to a signed address, and it appears in the Inbox and on the lead. Mail from an address that matches exactly one lead joins that lead; anything else waits for a person. Built here; never fed by a live mail service.',
+            'facts' => $on ? ['Signing secret' => 'Stored encrypted, never shown again', 'Waiting for a person' => (string) $waiting, 'Proven against a mail service' => 'No. Only signed test requests have been received.'] : [],
+            'needs' => ['A mail service with inbound parsing (Postmark, Mailgun, SendGrid and similar) or an automation tool such as n8n that can POST JSON with an HMAC signature.', 'A mailbox or alias that forwards customer replies to it.', 'Not built: Gmail or Outlook OAuth mailbox sync, threading by header, attachments.']];
     }
 
+    private function slack(): array
+    {
+        $on = \App\Services\Notifications\SlackConnection::isConnected();
+        $tested = \App\Models\Setting::get('notify.slack_tested_at');
+
+        return ['key' => 'slack', 'name' => 'Alerts to Slack and email', 'state' => $on ? 'connected' : 'setup',
+            'summary' => 'Hot-lead, reply, handover and follow-up alerts are sent to the owner by email (when the mail service delivers) and to a Slack channel (when a webhook is saved). Each alert shows on the Outbox page as sent, skipped (with why) or failed. WhatsApp group alerts are not offered: the WhatsApp Cloud API cannot post to ordinary groups.',
+            'facts' => ['Slack webhook' => $on ? 'Saved, stored encrypted' : 'Not saved', 'Slack test message' => $tested ? 'Accepted '.\Illuminate\Support\Carbon::parse($tested)->diffForHumans() : 'Not sent yet', 'Email alerts' => \App\Actions\Leads\SendLeadEmail::delivers() ? 'The mail service delivers' : 'The mail service does not deliver, so email alerts are skipped'],
+            'needs' => ['A Slack incoming webhook for the channel (created in Slack by a workspace admin).', 'A real mail service for email alerts.']];
+    }
     private function zoom(): array
     {
         $connected = \App\Services\Calls\ZoomConnection::isConnected();

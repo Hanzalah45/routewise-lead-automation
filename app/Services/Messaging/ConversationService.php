@@ -92,6 +92,22 @@ class ConversationService
         return $message;
     }
 
+    /** The lead replied by email (forwarded to the inbound address, or attached by a person from the review queue). */
+    public function recordInboundEmail(Lead $lead, string $from, ?string $subject, string $body, ?string $externalId = null): Message
+    {
+        $message = Message::create([
+            'lead_id' => $lead->id, 'direction' => 'in', 'channel' => 'email', 'kind' => 'inbound', 'subject' => $subject, 'body' => Str::limit(trim($body), 5000, ''),
+            'status' => 'received', 'sender' => $lead->fullName(), 'reply_to' => $from, 'external_id' => $externalId,
+        ]);
+        $lead->record('customer_replied', 'The lead replied by email'.($subject ? ": {$subject}" : '.').' '.Str::limit(trim($body), 90), ['channel' => 'email']);
+
+        if (! app(\App\Services\Engage\HandoverDetector::class)->check($lead->refresh(), $body) && $lead->owner) {
+            OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $lead->owner->email, 'subject' => "{$lead->fullName()} replied by email", 'body' => Str::limit(trim($body), 200)]);
+        }
+
+        return $message;
+    }
+
     private function deliver(Lead $lead, string $body, string $kind, string $sender): Message
     {
         $result = $this->channel()->send($lead, $body, $kind);

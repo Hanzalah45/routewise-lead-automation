@@ -3,7 +3,7 @@
 @php($canEmail = \App\Actions\Leads\SendLeadEmail::canEmail($lead))
 @php($delivers = \App\Actions\Leads\SendLeadEmail::delivers())
 <section class="panel mb-3" id="email">
-    <div class="panel-head"><div><h2>Email</h2><div class="sub">Replies arrive in the sender's own inbox. Routewise does not read mailboxes.</div></div></div>
+    <div class="panel-head"><div><h2>Email</h2><div class="sub">Customer replies appear here only when forwarded to the inbound address. Routewise does not read mailboxes.</div></div></div>
     <div class="panel-body">
         @unless($delivers)
             <div class="notice mb-3 fs-sm">The mail service is set to "{{ config('mail.default') }}", which sends nothing. An email written here is recorded on the lead and marked not delivered.</div>
@@ -11,7 +11,7 @@
         @foreach($emails as $m)
             <div class="mb-3 pb-3 border-bottom fs-sm">
                 <div class="d-flex justify-content-between gap-2"><b>{{ $m->subject }}</b>
-                    <span class="tag {{ ['sent' => 'ok', 'failed' => 'bad', 'recorded' => 'warn'][$m->status] ?? '' }}">{{ ['sent' => 'Handed to the mail service', 'failed' => 'Failed', 'recorded' => 'Recorded, not delivered'][$m->status] ?? $m->status }}</span></div>
+                    <span class="tag {{ ['sent' => 'ok', 'failed' => 'bad', 'recorded' => 'warn', 'received' => 'info'][$m->status] ?? '' }}">{{ ['sent' => 'Handed to the mail service', 'failed' => 'Failed', 'recorded' => 'Recorded, not delivered', 'received' => 'Received from the customer'][$m->status] ?? $m->status }}</span></div>
                 <div class="text-muted-2">{{ $m->sender }} · {{ $m->created_at->format('j M Y, H:i') }}</div>
                 <div class="mt-1" style="white-space:pre-wrap">{{ \Illuminate\Support\Str::limit($m->body, 400) }}</div>
                 @if($m->error)<div class="text-danger mt-1">{{ $m->error }}</div>@endif

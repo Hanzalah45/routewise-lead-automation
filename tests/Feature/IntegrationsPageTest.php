@@ -35,7 +35,7 @@ class IntegrationsPageTest extends TestCase
     public function test_every_card_states_what_it_really_is_and_nothing_claims_to_be_connected_before_it_is(): void
     {
         $page = $this->actingAs($this->admin)->get('/settings/integrations')->assertOk();
-        $page->assertSee('Lead forms and webhooks')->assertSee('WhatsApp Business (Cloud API)')->assertSee('Zoom Phone')->assertSee('Gmail and Outlook mailboxes')->assertSee('Calendars');
+        $page->assertSee('Lead forms and webhooks')->assertSee('WhatsApp Business (Cloud API)')->assertSee('Zoom Phone')->assertSee('Customer replies by email')->assertSee('Calendars');
         $page->assertSee('Setup required')->assertSee('Not built')->assertDontSee('>Connected<', false);
         $page->assertSee('Nothing leaves this app')->assertSee('A Zoom Phone licence');
         $page->assertSee('does not deliver anything', false);   // the test mailer is "array"

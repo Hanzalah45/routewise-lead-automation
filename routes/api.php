@@ -11,6 +11,7 @@ Route::post('/v1/webhooks/{source}', WebhookController::class)->middleware('thro
 
 // Zoom Phone call events for one workspace; the key in the address picks the workspace, that workspace's Secret Token signs the request.
 Route::post('/v1/zoom/webhook/{key}', ZoomWebhookController::class)->middleware('throttle:webhooks')->name('zoom.webhook');
+Route::post('/v1/email/inbound/{key}', [\App\Http\Controllers\Api\InboundEmailController::class, 'receive'])->middleware('throttle:webhooks')->name('email.inbound');
 
 // WhatsApp Business Cloud API webhook (verification handshake and incoming messages). Off until configured.
 Route::get('/v1/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify'])->name('whatsapp.verify');

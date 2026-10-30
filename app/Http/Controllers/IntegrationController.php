@@ -17,7 +17,7 @@ class IntegrationController extends Controller
 {
     public function index(IntegrationStatus $status): View
     {
-        return view('integrations.index', ['items' => $status->all(), 'labels' => IntegrationStatus::LABELS, 'webhookUrl' => route('whatsapp.receive'), 'zoomUrl' => ZoomConnection::key() ? route('zoom.webhook', ZoomConnection::key()) : null]);
+        return view('integrations.index', ['items' => $status->all(), 'labels' => IntegrationStatus::LABELS, 'webhookUrl' => route('whatsapp.receive'), 'inboundUrl' => \App\Services\Email\InboundEmailConnection::key() ? route('email.inbound', \App\Services\Email\InboundEmailConnection::key()) : null, 'zoomUrl' => ZoomConnection::key() ? route('zoom.webhook', ZoomConnection::key()) : null]);
     }
 
     public function connectWhatsApp(ConnectWhatsAppRequest $request): RedirectResponse
@@ -47,6 +47,63 @@ class IntegrationController extends Controller
         AuditLog::record('integration.zoom_connected', $request->user(), null, ['account_id' => $request->validated('account_id')]);
 
         return redirect()->route('integrations.index')->with('status', 'Zoom webhook saved. Give Zoom the address shown on this page. Nothing has been received from Zoom yet.');
+    }
+
+    public function connectInboundEmail(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['secret' => ['required', 'string', 'min:16', 'max:200']], ['secret.min' => 'Use at least 16 characters so the signature cannot be guessed.']);
+        \App\Services\Email\InboundEmailConnection::save($data['secret']);
+        AuditLog::record('integration.inbound_email_saved', $request->user());
+
+        return redirect()->route('integrations.index')->with('status', 'Inbound email address ready. Point your mail service or automation at it. Nothing has been received yet.');
+    }
+
+    public function disconnectInboundEmail(Request $request): RedirectResponse
+    {
+        \App\Services\Email\InboundEmailConnection::disconnect();
+        AuditLog::record('integration.inbound_email_removed', $request->user());
+
+        return redirect()->route('integrations.index')->with('status', 'Inbound email address removed. It no longer accepts mail.');
+    }
+
+    public function connectSlack(Request $request): RedirectResponse
+    {
+        $url = trim((string) $request->input('webhook'));
+        if (! \App\Services\Notifications\SlackConnection::valid($url)) {
+            return back()->withErrors(['webhook' => 'That is not a Slack incoming webhook address (it starts with https://hooks.slack.com/services/).']);
+        }
+        \App\Services\Notifications\SlackConnection::save($url);
+        AuditLog::record('integration.slack_saved', $request->user());   // the address is a secret: it is not logged
+
+        return redirect()->route('integrations.index')->with('status', 'Slack webhook saved. It has not been tried yet: use "Send a test message".');
+    }
+
+    /** Posts one clearly labelled test message to the saved Slack webhook. */
+    public function testSlack(Request $request): RedirectResponse
+    {
+        $url = \App\Services\Notifications\SlackConnection::url();
+        abort_if($url === null, 404);
+        try {
+            $r = \Illuminate\Support\Facades\Http::timeout(10)->post($url, ['text' => 'Routewise test message from '.$request->user()->name.'. If you can read this, alerts can reach this channel.']);
+            $ok = $r->successful();
+            $error = 'Slack answered '.$r->status().'.';
+        } catch (\Throwable) {
+            $ok = false;
+            $error = 'Slack could not be reached.';
+        }
+        \App\Models\Setting::put('notify.slack_tested_at', $ok ? now()->toIso8601String() : null);
+        AuditLog::record('integration.slack_tested', $request->user(), null, ['ok' => $ok]);
+
+        return redirect()->route('integrations.index')->with($ok ? 'status' : 'error', $ok ? 'Slack accepted the test message.' : $error);
+    }
+
+    public function disconnectSlack(Request $request): RedirectResponse
+    {
+        \App\Services\Notifications\SlackConnection::disconnect();
+        \App\Models\Setting::put('notify.slack_tested_at', null);
+        AuditLog::record('integration.slack_removed', $request->user());
+
+        return redirect()->route('integrations.index')->with('status', 'Slack webhook removed. Slack alerts will be marked skipped.');
     }
 
     public function connectZoomApi(\App\Http\Requests\Integrations\ConnectZoomApiRequest $request): RedirectResponse

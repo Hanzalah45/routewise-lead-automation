@@ -36,6 +36,12 @@ class Tenancy
             ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
     }
 
+    /** Workspaces with a notification waiting to be delivered. */
+    public static function withPendingOutbox(int $limit = 100): array
+    {
+        return \App\Models\OutboxMessage::withoutGlobalScope('workspace')->where('status', 'pending')->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
+    }
+
     /** Workspaces that stored Zoom API credentials, so their call history can be read. */
     public static function withZoomApi(int $limit = 100): array
     {
