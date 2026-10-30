@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', \App\Http\Middleware\SweepDueRetries::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A form that is sent back after a validation error carries what was typed, but never secrets: they would end up in the session store.
+        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'token', 'access_token', 'secret']);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

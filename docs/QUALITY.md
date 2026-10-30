@@ -63,7 +63,7 @@ Dependency audits (`composer audit`, `npm audit --omit=dev`) found no known advi
 | 8 | Deals board rendered unstyled because the new CSS was not built | Medium | Found by looking at the page, fixed; **tests do not catch missing CSS** |
 | 9 | Automation summary read "lead is hot" instead of "lead tier is hot" | Low | Found by test, fixed |
 | 10 | No Content-Security-Policy header (other security headers present) | Low | Open |
-| 11 | No screen to connect a workspace's own outside CRM or WhatsApp number | Medium | Open |
+| 11 | No screen to connect a workspace's own WhatsApp number | Medium | Partly resolved: a connect screen exists (stage 7); the credentials are not checked against Meta and nothing was ever sent through a live number |
 | 12 | No payment provider, no checkout, invoices, dunning or tax handling | Medium | Open; see `docs/BILLING.md` |
 | 13 | Plan limits for Starter and Growth are placeholders, unpriced and unapproved | Medium | Open |
 | 14 | Email delivery depends on the configured mailer; not tested against a real provider | Medium | Open |

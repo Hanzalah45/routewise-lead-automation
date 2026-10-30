@@ -43,6 +43,7 @@
             </div>
             <div class="nav-group">
                 <div class="label">Integrations</div>
+                <a class="side-link {{ request()->routeIs('integrations.*') ? 'active' : '' }}" href="{{ route('integrations.index') }}"><i class="bi bi-puzzle"></i> Integrations</a>
                 <a class="side-link {{ request()->routeIs('sources.*') ? 'active' : '' }}" href="{{ route('sources.index') }}"><i class="bi bi-plug"></i> Sources & webhooks</a>
                 @unless($accessRestricted ?? false)
                 <a class="side-link {{ request()->routeIs('deliveries.*') ? 'active' : '' }}" href="{{ route('deliveries.index') }}"><i class="bi bi-arrow-down-up"></i> Deliveries</a>

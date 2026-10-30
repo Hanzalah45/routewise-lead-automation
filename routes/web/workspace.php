@@ -13,6 +13,7 @@ use App\Http\Controllers\Crm\DealController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EngageSettingsController;
 use App\Http\Controllers\FollowUpController;
+use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadExportController;
 use App\Http\Controllers\LeadImportController;
@@ -115,6 +116,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/scoring', [ScoringController::class, 'index'])->name('scoring.index');
     Route::post('/scoring/simulate', [ScoringController::class, 'simulate'])->middleware('throttle:60,1')->name('scoring.simulate');   // calculates only, changes nothing
     Route::get('/sources', [SourceController::class, 'index'])->name('sources.index');
+    Route::get('/settings/integrations', [IntegrationController::class, 'index'])->name('integrations.index');
     Route::get('/mock-crm', [MockCrmAdminController::class, 'index'])->name('mock-crm.index');
 
     // The failure switch is a demo helper that members may use to show retries.
@@ -124,6 +126,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::middleware('can:manage')->group(function () {
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
 
+        Route::post('/settings/integrations/whatsapp', [IntegrationController::class, 'connectWhatsApp'])->middleware('throttle:10,1')->name('integrations.whatsapp.connect');
+        Route::delete('/settings/integrations/whatsapp', [IntegrationController::class, 'disconnectWhatsApp'])->name('integrations.whatsapp.disconnect');
         Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');
         Route::put('/owners/{owner}', [OwnerController::class, 'update'])->name('owners.update');
 

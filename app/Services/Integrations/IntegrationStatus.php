@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Services\Integrations;
+
+use App\Models\Lead;
+use App\Models\LeadSource;
+use App\Services\Engage\EngageSettings;
+use App\Services\Messaging\WhatsAppConnection;
+
+/**
+ * What each connection really is, in one vocabulary. A card says "Connected" only when credentials are stored, and even then it says
+ * whether the connection has ever been proven against the provider. Nothing here calls a provider: this app has never been run against
+ * a live Meta, Zoom, Google or Microsoft account, and the cards say so.
+ *
+ * States: connected (credentials stored), setup (can be connected here, not yet), built (code exists, nothing verified),
+ *         notbuilt (does not exist), working (works and was exercised here).
+ */
+class IntegrationStatus
+{
+    public const LABELS = ['working' => 'Available', 'connected' => 'Connected', 'setup' => 'Setup required', 'built' => 'Built, not verified', 'notbuilt' => 'Not built'];
+
+    /** @return list<array{key:string,name:string,state:string,summary:string,facts:array<string,string>,needs:list<string>}> */
+    public function all(): array
+    {
+        return [$this->webhooks(), $this->whatsapp(), $this->mail(), $this->mailbox(), $this->zoom(), $this->calendar()];
+    }
+
+    private function webhooks(): array
+    {
+        $sources = LeadSource::where('kind', 'webhook')->get();
+        $last = $sources->max('last_used_at');
+
+        return ['key' => 'webhooks', 'name' => 'Lead forms and webhooks', 'state' => 'working',
+            'summary' => 'Any form or tool that can send a signed request creates leads here. Exercised end to end, including with n8n.',
+            'facts' => ['Sources' => (string) $sources->count(), 'Last lead received' => $last ? $last->diffForHumans() : 'None yet'],
+            'needs' => ['A source and its signing secret (Sources & webhooks).']];
+    }
+
+    private function whatsapp(): array
+    {
+        $connected = WhatsAppConnection::isConnected();
+        $cfg = config('routewise.messaging.whatsapp');
+        $facts = ['Phone number ID' => $connected ? $this->mask((string) WhatsAppConnection::phoneNumberId()) : 'Not set', 'Access token' => $connected ? 'Stored encrypted, never shown again' : 'Not set',
+            'First-message template' => WhatsAppConnection::template()['name'] ?? 'Not set', 'Proven against Meta' => 'No. This app has never sent a message through a live number.',
+            'Automatic first reply' => app(EngageSettings::class)->autoReplyEnabled() ? 'On' : 'Off',
+            'Platform webhook secret' => filled($cfg['app_secret'] ?? null) && filled($cfg['verify_token'] ?? null) ? 'Configured' : 'Not configured: incoming messages cannot be verified'];
+
+        return ['key' => 'whatsapp', 'name' => 'WhatsApp Business (Cloud API)', 'state' => $connected ? 'connected' : 'setup',
+            'summary' => $connected ? 'Credentials are stored for this workspace. Sending and receiving are written to Meta\'s documentation and tested with signed fake payloads only.'
+                : 'Until a number is connected, messages are only recorded in the lead\'s conversation, marked as simulated. Nothing leaves this app.',
+            'facts' => $facts,
+            'needs' => ['A Meta business account with the WhatsApp Business Platform enabled and a verified business.', 'A phone number ID and a permanent access token for it.',
+                'A message template approved by Meta for the first message to a new lead.', 'This app\'s webhook address and verify token entered in Meta\'s app settings, and the platform secrets set by the operator.']];
+    }
+
+    private function mail(): array
+    {
+        $mailer = (string) config('mail.default');
+        $delivers = ! in_array($mailer, ['log', 'array', 'null'], true);
+
+        return ['key' => 'mail', 'name' => 'Outgoing email (sign-in links and invitations)', 'state' => 'built',
+            'summary' => $delivers ? 'Verification, password reset and invitation emails are handed to the configured mail service. Tested with a fake mailer, never confirmed with a real inbox.'
+                : 'The mail service is set to "'.$mailer.'", which does not deliver anything. People will not receive verification, reset or invitation emails until a real mail service is configured.',
+            'facts' => ['Mail service' => $mailer, 'Delivers to inboxes' => $delivers ? 'Configured, not confirmed' : 'No'],
+            'needs' => ['An SMTP or mail-service account set by the operator in the server settings.', 'A sender domain with SPF and DKIM records so messages reach the inbox, not spam.']];
+    }
+
+    private function mailbox(): array
+    {
+        return ['key' => 'mailbox', 'name' => 'Gmail and Outlook mailboxes', 'state' => 'notbuilt',
+            'summary' => 'Reading and replying to customer email inside a lead, with threading, does not exist yet. Customer emails are not shown in Routewise.',
+            'facts' => [], 'needs' => ['A Google or Microsoft app registration (OAuth) approved for mailbox access, set up by the operator.', 'The mailbox owner\'s consent for each connected account.']];
+    }
+
+    private function zoom(): array
+    {
+        return ['key' => 'zoom', 'name' => 'Zoom Phone', 'state' => 'notbuilt',
+            'summary' => 'Calls, recordings and call review do not exist yet. A lead cannot be called from here, and calls are not recorded on leads.',
+            'facts' => [], 'needs' => ['A Zoom Phone licence on the customer\'s Zoom account (not ordinary Zoom Meetings).', 'A Zoom app created by the operator with approved scopes, redirect address and event subscriptions.', 'The customer\'s Zoom administrator authorising the connection.']];
+    }
+
+    private function calendar(): array
+    {
+        return ['key' => 'calendar', 'name' => 'Calendars', 'state' => 'notbuilt',
+            'summary' => 'Meetings and availability checking do not exist. Follow-ups are planned inside Routewise only.',
+            'facts' => [], 'needs' => ['A Google or Microsoft calendar app registration set up by the operator.']];
+    }
+
+    private function mask(string $value): string
+    {
+        return strlen($value) <= 4 ? '••••' : str_repeat('•', strlen($value) - 4).substr($value, -4);
+    }
+}

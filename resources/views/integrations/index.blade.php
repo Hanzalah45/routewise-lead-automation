@@ -1,0 +1,49 @@
+@extends('layouts.app')
+@section('title', 'Integrations')
+
+@section('content')
+@php($admin = auth()->user()->isAdmin())
+<x-page-head title="Integrations" sub="What each connection really is. A card says Connected only when credentials are stored, and it says whether the connection was ever proven against the provider."/>
+
+<div class="d-grid gap-3">
+@foreach($items as $i)
+    <section class="panel" id="{{ $i['key'] }}">
+        <div class="panel-head">
+            <h2>{{ $i['name'] }}</h2>
+            <span class="tag {{ ['working' => 'ok', 'connected' => 'ok', 'setup' => 'warn', 'built' => 'info', 'notbuilt' => ''][$i['state']] }}">{{ $labels[$i['state']] }}</span>
+        </div>
+        <div class="panel-body">
+            <p class="mb-3">{{ $i['summary'] }}</p>
+            @if($i['facts'])
+                <dl class="kv mb-3">@foreach($i['facts'] as $k => $v)<dt>{{ $k }}</dt><dd>{{ $v }}</dd>@endforeach</dl>
+            @endif
+            <details @if($i['key'] === 'whatsapp' && $errors->any()) open @endif>
+                <summary class="fs-sm fw-medium">What you need</summary>
+                <ul class="fs-sm mt-2 mb-0">@foreach($i['needs'] as $n)<li>{{ $n }}</li>@endforeach</ul>
+            </details>
+
+            @if($i['key'] === 'whatsapp')
+                <div class="mt-3 pt-3 border-top">
+                    @if($admin)
+                        <form method="post" action="{{ route('integrations.whatsapp.connect') }}" class="row g-2" autocomplete="off" novalidate>
+                            @csrf
+                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-id">Phone number ID</label><input class="form-control form-control-sm @error('phone_number_id') is-invalid @enderror" id="wa-id" name="phone_number_id" inputmode="numeric" value="{{ old('phone_number_id') }}" required>@error('phone_number_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-token">Access token</label><input class="form-control form-control-sm @error('token') is-invalid @enderror" id="wa-token" name="token" type="password" autocomplete="new-password" required>@error('token')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. It is never shown again.</div></div>
+                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-template">First-message template name (optional)</label><input class="form-control form-control-sm @error('template') is-invalid @enderror" id="wa-template" name="template" value="{{ old('template') }}">@error('template')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-lang">Template language</label><input class="form-control form-control-sm @error('language') is-invalid @enderror" id="wa-lang" name="language" placeholder="en" value="{{ old('language') }}">@error('language')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $i['state'] === 'connected' ? 'Replace credentials' : 'Save credentials' }}</button></div>
+                        </form>
+                        @if($i['state'] === 'connected')
+                            <form method="post" action="{{ route('integrations.whatsapp.disconnect') }}" class="mt-2" data-confirm="Messages will only be recorded, not sent." data-confirm-title="Disconnect WhatsApp?" data-confirm-ok="Disconnect">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Disconnect</button></form>
+                        @endif
+                        <p class="fs-sm text-muted-2 mt-3 mb-0">Webhook address for Meta's app settings: <span class="mono">{{ $webhookUrl }}</span></p>
+                    @else
+                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
+                    @endif
+                </div>
+            @endif
+        </div>
+    </section>
+@endforeach
+</div>
+@endsection
