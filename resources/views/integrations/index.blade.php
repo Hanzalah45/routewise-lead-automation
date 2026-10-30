@@ -22,7 +22,25 @@
                 <ul class="fs-sm mt-2 mb-0">@foreach($i['needs'] as $n)<li>{{ $n }}</li>@endforeach</ul>
             </details>
 
-            @if($i['key'] === 'whatsapp')
+            @if($i['key'] === 'zoom')
+                <div class="mt-3 pt-3 border-top">
+                    @if($admin)
+                        <form method="post" action="{{ route('integrations.zoom.connect') }}" class="row g-2" autocomplete="off" novalidate>
+                            @csrf
+                            <div class="col-md-6"><label class="form-label fs-sm" for="zm-secret">Secret Token from your Zoom app</label><input class="form-control form-control-sm @error('secret_token') is-invalid @enderror" id="zm-secret" name="secret_token" type="password" autocomplete="new-password" required>@error('secret_token')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. It is never shown again.</div></div>
+                            <div class="col-md-6"><label class="form-label fs-sm" for="zm-account">Zoom account ID (optional)</label><input class="form-control form-control-sm @error('account_id') is-invalid @enderror" id="zm-account" name="account_id" value="{{ old('account_id') }}">@error('account_id')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">If set, events from any other Zoom account are refused.</div></div>
+                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $i['state'] === 'connected' ? 'Replace secret' : 'Save and show the address' }}</button></div>
+                        </form>
+                        @if($zoomUrl)
+                            <p class="fs-sm mt-3 mb-1">Event notification endpoint URL for the Zoom app:</p>
+                            <p class="mono fs-sm mb-2" style="word-break:break-all">{{ $zoomUrl }}</p>
+                            <form method="post" action="{{ route('integrations.zoom.disconnect') }}" data-confirm="This address stops working and no more calls are recorded." data-confirm-title="Disconnect Zoom?" data-confirm-ok="Disconnect">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Disconnect</button></form>
+                        @endif
+                    @else
+                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
+                    @endif
+                </div>
+            @endif            @if($i['key'] === 'whatsapp')
                 <div class="mt-3 pt-3 border-top">
                     @if($admin)
                         <form method="post" action="{{ route('integrations.whatsapp.connect') }}" class="row g-2" autocomplete="off" novalidate>

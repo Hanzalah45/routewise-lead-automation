@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Http\Requests\Integrations;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class ConnectZoomRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            'secret_token' => ['required', 'string', 'min:10', 'max:200'],
+            'account_id' => ['nullable', 'regex:/^[A-Za-z0-9_\-]{5,60}$/'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return ['secret_token.min' => 'That looks too short to be the Secret Token from your Zoom app.', 'account_id.regex' => 'The Zoom account ID is letters and digits only, as shown in Zoom.'];
+    }
+}

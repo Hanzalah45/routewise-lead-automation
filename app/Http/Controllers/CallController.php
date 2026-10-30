@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditLog;
+use App\Models\CallRecord;
+use App\Models\Lead;
+use App\Services\Engage\SlaService;
+use App\Support\WorkspaceTime;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Calls the phone provider reported. Everyone reads the calls of leads they may read; calls that could not be matched to a lead are for
+ * managers, admins and owners, who also attach them by hand and review them. A person decides whether a call counts as first contact.
+ */
+class CallController extends Controller
+{
+    public const TABS = ['all' => 'All calls', 'unmatched' => 'Needs a lead', 'unreviewed' => 'Not reviewed'];
+
+    public function index(Request $request, WorkspaceTime $time): View
+    {
+        $tab = array_key_exists((string) $request->query('tab'), self::TABS) ? (string) $request->query('tab') : 'all';
+        $base = fn () => CallRecord::visible();
+        $query = $base()->with('lead')->orderByRaw('coalesce(started_at, created_at) desc');
+        match ($tab) {
+            'unmatched' => $query->whereNull('lead_id'),
+            'unreviewed' => $query->where('review_status', 'unreviewed')->whereNotNull('lead_id')->whereIn('status', ['ended', 'missed', 'rejected', 'voicemail']),
+            default => null,
+        };
+
+        return view('calls.index', [
+            'tab' => $tab, 'tabs' => self::TABS, 'time' => $time, 'rows' => $query->paginate(20)->withQueryString(),
+            'counts' => ['all' => $base()->count(), 'unmatched' => $base()->whereNull('lead_id')->count(), 'unreviewed' => $base()->where('review_status', 'unreviewed')->whereNotNull('lead_id')->whereIn('status', ['ended', 'missed', 'rejected', 'voicemail'])->count()],
+        ]);
+    }
+
+    /** A manager attaches a call that the number could not place. The lead must be one they may read. */
+    public function attach(Request $request, CallRecord $call): RedirectResponse
+    {
+        $uuid = trim((string) $request->validate(['lead' => ['required', 'string', 'max:80']])['lead']);
+        $lead = Lead::visible()->where('uuid', basename($uuid))->first();
+        if (! $lead) {
+            return back()->withErrors(['lead' => 'No lead with that ID. Copy it from the end of the lead page address.']);
+        }
+
+        $call->forceFill(['lead_id' => $lead->id, 'match_state' => 'manual', 'logged_at' => null])->save();
+        $lead->record('call_attached', "{$request->user()->name} attached a ".strtolower($call->direction === 'unknown' ? '' : $call->direction.' ').'call to this lead.', ['call' => $call->uuid]);
+        AuditLog::record('call.attached', $request->user(), $call, ['lead' => $lead->uuid]);
+
+        return back()->with('status', 'Call attached to '.$lead->fullName().'.');
+    }
+
+    public function review(Request $request, CallRecord $call): RedirectResponse
+    {
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+        $call->forceFill(['review_status' => 'reviewed', 'reviewed_by' => $request->user()->id, 'reviewed_at' => now(), 'review_note' => $data['note'] ?? null])->save();
+        $call->lead?->record('call_reviewed', "{$request->user()->name} reviewed a call".(filled($data['note'] ?? null) ? ': '.$data['note'] : '.'), ['call' => $call->uuid]);
+        AuditLog::record('call.reviewed', $request->user(), $call);
+
+        return back()->with('status', 'Call marked as reviewed.');
+    }
+
+    /** A person says this call was the first real contact. The phone system only says it was answered. */
+    public function contact(Request $request, CallRecord $call, SlaService $sla): RedirectResponse
+    {
+        $lead = $call->lead;
+        if (! $lead) {
+            return back()->with('error', 'This call is not attached to a lead yet.');
+        }
+        if (! $call->wasAnswered()) {
+            return back()->with('error', 'This call was not answered, so it cannot count as contact.');
+        }
+        if ($lead->first_response_at !== null) {
+            return back()->with('error', 'First contact was already recorded for this lead.');
+        }
+
+        $sla->markContacted($lead, $request->user()->name, 'call', 'confirmed from a call', $call->answered_at);
+        AuditLog::record('call.counted_as_contact', $request->user(), $call, ['lead' => $lead->uuid]);
+
+        return back()->with('status', 'First contact recorded from this call.');
+    }
+}

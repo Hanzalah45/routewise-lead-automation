@@ -169,7 +169,8 @@
         </section>
 
         @unless(in_array($lead->status, ['spam', 'duplicate'], true))
-            @include('leads.partials.email')
+            @include('leads.partials.calls')
+@include('leads.partials.email')
 
             <section class="panel mb-3">
                 <div class="panel-head"><div><h2>Conversation</h2><div class="sub">{{ $channel->name() }}@if($channel->isSimulated()) &middot; nothing is actually sent @endif</div></div></div>

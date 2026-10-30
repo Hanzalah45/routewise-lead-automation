@@ -12,6 +12,7 @@ use App\Http\Controllers\Crm\PipelineReportController;
 use App\Http\Controllers\Crm\DealController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EngageSettingsController;
+use App\Http\Controllers\CallController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\LeadController;
@@ -39,6 +40,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     // Leads: everyone reads, members and above work them.
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
+    Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
     Route::get('/leads/export', [LeadExportController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('leads.export');
     Route::middleware('can:act')->group(function () {
         Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');
@@ -97,6 +99,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/deals/{deal}/activities', [ActivityController::class, 'forDeal'])->middleware('throttle:60,1')->name('deals.activities.store');
 
         Route::post('/activities/{activity}/toggle', [ActivityController::class, 'toggle'])->name('activities.toggle');
+        Route::post('/calls/{call}/contact', [CallController::class, 'contact'])->name('calls.contact');
         Route::post('/follow-ups/{followUp}/complete', [FollowUpController::class, 'complete'])->name('followups.complete');
         Route::post('/follow-ups/{followUp}/reschedule', [FollowUpController::class, 'reschedule'])->name('followups.reschedule');
         Route::post('/follow-ups/{followUp}/cancel', [FollowUpController::class, 'cancel'])->name('followups.cancel');
@@ -124,9 +127,15 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::put('/mock-crm', [MockCrmAdminController::class, 'update'])->middleware('can:act')->name('mock-crm.update');
 
     // ... and the rest changed only by admins and owners.
+    Route::middleware('can:review')->group(function () {
+        Route::post('/calls/{call}/attach', [CallController::class, 'attach'])->name('calls.attach');
+        Route::post('/calls/{call}/review', [CallController::class, 'review'])->name('calls.review');
+    });
     Route::middleware('can:manage')->group(function () {
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
 
+        Route::post('/settings/integrations/zoom', [IntegrationController::class, 'connectZoom'])->middleware('throttle:10,1')->name('integrations.zoom.connect');
+        Route::delete('/settings/integrations/zoom', [IntegrationController::class, 'disconnectZoom'])->name('integrations.zoom.disconnect');
         Route::post('/settings/integrations/whatsapp', [IntegrationController::class, 'connectWhatsApp'])->middleware('throttle:10,1')->name('integrations.whatsapp.connect');
         Route::delete('/settings/integrations/whatsapp', [IntegrationController::class, 'disconnectWhatsApp'])->name('integrations.whatsapp.disconnect');
         Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');

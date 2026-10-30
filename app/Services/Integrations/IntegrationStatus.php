@@ -74,11 +74,19 @@ class IntegrationStatus
 
     private function zoom(): array
     {
-        return ['key' => 'zoom', 'name' => 'Zoom Phone', 'state' => 'notbuilt',
-            'summary' => 'Calls, recordings and call review do not exist yet. A lead cannot be called from here, and calls are not recorded on leads.',
-            'facts' => [], 'needs' => ['A Zoom Phone licence on the customer\'s Zoom account (not ordinary Zoom Meetings).', 'A Zoom app created by the operator with approved scopes, redirect address and event subscriptions.', 'The customer\'s Zoom administrator authorising the connection.']];
-    }
+        $connected = \App\Services\Calls\ZoomConnection::isConnected();
+        $last = \App\Models\CallRecord::max('updated_at');
+        $facts = $connected
+            ? ['Webhook secret' => 'Stored encrypted, never shown again', 'Zoom account ID' => \App\Services\Calls\ZoomConnection::accountId() ?? 'Not restricted', 'Calls recorded' => (string) \App\Models\CallRecord::count(),
+                'Last call event' => $last ? \Illuminate\Support\Carbon::parse($last)->diffForHumans() : 'None received yet', 'Proven against Zoom' => 'No. Only signed test events have been processed; no live Zoom account has delivered one.']
+            : [];
 
+        return ['key' => 'zoom', 'name' => 'Zoom Phone', 'state' => $connected ? 'connected' : 'setup',
+            'summary' => 'Call events from Zoom Phone (ringing, answered, missed, rejected, voicemail, ended, recording available) are recorded on leads when Zoom delivers them. Built from Zoom\'s documentation. It does not read call history, play recordings, place calls or watch calls live: a "Call" button opens your phone app, and the call joins the lead when Zoom reports it.',
+            'facts' => $facts,
+            'needs' => ['A Zoom Phone licence on the Zoom account (not ordinary Zoom Meetings).', 'A Zoom app created in the Zoom App Marketplace with Event Subscriptions on, subscribed to the Zoom Phone call events, with its Secret Token copied here.',
+                'This workspace\'s webhook address pasted into that app as the Event notification endpoint URL, then validated in Zoom.', 'A Zoom administrator who owns the app. Zoom may review an app before other accounts can install it.']];
+    }
     private function calendar(): array
     {
         return ['key' => 'calendar', 'name' => 'Calendars', 'state' => 'notbuilt',

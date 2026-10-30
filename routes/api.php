@@ -3,10 +3,14 @@
 use App\Http\Controllers\Api\MockCrmController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\WhatsAppWebhookController;
+use App\Http\Controllers\Api\ZoomWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // Inbound lead webhook: POST /api/v1/webhooks/{source}, signed with that source's secret.
 Route::post('/v1/webhooks/{source}', WebhookController::class)->middleware('throttle:webhooks')->name('webhooks.receive');
+
+// Zoom Phone call events for one workspace; the key in the address picks the workspace, that workspace's Secret Token signs the request.
+Route::post('/v1/zoom/webhook/{key}', ZoomWebhookController::class)->middleware('throttle:webhooks')->name('zoom.webhook');
 
 // WhatsApp Business Cloud API webhook (verification handshake and incoming messages). Off until configured.
 Route::get('/v1/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify'])->name('whatsapp.verify');

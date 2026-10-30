@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Integrations\ConnectWhatsAppRequest;
+use App\Http\Requests\Integrations\ConnectZoomRequest;
 use App\Models\AuditLog;
 use App\Services\Integrations\IntegrationStatus;
+use App\Services\Calls\ZoomConnection;
 use App\Services\Messaging\WhatsAppConnection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +17,7 @@ class IntegrationController extends Controller
 {
     public function index(IntegrationStatus $status): View
     {
-        return view('integrations.index', ['items' => $status->all(), 'labels' => IntegrationStatus::LABELS, 'webhookUrl' => route('whatsapp.receive')]);
+        return view('integrations.index', ['items' => $status->all(), 'labels' => IntegrationStatus::LABELS, 'webhookUrl' => route('whatsapp.receive'), 'zoomUrl' => ZoomConnection::key() ? route('zoom.webhook', ZoomConnection::key()) : null]);
     }
 
     public function connectWhatsApp(ConnectWhatsAppRequest $request): RedirectResponse
@@ -37,5 +39,21 @@ class IntegrationController extends Controller
         AuditLog::record('integration.whatsapp_disconnected', $request->user());
 
         return redirect()->route('integrations.index')->with('status', 'WhatsApp disconnected. Messages are recorded only, not sent.');
+    }
+
+    public function connectZoom(ConnectZoomRequest $request): RedirectResponse
+    {
+        ZoomConnection::save($request->validated('secret_token'), $request->validated('account_id') ?: null);
+        AuditLog::record('integration.zoom_connected', $request->user(), null, ['account_id' => $request->validated('account_id')]);
+
+        return redirect()->route('integrations.index')->with('status', 'Zoom webhook saved. Give Zoom the address shown on this page. Nothing has been received from Zoom yet.');
+    }
+
+    public function disconnectZoom(Request $request): RedirectResponse
+    {
+        ZoomConnection::disconnect();
+        AuditLog::record('integration.zoom_disconnected', $request->user());
+
+        return redirect()->route('integrations.index')->with('status', 'Zoom disconnected. Its webhook address no longer works.');
     }
 }
