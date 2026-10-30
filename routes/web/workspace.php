@@ -183,6 +183,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::delete('/automations/{automation}', [AutomationController::class, 'destroy'])->name('automations.destroy');
 
         Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
+        Route::post('/billing/portal', [BillingController::class, 'portal'])->middleware('throttle:10,1')->name('billing.portal');
         Route::post('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
 
         Route::get('/workspace', [WorkspaceController::class, 'edit'])->name('workspace.edit');

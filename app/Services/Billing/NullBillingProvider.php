@@ -19,8 +19,23 @@ class NullBillingProvider implements BillingProvider
         return false;
     }
 
+    public function canBuy(string $planKey): bool
+    {
+        return false;
+    }
+
     public function startCheckout(Workspace $workspace, string $planKey, User $by): string
     {
         throw RuleViolation::because('Online payment is not available yet. Contact us to arrange a plan.');
+    }
+
+    public function canManage(Workspace $workspace): bool
+    {
+        return false;
+    }
+
+    public function managementUrl(Workspace $workspace): string
+    {
+        throw RuleViolation::because('There is no online billing account to manage. Contact us about your plan.');
     }
 }

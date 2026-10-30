@@ -107,7 +107,7 @@ class IntegrationStatus
     {
         return ['key' => 'calendar', 'name' => 'Calendars', 'state' => 'notbuilt',
             'summary' => 'Routewise has its own Meetings list: plan, move, cancel and close meetings with a lead, an overlap check per owner, a reminder to the owner and a downloadable .ics file. Nothing is written to Google or Outlook, nobody is invited by Routewise, and free/busy of a real calendar is not read.',
-            'facts' => [], 'needs' => ['For two-way sync: a Google or Microsoft calendar app registration (OAuth) set up by the operator and each person''s consent. Not built.']];
+            'facts' => [], 'needs' => ['For two-way sync: a Google or Microsoft calendar app registration (OAuth) set up by the operator and the consent of each person. Not built.']];
     }
 
     private function mask(string $value): string

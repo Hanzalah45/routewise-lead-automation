@@ -13,7 +13,7 @@ class ExpireSubscriptions
     /** @return int number of workspaces moved to "expired" */
     public function handle(): int
     {
-        $due = Subscription::with('workspace')->where('status', 'active')->whereNotNull('current_period_ends_at')->where('current_period_ends_at', '<=', now())->get();
+        $due = Subscription::with('workspace')->whereIn('status', ['active', 'past_due', 'canceled'])->whereNotNull('current_period_ends_at')->where('current_period_ends_at', '<=', now())->get();
 
         foreach ($due as $subscription) {
             DB::transaction(function () use ($subscription) {

@@ -16,7 +16,10 @@
                 @elseif($workspace->subscription)
                     <p class="mb-2">Paid period {{ $workspace->subscription->status === 'active' ? 'ends' : 'ended' }} {{ $workspace->subscription->current_period_ends_at?->format('j M Y') ?? 'with no end date' }}.</p>
                 @endif
-                <p class="fs-sm text-muted-2 mb-0">@if($canCheckout)You can change plan below.@else Online payment is not available yet. To move to a paid plan, <a href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">contact us</a>; the plan is switched on for you once arranged. Nothing is ever charged without your explicit agreement.@endif</p>
+                @if($workspace->subscription?->status === 'past_due')<div class="notice mb-2" role="alert"><b>The last payment did not go through.</b> Your plan stays on until the paid period ends. Use "Manage billing" to update the card.</div>@endif
+                @if($workspace->subscription?->canceled_at && $workspace->subscription->status !== 'expired')<p class="mb-2">Renewal is switched off. The plan ends {{ $workspace->subscription->current_period_ends_at?->format('j M Y') ?? 'at the end of the period' }}.</p>@endif
+                @if($canManage)<form method="post" action="{{ route('billing.portal') }}" class="mb-2">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Manage billing</button><span class="fs-sm text-muted-2 ms-2">Card, invoices and cancelling are on {{ ucfirst($providerName) }}'s own page.</span></form>@endif
+                <p class="fs-sm text-muted-2 mb-0">@if($canCheckout)You can change plan below. Card details are typed on {{ ucfirst($providerName) }}'s page and never reach Routewise.@else Online payment is not available yet. To move to a paid plan, <a href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">contact us</a>; the plan is switched on for you once arranged. Nothing is ever charged without your explicit agreement.@endif</p>
             </div>
         </section>
     </div>
@@ -36,7 +39,7 @@
 </div>
 
 <section class="panel panel-flush">
-    <div class="panel-head"><h2>Plans</h2><span class="sub">Starter and Growth are drafts for planning. They cannot be bought and have no published price.</span></div>
+    <div class="panel-head"><h2>Plans</h2><span class="sub">Starter and Growth are drafts for planning. {{ $canCheckout ? 'A plan with the Buy button can be bought online.' : 'They cannot be bought online yet and have no published price.' }}</span></div>
     <div class="table-scroll">
         <table class="table table-clean align-middle">
             <thead><tr><th>Plan</th>@foreach(config('plans.limit_labels') as $label)<th class="text-end">{{ \Illuminate\Support\Str::before($label, ' (') }}</th>@endforeach<th></th></tr></thead>
@@ -46,7 +49,7 @@
                     <td><b>{{ $p['name'] }}</b> @if($p['draft'])<span class="tag">draft</span>@endif @if($workspace->plan === $key)<span class="tag ok">your plan</span>@endif</td>
                     @foreach(array_keys(config('plans.limit_labels')) as $limitKey)<td class="text-end num">{{ ($p['limits'][$limitKey] ?? null) === null ? 'No limit' : number_format($p['limits'][$limitKey]) }}</td>@endforeach
                     <td class="text-end">
-                        @if($key !== 'trial' && $canCheckout)
+                        @if($key !== 'trial' && ($canBuy[$key] ?? false))
                             <form method="post" action="{{ route('billing.checkout', $key) }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Choose</button></form>
                         @elseif($key !== 'trial')
                             <a class="btn btn-outline-secondary btn-sm" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">Ask about this plan</a>

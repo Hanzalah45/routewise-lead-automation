@@ -6,7 +6,7 @@ namespace App\Services\Billing;
 class BillingManager
 {
     /** @var array<string,class-string<BillingProvider>> add a real provider here when one exists */
-    private const PROVIDERS = ['none' => NullBillingProvider::class];
+    private const PROVIDERS = ['none' => NullBillingProvider::class, 'stripe' => StripeBillingProvider::class];
 
     public function provider(): BillingProvider
     {

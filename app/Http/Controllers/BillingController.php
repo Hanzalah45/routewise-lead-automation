@@ -22,6 +22,9 @@ class BillingController extends Controller
             'usage' => $entitlements->report($workspace),
             'plans' => collect(config('plans.plans'))->only(['trial', 'starter', 'growth']),
             'canCheckout' => $billing->provider()->canCheckout(),
+            'canBuy' => collect(['starter', 'growth'])->mapWithKeys(fn ($k) => [$k => $billing->provider()->canBuy($k)])->all(),
+            'canManage' => $billing->provider()->canManage($workspace),
+            'providerName' => $billing->provider()->name(),
         ]);
     }
 
@@ -29,7 +32,18 @@ class BillingController extends Controller
     public function checkout(Request $request, string $plan, CurrentWorkspace $current, BillingManager $billing): RedirectResponse
     {
         abort_unless(config("plans.plans.{$plan}.draft") !== null && in_array($plan, ['starter', 'growth'], true), 404);
+        // A person who is already paying changes plan or card on the provider's own page, so a second subscription is never started.
+        $sub = $current->require()->subscription;
+        if ($sub?->provider === 'stripe' && $sub->status === 'active' && $billing->provider()->canManage($current->require())) {
+            return redirect()->route('billing.show')->with('error', 'You already have a subscription. Use "Manage billing" to change plan, card or cancel.');
+        }
 
         return redirect()->away($billing->provider()->startCheckout($current->require(), $plan, $request->user()));
+    }
+
+    /** Sends the customer to the provider's own page to update the card, see invoices or cancel. */
+    public function portal(CurrentWorkspace $current, BillingManager $billing): RedirectResponse
+    {
+        return redirect()->away($billing->provider()->managementUrl($current->require()));
     }
 }

@@ -9,6 +9,14 @@ return [
     // none (default: online purchase unavailable). A real provider is added by implementing App\Services\Billing\BillingProvider.
     'provider' => env('ROUTEWISE_BILLING_PROVIDER', 'none'),
 
+    // Stripe (only used when the provider above is "stripe"). The operator's keys and price ids come from the server environment, never the repository.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'prices' => ['starter' => env('STRIPE_PRICE_STARTER'), 'growth' => env('STRIPE_PRICE_GROWTH')],
+        'api' => env('STRIPE_API_URL', 'https://api.stripe.com/v1'),
+    ],
+
     'plans' => [
         'trial' => [
             'name' => 'Free trial', 'purchasable' => false, 'draft' => false,
