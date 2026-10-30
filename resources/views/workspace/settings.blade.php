@@ -47,12 +47,19 @@
                         <label class="form-label" for="member_scope">A member can see</label>
                         <select class="form-select" id="member_scope" name="member_scope">
                             <option value="own" @selected($memberScope === 'own')>Only their own leads</option>
+                            <option value="team" @selected($memberScope === 'team')>Their own and their team's leads</option>
                             <option value="all" @selected($memberScope === 'all')>Every lead</option>
                         </select>
-                        <div class="form-text">Their own leads means the ones assigned to them and the ones they entered. Applies to leads, contacts, companies, deals, the dashboard and the reports. A member must be linked to an owner profile (Owners page) to see the records assigned to them.</div>
+                        <div class="form-text">Their own leads means the ones assigned to them and the ones they entered. Applies to leads, contacts, companies, deals, the dashboard and the reports. A member must be linked to an owner profile (Owners page) to see the records assigned to them. "Their team's leads" needs <a href="{{ route('teams.index') }}">teams</a>: a member whose profile is in no team sees only their own.</div>
                     </div>
                     <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="member_reassign" name="member_reassign" value="1" @checked($memberReassign)><label class="form-check-label" for="member_reassign">Members can assign leads to other owners</label></div>
-                    <div><button class="btn btn-primary btn-sm" type="submit">Save access settings</button></div>
+                    <div class="row g-2">
+                        @foreach(\App\Support\Permissions::KEYS as $pk => $plabel)
+                            <div class="col-md-6"><label class="form-label" for="{{ $pk }}_min_role">{{ $plabel }}</label><select class="form-select" id="{{ $pk }}_min_role" name="{{ $pk }}_min_role">@foreach(\App\Support\Permissions::ROLES as $rk => $rlabel)<option value="{{ $rk }}" @selected(\App\Support\Permissions::minRole($pk) === $rk)>{{ $rlabel }}</option>@endforeach</select></div>
+                        @endforeach
+                        <div class="form-text">Members and viewers can never be given these. A change applies at once, whichever screen is used.</div>
+                    </div>
+                    <div><button class="btn btn-primary btn-sm" type="submit">Save access settings</button> <a class="btn btn-link btn-sm" href="{{ route('teams.index') }}">Teams</a></div>
                 </form>
             </div>
         </section>        @if($hasSample)

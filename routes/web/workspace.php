@@ -189,6 +189,11 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/workspace', [WorkspaceController::class, 'edit'])->name('workspace.edit');
         Route::put('/workspace', [WorkspaceController::class, 'update'])->name('workspace.update');
         Route::put('/workspace/access', [WorkspaceController::class, 'access'])->name('workspace.access');
+        Route::get('/settings/teams', [\App\Http\Controllers\TeamController::class, 'index'])->name('teams.index');
+        Route::post('/settings/teams', [\App\Http\Controllers\TeamController::class, 'store'])->middleware('throttle:30,1')->name('teams.store');
+        Route::put('/settings/teams/{team}', [\App\Http\Controllers\TeamController::class, 'update'])->name('teams.update');
+        Route::delete('/settings/teams/{team}', [\App\Http\Controllers\TeamController::class, 'destroy'])->name('teams.destroy');
+        Route::put('/settings/teams/assign/{owner}', [\App\Http\Controllers\TeamController::class, 'assign'])->name('teams.assign');
         Route::delete('/workspace/sample-data', [WorkspaceController::class, 'removeSampleData'])->name('workspace.sample.remove');
 
         Route::get('/team', [MemberController::class, 'index'])->name('members.index');

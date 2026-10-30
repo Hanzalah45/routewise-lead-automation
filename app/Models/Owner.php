@@ -20,6 +20,11 @@ class Owner extends Model
         return $this->hasMany(Lead::class);
     }
 
+    public function team()
+    {
+        return $this->belongsTo(Team::class);
+    }
+
     /** @return list<string> */
     public function regionList(): array
     {

@@ -42,7 +42,7 @@ class WorkspaceController extends Controller
     /** What members may read and do with leads. */
     public function access(UpdateAccessRequest $request, CurrentWorkspace $current, UpdateAccessSettings $update): RedirectResponse
     {
-        $update->handle($current->require(), $request->user(), $request->validated('member_scope'), $request->boolean('member_reassign'));
+        $update->handle($current->require(), $request->user(), $request->validated('member_scope'), $request->boolean('member_reassign'), $request->validated('export_min_role'), $request->validated('review_min_role'));
 
         return redirect()->route('workspace.edit')->with('status', 'Access settings saved.');
     }

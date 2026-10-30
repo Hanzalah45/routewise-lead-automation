@@ -61,8 +61,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage', fn (User $user) => $user->isAdmin());                       // owner or admin
         Gate::define('act', fn (User $user) => $user->canAct());                            // member and above; viewers are read-only
         Gate::define('own', fn (User $user) => $user->roleIn() === 'owner');
-        Gate::define('review', fn (User $user) => $user->rank() >= \App\Models\Workspace::ROLE_RANK['manager']);   // managers, admins and owners review calls and place unmatched ones
-        Gate::define('export', fn (User $user) => $user->rank() >= \App\Models\Workspace::ROLE_RANK['manager']);   // managers, admins and owners may take records out                // owners only
+        Gate::define('review', fn (User $user) => \App\Support\Permissions::allows($user, 'review'));   // managers, admins and owners review calls and place unmatched ones
+        Gate::define('export', fn (User $user) => \App\Support\Permissions::allows($user, 'export'));   // managers, admins and owners may take records out                // owners only
 
         View::composer('layouts.app', fn ($view) => $view->with('navAttention', Lead::visible()->whereIn('status', [Lead::STATUS_DEAD, Lead::STATUS_RETRYING, Lead::STATUS_HELD])->count()));
 

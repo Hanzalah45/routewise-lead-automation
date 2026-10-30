@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditLog;
+use App\Models\Owner;
+use App\Models\Team;
+use App\Support\RecordVisibility;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** Teams for the "members see their team's leads" setting. Admins and owners only (route-level "manage" gate). */
+class TeamController extends Controller
+{
+    public const MAX_TEAMS = 50;
+
+    public function index(): View
+    {
+        return view('teams.index', ['teams' => Team::withCount('owners')->orderBy('name')->get(), 'owners' => Owner::with('team')->orderBy('name')->get(), 'scope' => app(RecordVisibility::class)->memberScope()]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $name = $this->name($request);
+        if (Team::count() >= self::MAX_TEAMS) {
+            return back()->with('error', 'A workspace can have at most '.self::MAX_TEAMS.' teams.');
+        }
+        $team = Team::create(['name' => $name]);
+        AuditLog::record('team.created', $request->user(), $team, ['name' => $name]);
+
+        return back()->with('status', "Team \"{$name}\" created.");
+    }
+
+    public function update(Request $request, Team $team): RedirectResponse
+    {
+        $name = $this->name($request, $team);
+        $team->update(['name' => $name]);
+        AuditLog::record('team.renamed', $request->user(), $team, ['name' => $name]);
+
+        return back()->with('status', 'Team renamed.');
+    }
+
+    public function destroy(Request $request, Team $team): RedirectResponse
+    {
+        $members = $team->owners()->count();
+        AuditLog::record('team.deleted', $request->user(), $team, ['name' => $team->name, 'owners' => $members]);
+        $team->delete();
+        app(RecordVisibility::class)->flush();
+
+        return back()->with('status', "Team deleted. {$members} owner profile(s) are now in no team.");
+    }
+
+    public function assign(Request $request, Owner $owner): RedirectResponse
+    {
+        $uuid = (string) $request->input('team', '');
+        $team = $uuid === '' ? null : Team::where('uuid', $uuid)->first();
+        if ($uuid !== '' && ! $team) {
+            return back()->with('error', 'That team does not exist.');
+        }
+        $owner->update(['team_id' => $team?->id]);
+        app(RecordVisibility::class)->flush();
+        AuditLog::record('team.assigned', $request->user(), $owner, ['team' => $team?->name]);
+
+        return back()->with('status', $team ? "{$owner->name} is now in {$team->name}." : "{$owner->name} is in no team.");
+    }
+
+    private function name(Request $request, ?Team $except = null): string
+    {
+        $name = trim((string) $request->validate(['name' => ['required', 'string', 'max:80']])['name']);
+        if (Team::where('name', $name)->when($except, fn ($q) => $q->where('id', '!=', $except->id))->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['name' => 'A team with this name already exists.']);
+        }
+
+        return $name;
+    }
+}

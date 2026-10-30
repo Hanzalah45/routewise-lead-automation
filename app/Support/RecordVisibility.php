@@ -38,12 +38,12 @@ class RecordVisibility
             return false;
         }
 
-        return $user->roleIn($workspace) === 'member' && $this->memberScope() === 'own';
+        return $user->roleIn($workspace) === 'member' && in_array($this->memberScope(), ['own', 'team'], true);
     }
 
     public function memberScope(): string
     {
-        return Setting::get(self::SCOPE_KEY) === 'own' ? 'own' : 'all';
+        return match (Setting::get(self::SCOPE_KEY)) { 'own' => 'own', 'team' => 'team', default => 'all' };
     }
 
     /** Whether a member may assign a lead to someone else (managers, admins and owners always may). */
@@ -78,6 +78,15 @@ class RecordVisibility
         return $this->ownerIds["{$workspaceId}:{$user->id}"] ??= Owner::where('user_id', $user->id)->value('id');
     }
 
+    /** Every owner profile in the same team as the signed-in person's own profile. Empty when they have no profile or no team (then "team" behaves like "own"). */
+    public function teamOwnerIds(?User $user = null): array
+    {
+        $mine = $this->ownerId($user);
+        $team = $mine ? Owner::whereKey($mine)->value('team_id') : null;
+
+        return $team ? Owner::where('team_id', $team)->pluck('id')->all() : [];
+    }
+
     /** Limits a leads query to what the signed-in person may read. Does nothing for people who may read everything. */
     public function apply(Builder $query, string $table = 'leads'): Builder
     {
@@ -88,10 +97,15 @@ class RecordVisibility
         $owner = $this->ownerId();
         $me = auth()->id();
 
-        return $query->where(function ($w) use ($owner, $me, $table) {
+        $teamOwners = $this->memberScope() === 'team' ? $this->teamOwnerIds() : [];
+
+        return $query->where(function ($w) use ($owner, $me, $table, $teamOwners) {
             $w->where("{$table}.created_by", $me);
             if ($owner) {
                 $w->orWhere("{$table}.owner_id", $owner);
+            }
+            if ($teamOwners) {
+                $w->orWhereIn("{$table}.owner_id", $teamOwners);
             }
         });
     }
