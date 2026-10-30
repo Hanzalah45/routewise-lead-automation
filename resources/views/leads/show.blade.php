@@ -84,6 +84,8 @@
             </section>
         @endif
 
+        @include('leads.partials.follow-ups')
+
         <section class="panel mb-3">
             <div class="panel-head"><h2>Temperature</h2><span class="sub">Your judgement, kept apart from the score.</span></div>
             <div class="panel-body">

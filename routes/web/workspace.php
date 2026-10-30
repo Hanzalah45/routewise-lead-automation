@@ -12,6 +12,7 @@ use App\Http\Controllers\Crm\PipelineReportController;
 use App\Http\Controllers\Crm\DealController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EngageSettingsController;
+use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadExportController;
 use App\Http\Controllers\LeadImportController;
@@ -36,6 +37,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
     // Leads: everyone reads, members and above work them.
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/leads/export', [LeadExportController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('leads.export');
     Route::middleware('can:act')->group(function () {
         Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');
@@ -55,6 +57,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/assign', [LeadController::class, 'assign'])->name('assign');
         Route::post('/spam', [LeadController::class, 'spam'])->name('spam');
         Route::post('/rescore', [LeadController::class, 'rescore'])->name('rescore');
+        Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
         Route::post('/temperature', [LeadController::class, 'temperature'])->name('temperature');
         Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');
         Route::post('/requalify', [LeadController::class, 'requalify'])->middleware('throttle:30,1')->name('requalify');
@@ -92,6 +95,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/deals/{deal}/activities', [ActivityController::class, 'forDeal'])->middleware('throttle:60,1')->name('deals.activities.store');
 
         Route::post('/activities/{activity}/toggle', [ActivityController::class, 'toggle'])->name('activities.toggle');
+        Route::post('/follow-ups/{followUp}/complete', [FollowUpController::class, 'complete'])->name('followups.complete');
+        Route::post('/follow-ups/{followUp}/reschedule', [FollowUpController::class, 'reschedule'])->name('followups.reschedule');
+        Route::post('/follow-ups/{followUp}/cancel', [FollowUpController::class, 'cancel'])->name('followups.cancel');
     });
     Route::get('/contacts/{contact}', [ContactController::class, 'show'])->name('contacts.show');
     Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');

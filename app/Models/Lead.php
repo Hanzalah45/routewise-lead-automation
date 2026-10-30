@@ -24,6 +24,11 @@ class Lead extends Model
     {
         return $this->newQuery()->visible()->where($field ?? $this->getRouteKeyName(), $value)->first();
     }
+    public function followUps(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(FollowUp::class);
+    }
+
     public function temperatureForDisplay(): string
     {
         return $this->temperature ?? $this->tier;

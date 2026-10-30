@@ -26,6 +26,16 @@ class Tenancy
             ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
     }
 
+    /** Workspaces with a follow-up that is due and not yet reminded, or overdue past the grace period and not yet escalated. */
+    public static function withDueFollowUps(int $limit = 25): array
+    {
+        $grace = \App\Services\FollowUps\FollowUpMonitor::graceMinutes();
+
+        return \App\Models\FollowUp::withoutGlobalScope('workspace')->where('status', 'open')->where('due_at', '<=', now())
+            ->where(fn ($q) => $q->whereNull('reminded_at')->orWhere(fn ($w) => $w->whereNull('escalated_at')->where('due_at', '<=', now()->subMinutes($grace))))
+            ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
+    }
+
     /**
      * @param  list<int>  $workspaceIds
      * @return int the sum of what the callback returned (for example leads processed)

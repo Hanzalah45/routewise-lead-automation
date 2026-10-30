@@ -12,6 +12,8 @@ Artisan::command('inspire', function () {
 Schedule::command('leads:sync-pending')->everyMinute()->withoutOverlapping();
 // Speed to lead: escalate leads whose first-response deadline passed.
 Schedule::command('sla:check')->everyMinute()->withoutOverlapping();
+// Planned follow-ups: remind the owner when one falls due, tell the manager when it is still open an hour later.
+Schedule::command('followups:check')->everyMinute()->withoutOverlapping();
 
 // Paid periods that ran out make the workspace read-only.
 Schedule::command('billing:expire')->hourly()->withoutOverlapping();

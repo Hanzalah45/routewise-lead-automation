@@ -35,6 +35,7 @@
                 <a class="side-link {{ request()->routeIs('leads.*') ? 'active' : '' }}" href="{{ route('leads.index') }}"><i class="bi bi-inbox"></i> All leads
                     @if($navAttention > 0)<span class="count" title="Leads that need a person">{{ $navAttention }}</span>@endif
                 </a>
+                <a class="side-link {{ request()->routeIs('followups.*') ? 'active' : '' }}" href="{{ route('followups.index') }}"><i class="bi bi-alarm"></i> Follow-ups</a>
                 <a class="side-link {{ request()->routeIs('owners.*') ? 'active' : '' }}" href="{{ route('owners.index') }}"><i class="bi bi-people"></i> Owners</a>
                 <a class="side-link {{ request()->routeIs('scoring.*') ? 'active' : '' }}" href="{{ route('scoring.index') }}"><i class="bi bi-sliders2"></i> Scoring rules</a>
                 <a class="side-link {{ request()->routeIs('engage.*') ? 'active' : '' }}" href="{{ route('engage.settings') }}"><i class="bi bi-stopwatch"></i> Response SLA</a>

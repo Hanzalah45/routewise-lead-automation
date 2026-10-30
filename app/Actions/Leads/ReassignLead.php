@@ -31,6 +31,8 @@ class ReassignLead
             ($owner ? "Reassigned from {$from} to {$owner->name} by {$actor->name}." : "Unassigned from {$from} by {$actor->name}.").($reason ? " Reason: {$reason}" : ''),
             ['from_owner_id' => $previous?->id, 'to_owner_id' => $owner?->id, 'by' => $actor->id, 'reason' => $reason],
         );
+        // A promise made to the old owner now belongs to the new one, with its history intact.
+        \App\Models\FollowUp::where('lead_id', $lead->id)->where('status', 'open')->update(['owner_id' => $owner?->id]);
         AuditLog::record('lead.reassigned', $actor, $lead, ['from_owner_id' => $previous?->id, 'to_owner_id' => $owner?->id, 'reason' => $reason]);
         if ($owner) {   // recorded like every other notification: nothing is emailed from this app yet
             OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $owner->email, 'subject' => "Lead assigned to you: {$lead->fullName()}", 'body' => "{$actor->name} assigned {$lead->fullName()} to you.".($reason ? " Reason: {$reason}" : '')]);

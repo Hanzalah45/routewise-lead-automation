@@ -54,6 +54,9 @@ class LeadController extends Controller
 
         return view('leads.show', [
             'lead' => $lead,
+            'followUps' => $lead->followUps()->with('owner')->where('status', 'open')->orderBy('due_at')->get(),
+            'doneFollowUps' => $lead->followUps()->whereIn('status', ['done', 'cancelled'])->latest('completed_at')->limit(5)->get(),
+            'time' => app(\App\Support\WorkspaceTime::class),
             'temperatureSetBy' => $lead->temperature_set_by ? User::find($lead->temperature_set_by)?->name : null,
             'canMessage' => $conversations->canMessage($lead),
             'channel' => $conversations->channel(),
