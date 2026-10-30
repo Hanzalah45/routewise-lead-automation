@@ -18,7 +18,7 @@ class ReportController extends Controller
         $skip = [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD];
 
         $rows = LeadSource::orderBy('name')->get()->map(function (LeadSource $source) use ($since, $skip, $metrics) {
-            $leads = Lead::where('lead_source_id', $source->id)->where('received_at', '>=', $since)->get();
+            $leads = Lead::visible()->where('lead_source_id', $source->id)->where('received_at', '>=', $since)->get();
             $received = $leads->count();
             $qualified = $leads->reject(fn ($l) => in_array($l->status, $skip, true));
             $sla = $metrics->summarise($leads->filter(fn ($l) => in_array($l->sla_status, ['pending', 'met', 'breached'], true)));

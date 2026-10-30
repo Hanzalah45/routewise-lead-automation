@@ -13,7 +13,7 @@ class SlaMetrics
      */
     public function summary(int $days = 14, ?int $sourceId = null): array
     {
-        $leads = Lead::where('received_at', '>=', now()->subDays($days - 1)->startOfDay())
+        $leads = Lead::visible()->where('received_at', '>=', now()->subDays($days - 1)->startOfDay())
             ->when($sourceId, fn ($q) => $q->where('lead_source_id', $sourceId))
             ->whereIn('sla_status', ['pending', 'met', 'breached'])
             ->get(['received_at', 'first_response_at', 'sla_status', 'escalation_level']);

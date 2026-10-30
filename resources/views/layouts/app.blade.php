@@ -43,9 +43,13 @@
             <div class="nav-group">
                 <div class="label">Integrations</div>
                 <a class="side-link {{ request()->routeIs('sources.*') ? 'active' : '' }}" href="{{ route('sources.index') }}"><i class="bi bi-plug"></i> Sources & webhooks</a>
+                @unless($accessRestricted ?? false)
                 <a class="side-link {{ request()->routeIs('deliveries.*') ? 'active' : '' }}" href="{{ route('deliveries.index') }}"><i class="bi bi-arrow-down-up"></i> Deliveries</a>
+                @endunless
                 <a class="side-link {{ request()->routeIs('mock-crm.*') ? 'active' : '' }}" href="{{ route('mock-crm.index') }}"><i class="bi bi-database"></i> Mock CRM</a>
+                @unless($accessRestricted ?? false)
                 <a class="side-link {{ request()->routeIs('outbox.*') ? 'active' : '' }}" href="{{ route('outbox.index') }}"><i class="bi bi-send"></i> Outbox</a>
+                @endunless
             </div>
         </nav>
 

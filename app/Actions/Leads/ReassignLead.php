@@ -2,8 +2,10 @@
 
 namespace App\Actions\Leads;
 
+use App\Models\AuditLog;
 use App\Models\Lead;
 use App\Models\Owner;
+use App\Models\OutboxMessage;
 use App\Models\User;
 use App\Services\Crm\CrmException;
 use App\Services\Crm\CrmGateway;
@@ -18,10 +20,21 @@ class ReassignLead
      *
      * @return bool false when the lead changed here but the CRM update failed (the failure is recorded on the lead)
      */
-    public function handle(Lead $lead, ?Owner $owner, User $actor): bool
+    public function handle(Lead $lead, ?Owner $owner, User $actor, ?string $reason = null): bool
     {
+        $previous = $lead->owner;
         $lead->update(['owner_id' => $owner?->id]);
-        $lead->record('reassigned', $owner ? "Reassigned to {$owner->name} by {$actor->name}." : "Unassigned by {$actor->name}.");
+        $reason = filled($reason) ? trim((string) $reason) : null;
+        $from = $previous?->name ?? 'nobody';
+        $lead->record(
+            'reassigned',
+            ($owner ? "Reassigned from {$from} to {$owner->name} by {$actor->name}." : "Unassigned from {$from} by {$actor->name}.").($reason ? " Reason: {$reason}" : ''),
+            ['from_owner_id' => $previous?->id, 'to_owner_id' => $owner?->id, 'by' => $actor->id, 'reason' => $reason],
+        );
+        AuditLog::record('lead.reassigned', $actor, $lead, ['from_owner_id' => $previous?->id, 'to_owner_id' => $owner?->id, 'reason' => $reason]);
+        if ($owner) {   // recorded like every other notification: nothing is emailed from this app yet
+            OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $owner->email, 'subject' => "Lead assigned to you: {$lead->fullName()}", 'body' => "{$actor->name} assigned {$lead->fullName()} to you.".($reason ? " Reason: {$reason}" : '')]);
+        }
 
         if ($owner && $lead->first_response_at === null) {
             $this->sla->start($lead->refresh(), now(), true);

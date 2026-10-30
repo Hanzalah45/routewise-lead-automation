@@ -19,7 +19,7 @@ class LeadListQuery
     /** @return Collection<string,int> lead count per status */
     public function statusCounts(): Collection
     {
-        return Lead::selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
+        return Lead::visible()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
     }
 
     /** @param  Collection<string,int>  $counts */
@@ -30,7 +30,7 @@ class LeadListQuery
 
     private function filtered(array $f): Builder
     {
-        $q = Lead::with(['owner', 'source']);
+        $q = Lead::visible()->with(['owner', 'source']);
 
         if ($status = $f['status'] ?? null) {
             $status === 'attention'

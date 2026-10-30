@@ -41,6 +41,8 @@ class LeadController extends Controller
             'counts' => $counts,
             'attention' => $list->attention($counts),
             'total' => $counts->sum(),
+            'accessRestricted' => app(\App\Support\RecordVisibility::class)->restricted(),
+            'unlinked' => app(\App\Support\RecordVisibility::class)->restricted() && ! app(\App\Support\RecordVisibility::class)->ownerId(),
             'sources' => LeadSource::orderBy('name')->get(),
             'owners' => Owner::orderBy('name')->get(),
         ]);
@@ -56,7 +58,7 @@ class LeadController extends Controller
             'canMessage' => $conversations->canMessage($lead),
             'channel' => $conversations->channel(),
             'owners' => Owner::where('active', true)->orderBy('name')->get(),
-            'duplicates' => Lead::where('duplicate_of_id', $lead->id)->orderBy('id')->get(),
+            'duplicates' => Lead::visible()->where('duplicate_of_id', $lead->id)->orderBy('id')->get(),
             // The ids the CRM answered with; in the native CRM they are the contact's and deal's public ids, so they can be linked.
             'crmContact' => $lead->crm_contact_id ? Contact::where('uuid', $lead->crm_contact_id)->first() : null,
             'crmDeal' => $lead->crm_deal_id ? Deal::where('uuid', $lead->crm_deal_id)->first() : null,
@@ -105,7 +107,7 @@ class LeadController extends Controller
     {
         $owner = $request->validated('owner_id') ? Owner::findOrFail($request->validated('owner_id')) : null;
 
-        if (! $reassign->handle($lead, $owner, $request->user())) {
+        if (! $reassign->handle($lead, $owner, $request->user(), $request->validated('reason'))) {
             return back()->with('error', 'Owner changed, but the CRM update failed. It will not be retried automatically.');
         }
 

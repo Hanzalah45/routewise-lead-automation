@@ -13,6 +13,17 @@ class Lead extends Model
     public const TEMPERATURES = ['hot', 'warm', 'cold'];
 
     /** What people should see as the lead's temperature: the person's choice if there is one, otherwise the calculated tier. */
+    /** Only the leads the signed-in person may read (everything for owners, admins, managers and viewers). See RecordVisibility. */
+    public function scopeVisible(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return app(\App\Support\RecordVisibility::class)->apply($query);
+    }
+
+    /** A lead that a person may not read answers 404, exactly like a lead that does not exist. */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->newQuery()->visible()->where($field ?? $this->getRouteKeyName(), $value)->first();
+    }
     public function temperatureForDisplay(): string
     {
         return $this->temperature ?? $this->tier;

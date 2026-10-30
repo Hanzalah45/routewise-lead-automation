@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Actions\Workspaces\RemoveSampleData;
 use App\Actions\Workspaces\SwitchWorkspace;
+use App\Actions\Workspaces\UpdateAccessSettings;
 use App\Actions\Workspaces\UpdateWorkspace;
+use App\Http\Requests\Workspaces\UpdateAccessRequest;
 use App\Http\Requests\Workspaces\UpdateWorkspaceRequest;
 use App\Models\Workspace;
 use App\Services\Onboarding\SampleData;
 use App\Support\Countries;
 use App\Support\CurrentWorkspace;
+use App\Support\RecordVisibility;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +27,8 @@ class WorkspaceController extends Controller
             'countries' => Countries::all(),
             'timezones' => DateTimeZone::listIdentifiers(),
             'hasSample' => $sample->exists(),
+            'memberScope' => app(RecordVisibility::class)->memberScope(),
+            'memberReassign' => app(RecordVisibility::class)->memberMayReassign(),
         ]);
     }
 
@@ -34,6 +39,13 @@ class WorkspaceController extends Controller
         return redirect()->route('workspace.edit')->with('status', 'Workspace settings saved.');
     }
 
+    /** What members may read and do with leads. */
+    public function access(UpdateAccessRequest $request, CurrentWorkspace $current, UpdateAccessSettings $update): RedirectResponse
+    {
+        $update->handle($current->require(), $request->user(), $request->validated('member_scope'), $request->boolean('member_reassign'));
+
+        return redirect()->route('workspace.edit')->with('status', 'Access settings saved.');
+    }
     public function switch(Request $request, Workspace $workspace, SwitchWorkspace $switch): RedirectResponse
     {
         $switch->handle($request->user(), $workspace);

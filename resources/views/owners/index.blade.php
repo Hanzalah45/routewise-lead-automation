@@ -24,7 +24,7 @@
                 <td><div class="d-flex justify-content-between fs-xs mb-1"><span>{{ $t }} of {{ $o->capacity_per_day }}</span>@unless($o->active)<span class="tag">paused</span>@endunless</div><div class="cap {{ $t >= $o->capacity_per_day ? 'full' : '' }}"><i style="width: {{ min(100, $t / max(1, $o->capacity_per_day) * 100) }}%"></i></div></td>
                 <td class="text-end num">{{ $week[$o->id] ?? 0 }} <span class="text-muted-2">({{ $hot[$o->id] ?? 0 }} hot)</span></td>
                 <td class="mono text-muted-2">{{ $o->crm_owner_id ?? '—' }}</td>
-                @if($admin)<td class="text-end"><button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#ownerModal" data-owner="{{ json_encode($o->only(['id', 'name', 'email', 'regions', 'segments', 'capacity_per_day', 'crm_owner_id', 'active'])) }}">Edit</button></td>@endif
+                @if($admin)<td class="text-end"><button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#ownerModal" data-owner="{{ json_encode($o->only(['id', 'name', 'email', 'regions', 'segments', 'capacity_per_day', 'crm_owner_id', 'user_id', 'active'])) }}">Edit</button></td>@endif
             </tr>
         @endforeach
         </tbody>
@@ -47,6 +47,7 @@
                 <div class="col-6"><label class="form-label" for="o-segments">Segments</label><input class="form-control" id="o-segments" name="segments" placeholder="enterprise, smb"><div class="form-text">Empty = any</div></div>
                 <div class="col-6"><label class="form-label" for="o-cap">Leads per day</label><input class="form-control" id="o-cap" type="number" min="1" max="500" name="capacity_per_day" value="20" required></div>
                 <div class="col-6"><label class="form-label" for="o-crm">CRM owner id</label><input class="form-control" id="o-crm" name="crm_owner_id" placeholder="own_101"></div>
+                <div class="col-12"><label class="form-label" for="o-user">Linked login</label><select class="form-select" id="o-user" name="user_id"><option value="">Not linked</option>@foreach($members as $m)<option value="{{ $m->id }}">{{ $m->name }} ({{ $m->email }})</option>@endforeach</select><div class="form-text">Links this owner to a person who signs in, so a member sees the leads routed to them.</div></div>
                 <div class="col-12" id="activeRow"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="active" value="1" id="o-active" checked><label class="form-check-label" for="o-active">Receives new leads</label></div></div>
             </div>
         </div>
@@ -60,7 +61,7 @@ document.getElementById('ownerModal').addEventListener('show.bs.modal', (e) => {
     document.getElementById('ownerMethod').value = isNew ? 'POST' : 'PUT';
     document.getElementById('ownerTitle').textContent = isNew ? 'Add owner' : 'Edit ' + o.name;
     document.getElementById('activeRow').style.display = isNew ? 'none' : '';
-    for (const [id, key, d] of [['o-name', 'name', ''], ['o-email', 'email', ''], ['o-regions', 'regions', ''], ['o-segments', 'segments', ''], ['o-cap', 'capacity_per_day', 20], ['o-crm', 'crm_owner_id', '']]) document.getElementById(id).value = o[key] ?? d;
+    for (const [id, key, d] of [['o-name', 'name', ''], ['o-email', 'email', ''], ['o-regions', 'regions', ''], ['o-segments', 'segments', ''], ['o-cap', 'capacity_per_day', 20], ['o-crm', 'crm_owner_id', ''], ['o-user', 'user_id', '']]) document.getElementById(id).value = o[key] ?? d;
     document.getElementById('o-active').checked = isNew ? true : !!o.active;
 });
 </script>

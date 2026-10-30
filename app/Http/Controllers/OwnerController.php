@@ -13,16 +13,19 @@ class OwnerController extends Controller
 {
     public function index(): View
     {
-        $today = Lead::whereNotNull('owner_id')->where('routed_at', '>=', now()->startOfDay())->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
-        $week = Lead::whereNotNull('owner_id')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
-        $hot = Lead::whereNotNull('owner_id')->where('tier', 'hot')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        $today = Lead::visible()->whereNotNull('owner_id')->where('routed_at', '>=', now()->startOfDay())->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        $week = Lead::visible()->whereNotNull('owner_id')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        $hot = Lead::visible()->whereNotNull('owner_id')->where('tier', 'hot')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
 
-        return view('owners.index', ['owners' => Owner::orderByDesc('active')->orderBy('name')->get(), 'today' => $today, 'week' => $week, 'hot' => $hot]);
+        $members = app(\App\Support\CurrentWorkspace::class)->require()->memberships()->where('status', 'active')->with('user')->get()->pluck('user')->filter()->sortBy('name')->values();
+
+        return view('owners.index', ['owners' => Owner::orderByDesc('active')->orderBy('name')->get(), 'today' => $today, 'week' => $week, 'hot' => $hot, 'members' => $members]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $owner = Owner::create($this->validated($request) + ['active' => true]);
+        app(\App\Support\RecordVisibility::class)->flush();
 
         return redirect()->route('owners.index')->with('status', "{$owner->name} added.");
     }
@@ -30,6 +33,7 @@ class OwnerController extends Controller
     public function update(Request $request, Owner $owner): RedirectResponse
     {
         $owner->update($this->validated($request, $owner) + ['active' => $request->boolean('active')]);
+        app(\App\Support\RecordVisibility::class)->flush();
 
         return redirect()->route('owners.index')->with('status', "{$owner->name} updated.");
     }
@@ -44,6 +48,8 @@ class OwnerController extends Controller
             'segments' => ['nullable', 'string', 'max:60', 'regex:/^\s*((enterprise|smb)\s*(,\s*(enterprise|smb)\s*)*)?$/i'],
             'capacity_per_day' => ['required', 'integer', 'min:1', 'max:500'],
             'crm_owner_id' => ['nullable', 'string', 'max:60'],
+            // The login this owner profile belongs to: an active member of this workspace, and each login links to at most one profile.
+            'user_id' => ['nullable', Rule::exists('workspace_user', 'user_id')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->where('status', 'active'), Rule::unique('owners', 'user_id')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->ignore($owner?->id)],
         ], ['regions.regex' => 'Use two-letter country codes separated by commas, for example US, CA.', 'segments.regex' => 'Use enterprise, smb, or both separated by a comma.']);
 
         $data['regions'] = $this->clean($data['regions'] ?? null, true);

@@ -135,6 +135,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
         Route::get('/workspace', [WorkspaceController::class, 'edit'])->name('workspace.edit');
         Route::put('/workspace', [WorkspaceController::class, 'update'])->name('workspace.update');
+        Route::put('/workspace/access', [WorkspaceController::class, 'access'])->name('workspace.access');
         Route::delete('/workspace/sample-data', [WorkspaceController::class, 'removeSampleData'])->name('workspace.sample.remove');
 
         Route::get('/team', [MemberController::class, 'index'])->name('members.index');

@@ -38,7 +38,24 @@
                 <p class="text-muted-2 mb-0">See <a href="{{ route('billing.show') }}">Billing and usage</a> for limits and plans. Online payment is not available yet, and nothing is charged without your explicit agreement.</p>
             </div>
         </section>
-        @if($hasSample)
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>Who sees which leads</h2><span class="sub">Members only. Managers, admins and owners always see all leads.</span></div>
+            <div class="panel-body">
+                <form method="post" action="{{ route('workspace.access') }}" class="d-grid gap-3" style="max-width:34rem">
+                    @csrf @method('PUT')
+                    <div>
+                        <label class="form-label" for="member_scope">A member can see</label>
+                        <select class="form-select" id="member_scope" name="member_scope">
+                            <option value="own" @selected($memberScope === 'own')>Only their own leads</option>
+                            <option value="all" @selected($memberScope === 'all')>Every lead</option>
+                        </select>
+                        <div class="form-text">Their own leads means the ones assigned to them and the ones they entered. Applies to leads, the lead list, the dashboard and the lead-based reports. A member must be linked to an owner profile (Owners page) to see assigned leads. Contacts, companies and deals are still shared by everyone in the workspace.</div>
+                    </div>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="member_reassign" name="member_reassign" value="1" @checked($memberReassign)><label class="form-check-label" for="member_reassign">Members can assign leads to other owners</label></div>
+                    <div><button class="btn btn-primary btn-sm" type="submit">Save access settings</button></div>
+                </form>
+            </div>
+        </section>        @if($hasSample)
             <section class="panel">
                 <div class="panel-head"><h2>Sample data</h2></div>
                 <div class="panel-body fs-sm">

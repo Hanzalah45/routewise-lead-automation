@@ -16,7 +16,7 @@ class DashboardMetrics
     public function build(): array
     {
         $since = now()->subDays(self::DAYS - 1)->startOfDay();
-        $recent = Lead::where('received_at', '>=', $since);
+        $recent = Lead::visible()->where('received_at', '>=', $since);
 
         $received = (clone $recent)->count();
         $qualified = (clone $recent)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])->count();
@@ -33,7 +33,7 @@ class DashboardMetrics
         return [
             'kpis' => [
                 'received' => $received,
-                'received_today' => Lead::where('received_at', '>=', now()->startOfDay())->count(),
+                'received_today' => Lead::visible()->where('received_at', '>=', now()->startOfDay())->count(),
                 'hot' => $hot,
                 'hot_rate' => $qualified > 0 ? round($hot / $qualified * 100) : 0,
                 'sync_rate' => $attempted > 0 ? round($synced / $attempted * 100, 1) : null,
@@ -48,9 +48,9 @@ class DashboardMetrics
                 'synced' => $this->syncedPerDay($since),
             ],
             'attentionBreakdown' => [
-                'dead' => Lead::where('status', Lead::STATUS_DEAD)->count(),
-                'retrying' => Lead::where('status', Lead::STATUS_RETRYING)->count(),
-                'held' => Lead::where('status', Lead::STATUS_HELD)->count(),
+                'dead' => Lead::visible()->where('status', Lead::STATUS_DEAD)->count(),
+                'retrying' => Lead::visible()->where('status', Lead::STATUS_RETRYING)->count(),
+                'held' => Lead::visible()->where('status', Lead::STATUS_HELD)->count(),
             ],
             'funnel' => [
                 ['label' => 'Received', 'value' => $received],
@@ -69,7 +69,7 @@ class DashboardMetrics
     /** @return list<array{date:Carbon,hot:int,warm:int,cold:int,other:int,total:int}> */
     private function series(Carbon $since): array
     {
-        $rows = Lead::where('received_at', '>=', $since)->get(['received_at', 'tier']);
+        $rows = Lead::visible()->where('received_at', '>=', $since)->get(['received_at', 'tier']);
         $days = [];
         for ($i = 0; $i < self::DAYS; $i++) {
             $day = $since->copy()->addDays($i);
@@ -88,7 +88,7 @@ class DashboardMetrics
     /** @return list<int> leads saved to the CRM per day, oldest first */
     private function syncedPerDay(Carbon $since): array
     {
-        $rows = Lead::whereNotNull('synced_at')->where('synced_at', '>=', $since)->get(['synced_at']);
+        $rows = Lead::visible()->whereNotNull('synced_at')->where('synced_at', '>=', $since)->get(['synced_at']);
 
         return collect(range(0, self::DAYS - 1))->map(fn ($i) => $rows->filter(fn ($l) => $l->synced_at->isSameDay($since->copy()->addDays($i)))->count())->all();
     }
@@ -96,7 +96,7 @@ class DashboardMetrics
     /** @return array<string,int> */
     private function tiers(Carbon $since): array
     {
-        $counts = Lead::where('received_at', '>=', $since)->selectRaw('tier, count(*) c')->groupBy('tier')->pluck('c', 'tier');
+        $counts = Lead::visible()->where('received_at', '>=', $since)->selectRaw('tier, count(*) c')->groupBy('tier')->pluck('c', 'tier');
 
         return ['hot' => (int) ($counts['hot'] ?? 0), 'warm' => (int) ($counts['warm'] ?? 0), 'cold' => (int) ($counts['cold'] ?? 0), 'spam' => (int) ($counts['spam'] ?? 0)];
     }
@@ -122,7 +122,7 @@ class DashboardMetrics
     /** Leads that need a person: dead CRM syncs, retries waiting, no owner, no consent. */
     public function attention()
     {
-        return Lead::with('owner')
+        return Lead::visible()->with('owner')
             ->where(fn ($q) => $q->whereIn('status', [Lead::STATUS_DEAD, Lead::STATUS_RETRYING, Lead::STATUS_HELD])
                 ->orWhere(fn ($w) => $w->whereNull('owner_id')->whereIn('status', [Lead::STATUS_ROUTED, Lead::STATUS_SYNCED])))
             ->orderByRaw("case status when 'dead' then 0 when 'retrying' then 1 when 'held' then 2 else 3 end")

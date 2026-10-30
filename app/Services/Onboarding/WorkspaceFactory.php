@@ -38,6 +38,8 @@ class WorkspaceFactory
 
             $this->current->runAs($workspace, function () use ($owner, $workspace, $withSampleData, $trialDays) {
                 (new ScoringRuleSeeder())->run();
+                \App\Models\Setting::put(\App\Support\RecordVisibility::SCOPE_KEY, 'own');   // a new workspace starts with members seeing their own leads
+                \App\Models\Setting::put(\App\Support\RecordVisibility::REASSIGN_KEY, '0');
                 AuditLog::record('workspace.created', $owner, $workspace, ['trial_days' => $trialDays], $workspace);
                 if ($withSampleData) {
                     $this->sample->load();
