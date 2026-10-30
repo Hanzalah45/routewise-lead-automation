@@ -21,7 +21,7 @@
             <header>
                 <div class="d-flex justify-content-between align-items-baseline"><h2>{{ $stage->name }}</h2><span class="num fs-sm text-muted-2">{{ $col['count'] }}</span></div>
                 <div class="fs-xs text-muted-2">
-                    @forelse($col['totals'] as $cur => $cents){{ \App\Support\Money::format($cents, $cur) }}@if(! $loop->last) · @endif @empty No amounts @endforelse
+                    @forelse($col['totals'] as $cur => $cents){{ \App\Support\Money::format($cents, $cur) }}@if(! $loop->last) · @endif @empty @endforelse@if($col['unvalued'] > 0)@if($col['totals'])<br>@endif{{ $col['unvalued'] }} not set@endif
                 </div>
                 @if($stage->kind === 'open' && $col['weighted'])<div class="fs-xs text-muted-2">Weighted {{ $stage->probability }}%: @foreach($col['weighted'] as $cur => $cents){{ \App\Support\Money::format($cents, $cur) }}@if(! $loop->last) · @endif @endforeach</div>@endif
             </header>
@@ -29,7 +29,7 @@
                 @forelse($col['deals'] as $deal)
                     <article class="deal-card">
                         <a class="cell-main" href="{{ route('deals.show', $deal) }}">{{ $deal->name }}</a>
-                        <div class="fs-sm">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}</div>
+                        <div class="fs-sm">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}@if($deal->amount_cents !== null) <span class="text-muted-2">{{ strtolower($deal->amountLabel()) }}</span>@endif</div>
                         <div class="fs-xs text-muted-2">{{ $deal->contact?->fullName() ?? 'No contact' }}@if($deal->company) · {{ $deal->company->name }}@endif</div>
                         @if($deal->owner)<div class="fs-xs text-muted-2">{{ $deal->owner->name }}</div>@endif
                         @if($canAct)

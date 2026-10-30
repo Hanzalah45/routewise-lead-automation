@@ -17,6 +17,7 @@ class DealRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'min:2', 'max:160'],
             'amount' => ['nullable', 'regex:/^\d{1,3}(,?\d{3})*(\.\d{1,2})?$|^\d+(\.\d{1,2})?$/', 'max:15'],
+            'amount_status' => ['nullable', Rule::in(['estimated', 'confirmed'])],
             'currency' => ['required', Rule::in(Deal::CURRENCIES)],
             'expected_close_on' => ['nullable', 'date'],
             'stage_id' => ['nullable', $this->inWorkspace('pipeline_stages')],
@@ -37,6 +38,8 @@ class DealRequest extends FormRequest
     {
         $data = $this->validated();
         $data['amount_cents'] = Money::toCents($data['amount'] ?? null);
+        // No amount means no status. An amount with no status given is an estimate: confirmation is always a deliberate choice.
+        $data['amount_status'] = $data['amount_cents'] === null ? null : ($data['amount_status'] ?? 'estimated');
         unset($data['amount']);
 
         return $data;

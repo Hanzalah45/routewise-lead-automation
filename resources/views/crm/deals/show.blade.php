@@ -17,7 +17,7 @@
             <div class="panel-head"><h2>Details</h2><span class="tag {{ ['won' => 'ok', 'lost' => 'bad', 'open' => 'info'][$deal->status] ?? '' }}">{{ ucfirst($deal->status) }}</span></div>
             <dl class="kv panel-body mb-0">
                 <dt>Stage</dt><dd>{{ $deal->stage->name }} <span class="text-muted-2">({{ $deal->stage->probability }}%)</span></dd>
-                <dt>Amount</dt><dd>{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}</dd>
+                <dt>Amount</dt><dd>{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }} <span class="tag {{ $deal->amount_status === 'confirmed' ? 'ok' : '' }}">{{ $deal->amountLabel() }}</span>@if($deal->amount_cents !== null)<div class="fs-sm text-muted-2">@if($deal->amount_source === 'unknown')Recorded before amounts were tracked, so who entered it is not known.@else Set by {{ $amountSetBy ?? 'someone who has since been removed' }}@if($deal->amount_set_at) on {{ $deal->amount_set_at->format('j M Y, H:i') }}@endif.@endif</div>@endif</dd>
                 <dt>Expected close</dt><dd>{{ $deal->expected_close_on?->format('j M Y') ?? '—' }}</dd>
                 <dt>Contact</dt><dd>@if($deal->contact)<a href="{{ route('contacts.show', $deal->contact) }}">{{ $deal->contact->fullName() }}</a>@else — @endif</dd>
                 <dt>Company</dt><dd>@if($deal->company)<a href="{{ route('companies.show', $deal->company) }}">{{ $deal->company->name }}</a>@else — @endif</dd>
@@ -26,6 +26,18 @@
                 @if($deal->lost_reason)<dt>Lost because</dt><dd>{{ $deal->lost_reason }}</dd>@endif
             </dl>
         </section>
+        @if($changes->isNotEmpty())
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>Amount history</h2><span class="sub">Every change, newest first</span></div>
+                <div class="panel-body fs-sm">
+                    @foreach($changes as $c)
+                        <div class="mb-2">{{ $c->created_at->format('j M Y, H:i') }}: {{ $c->user?->name ?? 'System' }} changed the amount from
+                            <b>{{ \App\Support\Money::format($c->old_amount_cents, $c->old_currency ?? $deal->currency) }}@if($c->old_status) ({{ $c->old_status }})@endif</b> to
+                            <b>{{ \App\Support\Money::format($c->new_amount_cents, $c->new_currency ?? $deal->currency) }}@if($c->new_status) ({{ $c->new_status }})@endif</b>.</div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
         @if($canAct)
             <section class="panel">
                 <div class="panel-head"><h2>Move to stage</h2></div>

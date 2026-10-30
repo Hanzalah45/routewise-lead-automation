@@ -42,7 +42,7 @@ Audit date: 2026-10-30. Baseline commit: `634d08f`. Suite at baseline: 324 tests
 | Owners vs users | **Done in stage 2.** `owners.user_id` links an owner profile to one login (admin only, active member of this workspace, one profile per login). The link is explicit; nothing is guessed from an email address. A limited member who is not linked sees only the leads they entered. |
 | Configurable permissions (5.2) | **Not implemented.** Roles map to fixed gates. |
 | Assignment history (5.3) | **Improved in stage 2.** A reassignment records previous owner, new owner, actor and an optional reason on the lead timeline (with ids) and in the audit log, queues a note for the new owner (recorded in the outbox, not emailed), and members may only reassign when the workspace allows it. Not yet built: a deactivated-user flow, follow-up ownership transfer. |
-| Pipeline amounts (6.1) | Deals store `amount_cents` (nullable) and currency. **No amount is invented**: leads that become deals get no amount, and the UI says "No amount". Missing: the wording "Not set"; Estimated vs Confirmed; who supplied or confirmed the amount and when; change history; a count of unvalued deals in the pipeline report. |
+| Pipeline amounts (6.1) | **Done in stage 3 (tested locally, driven in a real browser).** A deal's amount is "Not set" until a person enters it (never zero, never copied from a lead message). Each amount is Estimated or Confirmed; a figure saved with no choice is Estimated. Who set it, when and the source are stored, and every change is kept in `deal_amount_changes` and the audit log. Amounts that existed before tracking are marked Estimated with source "unknown". Money maths uses integers and strings only (exact cents, weighted summed exactly and rounded once). Reports show Confirmed, Estimated and Not set apart, per currency, with a separate Won revenue and a documented weighted figure; the board shows a not-set count per stage. Not yet built: currency conversion rules (none: currencies are never combined), a permission limiting who may confirm, amounts on leads rather than deals. |
 | Integrations settings page (7) | **Not implemented.** There are Sources (webhook endpoints) and messaging settings only. |
 | Communication policy settings (8) | Partly: one auto-reply switch and brand name. No channel choice, templates, hours, cooldowns, consent rules or handover settings. |
 | Email integration (9) | **Not implemented.** The app sends only verification, password reset and invitation mail (fake-mailer tested; never through a real provider). No mailbox reading, threading or unmatched inbox. |
@@ -63,7 +63,7 @@ Audit date: 2026-10-30. Baseline commit: `634d08f`. Suite at baseline: 324 tests
 Following the directive's own priorities, in stages that each end with a green suite and a local commit:
 
 1. **Stage 1 (P0): manual lead creation and manual Hot/Warm/Cold** (done, see section 3).
-2. **Stage 2 (P0): amount integrity** ("Not set", Estimated vs Confirmed, who/when, unvalued counts in the report).
+2. **Amount integrity** (done, see section 3).
 3. **Stage 3 (P0): lead import and export**, then the real-record visibility model below.
 4. **Stage 2 (done for leads): link users to owners and limit members to their own leads**, enforced on every lead read path. Still to do: the same for contacts, companies and deals, a Teams model for managers, configurable per-permission roles.
 5. **Stage 5 (P0/P1): the timeline as a typed event model** that other channels can write to.

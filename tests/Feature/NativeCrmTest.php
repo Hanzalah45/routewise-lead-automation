@@ -327,6 +327,6 @@ class NativeCrmTest extends TestCase
         $this->assertSame(1250050, Money::toCents('12,500.50'));
         $this->assertNull(Money::toCents(''));
         $this->assertSame('USD 500', Money::format(50000));
-        $this->assertSame('No amount', Money::format(null));
+        $this->assertSame('Not set', Money::format(null));
     }
 }

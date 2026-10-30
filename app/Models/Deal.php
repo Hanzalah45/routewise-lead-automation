@@ -18,7 +18,7 @@ class Deal extends Model
 
     protected function casts(): array
     {
-        return ['expected_close_on' => 'date', 'closed_at' => 'datetime', 'amount_cents' => 'integer'];
+        return ['expected_close_on' => 'date', 'closed_at' => 'datetime', 'amount_cents' => 'integer', 'amount_set_at' => 'datetime'];
     }
 
     public function pipeline(): BelongsTo
@@ -49,6 +49,17 @@ class Deal extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(Activity::class)->latest('id');
+    }
+
+    public function amountChanges(): HasMany
+    {
+        return $this->hasMany(DealAmountChange::class)->latest('id');
+    }
+
+    /** "Not set", "Estimated" or "Confirmed". An amount with no recorded status counts as estimated, never as confirmed. */
+    public function amountLabel(): string
+    {
+        return $this->amount_cents === null ? 'Not set' : ($this->amount_status === 'confirmed' ? 'Confirmed' : 'Estimated');
     }
 
     public function isOpen(): bool

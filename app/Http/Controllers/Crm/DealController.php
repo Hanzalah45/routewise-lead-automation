@@ -38,7 +38,11 @@ class DealController extends Controller
     {
         $deal->load(['pipeline.stages', 'stage', 'contact', 'company', 'owner', 'activities.user']);
 
-        return view('crm.deals.show', ['deal' => $deal]);
+        return view('crm.deals.show', [
+            'deal' => $deal,
+            'amountSetBy' => $deal->amount_set_by ? \App\Models\User::find($deal->amount_set_by)?->name : null,
+            'changes' => $deal->amountChanges()->with('user')->limit(15)->get(),
+        ]);
     }
 
     public function create(Request $request): View

@@ -24,7 +24,7 @@ class DealBoard
                 $ownerFilter === 'none' ? $base->whereNull('owner_id') : $base->where('owner_id', $ownerFilter);
             }
 
-            $all = (clone $base)->get(['amount_cents', 'currency']);
+            $all = (clone $base)->get(['amount_cents', 'currency', 'amount_status']);
             $deals = (clone $base)->with(['contact', 'company', 'owner'])->orderByDesc($stage->isClosed() ? 'closed_at' : 'updated_at')
                 ->when($stage->isClosed(), fn ($q) => $q->limit(self::CLOSED_LIMIT))->get();
 
@@ -35,7 +35,8 @@ class DealBoard
                 'deals' => $deals,
                 'count' => $all->count(),
                 'totals' => $totals,
-                'weighted' => $stage->kind === 'open' ? array_map(fn ($cents) => (int) round($cents * $stage->probability / 100), $totals) : [],
+                'unvalued' => $all->whereNull('amount_cents')->count(),
+                'weighted' => $stage->kind === 'open' ? array_map(fn ($cents) => intdiv($cents * (int) $stage->probability + 50, 100), $totals) : [],
             ];
         });
     }

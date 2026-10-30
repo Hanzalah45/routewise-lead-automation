@@ -3,12 +3,18 @@
 namespace App\Queries;
 
 use App\Models\Deal;
+use App\Support\DealValue;
 use Illuminate\Support\Collection;
 
 /**
- * Numbers about the sales pipeline, computed from this workspace's deals only. Amounts are summed per currency and never converted.
- * The weighted forecast is amount times the stage's win probability, and those probabilities are the workspace's own settings:
- * it is a way to read the pipeline, not a prediction, and with few deals it says little. The report shows deal counts beside every figure.
+ * Numbers about the sales pipeline, computed from this workspace's deals only.
+ *
+ * Amounts are whole minor units summed per currency and never converted. Every figure keeps three things apart: confirmed amounts,
+ * estimated amounts, and deals whose amount is not set (counted, never summed, never treated as zero). See DealValue.
+ *
+ * The weighted forecast is amount times the stage's win probability. Those probabilities are the workspace's own settings, so it is a
+ * way to read the pipeline, not a prediction. It is a separate figure from won revenue, which only counts deals that were actually won.
+ * Each total can be traced to its deals: the deal list on the board uses the same stages and the same owner.
  */
 class PipelineReport
 {
@@ -32,15 +38,18 @@ class PipelineReport
         ];
     }
 
-    /** @return array{count:int,totals:array<string,int>,weighted:array<string,int>,stages:list<array>} */
+    /** @return array<string,mixed> */
     private function openSummary(Collection $open): array
     {
         $stages = $open->groupBy('stage_id')->map(fn (Collection $deals) => [
             'name' => $deals->first()->stage->name, 'position' => $deals->first()->stage->position, 'probability' => $deals->first()->stage->probability,
-            'count' => $deals->count(), 'totals' => $this->sum($deals),
+            'count' => $deals->count(), 'totals' => DealValue::byCurrency($deals->whereNotNull('amount_cents')), 'value' => DealValue::summarise($deals),
         ])->sortBy('position')->values()->all();
 
-        return ['count' => $open->count(), 'totals' => $this->sum($open), 'weighted' => $this->weighted($open), 'stages' => $stages];
+        return [
+            'count' => $open->count(), 'totals' => DealValue::byCurrency($open->whereNotNull('amount_cents')), 'weighted' => DealValue::weighted($open),
+            'value' => DealValue::summarise($open), 'stages' => $stages,
+        ];
     }
 
     /** Open deals by the month they are expected to close, plus those already past their date and those with no date. */
@@ -64,7 +73,10 @@ class PipelineReport
                 'none' => 'No expected date', 'overdue' => 'Past the expected date',
                 default => \Illuminate\Support\Carbon::createFromFormat('!Y-m', $key)->format('F Y'),
             };
-            $rows[] = ['key' => $key, 'label' => $label, 'count' => $deals->count(), 'totals' => $this->sum($deals), 'weighted' => $this->weighted($deals)];
+            $rows[] = [
+                'key' => $key, 'label' => $label, 'count' => $deals->count(), 'totals' => DealValue::byCurrency($deals->whereNotNull('amount_cents')),
+                'weighted' => DealValue::weighted($deals), 'value' => DealValue::summarise($deals),
+            ];
         }
 
         $rank = fn (string $key) => match ($key) { 'overdue' => '0', 'none' => '9', default => '1'.$key };
@@ -73,7 +85,7 @@ class PipelineReport
         return $rows;
     }
 
-    /** @return array{won:int,lost:int,winRate:?int,wonTotals:array<string,int>,lostTotals:array<string,int>,avgDaysToWin:?int} */
+    /** @return array<string,mixed> */
     private function results(Collection $closed): array
     {
         $won = $closed->where('status', 'won');
@@ -84,7 +96,8 @@ class PipelineReport
         return [
             'won' => $won->count(), 'lost' => $lost->count(),
             'winRate' => $decided ? (int) round($won->count() / $decided * 100) : null,
-            'wonTotals' => $this->sum($won), 'lostTotals' => $this->sum($lost),
+            'wonTotals' => DealValue::byCurrency($won->whereNotNull('amount_cents')), 'lostTotals' => DealValue::byCurrency($lost->whereNotNull('amount_cents')),
+            'wonValue' => DealValue::summarise($won), 'lostValue' => DealValue::summarise($lost),
             'avgDaysToWin' => $days->isNotEmpty() ? (int) round($days->avg()) : null,
         ];
     }
@@ -117,7 +130,7 @@ class PipelineReport
                 'created' => $created->filter(fn (Deal $d) => ($d->contact?->source ?? 'unknown') === $source)->count(),
                 'won' => $wonDeals->count(), 'lost' => $lostCount,
                 'winRate' => $decided ? (int) round($wonDeals->count() / $decided * 100) : null,
-                'wonTotals' => $this->sum($wonDeals),
+                'wonTotals' => DealValue::byCurrency($wonDeals->whereNotNull('amount_cents')), 'wonValue' => DealValue::summarise($wonDeals),
             ];
         })->sortByDesc('created')->values()->all();
     }
@@ -131,19 +144,10 @@ class PipelineReport
             $theirOpen = $open->filter(fn (Deal $d) => $key($d) === $name);
             $wonDeals = $closed->where('status', 'won')->filter(fn (Deal $d) => $key($d) === $name);
 
-            return ['owner' => $name, 'open' => $theirOpen->count(), 'openTotals' => $this->sum($theirOpen), 'won' => $wonDeals->count(), 'wonTotals' => $this->sum($wonDeals)];
+            return [
+                'owner' => $name, 'open' => $theirOpen->count(), 'openTotals' => DealValue::byCurrency($theirOpen->whereNotNull('amount_cents')), 'openValue' => DealValue::summarise($theirOpen),
+                'won' => $wonDeals->count(), 'wonTotals' => DealValue::byCurrency($wonDeals->whereNotNull('amount_cents')), 'wonValue' => DealValue::summarise($wonDeals),
+            ];
         })->sortByDesc('open')->values()->all();
-    }
-
-    /** @return array<string,int> cents per currency */
-    private function sum(Collection $deals): array
-    {
-        return $deals->whereNotNull('amount_cents')->groupBy('currency')->map(fn (Collection $g) => (int) $g->sum('amount_cents'))->all();
-    }
-
-    /** @return array<string,int> */
-    private function weighted(Collection $deals): array
-    {
-        return $deals->whereNotNull('amount_cents')->groupBy('currency')->map(fn (Collection $g) => (int) round($g->sum(fn (Deal $d) => $d->amount_cents * ($d->stage->probability ?? 0) / 100)))->all();
     }
 }
