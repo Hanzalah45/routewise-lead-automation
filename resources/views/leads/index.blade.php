@@ -7,7 +7,7 @@
              'dead' => ['Dead', $counts['dead'] ?? 0], 'held' => ['Held', $counts['held'] ?? 0], 'duplicate' => ['Duplicates', $counts['duplicate'] ?? 0], 'spam' => ['Spam', $counts['spam'] ?? 0]];
     $current = request('status', '');
 @endphp
-<x-page-head title="Leads" sub="Every lead that reached a webhook source, with its score, owner and CRM status."/>
+<x-page-head title="Leads" sub="Every lead, from webhook sources or entered by hand, with its score, owner and CRM status.">@can('act')<a class="btn btn-primary btn-sm" href="{{ route('leads.create') }}">New lead</a>@endcan</x-page-head>
 
 <section class="panel panel-flush">
     <div class="status-tabs" role="tablist">
@@ -37,7 +37,7 @@
                     <a class="cell-main" href="{{ route('leads.show', $lead) }}">{{ $lead->fullName() }}</a>
                     <span class="cell-sub">{{ $lead->company ?: ($lead->email ?? 'No email') }}@if($lead->company && $lead->email) · {{ $lead->email }}@endif</span>
                 </td>
-                <td><div class="d-flex align-items-center gap-2"><x-score :lead="$lead"/><x-tier :tier="$lead->tier"/></div></td>
+                <td><div class="d-flex align-items-center gap-2"><x-score :lead="$lead"/><x-tier :tier="$lead->tier"/>@if($lead->temperature)<span class="tag" title="Chosen by a person. The badge before it is the calculated tier.">Set: {{ ucfirst($lead->temperature) }}</span>@endif</div></td>
                 <td class="text-nowrap">{{ $lead->source?->name }}</td>
                 <td><x-owner :owner="$lead->owner"/></td>
                 <td>

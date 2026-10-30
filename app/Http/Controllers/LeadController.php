@@ -2,18 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Leads\CreateManualLead;
 use App\Actions\Leads\MarkLeadSpam;
 use App\Actions\Leads\ReassignLead;
 use App\Actions\Leads\RescoreLead;
+use App\Actions\Leads\SetLeadTemperature;
 use App\Http\Requests\Leads\AssignLeadRequest;
+use App\Http\Requests\Leads\CreateLeadRequest;
 use App\Http\Requests\Leads\LeadFilterRequest;
 use App\Http\Requests\Leads\MessageRequest;
 use App\Http\Requests\Leads\RecordContactRequest;
+use App\Http\Requests\Leads\SetTemperatureRequest;
 use App\Models\Contact;
 use App\Models\Deal;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\Owner;
+use App\Models\User;
+use App\Support\Countries;
 use App\Queries\LeadListQuery;
 use App\Services\Ai\LeadQualifier;
 use App\Services\Crm\CrmSyncService;
@@ -46,6 +52,7 @@ class LeadController extends Controller
 
         return view('leads.show', [
             'lead' => $lead,
+            'temperatureSetBy' => $lead->temperature_set_by ? User::find($lead->temperature_set_by)?->name : null,
             'canMessage' => $conversations->canMessage($lead),
             'channel' => $conversations->channel(),
             'owners' => Owner::where('active', true)->orderBy('name')->get(),
@@ -56,6 +63,32 @@ class LeadController extends Controller
         ]);
     }
 
+    public function create(): View
+    {
+        return view('leads.create', ['owners' => Owner::where('active', true)->orderBy('name')->get(), 'countries' => Countries::all()]);
+    }
+
+    public function store(CreateLeadRequest $request, CreateManualLead $create): RedirectResponse
+    {
+        $lead = $create->handle($request->validated(), $request->user());
+
+        $note = match ($lead->status) {
+            Lead::STATUS_DUPLICATE => 'This person already exists, so it was linked to the earlier lead and not sent again.',
+            Lead::STATUS_SPAM => 'The scoring rules flagged this as spam, so it was stored but not routed or sent to the CRM.',
+            Lead::STATUS_HELD => 'Stored, but not routed: the lead is marked as not consenting.',
+            default => 'Lead created.',
+        };
+
+        return redirect()->route('leads.show', $lead)->with($lead->status === Lead::STATUS_ROUTED || $lead->status === Lead::STATUS_SYNCED ? 'status' : 'error', $note);
+    }
+
+    /** A person sets or clears the Hot/Warm/Cold label. The score and the calculated tier are not touched. */
+    public function temperature(SetTemperatureRequest $request, Lead $lead, SetLeadTemperature $set): RedirectResponse
+    {
+        $set->handle($lead, $request->validated('temperature') ?: null, $request->validated('reason'), $request->user());
+
+        return back()->with('status', $lead->refresh()->temperature ? 'Temperature set to '.ucfirst($lead->temperature).'.' : 'Manual temperature removed.');
+    }
     public function retry(Request $request, Lead $lead, CrmSyncService $sync): RedirectResponse
     {
         if (! $lead->canRetry()) {

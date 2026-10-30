@@ -1,0 +1,76 @@
+# Routewise capability audit
+
+Audit of the code and the running app against the master build directive. Status words follow the directive:
+**Implemented in code**, **Tested locally**, **Verified against live provider**, **Awaiting credentials or account setup**,
+**Unsupported by current provider or account**, **Not implemented**.
+
+Nothing here has been verified against a live external provider. Everything marked "tested locally" ran against this
+app, a local database, fake mailers or faked provider responses.
+
+Audit date: 2026-10-30. Baseline commit: `634d08f`. Suite at baseline: 324 tests passing.
+
+## 1. Lead intake, scoring, routing, response clock
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Signed webhook intake (HMAC, 5 minute window, replay answer) | Tested locally | Real signed requests sent to the running app: valid 201, wrong secret / stale / unsigned 401. |
+| Duplicate detection (email or phone) | Tested locally | Same phone sent twice: second lead linked as duplicate, not doubled. |
+| Scoring rules, tiers (hot 70, warm 35), fired rules stored | Tested locally | Seen on a real lead record and the Scoring screen. |
+| Routing by region, segment, daily capacity, reason stored | Tested locally | Reason text stored on the lead. |
+| Response clock, fast track, escalation, "reassign when another owner has capacity" | Tested locally | `sla:check` run on a backdated lead: breached, level 1. The reassignment branch itself is covered by unit tests only. |
+| Escalation alerts to managers and owners | **Not implemented as delivery.** Written to `outbox_messages` only. Nothing is emailed or posted to Slack. |
+| Instant first reply | Implemented in code; WhatsApp only; never sent (no connected account); recorded as simulated. Default switch is ON. |
+
+## 2. CRM
+
+| Capability | Status |
+|---|---|
+| Contacts, companies, deals, pipeline board, tasks/activities | Tested locally |
+| Contacts CSV import (atomic) and export | Tested locally. **Leads have no import or export.** |
+| Pipeline report (open, weighted, forecast by month, win rate, sources, owners, stalled) | Tested locally. Weighted view uses the workspace's own stage probabilities. |
+| Rule-based automations | Tested locally |
+| Lead timeline (`lead_events`) | Implemented in code, shown on the lead page. Covers intake, score, route, SLA, CRM sync, messages. No call, email or follow-up events exist yet. |
+
+## 3. Gaps against the directive (found by reading the code)
+
+| Directive item | Finding |
+|---|---|
+| Manual lead creation (4.1) | **Done in stage 1 (tested locally, driven in a real browser).** New lead form for member and above; goes through the normal pipeline (spam and duplicate checks, score, route, response clock, CRM) from a hidden per-workspace Manual source; no automatic first message goes out; counts against the monthly lead limit. Not yet built: preferred channel, custom fields, separate email and WhatsApp permissions (only one consent tick). |
+| Manual Hot/Warm/Cold separate from score (4.2) | **Done in stage 1 (tested locally).** `leads.tier` stays the calculated value; `leads.temperature` is the person's choice with who, when and why, and history on the lead and in the audit log. A re-score never changes it. SLA deadlines still follow the calculated tier (existing rule unchanged). Not yet built: automation or AI suggested temperature, a temperature filter on the list. |
+| Lead import and export (4.3, 4.4) | **Not implemented** (contacts only). |
+| Roles (5.1) | Five roles exist (owner, admin, manager, member, viewer). Gates: `act` (member and above), `manage` (admin and owner), `own`. **Reading is open to every role: every member sees every lead.** No "own records" or "team records" scope exists. |
+| Owners vs users | `owners` (routing recipients: name, email, regions, capacity) are a separate table from `users`. There is no link, so "an agent sees their own leads" cannot be enforced yet. |
+| Configurable permissions (5.2) | **Not implemented.** Roles map to fixed gates. |
+| Assignment history (5.3) | Partly. `ReassignLead` records an event on the lead. No previous-owner/actor/reason structure, no notifications, no deactivated-user flow. |
+| Pipeline amounts (6.1) | Deals store `amount_cents` (nullable) and currency. **No amount is invented**: leads that become deals get no amount, and the UI says "No amount". Missing: the wording "Not set"; Estimated vs Confirmed; who supplied or confirmed the amount and when; change history; a count of unvalued deals in the pipeline report. |
+| Integrations settings page (7) | **Not implemented.** There are Sources (webhook endpoints) and messaging settings only. |
+| Communication policy settings (8) | Partly: one auto-reply switch and brand name. No channel choice, templates, hours, cooldowns, consent rules or handover settings. |
+| Email integration (9) | **Not implemented.** The app sends only verification, password reset and invitation mail (fake-mailer tested; never through a real provider). No mailbox reading, threading or unmatched inbox. |
+| WhatsApp (10) | Built from Meta's documentation and tested with signed fake payloads. No connect screen. Never run on a live number. **Awaiting credentials or account setup** (Meta business account). |
+| Zoom Phone (11-13) | **Not implemented.** Needs a Zoom developer app, scopes, and a Zoom Phone licence. |
+| Recordings, transcripts, AI summaries (12) | **Not implemented.** |
+| Call review and monitoring (13) | **Not implemented.** |
+| Follow-up accountability (15) | Partly: tasks with due dates and overdue display exist in the CRM. No missed-action detection, scheduler or reminders. |
+| AI lead response and handover (16) | Partly: a rule-based reader (labelled "not AI") and an optional AI provider adapter that has never run against a live provider. No drafting, handover or knowledge base. |
+| New-lead alerts (17) | Recorded in the outbox only (a "Slack hot lead" row and an owner email row). Not delivered. |
+| Shared inbox (18) | **Not implemented.** |
+| Calendar (19) | **Not implemented.** |
+| Billing (20) | Plans, limits, trial expiry and read-only mode are enforced. **No payment provider**; nothing can be purchased. |
+| CSP header (21) | Not set on this app. |
+
+## 4. Order of work
+
+Following the directive's own priorities, in stages that each end with a green suite and a local commit:
+
+1. **Stage 1 (P0): manual lead creation and manual Hot/Warm/Cold** (done, see section 3).
+2. **Stage 2 (P0): amount integrity** ("Not set", Estimated vs Confirmed, who/when, unvalued counts in the report).
+3. **Stage 3 (P0): lead import and export**, then the real-record visibility model below.
+4. **Stage 4 (P0): link users to owners and add record-scope permissions**, enforced on every read path (lists, show, reports, exports, jobs).
+5. **Stage 5 (P0/P1): the timeline as a typed event model** that other channels can write to.
+6. **Stage 6 (P1): integrations settings page and communication policy**, with external messaging off by default.
+7. **Stage 7 (P1): email** (provider OAuth, threading, unmatched inbox). Needs a real mailbox and credentials.
+8. **Later (P2/P3): Zoom Phone, recordings, call review, follow-up accountability, AI handover, calendar.** Each needs external accounts and approvals that cannot be created from this repository.
+
+External dependencies that cannot be resolved from code: Meta business verification and a WhatsApp number; a Zoom
+Phone licence and a Zoom developer app with approved scopes; a Google or Microsoft OAuth application; a payment
+provider; legal review of terms, privacy, recording consent and email rules.

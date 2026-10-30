@@ -10,6 +10,14 @@ class Lead extends Model
 
     protected $guarded = [];
 
+    public const TEMPERATURES = ['hot', 'warm', 'cold'];
+
+    /** What people should see as the lead's temperature: the person's choice if there is one, otherwise the calculated tier. */
+    public function temperatureForDisplay(): string
+    {
+        return $this->temperature ?? $this->tier;
+    }
+
     public const STATUS_RECEIVED = 'received';
     public const STATUS_HELD = 'held';             // no consent: stored, never sent anywhere
     public const STATUS_DUPLICATE = 'duplicate';
@@ -33,6 +41,7 @@ class Lead extends Model
             'is_free_email' => 'boolean',
             'next_retry_at' => 'datetime',
             'routed_at' => 'datetime',
+            'temperature_set_at' => 'datetime',
             'synced_at' => 'datetime',
             'received_at' => 'datetime',
             'ai' => 'array',

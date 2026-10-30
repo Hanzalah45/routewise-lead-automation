@@ -44,7 +44,7 @@ class Entitlements
             'members' => WorkspaceUser::where('status', 'active')->where('workspace_id', $workspace->id)->count()
                 + Invitation::where('workspace_id', $workspace->id)->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now())->count(),
             'leads_per_month' => Lead::where('received_at', '>=', now()->startOfMonth())->count(),
-            'sources' => LeadSource::count(),
+            'sources' => LeadSource::where('kind', 'webhook')->count(),   // the hidden Manual source is not an endpoint the plan limits
             'contacts' => Contact::count(),
             'automations' => \App\Models\Automation::count(),
             default => 0,

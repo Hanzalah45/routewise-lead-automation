@@ -85,6 +85,21 @@
         @endif
 
         <section class="panel mb-3">
+            <div class="panel-head"><h2>Temperature</h2><span class="sub">Your judgement, kept apart from the score.</span></div>
+            <div class="panel-body">
+                <div class="d-flex gap-2 align-items-center flex-wrap mb-2"><span class="fs-sm text-muted-2">Calculated</span><x-tier :tier="$lead->tier"/><span class="fs-sm text-muted-2 ms-2">Set by hand</span>@if($lead->temperature)<x-tier :tier="$lead->temperature"/>@else<span class="fs-sm">Not set</span>@endif</div>
+                @if($lead->temperature)<div class="fs-sm text-muted-2 mb-2">Set by {{ $temperatureSetBy ?? 'a person who has since been removed' }} on {{ $lead->temperature_set_at?->format('j M Y, H:i') }}.@if($lead->temperature_reason) Reason: {{ $lead->temperature_reason }}@endif</div>@endif
+                @can('act')
+                    <form method="post" action="{{ route('leads.temperature', $lead) }}" class="d-grid gap-2">
+                        @csrf
+                        <select name="temperature" class="form-select form-select-sm" aria-label="Temperature"><option value="">Not set: show the calculated tier</option>@foreach(['hot', 'warm', 'cold'] as $t)<option value="{{ $t }}" @selected($lead->temperature === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
+                        <input name="reason" class="form-control form-control-sm" maxlength="200" placeholder="Reason (optional)" aria-label="Reason">
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">Save temperature</button>
+                    </form>
+                @endcan
+            </div>
+        </section>
+        <section class="panel mb-3">
             <div class="panel-head"><h2>Score</h2><span class="sub">Rule based. Every point is listed.</span></div>
             <div class="panel-body">
                 <div class="score-total mb-3"><span class="big">{{ $lead->score }}</span><x-tier :tier="$lead->tier"/><span class="text-muted-2 fs-sm">hot from {{ config('routewise.tiers.hot') }}, warm from {{ config('routewise.tiers.warm') }}</span></div>

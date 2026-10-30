@@ -17,6 +17,26 @@ class LeadSource extends Model
         return ['active' => 'boolean', 'last_used_at' => 'datetime'];
     }
 
+    /** This workspace's hidden source for leads a person types in. It has no webhook (it is inactive), so nobody can post to it. */
+    public static function manual(): self
+    {
+        $source = static::where('kind', 'manual')->first();
+        if ($source) {
+            return $source;
+        }
+
+        $source = new static(['name' => 'Manual', 'slug' => 'manual-'.Str::lower(Str::random(10)), 'kind' => 'manual', 'active' => false]);
+        $source->setSecret(static::generateSecret());
+        $source->save();
+
+        return $source;
+    }
+
+    public function isManual(): bool
+    {
+        return $this->kind === 'manual';
+    }
+
     public function leads()
     {
         return $this->hasMany(Lead::class);

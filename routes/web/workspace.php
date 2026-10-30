@@ -34,12 +34,17 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
     // Leads: everyone reads, members and above work them.
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::middleware('can:act')->group(function () {
+        Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');
+        Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:60,1')->name('leads.store');
+    });
     Route::get('/leads/{lead:uuid}', [LeadController::class, 'show'])->name('leads.show');
     Route::middleware('can:act')->prefix('/leads/{lead:uuid}')->name('leads.')->group(function () {
         Route::post('/retry', [LeadController::class, 'retry'])->middleware('throttle:30,1')->name('retry');
         Route::post('/assign', [LeadController::class, 'assign'])->name('assign');
         Route::post('/spam', [LeadController::class, 'spam'])->name('spam');
         Route::post('/rescore', [LeadController::class, 'rescore'])->name('rescore');
+        Route::post('/temperature', [LeadController::class, 'temperature'])->name('temperature');
         Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');
         Route::post('/requalify', [LeadController::class, 'requalify'])->middleware('throttle:30,1')->name('requalify');
         Route::post('/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('message');

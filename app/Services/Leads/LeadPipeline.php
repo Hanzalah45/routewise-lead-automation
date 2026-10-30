@@ -38,7 +38,9 @@ class LeadPipeline
             try {
                 $this->qualifier->qualify($lead);
                 $this->sla->start($lead->refresh());
-                $this->conversations->autoReply($lead->refresh()->load('owner'));
+                if (! $source->isManual()) {   // a person typed this lead in, so no automatic first message goes out
+                    $this->conversations->autoReply($lead->refresh()->load('owner'));
+                }
             } catch (\Throwable $e) {
                 report($e);
                 $lead->record('engage_failed', 'Qualification, response clock or instant reply failed: '.mb_substr($e->getMessage(), 0, 140).'. The lead itself was kept and routed.');
