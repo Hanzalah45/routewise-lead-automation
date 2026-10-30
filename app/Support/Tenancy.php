@@ -36,6 +36,13 @@ class Tenancy
             ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
     }
 
+    /** Workspaces with a meeting starting within the reminder window that was not yet announced. */
+    public static function withMeetingsSoon(int $limit = 100): array
+    {
+        return \App\Models\Meeting::withoutGlobalScope('workspace')->where('status', 'scheduled')->whereNull('reminded_at')->where('starts_at', '>', now())
+            ->where('starts_at', '<=', now()->addMinutes(\App\Services\Meetings\MeetingReminders::leadMinutes()))->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
+    }
+
     /** Workspaces with a notification waiting to be delivered. */
     public static function withPendingOutbox(int $limit = 100): array
     {

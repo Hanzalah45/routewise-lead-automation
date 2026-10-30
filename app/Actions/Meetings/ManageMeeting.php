@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Actions\Meetings;
+
+use App\Exceptions\RuleViolation;
+use App\Models\Lead;
+use App\Models\Meeting;
+use App\Models\User;
+use App\Support\WorkspaceTime;
+use Illuminate\Support\Carbon;
+
+/**
+ * Plans, moves, cancels and closes meetings with a lead. Rules that hold whichever screen asks:
+ *  - a meeting is in the future when planned or moved, lasts 15 minutes to 2 hours, and never overlaps another meeting of the same owner
+ *    (a person may confirm an overlap on purpose);
+ *  - a lead that is spam, a duplicate or held cannot be met;
+ *  - planning a meeting is not first contact: a person has not yet spoken to the lead.
+ * Every change stays on the lead's timeline with who did it.
+ */
+class ManageMeeting
+{
+    public function __construct(private readonly WorkspaceTime $time) {}
+
+    public function schedule(Lead $lead, string $title, Carbon $startsAt, int $minutes, ?string $location, ?string $notes, User $actor, bool $allowOverlap = false): Meeting
+    {
+        if (in_array($lead->status, [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD], true)) {
+            throw RuleViolation::because('This lead is '.$lead->status.', so no meeting can be planned with it.');
+        }
+        $endsAt = $this->window($startsAt, $minutes);
+        $this->guardOverlap($lead->owner_id, $startsAt, $endsAt, null, $allowOverlap);
+
+        $meeting = Meeting::create(['lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => $actor->id, 'title' => $title, 'starts_at' => $startsAt, 'ends_at' => $endsAt,
+            'location' => $location ?: null, 'notes' => $notes ?: null]);
+        $lead->record('meeting_scheduled', "{$actor->name} planned a meeting \"{$title}\" for ".$this->time->show($startsAt).' ('.$minutes.' min).', ['meeting' => $meeting->uuid]);
+
+        return $meeting;
+    }
+
+    public function reschedule(Meeting $meeting, Carbon $startsAt, int $minutes, ?string $reason, User $actor, bool $allowOverlap = false): Meeting
+    {
+        $this->mustBeOpen($meeting);
+        $endsAt = $this->window($startsAt, $minutes);
+        $this->guardOverlap($meeting->owner_id, $startsAt, $endsAt, $meeting->id, $allowOverlap);
+
+        $from = $meeting->starts_at;
+        $meeting->update(['starts_at' => $startsAt, 'ends_at' => $endsAt, 'reminded_at' => null, 'reschedules' => $meeting->reschedules + 1]);
+        $meeting->lead->record('meeting_rescheduled', "{$actor->name} moved \"{$meeting->title}\" from ".$this->time->show($from).' to '.$this->time->show($startsAt).'.'.($reason ? " Reason: {$reason}" : ''),
+            ['meeting' => $meeting->uuid, 'from' => $from->toIso8601String(), 'to' => $startsAt->toIso8601String(), 'reason' => $reason]);
+
+        return $meeting;
+    }
+
+    public function cancel(Meeting $meeting, ?string $reason, User $actor): Meeting
+    {
+        $this->mustBeOpen($meeting);
+        $meeting->update(['status' => 'cancelled', 'outcome' => $reason ?: null]);
+        $meeting->lead->record('meeting_cancelled', "{$actor->name} cancelled \"{$meeting->title}\" (".$this->time->show($meeting->starts_at).').'.($reason ? " Reason: {$reason}" : ''), ['meeting' => $meeting->uuid]);
+
+        return $meeting;
+    }
+
+    /** Closes a meeting as held or as a no-show. Only a meeting whose start has passed can be closed. */
+    public function close(Meeting $meeting, bool $held, ?string $outcome, User $actor): Meeting
+    {
+        $this->mustBeOpen($meeting);
+        if ($meeting->starts_at->isFuture()) {
+            throw RuleViolation::because('This meeting has not started yet. Cancel or move it instead.');
+        }
+        $meeting->update(['status' => $held ? 'done' : 'no_show', 'outcome' => $outcome ?: null]);
+        $meeting->lead->record($held ? 'meeting_held' : 'meeting_no_show', $held ? "{$actor->name} recorded \"{$meeting->title}\" as held.".($outcome ? " Outcome: {$outcome}" : '') : "{$actor->name} recorded that the lead did not come to \"{$meeting->title}\".", ['meeting' => $meeting->uuid]);
+
+        return $meeting;
+    }
+
+    private function window(Carbon $startsAt, int $minutes): Carbon
+    {
+        if (! in_array($minutes, \App\Models\Meeting::MINUTES, true)) {
+            throw RuleViolation::because('A meeting lasts 15 minutes to 2 hours.');
+        }
+        if ($startsAt->lt(now()->subMinute())) {
+            throw RuleViolation::because('Choose a start time in the future.');
+        }
+
+        return $startsAt->copy()->addMinutes($minutes);
+    }
+
+    private function guardOverlap(?int $ownerId, Carbon $start, Carbon $end, ?int $ignore, bool $allow): void
+    {
+        if ($allow || $ownerId === null) {
+            return;
+        }
+        $clash = Meeting::where('owner_id', $ownerId)->where('status', 'scheduled')->when($ignore, fn ($q) => $q->where('id', '!=', $ignore))
+            ->where('starts_at', '<', $end)->where('ends_at', '>', $start)->with('lead')->first();
+        if ($clash) {
+            throw RuleViolation::because('This owner already has "'.$clash->title.'" with '.$clash->lead->fullName().' from '.$this->time->show($clash->starts_at, 'H:i').' to '.$this->time->show($clash->ends_at, 'H:i').'. Tick "Book it anyway" to overlap on purpose.');
+        }
+    }
+
+    private function mustBeOpen(Meeting $meeting): void
+    {
+        if (! $meeting->isOpen()) {
+            throw RuleViolation::because('This meeting is already '.strtolower(Meeting::STATUSES[$meeting->status]).'.');
+        }
+    }
+}

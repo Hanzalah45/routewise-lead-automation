@@ -41,6 +41,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
+    Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
+    Route::get('/meetings/{meeting}/ics', [\App\Http\Controllers\MeetingController::class, 'ics'])->name('meetings.ics');
     Route::get('/inbox', [\App\Http\Controllers\InboxController::class, 'index'])->name('inbox.index');
     Route::get('/leads/export', [LeadExportController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('leads.export');
     Route::middleware('can:act')->group(function () {
@@ -62,6 +64,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/spam', [LeadController::class, 'spam'])->name('spam');
         Route::post('/rescore', [LeadController::class, 'rescore'])->name('rescore');
         Route::post('/email', [LeadController::class, 'email'])->middleware('throttle:20,1')->name('email');
+        Route::post('/meetings', [\App\Http\Controllers\MeetingController::class, 'store'])->middleware('throttle:30,1')->name('meetings.store');
         Route::post('/draft', [LeadController::class, 'draft'])->middleware('throttle:20,1')->name('draft');
         Route::post('/handled', [LeadController::class, 'handled'])->name('handled');
         Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
@@ -106,6 +109,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/follow-ups/{followUp}/complete', [FollowUpController::class, 'complete'])->name('followups.complete');
         Route::post('/follow-ups/{followUp}/reschedule', [FollowUpController::class, 'reschedule'])->name('followups.reschedule');
         Route::post('/follow-ups/{followUp}/cancel', [FollowUpController::class, 'cancel'])->name('followups.cancel');
+        Route::post('/meetings/{meeting}/reschedule', [\App\Http\Controllers\MeetingController::class, 'reschedule'])->name('meetings.reschedule');
+        Route::post('/meetings/{meeting}/cancel', [\App\Http\Controllers\MeetingController::class, 'cancel'])->name('meetings.cancel');
+        Route::post('/meetings/{meeting}/close', [\App\Http\Controllers\MeetingController::class, 'close'])->name('meetings.close');
     });
     Route::get('/contacts/{contact}', [ContactController::class, 'show'])->name('contacts.show');
     Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');

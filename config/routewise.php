@@ -21,6 +21,7 @@ return [
     'signup_enabled' => (bool) env('ROUTEWISE_SIGNUP_ENABLED', true),
     // Minutes a follow-up may stay open after it falls due before the manager is told (recorded in the outbox).
     'followup_grace_minutes' => (int) env('ROUTEWISE_FOLLOWUP_GRACE', 60),
+    'meeting_reminder_minutes' => (int) env('ROUTEWISE_MEETING_REMINDER', 60),
 
     'trial_days' => (int) env('ROUTEWISE_TRIAL_DAYS', 14),
     'demo_workspace_slug' => 'routewise-demo',
