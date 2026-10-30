@@ -18,7 +18,7 @@
 
 <section class="panel mb-3">
     <div class="panel-head">
-        <div><h2>Speed to lead</h2><div class="sub">How fast new leads get a first human contact. A missed deadline reassigns the lead and alerts the manager.</div></div>
+        <div><h2>Speed to lead</h2><div class="sub">How fast new leads get a first human contact. A missed deadline reassigns the lead and alerts the manager, by email or Slack when those are connected, otherwise only in the Outbox.</div></div>
         <a href="{{ route('leads.index', ['sla' => 'open']) }}" class="btn btn-outline-secondary btn-sm">Waiting for contact</a>
     </div>
     <div class="panel-body">

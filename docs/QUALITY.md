@@ -1,7 +1,6 @@
 # Routewise: quality, security and release status
 
-Honest status of what has been built and verified. Nothing here is claimed without a test or a stated reason. Last full run:
-**the automated suite passes in full** (see "How to re-check" at the end for the exact command).
+Honest status of what has been built and verified. Nothing here is claimed without a test or a stated reason. Last full run: **547 tests, all passing** (see `docs/RELEASE_REPORT.md`; the Stage 12 commit alone has a syntax slip fixed in the next commit) (see "How to re-check" at the end for the exact command).
 
 ## What exists today
 
@@ -11,9 +10,9 @@ Honest status of what has been built and verified. Nothing here is claimed witho
 | Built-in CRM | Contacts, companies, deals on a pipeline board, notes/calls/meetings/tasks, CSV import and export, pipeline settings, pipeline report |
 | Automations | Rule-based, run inside the CRM only, recorded, idempotent, loop-safe |
 | Multi-tenancy | Workspaces, five roles, invitations, audit log, signup with email verification, onboarding, 14-day trial without a card |
-| Plans and limits | Backend-enforced limits, read-only after expiry, operator-granted plans. **No payment provider; nothing can be bought** |
+| Plans and limits | Backend-enforced limits, read-only after expiry, operator-granted plans. A Stripe provider is built and tested with faked Stripe only; **nothing can be bought until an operator switches it on and verifies it** |
 | Public website | Redesign built (editorial look, real product plates, Platform page); to be finished and measured last |
-| Outside CRMs and WhatsApp | Adapters written and tested with faked responses; **not run on a live account**; no connect screen yet |
+| Integrations | WhatsApp, Zoom Phone, inbound email, Slack, Stripe and AI providers are built and tested with faked services; **none has been run on a live account**. Connect screens exist on the Integrations page; see `docs/RELEASE_REPORT.md` |
 
 ## Code structure
 
