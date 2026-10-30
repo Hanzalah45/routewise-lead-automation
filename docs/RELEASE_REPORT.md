@@ -2,7 +2,7 @@
 
 Written 30 October 2026 from the repository at the commit that contains this file. Everything below was run or read in this repository;
 nothing is assumed. Status words follow the build directive: **Implemented in code**, **Tested locally**, **Verified against live provider**,
-**Awaiting credentials**, **Unsupported**, **Not implemented**. **Nothing in Routewise has been verified against a live external provider.**
+**Awaiting credentials**, **Unsupported**, **Not implemented**. **The only thing verified against a live external provider is that Zoom accepts the Server-to-Server OAuth credentials (31 October 2026); no call, event, recording, payment, message or alert has been proven live.**
 
 ## Verdict: RESTRICTED
 
@@ -100,7 +100,7 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 
 | Service | What exists | Needed from the owner to verify |
 |---|---|---|
-| Zoom Phone | signed events, history sync, recording playback (faked) | Zoom Phone licence, event app Secret Token, Server-to-Server OAuth app with call-history and recording read scopes |
+| Zoom Phone | signed events, history sync, recording playback (faked). **Live on 31 Oct 2026: Zoom accepted the Server-to-Server OAuth credentials (token issued). Call history was refused with 403 "Zoom Phone has not been enabled for this account"; nothing else was proven live.** | A Zoom Phone subscription on the Zoom account, a public https address for Event Subscriptions (Routewise runs locally), then "Read the last 7 days now" to confirm the call-history scope |
 | WhatsApp Cloud API | send and webhook (faked) | Meta business account, phone number id, token, app secret and verify token |
 | Stripe | checkout, webhooks, portal (faked) | Stripe account, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, two price ids, `ROUTEWISE_BILLING_PROVIDER=stripe` |
 | Outgoing mail | SMTP via Laravel mailer (fake mailer, local SMTP sink) | An SMTP account and a sender domain with SPF and DKIM |
