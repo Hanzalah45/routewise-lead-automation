@@ -11,7 +11,7 @@ class ContactList
     /** @param  array{q?:?string,owner?:?string}  $filters */
     public function page(array $filters, int $perPage = 20): LengthAwarePaginator
     {
-        $query = Contact::with(['company', 'owner'])->orderByRaw('lower(coalesce(last_name, first_name, email)) asc')->orderBy('id');
+        $query = Contact::visible()->with(['company', 'owner'])->orderByRaw('lower(coalesce(last_name, first_name, email)) asc')->orderBy('id');
 
         if ($term = trim((string) ($filters['q'] ?? ''))) {
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';

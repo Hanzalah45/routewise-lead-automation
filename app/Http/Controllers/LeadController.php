@@ -60,8 +60,8 @@ class LeadController extends Controller
             'owners' => Owner::where('active', true)->orderBy('name')->get(),
             'duplicates' => Lead::visible()->where('duplicate_of_id', $lead->id)->orderBy('id')->get(),
             // The ids the CRM answered with; in the native CRM they are the contact's and deal's public ids, so they can be linked.
-            'crmContact' => $lead->crm_contact_id ? Contact::where('uuid', $lead->crm_contact_id)->first() : null,
-            'crmDeal' => $lead->crm_deal_id ? Deal::where('uuid', $lead->crm_deal_id)->first() : null,
+            'crmContact' => $lead->crm_contact_id ? Contact::visible()->where('uuid', $lead->crm_contact_id)->first() : null,
+            'crmDeal' => $lead->crm_deal_id ? Deal::visible()->where('uuid', $lead->crm_deal_id)->first() : null,
         ]);
     }
 

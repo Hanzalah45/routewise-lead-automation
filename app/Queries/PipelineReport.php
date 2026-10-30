@@ -24,8 +24,8 @@ class PipelineReport
     public function build(int $days): array
     {
         $since = now()->subDays($days);
-        $open = Deal::with(['stage', 'owner'])->withMax('activities', 'created_at')->where('status', 'open')->get();
-        $closed = Deal::with(['contact', 'owner'])->whereIn('status', ['won', 'lost'])->where('closed_at', '>=', $since)->get();
+        $open = Deal::visible()->with(['stage', 'owner'])->withMax('activities', 'created_at')->where('status', 'open')->get();
+        $closed = Deal::visible()->with(['contact', 'owner'])->whereIn('status', ['won', 'lost'])->where('closed_at', '>=', $since)->get();
 
         return [
             'days' => $days,
@@ -117,7 +117,7 @@ class PipelineReport
     /** Which lead sources turn into won deals. The source is the one recorded on the deal's contact. */
     private function bySource(\Illuminate\Support\Carbon $since, Collection $closed): array
     {
-        $created = Deal::with('contact')->where('created_at', '>=', $since)->get();
+        $created = Deal::visible()->with('contact')->where('created_at', '>=', $since)->get();
         $sources = $created->merge($closed)->unique('id')->groupBy(fn (Deal $d) => $d->contact?->source ?? 'unknown');
 
         return $sources->map(function (Collection $deals, string $source) use ($created, $closed) {

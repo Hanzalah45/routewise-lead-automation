@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Contact extends Model
 {
-    use BelongsToWorkspace, HasPublicUuid;
+    use BelongsToWorkspace, HasPublicUuid, \App\Models\Concerns\VisibleByOwner;
 
     protected $guarded = ['id', 'uuid', 'workspace_id'];
 

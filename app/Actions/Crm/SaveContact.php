@@ -7,6 +7,7 @@ use App\Models\Contact;
 use App\Models\User;
 use App\Services\Billing\Entitlements;
 use App\Services\Crm\Native\ResolveCompany;
+use App\Support\RecordVisibility;
 
 class SaveContact
 {
@@ -15,10 +16,11 @@ class SaveContact
     /** @param  array<string,mixed>  $data  validated form input; "company" is a name that is matched or created */
     public function handle(array $data, User $actor, ?Contact $contact = null): Contact
     {
-        $company = $this->companies->handle($data['company'] ?? null, null, $data['owner_id'] ?? null);
+        $data['owner_id'] = app(RecordVisibility::class)->defaultOwnerId($data['owner_id'] ?? null);
+        $company = $this->companies->handle($data['company'] ?? null, null, $data['owner_id']);
         unset($data['company']);
 
-        $contact ??= new Contact(['source' => 'manual']);
+        $contact ??= new Contact(['source' => 'manual', 'created_by' => $actor->id]);
         $isNew = ! $contact->exists;
         if ($isNew) {
             $this->entitlements->ensureCanAdd('contacts');

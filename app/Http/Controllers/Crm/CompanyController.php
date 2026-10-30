@@ -18,12 +18,12 @@ class CompanyController extends Controller
 {
     public function index(Request $request, CompanyList $list): View
     {
-        return view('crm.companies.index', ['companies' => $list->page($request->only('q')), 'total' => Company::count()]);
+        return view('crm.companies.index', ['companies' => $list->page($request->only('q')), 'total' => Company::visible()->count()]);
     }
 
     public function show(Company $company): View
     {
-        $company->load(['owner', 'contacts', 'deals.stage']);
+        $company->load(['owner', 'contacts' => fn ($q) => $q->visible(), 'deals' => fn ($q) => $q->visible()->with('stage')]);
 
         return view('crm.companies.show', ['company' => $company]);
     }

@@ -26,7 +26,7 @@ class ContactCsv
     public function export($out): void
     {
         fputcsv($out, [...self::COLUMNS, 'owner', 'source', 'added']);
-        Contact::with(['company', 'owner'])->orderBy('id')->chunk(500, function ($contacts) use ($out) {
+        Contact::visible()->with(['company', 'owner'])->orderBy('id')->chunk(500, function ($contacts) use ($out) {
             foreach ($contacts as $c) {
                 fputcsv($out, array_map([$this, 'safe'], [
                     $c->first_name, $c->last_name, $c->email, $c->phone, $c->job_title, $c->company?->name, $c->country,
@@ -98,7 +98,18 @@ class ContactCsv
             return;
         }
 
-        $contact = Contact::firstOrNew(['email' => $data['email']]);
+        // A member limited to their own records cannot read, so cannot overwrite, a contact that belongs to someone else.
+        $existing = Contact::where('email', $data['email'])->first();
+        if ($existing && ! app(\App\Support\RecordVisibility::class)->canRead($existing)) {
+            $result['skipped']++;
+            if (count($result['errors']) < self::MAX_REPORTED_ERRORS) {
+                $result['errors'][] = ['line' => $line, 'message' => 'This email already belongs to a contact you cannot change.'];
+            }
+
+            return;
+        }
+
+        $contact = $existing ?? new Contact(['email' => $data['email']]);
         $isNew = ! $contact->exists;
         if ($isNew && ! $this->entitlements->canAdd('contacts')) {
             $result['skipped']++;
@@ -113,6 +124,8 @@ class ContactCsv
         unset($data['company']);
         if ($isNew) {
             $contact->source = 'import';
+            $contact->created_by = auth()->id();
+            $contact->owner_id = app(\App\Support\RecordVisibility::class)->defaultOwnerId(null);
         }
         $contact->fill($data + ($company ? ['company_id' => $company->id] : []))->save();
         $result[$isNew ? 'created' : 'updated']++;

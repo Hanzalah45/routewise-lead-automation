@@ -22,13 +22,13 @@ class ContactController extends Controller
         return view('crm.contacts.index', [
             'contacts' => $list->page($request->only(['q', 'owner'])),
             'owners' => Owner::orderBy('name')->get(),
-            'total' => Contact::count(),
+            'total' => Contact::visible()->count(),
         ]);
     }
 
     public function show(Contact $contact): View
     {
-        $contact->load(['company', 'owner', 'deals.stage', 'activities.user']);
+        $contact->load(['company', 'owner', 'deals' => fn ($q) => $q->visible()->with('stage'), 'activities.user']);
 
         return view('crm.contacts.show', ['contact' => $contact]);
     }
@@ -67,6 +67,6 @@ class ContactController extends Controller
     /** @return array<string,mixed> */
     private function formData(Contact $contact): array
     {
-        return ['contact' => $contact, 'owners' => Owner::where('active', true)->orderBy('name')->get(), 'companies' => Company::orderBy('name')->limit(500)->pluck('name'), 'countries' => Countries::all()];
+        return ['contact' => $contact, 'owners' => Owner::where('active', true)->orderBy('name')->get(), 'companies' => Company::visible()->orderBy('name')->limit(500)->pluck('name'), 'countries' => Countries::all()];
     }
 }

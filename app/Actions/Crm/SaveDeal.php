@@ -20,10 +20,19 @@ class SaveDeal
         $lostReason = $data['lost_reason'] ?? null;
         unset($data['stage_id'], $data['lost_reason']);
 
+        $visibility = app(\App\Support\RecordVisibility::class);
+        $data['owner_id'] = $visibility->defaultOwnerId($data['owner_id'] ?? null);
+        // A deal may only point at a contact or company the person may read, so it cannot be used to reach someone else's records.
+        foreach (['contact_id' => \App\Models\Contact::class, 'company_id' => \App\Models\Company::class] as $field => $model) {
+            if (! empty($data[$field]) && $visibility->restricted() && ! $model::visible()->whereKey($data[$field])->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'That record was not found.']);
+            }
+        }
+
         if ($deal === null) {
             $pipeline = $this->pipelines->ensureDefault();
             $stage = $stageId ? PipelineStage::findOrFail($stageId) : $this->pipelines->firstOpenStage($pipeline);
-            $deal = Deal::create($data + ['pipeline_id' => $stage->pipeline_id, 'stage_id' => $stage->id, 'status' => $stage->kind, 'closed_at' => $stage->isClosed() ? now() : null, 'lost_reason' => $stage->kind === 'lost' ? $lostReason : null]);
+            $deal = Deal::create($data + ['created_by' => $actor->id, 'pipeline_id' => $stage->pipeline_id, 'stage_id' => $stage->id, 'status' => $stage->kind, 'closed_at' => $stage->isClosed() ? now() : null, 'lost_reason' => $stage->kind === 'lost' ? $lostReason : null]);
             AuditLog::record('crm.deal_created', $actor, $deal, ['name' => $deal->name]);
             $this->recordAmount($deal, null, $actor);
 

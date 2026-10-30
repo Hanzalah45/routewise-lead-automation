@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Deal extends Model
 {
-    use BelongsToWorkspace, HasPublicUuid;
+    use BelongsToWorkspace, HasPublicUuid, \App\Models\Concerns\VisibleByOwner;
 
     public const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'PKR', 'INR', 'CAD', 'AUD'];
 

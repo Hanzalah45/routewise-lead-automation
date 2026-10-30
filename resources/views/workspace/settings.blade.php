@@ -49,7 +49,7 @@
                             <option value="own" @selected($memberScope === 'own')>Only their own leads</option>
                             <option value="all" @selected($memberScope === 'all')>Every lead</option>
                         </select>
-                        <div class="form-text">Their own leads means the ones assigned to them and the ones they entered. Applies to leads, the lead list, the dashboard and the lead-based reports. A member must be linked to an owner profile (Owners page) to see assigned leads. Contacts, companies and deals are still shared by everyone in the workspace.</div>
+                        <div class="form-text">Their own leads means the ones assigned to them and the ones they entered. Applies to leads, contacts, companies, deals, the dashboard and the reports. A member must be linked to an owner profile (Owners page) to see the records assigned to them.</div>
                     </div>
                     <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="member_reassign" name="member_reassign" value="1" @checked($memberReassign)><label class="form-check-label" for="member_reassign">Members can assign leads to other owners</label></div>
                     <div><button class="btn btn-primary btn-sm" type="submit">Save access settings</button></div>

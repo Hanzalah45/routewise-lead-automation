@@ -19,7 +19,7 @@ class DealBoard
     public function columns(Pipeline $pipeline, ?string $ownerFilter = null): Collection
     {
         return $pipeline->stages->map(function (PipelineStage $stage) use ($ownerFilter) {
-            $base = Deal::where('stage_id', $stage->id);
+            $base = Deal::visible()->where('stage_id', $stage->id);
             if ($ownerFilter) {
                 $ownerFilter === 'none' ? $base->whereNull('owner_id') : $base->where('owner_id', $ownerFilter);
             }

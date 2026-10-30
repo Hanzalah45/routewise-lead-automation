@@ -96,6 +96,33 @@ class RecordVisibility
         });
     }
 
+    /**
+     * The owner a new or edited CRM record gets. A limited member's record belongs to them unless they may assign it to someone
+     * else; a record handed to another owner would disappear from their own view, so that needs the reassign permission.
+     */
+    public function defaultOwnerId(?int $requested, ?User $user = null): ?int
+    {
+        $user ??= auth()->user();
+        if (! $this->restricted($user)) {
+            return $requested;
+        }
+
+        $mine = $this->ownerId($user);
+        if ($requested === null || $requested === $mine) {
+            return $mine;
+        }
+        if ($this->canReassign($user)) {
+            return $requested;
+        }
+
+        throw \Illuminate\Validation\ValidationException::withMessages(['owner_id' => 'You can only keep this record for yourself.']);
+    }
+
+    /** Whether the signed-in person may read this record. Used before a record is linked to another one. */
+    public function canRead(\Illuminate\Database\Eloquent\Model $model): bool
+    {
+        return ! $this->restricted() || $model::query()->visible()->whereKey($model->getKey())->exists();
+    }
     public function flush(): void
     {
         $this->ownerIds = [];

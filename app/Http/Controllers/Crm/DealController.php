@@ -36,7 +36,7 @@ class DealController extends Controller
 
     public function show(Deal $deal): View
     {
-        $deal->load(['pipeline.stages', 'stage', 'contact', 'company', 'owner', 'activities.user']);
+        $deal->load(['pipeline.stages', 'stage', 'contact' => fn ($q) => $q->visible(), 'company' => fn ($q) => $q->visible(), 'owner', 'activities.user']);
 
         return view('crm.deals.show', [
             'deal' => $deal,
@@ -48,7 +48,7 @@ class DealController extends Controller
     public function create(Request $request): View
     {
         $deal = new Deal(['currency' => 'USD']);
-        if ($contact = Contact::where('uuid', (string) $request->query('contact'))->first()) {
+        if ($contact = Contact::visible()->where('uuid', (string) $request->query('contact'))->first()) {
             $deal->contact_id = $contact->id;
             $deal->company_id = $contact->company_id;
         }
@@ -97,7 +97,7 @@ class DealController extends Controller
 
         return [
             'deal' => $deal, 'pipeline' => $pipeline, 'owners' => Owner::where('active', true)->orderBy('name')->get(),
-            'contacts' => Contact::orderByRaw('lower(coalesce(last_name, first_name, email))')->limit(500)->get(), 'companies' => Company::orderBy('name')->limit(500)->get(),
+            'contacts' => Contact::visible()->orderByRaw('lower(coalesce(last_name, first_name, email))')->limit(500)->get(), 'companies' => Company::visible()->orderBy('name')->limit(500)->get(),
         ];
     }
 }

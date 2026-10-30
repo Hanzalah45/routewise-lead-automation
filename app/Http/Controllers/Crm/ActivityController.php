@@ -29,6 +29,12 @@ class ActivityController extends Controller
 
     public function toggle(Activity $activity, ToggleTask $toggle): RedirectResponse
     {
+        // A task belongs to a contact or a deal; a member who may not read either may not complete it.
+        $readable = ($activity->deal_id && Deal::visible()->whereKey($activity->deal_id)->exists())
+            || ($activity->contact_id && Contact::visible()->whereKey($activity->contact_id)->exists())
+            || (! $activity->deal_id && ! $activity->contact_id && ! app(\App\Support\RecordVisibility::class)->restricted());
+        abort_unless($readable, 404);
+
         $task = $toggle->handle($activity);
 
         return back()->with('status', $task->completed_at ? 'Task completed.' : 'Task reopened.');
