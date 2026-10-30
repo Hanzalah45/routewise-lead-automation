@@ -62,6 +62,26 @@ class CallController extends Controller
         return back()->with('status', 'Call marked as reviewed.');
     }
 
+    /** Plays a call recording through Routewise so the Zoom token never reaches the browser. Managers only; every play is audited. */
+    public function recording(Request $request, CallRecord $call, \App\Services\Calls\ZoomApi $api): \Symfony\Component\HttpFoundation\Response
+    {
+        abort_unless($call->has_recording && filled($call->recording_ref) && $api->configured(), 404);
+        try {
+            $meta = $api->recording($call->recording_ref);
+            abort_if($meta === null || blank($meta['url']), 404);
+            $body = $api->download($meta['url']);
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+        AuditLog::record('call.recording_played', $request->user(), $call);
+
+        return response()->stream(function () use ($body) {
+            while (! $body->eof()) {
+                echo $body->read(8192);
+            }
+        }, 200, ['Content-Type' => $meta['type'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Content-Disposition' => 'inline; filename="call-'.$call->uuid.'"']);
+    }
+
     /** A person says this call was the first real contact. The phone system only says it was answered. */
     public function contact(Request $request, CallRecord $call, SlaService $sla): RedirectResponse
     {

@@ -130,12 +130,17 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::middleware('can:review')->group(function () {
         Route::post('/calls/{call}/attach', [CallController::class, 'attach'])->name('calls.attach');
         Route::post('/calls/{call}/review', [CallController::class, 'review'])->name('calls.review');
+        Route::get('/calls/{call}/recording', [CallController::class, 'recording'])->middleware('throttle:30,1')->name('calls.recording');
     });
     Route::middleware('can:manage')->group(function () {
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
 
         Route::post('/settings/integrations/zoom', [IntegrationController::class, 'connectZoom'])->middleware('throttle:10,1')->name('integrations.zoom.connect');
         Route::delete('/settings/integrations/zoom', [IntegrationController::class, 'disconnectZoom'])->name('integrations.zoom.disconnect');
+        Route::post('/settings/integrations/zoom/api', [IntegrationController::class, 'connectZoomApi'])->middleware('throttle:10,1')->name('integrations.zoom.api');
+        Route::post('/settings/integrations/zoom/check', [IntegrationController::class, 'checkZoom'])->middleware('throttle:6,1')->name('integrations.zoom.check');
+        Route::post('/settings/integrations/zoom/sync', [IntegrationController::class, 'syncZoom'])->middleware('throttle:6,1')->name('integrations.zoom.sync');
+        Route::delete('/settings/integrations/zoom/api', [IntegrationController::class, 'disconnectZoomApi'])->name('integrations.zoom.api.remove');
         Route::post('/settings/integrations/whatsapp', [IntegrationController::class, 'connectWhatsApp'])->middleware('throttle:10,1')->name('integrations.whatsapp.connect');
         Route::delete('/settings/integrations/whatsapp', [IntegrationController::class, 'disconnectWhatsApp'])->name('integrations.whatsapp.disconnect');
         Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');

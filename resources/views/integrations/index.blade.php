@@ -36,6 +36,24 @@
                             <p class="mono fs-sm mb-2" style="word-break:break-all">{{ $zoomUrl }}</p>
                             <form method="post" action="{{ route('integrations.zoom.disconnect') }}" data-confirm="This address stops working and no more calls are recorded." data-confirm-title="Disconnect Zoom?" data-confirm-ok="Disconnect">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Disconnect</button></form>
                         @endif
+
+                        <hr>
+                        <h3 class="fs-6">Call history and recordings (Server-to-Server OAuth app)</h3>
+                        <p class="fs-sm text-muted-2">Optional. Lets Routewise read call history to fill in missed events and play recordings for managers. Create a Server-to-Server OAuth app in the Zoom App Marketplace and copy its three values.</p>
+                        <form method="post" action="{{ route('integrations.zoom.api') }}" class="row g-2" autocomplete="off" novalidate>
+                            @csrf
+                            <div class="col-md-4"><label class="form-label fs-sm" for="zm-acc">Account ID</label><input class="form-control form-control-sm @error('account_id') is-invalid @enderror" id="zm-acc" name="account_id" value="{{ old('account_id', \App\Services\Calls\ZoomConnection::accountId()) }}" required>@error('account_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                            <div class="col-md-4"><label class="form-label fs-sm" for="zm-cid">Client ID</label><input class="form-control form-control-sm @error('client_id') is-invalid @enderror" id="zm-cid" name="client_id" value="{{ old('client_id', \App\Services\Calls\ZoomConnection::clientId()) }}" required>@error('client_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                            <div class="col-md-4"><label class="form-label fs-sm" for="zm-cs">Client secret</label><input class="form-control form-control-sm @error('client_secret') is-invalid @enderror" id="zm-cs" name="client_secret" type="password" autocomplete="new-password" required>@error('client_secret')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. Never shown again.</div></div>
+                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ \App\Services\Calls\ZoomConnection::hasApi() ? 'Replace API credentials' : 'Save API credentials' }}</button></div>
+                        </form>
+                        @if(\App\Services\Calls\ZoomConnection::hasApi())
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <form method="post" action="{{ route('integrations.zoom.check') }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Check with Zoom</button></form>
+                                <form method="post" action="{{ route('integrations.zoom.sync') }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Read the last 7 days now</button></form>
+                                <form method="post" action="{{ route('integrations.zoom.api.remove') }}" data-confirm="History and recordings stop working. Webhook events keep working." data-confirm-title="Remove API credentials?" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Remove API credentials</button></form>
+                            </div>
+                        @endif
                     @else
                         <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
                     @endif

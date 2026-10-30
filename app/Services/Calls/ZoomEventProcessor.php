@@ -53,6 +53,36 @@ class ZoomEventProcessor
         return $handled ? 'processed' : 'ignored';
     }
 
+    /**
+     * One row of Zoom's call history, applied the same way as a completed call element. Safe to run any number of times, and for calls the
+     * webhook already delivered: it only fills what is known. Returns false for a row with no call id.
+     */
+    public function ingestHistoryRow(array $h): bool
+    {
+        $id = $h['call_id'] ?? $h['id'] ?? null;
+        if (! $id) {
+            return false;
+        }
+        $direction = strtolower((string) ($h['direction'] ?? ''));
+        $result = (string) ($h['call_result'] ?? $h['result'] ?? '');
+        $this->upsert(['call_id' => $id, 'caller_did_number' => $h['caller_number'] ?? null, 'callee_did_number' => $h['callee_number'] ?? null], function (CallRecord $c) use ($h, $direction, $result) {
+            $c->direction = in_array($direction, ['inbound', 'outbound'], true) ? $direction : $c->direction;
+            $c->started_at = $this->at($h['date_time'] ?? $h['start_time'] ?? null) ?? $c->started_at;
+            $c->answered_at = $this->at($h['answer_start_time'] ?? null) ?? $c->answered_at;
+            $c->ended_at = $this->at($h['end_time'] ?? null) ?? $c->ended_at;
+            $answered = $c->answered_at !== null || str_contains(strtolower($result), 'connected');
+            $c->talk_seconds = $answered && isset($h['duration']) ? (int) $h['duration'] : $c->talk_seconds;
+            $c->result = $result !== '' ? $result : ($c->result ?? ($answered ? 'Call connected' : 'No Answer'));
+            if (! empty($h['has_recording']) && ! $c->has_recording) {
+                $c->has_recording = true;
+                $c->recording_ref = $h['recording_id'] ?? $c->recording_ref;
+            }
+            $c->status = $this->statusFromResult($c->result, $c);
+        });
+
+        return true;
+    }
+
     private function ringing(array $o): bool
     {
         $this->upsert($o, fn (CallRecord $c) => $c->fill(['started_at' => $this->at($o['ringing_start_time'] ?? null) ?? $c->started_at, 'agent_extension' => $this->ext($o) ?? $c->agent_extension]));

@@ -36,6 +36,13 @@ class Tenancy
             ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
     }
 
+    /** Workspaces that stored Zoom API credentials, so their call history can be read. */
+    public static function withZoomApi(int $limit = 100): array
+    {
+        return \App\Models\Setting::withoutGlobalScope('workspace')->where('key', 'zoom.client_id')->whereNotNull('value')->where('value', '!=', '')
+            ->limit($limit)->pluck('workspace_id')->filter()->all();
+    }
+
     /**
      * @param  list<int>  $workspaceIds
      * @return int the sum of what the callback returned (for example leads processed)

@@ -49,6 +49,47 @@ class IntegrationController extends Controller
         return redirect()->route('integrations.index')->with('status', 'Zoom webhook saved. Give Zoom the address shown on this page. Nothing has been received from Zoom yet.');
     }
 
+    public function connectZoomApi(\App\Http\Requests\Integrations\ConnectZoomApiRequest $request): RedirectResponse
+    {
+        ZoomConnection::saveApi($request->validated('account_id'), $request->validated('client_id'), $request->validated('client_secret'));
+        AuditLog::record('integration.zoom_api_saved', $request->user(), null, ['account_id' => $request->validated('account_id'), 'client_id' => $request->validated('client_id')]);
+
+        return redirect()->route('integrations.index')->with('status', 'Zoom API credentials saved. They have not been checked yet: use "Check with Zoom".');
+    }
+
+    /** Asks Zoom for a token to prove the three values. The only place the word "verified" can honestly appear for the API. */
+    public function checkZoom(Request $request, \App\Services\Calls\ZoomApi $api): RedirectResponse
+    {
+        $error = $api->check();
+        \App\Models\Setting::put('zoom.api_checked_at', $error === null ? now()->toIso8601String() : null);
+        AuditLog::record('integration.zoom_api_checked', $request->user(), null, ['ok' => $error === null]);
+
+        return redirect()->route('integrations.index')->with($error === null ? 'status' : 'error', $error === null ? 'Zoom accepted the credentials and issued a token.' : $error);
+    }
+
+    public function syncZoom(Request $request, \App\Services\Calls\ZoomHistorySync $sync): RedirectResponse
+    {
+        try {
+            $r = $sync->run(7);
+            \App\Models\Setting::put('zoom.last_sync_error', null);
+            AuditLog::record('integration.zoom_synced', $request->user(), null, ['read' => $r['read'], 'applied' => $r['applied']]);
+
+            return redirect()->route('integrations.index')->with('status', "Read {$r['read']} call(s) from Zoom between {$r['from']} and {$r['to']}.");
+        } catch (\Throwable $e) {
+            \App\Models\Setting::put('zoom.last_sync_error', mb_substr($e->getMessage(), 0, 300));
+
+            return redirect()->route('integrations.index')->with('error', $e->getMessage());
+        }
+    }
+
+    public function disconnectZoomApi(Request $request): RedirectResponse
+    {
+        ZoomConnection::disconnectApi();
+        AuditLog::record('integration.zoom_api_removed', $request->user());
+
+        return redirect()->route('integrations.index')->with('status', 'Zoom API credentials removed. Events by webhook still work; history and recordings do not.');
+    }
+
     public function disconnectZoom(Request $request): RedirectResponse
     {
         ZoomConnection::disconnect();

@@ -78,14 +78,16 @@ class IntegrationStatus
         $last = \App\Models\CallRecord::max('updated_at');
         $facts = $connected
             ? ['Webhook secret' => 'Stored encrypted, never shown again', 'Zoom account ID' => \App\Services\Calls\ZoomConnection::accountId() ?? 'Not restricted', 'Calls recorded' => (string) \App\Models\CallRecord::count(),
-                'Last call event' => $last ? \Illuminate\Support\Carbon::parse($last)->diffForHumans() : 'None received yet', 'Proven against Zoom' => 'No. Only signed test events have been processed; no live Zoom account has delivered one.']
+                'Last call event' => $last ? \Illuminate\Support\Carbon::parse($last)->diffForHumans() : 'None received yet', 'API credentials (history, recordings)' => \App\Services\Calls\ZoomConnection::hasApi() ? (\App\Models\Setting::get('zoom.api_checked_at') ? 'Zoom issued a token '.\Illuminate\Support\Carbon::parse(\App\Models\Setting::get('zoom.api_checked_at'))->diffForHumans() : 'Saved, not checked with Zoom yet') : 'Not saved',
+                'Last history read' => \App\Models\Setting::get('zoom.last_sync_at') ? \Illuminate\Support\Carbon::parse(\App\Models\Setting::get('zoom.last_sync_at'))->diffForHumans().(\App\Models\Setting::get('zoom.last_sync_error') ? ' (last attempt failed: '.\App\Models\Setting::get('zoom.last_sync_error').')' : '') : 'Never',
+                'Proven against Zoom' => \App\Models\Setting::get('zoom.api_checked_at') ? 'The API credentials were accepted by Zoom. No live call event has been confirmed unless calls appear above.' : 'No. Only signed test events have been processed; no live Zoom account has delivered one.']
             : [];
 
         return ['key' => 'zoom', 'name' => 'Zoom Phone', 'state' => $connected ? 'connected' : 'setup',
-            'summary' => 'Call events from Zoom Phone (ringing, answered, missed, rejected, voicemail, ended, recording available) are recorded on leads when Zoom delivers them. Built from Zoom\'s documentation. It does not read call history, play recordings, place calls or watch calls live: a "Call" button opens your phone app, and the call joins the lead when Zoom reports it.',
+            'summary' => 'Call events from Zoom Phone (ringing, answered, missed, rejected, voicemail, ended, recording available) are recorded on leads when Zoom delivers them. Built from Zoom\'s documentation. With Server-to-Server OAuth credentials it also reads call history hourly and plays recordings for managers. It does not place calls or watch calls live: the Call buttons open your phone or Zoom app, and the call joins the lead when Zoom reports it.',
             'facts' => $facts,
             'needs' => ['A Zoom Phone licence on the Zoom account (not ordinary Zoom Meetings).', 'A Zoom app created in the Zoom App Marketplace with Event Subscriptions on, subscribed to the Zoom Phone call events, with its Secret Token copied here.',
-                'This workspace\'s webhook address pasted into that app as the Event notification endpoint URL, then validated in Zoom.', 'A Zoom administrator who owns the app. Zoom may review an app before other accounts can install it.']];
+                'This workspace\'s webhook address pasted into that app as the Event notification endpoint URL, then validated in Zoom.', 'Optional for history and recordings: a Server-to-Server OAuth app with the Phone call history and recording read scopes.', 'A Zoom administrator who owns the app. Zoom may review an app before other accounts can install it.']];
     }
     private function calendar(): array
     {

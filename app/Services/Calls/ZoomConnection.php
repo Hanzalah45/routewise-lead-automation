@@ -45,9 +45,41 @@ class ZoomConnection
         return $key;
     }
 
+    public static function hasApi(): bool
+    {
+        return filled(self::accountId()) && filled(self::clientId()) && self::clientSecret() !== null;
+    }
+
+    public static function clientId(): ?string
+    {
+        return Setting::get('zoom.client_id') ?: null;
+    }
+
+    public static function clientSecret(): ?string
+    {
+        return self::decrypt(Setting::get('zoom.client_secret'));
+    }
+
+    /** The Server-to-Server OAuth app values. The account id is shared with the webhook check. The client secret is stored encrypted. */
+    public static function saveApi(string $accountId, string $clientId, string $clientSecret): void
+    {
+        Setting::put('zoom.account_id', $accountId);
+        Setting::put('zoom.client_id', $clientId);
+        Setting::put('zoom.client_secret', Crypt::encryptString($clientSecret));
+        Setting::put('zoom.api_checked_at', null);
+        Setting::put('zoom.last_sync_at', null);
+    }
+
+    public static function disconnectApi(): void
+    {
+        foreach (['zoom.client_id', 'zoom.client_secret', 'zoom.api_checked_at', 'zoom.last_sync_at'] as $key) {
+            Setting::put($key, null);
+        }
+    }
+
     public static function disconnect(): void
     {
-        foreach (['zoom.webhook_key', 'zoom.secret_token', 'zoom.account_id'] as $key) {
+        foreach (['zoom.webhook_key', 'zoom.secret_token', 'zoom.account_id', 'zoom.client_id', 'zoom.client_secret', 'zoom.api_checked_at', 'zoom.last_sync_at'] as $key) {
             Setting::put($key, null);
         }
     }
