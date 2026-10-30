@@ -42,7 +42,7 @@ class NativeCrmGateway implements CrmGateway
                 'country' => $lead->country ?: $contact->country,
                 'company_id' => $company?->id ?? $contact->company_id,
                 'owner_id' => $lead->owner_id ?? $contact->owner_id,
-                'source' => ($lead->source?->isManual() ? 'manual' : $lead->source?->slug) ?? $contact->source,   // the hidden Manual source has a random slug; the CRM shows plain "manual"
+                'source' => ($lead->source && ! $lead->source->isWebhook() ? $lead->source->kind : $lead->source?->slug) ?? $contact->source,   // the hidden Manual source has a random slug; the CRM shows plain "manual"
                 'properties' => array_merge($contact->properties ?? [], ['lead_score' => $lead->score, 'lead_tier' => $lead->tier, 'routewise_lead_id' => $lead->uuid]),
             ])->save();
 

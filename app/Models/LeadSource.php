@@ -20,12 +20,23 @@ class LeadSource extends Model
     /** This workspace's hidden source for leads a person types in. It has no webhook (it is inactive), so nobody can post to it. */
     public static function manual(): self
     {
-        $source = static::where('kind', 'manual')->first();
+        return static::hidden('manual', 'Manual');
+    }
+
+    /** This workspace's hidden source for leads that came from an uploaded file. Same rules as the manual source. */
+    public static function import(): self
+    {
+        return static::hidden('import', 'Import');
+    }
+
+    private static function hidden(string $kind, string $name): self
+    {
+        $source = static::where('kind', $kind)->first();
         if ($source) {
             return $source;
         }
 
-        $source = new static(['name' => 'Manual', 'slug' => 'manual-'.Str::lower(Str::random(10)), 'kind' => 'manual', 'active' => false]);
+        $source = new static(['name' => $name, 'slug' => $kind.'-'.Str::lower(Str::random(10)), 'kind' => $kind, 'active' => false]);
         $source->setSecret(static::generateSecret());
         $source->save();
 
@@ -35,6 +46,12 @@ class LeadSource extends Model
     public function isManual(): bool
     {
         return $this->kind === 'manual';
+    }
+
+    /** A real endpoint that outside tools post to, as opposed to the hidden Manual and Import sources. */
+    public function isWebhook(): bool
+    {
+        return ($this->kind ?? 'webhook') === 'webhook';   // a source built in memory has no kind loaded yet; the column's default is webhook
     }
 
     public function leads()

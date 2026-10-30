@@ -38,7 +38,7 @@ class LeadPipeline
             try {
                 $this->qualifier->qualify($lead);
                 $this->sla->start($lead->refresh());
-                if (! $source->isManual()) {   // a person typed this lead in, so no automatic first message goes out
+                if ($source->isWebhook()) {   // a person typed this lead in, so no automatic first message goes out
                     $this->conversations->autoReply($lead->refresh()->load('owner'));
                 }
             } catch (\Throwable $e) {

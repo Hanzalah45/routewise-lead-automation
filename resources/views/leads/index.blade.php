@@ -7,7 +7,7 @@
              'dead' => ['Dead', $counts['dead'] ?? 0], 'held' => ['Held', $counts['held'] ?? 0], 'duplicate' => ['Duplicates', $counts['duplicate'] ?? 0], 'spam' => ['Spam', $counts['spam'] ?? 0]];
     $current = request('status', '');
 @endphp
-<x-page-head title="Leads" sub="Every lead, from webhook sources or entered by hand, with its score, owner and CRM status.">@can('act')<a class="btn btn-primary btn-sm" href="{{ route('leads.create') }}">New lead</a>@endcan</x-page-head>
+<x-page-head title="Leads" sub="Every lead, from webhook sources or entered by hand, with its score, owner and CRM status.">@can('act')<a class="btn btn-outline-secondary btn-sm" href="{{ route('leads.import') }}">Import or export</a><a class="btn btn-primary btn-sm" href="{{ route('leads.create') }}">New lead</a>@endcan</x-page-head>
 
 @if($unlinked ?? false)<div class="notice mb-3">Your login is not linked to an owner profile, so you only see leads you entered yourself. Ask an admin to link it under Owners.</div>@elseif($accessRestricted ?? false)<div class="notice mb-3">You see the leads assigned to you and the ones you entered. Managers and admins see all leads.</div>@endif
 <section class="panel panel-flush">

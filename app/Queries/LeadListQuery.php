@@ -28,6 +28,12 @@ class LeadListQuery
         return ($counts[Lead::STATUS_DEAD] ?? 0) + ($counts[Lead::STATUS_RETRYING] ?? 0) + ($counts[Lead::STATUS_HELD] ?? 0);
     }
 
+    /** The filtered query, for the list and for the export, so both always mean the same leads. */
+    public function query(array $filters): Builder
+    {
+        return $this->filtered($filters);
+    }
+
     private function filtered(array $f): Builder
     {
         $q = Lead::visible()->with(['owner', 'source']);
@@ -39,6 +45,15 @@ class LeadListQuery
         }
         if ($tier = $f['tier'] ?? null) {
             $q->where('tier', $tier);
+        }
+        if ($temperature = $f['temperature'] ?? null) {
+            $q->where('temperature', $temperature);
+        }
+        if ($from = $f['from'] ?? null) {
+            $q->where('received_at', '>=', \Illuminate\Support\Carbon::parse($from)->startOfDay());
+        }
+        if ($to = $f['to'] ?? null) {
+            $q->where('received_at', '<=', \Illuminate\Support\Carbon::parse($to)->endOfDay());
         }
         if ($source = $f['source'] ?? null) {
             $q->where('lead_source_id', $source);

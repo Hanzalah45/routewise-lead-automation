@@ -32,7 +32,7 @@ class SourceController extends Controller
 
     public function rotate(LeadSource $source): RedirectResponse
     {
-        abort_if($source->isManual(), 404);   // the Manual source has no endpoint to manage
+        abort_if(! $source->isWebhook(), 404);   // the Manual source has no endpoint to manage
         $secret = LeadSource::generateSecret();
         $source->setSecret($secret);
         $source->save();
@@ -42,7 +42,7 @@ class SourceController extends Controller
 
     public function toggle(LeadSource $source): RedirectResponse
     {
-        abort_if($source->isManual(), 404);   // the Manual source has no endpoint to manage
+        abort_if(! $source->isWebhook(), 404);   // the Manual source has no endpoint to manage
         $source->update(['active' => ! $source->active]);
 
         return redirect()->route('sources.index')->with('status', $source->active ? "{$source->name} is accepting leads." : "{$source->name} is paused. Requests are refused with 403.");
@@ -51,7 +51,7 @@ class SourceController extends Controller
     /** Sends a real, correctly signed request through the public endpoint so the whole path is exercised. */
     public function test(Request $request, LeadSource $source, SignatureVerifier $signatures): RedirectResponse
     {
-        abort_if($source->isManual(), 404);   // the Manual source has no endpoint to manage
+        abort_if(! $source->isWebhook(), 404);   // the Manual source has no endpoint to manage
         $stamp = Str::lower(Str::random(5));
         $payload = [
             'name' => 'Test Lead', 'email' => "test.lead+{$stamp}@routewise-demo.example", 'phone' => '+1 415 555 0100',

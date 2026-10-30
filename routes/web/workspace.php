@@ -13,6 +13,8 @@ use App\Http\Controllers\Crm\DealController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EngageSettingsController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LeadExportController;
+use App\Http\Controllers\LeadImportController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MockCrmAdminController;
@@ -34,9 +36,18 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
     // Leads: everyone reads, members and above work them.
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('/leads/export', [LeadExportController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('leads.export');
     Route::middleware('can:act')->group(function () {
         Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');
         Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:60,1')->name('leads.store');
+        Route::get('/leads/import', [LeadImportController::class, 'index'])->name('leads.import');
+        Route::post('/leads/import', [LeadImportController::class, 'store'])->middleware('throttle:10,1')->name('leads.import.store');
+        Route::get('/leads/import/{import}', [LeadImportController::class, 'show'])->name('leads.import.show');
+        Route::get('/leads/import/{import}/map', [LeadImportController::class, 'map'])->name('leads.import.map');
+        Route::post('/leads/import/{import}/map', [LeadImportController::class, 'saveMapping'])->middleware('throttle:30,1')->name('leads.import.mapping');
+        Route::get('/leads/import/{import}/review', [LeadImportController::class, 'review'])->name('leads.import.review');
+        Route::post('/leads/import/{import}/confirm', [LeadImportController::class, 'confirm'])->middleware('throttle:10,1')->name('leads.import.confirm');
+        Route::get('/leads/import/{import}/problems', [LeadImportController::class, 'problems'])->name('leads.import.problems');
     });
     Route::get('/leads/{lead:uuid}', [LeadController::class, 'show'])->name('leads.show');
     Route::middleware('can:act')->prefix('/leads/{lead:uuid}')->name('leads.')->group(function () {
