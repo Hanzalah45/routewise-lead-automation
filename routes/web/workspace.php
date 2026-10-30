@@ -139,6 +139,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::middleware('can:review')->group(function () {
         Route::post('/calls/{call}/attach', [CallController::class, 'attach'])->name('calls.attach');
         Route::post('/calls/{call}/review', [CallController::class, 'review'])->name('calls.review');
+        Route::post('/owners/{owner}/handover', [OwnerController::class, 'handover'])->middleware('throttle:20,1')->name('owners.handover');
         Route::post('/inbox/{message}/attach', [\App\Http\Controllers\InboxController::class, 'attach'])->name('inbox.attach');
         Route::post('/inbox/{message}/dismiss', [\App\Http\Controllers\InboxController::class, 'dismiss'])->name('inbox.dismiss');
         Route::get('/calls/{call}/recording', [CallController::class, 'recording'])->middleware('throttle:30,1')->name('calls.recording');

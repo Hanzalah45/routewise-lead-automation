@@ -21,8 +21,24 @@ class StartLeadImport
     public function handle(UploadedFile $file, User $actor): LeadImport
     {
         $uuid = (string) Str::uuid();
-        $path = Storage::disk('local')->putFileAs('lead-imports/'.$this->workspace->id(), $file, $uuid.'.csv');
-        $full = Storage::disk('local')->path($path);
+        $isXlsx = strtolower($file->getClientOriginalExtension()) === 'xlsx';
+        $dir = 'lead-imports/'.$this->workspace->id();
+        if ($isXlsx) {
+            // Excel is turned into a CSV file straight away; the Excel file itself is never kept.
+            Storage::disk('local')->makeDirectory($dir);
+            $path = $dir.'/'.$uuid.'.csv';
+            $full = Storage::disk('local')->path($path);
+            try {
+                app(\App\Services\Leads\Import\XlsxToCsv::class)->convert($file->getRealPath(), $full);
+            } catch (\RuntimeException $e) {
+                Storage::disk('local')->delete($path);
+
+                throw RuleViolation::because($e->getMessage());
+            }
+        } else {
+            $path = Storage::disk('local')->putFileAs($dir, $file, $uuid.'.csv');
+            $full = Storage::disk('local')->path($path);
+        }
 
         $headers = $this->reader->headers($full);
         $rows = $headers === [] ? 0 : $this->reader->countRows($full);

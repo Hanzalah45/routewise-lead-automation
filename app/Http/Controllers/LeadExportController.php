@@ -22,6 +22,12 @@ class LeadExportController extends Controller
     {
         $filters = $request->validated();
         $query = $list->query($filters);
+        // "Export selected": only these leads, still limited to what the person may read. Capped so a crafted address cannot ask for everything by id.
+        $ids = collect((array) $request->query('ids', []))->filter(fn ($v) => is_string($v) && \Illuminate\Support\Str::isUuid($v))->unique()->take(500)->values();
+        if ($request->has('ids')) {
+            $query->whereIn('leads.uuid', $ids->all());
+            $filters['selected'] = $ids->count();
+        }
         $count = (clone $query)->count();
         AuditLog::record('leads.exported', $request->user(), null, ['rows' => $count, 'filters' => array_filter($filters)]);
 

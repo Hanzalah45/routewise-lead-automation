@@ -11,6 +11,18 @@
 @unless($admin)<div class="demo-banner sim-note" role="note"><i class="bi bi-lock"></i><div>Read-only. Only admins can add or change owners.</div></div>@endunless
 
 <section class="panel panel-flush">
+    @can('review')
+        @foreach($owners->where('active', false) as $po)
+            @if(($held[$po->id] ?? 0) > 0)
+                <div class="notice m-3 d-flex flex-wrap align-items-center gap-2" role="alert">
+                    <div><b>{{ $po->name }}</b> is paused and still holds <b>{{ $held[$po->id] }}</b> lead{{ $held[$po->id] === 1 ? '' : 's' }}. Nobody is answering them.</div>
+                    <form method="post" action="{{ route('owners.handover', $po) }}" class="d-flex gap-1">@csrf
+                        <select class="form-select form-select-sm" name="to" aria-label="Hand over to"><option value="none">Unassigned</option>@foreach($owners->where('active', true) as $ao)<option value="{{ $ao->id }}">{{ $ao->name }}</option>@endforeach</select>
+                        <button class="btn btn-primary btn-sm" type="submit">Hand over</button></form>
+                </div>
+            @endif
+        @endforeach
+    @endcan
     <div class="table-scroll">
     <table class="table table-clean align-middle">
         <thead><tr><th>Owner</th><th>Regions</th><th>Segments</th><th style="min-width:170px">Today</th><th class="text-end">Last 7 days</th><th>CRM id</th>@if($admin)<th></th>@endif</tr></thead>

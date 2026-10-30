@@ -19,7 +19,19 @@ class OwnerController extends Controller
 
         $members = app(\App\Support\CurrentWorkspace::class)->require()->memberships()->where('status', 'active')->with('user')->get()->pluck('user')->filter()->sortBy('name')->values();
 
-        return view('owners.index', ['owners' => Owner::orderByDesc('active')->orderBy('name')->get(), 'today' => $today, 'week' => $week, 'hot' => $hot, 'members' => $members]);
+        return view('owners.index', ['owners' => Owner::orderByDesc('active')->orderBy('name')->get(), 'today' => $today, 'week' => $week, 'hot' => $hot, 'members' => $members, 'held' => Lead::where('owner_id', '!=', 0)->whereIn('owner_id', Owner::where('active', false)->select('id'))->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id')]);
+    }
+
+    /** Moves everything a paused owner holds to another active owner, or to nobody. Managers and above. */
+    public function handover(Request $request, Owner $owner, \App\Actions\Leads\HandOverOwner $handover): RedirectResponse
+    {
+        $to = $request->input('to') === 'none' ? null : Owner::where('active', true)->find((int) $request->input('to'));
+        if ($request->input('to') !== 'none' && ! $to) {
+            return back()->with('error', 'Choose an active owner, or unassigned.');
+        }
+        $moved = $handover->handle($owner, $to, $request->user());
+
+        return back()->with('status', "{$moved} lead(s) moved from {$owner->name} to ".($to?->name ?? 'nobody').'.');
     }
 
     public function store(Request $request): RedirectResponse

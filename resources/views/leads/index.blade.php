@@ -30,10 +30,11 @@
 
     <div class="table-scroll">
     <table class="table table-clean table-hover align-middle">
-        <thead><tr><th>Lead</th><th>Score</th><th>Source</th><th>Owner</th><th>Status</th><th class="text-end">Received</th></tr></thead>
+        <thead><tr>@can('export')<th style="width:2rem"><span class="visually-hidden">Select</span></th>@endcan<th>Lead</th><th>Score</th><th>Source</th><th>Owner</th><th>Status</th><th class="text-end">Received</th></tr></thead>
         <tbody>
         @forelse($leads as $lead)
             <tr class="row-link" data-href="{{ route('leads.show', $lead) }}">
+                @can('export')<td><input type="checkbox" name="ids[]" value="{{ $lead->uuid }}" form="export-selected" aria-label="Select {{ $lead->fullName() }}"></td>@endcan
                 <td>
                     <a class="cell-main" href="{{ route('leads.show', $lead) }}">{{ $lead->fullName() }}</a>
                     <span class="cell-sub">{{ $lead->company ?: ($lead->email ?? 'No email') }}@if($lead->company && $lead->email) · {{ $lead->email }}@endif</span>
@@ -51,10 +52,16 @@
                 <td class="text-end text-nowrap"><span class="cell-sub" title="{{ $lead->received_at }}">{{ $lead->received_at->diffForHumans() }}</span></td>
             </tr>
         @empty
-            <tr><td colspan="6"><div class="empty"><i class="bi bi-inbox"></i>No leads match these filters.</div></td></tr>
+            <tr><td colspan="7"><div class="empty"><i class="bi bi-inbox"></i>No leads match these filters.</div></td></tr>
         @endforelse
         </tbody>
     </table>
+    @can('export')
+        <form id="export-selected" method="get" action="{{ route('leads.export') }}" class="p-3 border-top d-flex align-items-center gap-2 flex-wrap">
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Export selected (CSV)</button>
+            <span class="fs-sm text-muted-2">Tick leads in the first column. Nothing is exported unless at least one is ticked. Up to 500 leads.</span>
+        </form>
+    @endcan
     </div>
     @if($leads->hasPages())<div class="p-3 border-top">{{ $leads->links() }}</div>@endif
 </section>
