@@ -59,6 +59,7 @@ class ConversationService
             $lead->record('message_failed', "Message from {$by} could not be sent: {$message->error}");
         } else {
             $this->sla->markContacted($lead->refresh(), $by, 'whatsapp', 'sent a WhatsApp message');
+            \App\Services\Engage\HandoverDetector::clear($lead->refresh(), $by);
         }
 
         return $message;
@@ -76,6 +77,10 @@ class ConversationService
 
         $replies = $lead->messages()->where('direction', 'in')->pluck('body')->all();
         $this->qualifier->qualify($lead->refresh(), $replies);
+
+        if (app(\App\Services\Engage\HandoverDetector::class)->check($lead->refresh(), $body)) {
+            return $message;   // the owner was alerted with the reason, which replaces the plain "replied" note
+        }
 
         if ($lead->owner) {
             OutboxMessage::create([

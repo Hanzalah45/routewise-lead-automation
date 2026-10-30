@@ -19,13 +19,16 @@
         @endforeach
         @if(auth()->user()->canAct())
             @if($canEmail)
+                @php($draft = session('draft.channel') === 'email' ? session('draft') : null)
+                @include('leads.partials.draft-notice', ['draft' => $draft])
                 <form method="post" action="{{ route('leads.email', $lead) }}" class="d-grid gap-2" novalidate>
                     @csrf
                     <div class="fs-sm text-muted-2">To {{ $lead->email }}</div>
-                    <input class="form-control form-control-sm @error('subject') is-invalid @enderror" name="subject" maxlength="150" placeholder="Subject" value="{{ old('subject') }}" aria-label="Subject" required>@error('subject')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <textarea class="form-control form-control-sm @error('body') is-invalid @enderror" name="body" rows="4" maxlength="5000" placeholder="Write the email" aria-label="Email text" required>{{ old('body') }}</textarea>@error('body')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <input class="form-control form-control-sm @error('subject') is-invalid @enderror" name="subject" maxlength="150" placeholder="Subject" value="{{ old('subject', $draft['subject'] ?? '') }}" aria-label="Subject" required>@error('subject')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <textarea class="form-control form-control-sm @error('body') is-invalid @enderror" name="body" rows="5" maxlength="5000" placeholder="Write the email" aria-label="Email text" required>{{ old('body', $draft['body'] ?? '') }}</textarea>@error('body')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     <div><button class="btn btn-outline-secondary btn-sm" type="submit">Send email</button></div>
                 </form>
+                <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2">@csrf<input type="hidden" name="channel" value="email"><button class="btn btn-link btn-sm p-0" type="submit">Suggest a draft</button><span class="fs-sm text-muted-2 ms-2">Nothing is sent until you press Send.</span></form>
             @else
                 <p class="fs-sm text-muted-2 mb-0">{{ $lead->consent === false ? 'This lead did not agree to be contacted.' : 'This lead has no usable email address, or is spam, held or a duplicate.' }}</p>
             @endif

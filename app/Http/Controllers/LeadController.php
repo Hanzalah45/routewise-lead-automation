@@ -107,6 +107,25 @@ class LeadController extends Controller
             default => back()->with('status', 'Email handed to the mail service.'),
         };
     }
+    /** Suggests a reply. Nothing is sent: the text goes into the normal form for the person to change and send. */
+    public function draft(Request $request, Lead $lead, \App\Services\Ai\ReplyDrafter $drafter): RedirectResponse
+    {
+        $channel = $request->validate(['channel' => ['required', 'in:'.implode(',', \App\Services\Ai\ReplyDrafter::CHANNELS)]])['channel'];
+        $draft = $drafter->draft($lead, $channel, $request->user());
+        $lead->record('draft_suggested', "{$request->user()->name} asked for a {$channel} draft ({$draft['label']}). Nothing was sent.", ['channel' => $channel, 'provider' => $draft['label']]);
+        \App\Models\AuditLog::record('lead.draft_suggested', $request->user(), $lead, ['channel' => $channel, 'provider' => $draft['label'], 'ai' => $draft['is_ai']]);
+
+        return back()->with('draft', ['channel' => $channel] + $draft);
+    }
+
+    /** A person says they have dealt with what the lead asked, without sending anything. */
+    public function handled(Request $request, Lead $lead): RedirectResponse
+    {
+        \App\Services\Engage\HandoverDetector::clear($lead, $request->user()->name);
+
+        return back()->with('status', 'Marked as handled.');
+    }
+
     public function retry(Request $request, Lead $lead, CrmSyncService $sync): RedirectResponse
     {
         if (! $lead->canRetry()) {

@@ -27,6 +27,13 @@
     </div>
 </div>
 
+@if($lead->handover_at)
+    <div class="notice mb-3 d-flex justify-content-between align-items-center gap-3 flex-wrap" role="alert">
+        <div><b>Needs a person.</b> {{ $lead->handover_reason }}. Flagged {{ $lead->handover_at->diffForHumans() }}. Routewise does not reply to this on its own.</div>
+        @if(auth()->user()->canAct())<form method="post" action="{{ route('leads.handled', $lead) }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Mark as handled</button></form>@endif
+    </div>
+@endif
+
 @if($lead->status === 'dead')
     <div class="demo-banner" style="background:var(--bad-bg);border-color:#f1c4bd;color:#7c231a" role="alert"><i class="bi bi-x-octagon-fill"></i><div><strong>This lead is not in the CRM.</strong> {{ $lead->last_error }} Fix the cause, then use <b>Retry CRM sync</b>.</div></div>
 @elseif($lead->status === 'retrying')
@@ -184,10 +191,15 @@
                     </div>
                 @endif
                 @if($canMessage)
+                    @php($waDraft = session('draft.channel') === 'whatsapp' ? session('draft') : null)
+                    @if($waDraft)<div class="px-3 pt-3">@include('leads.partials.draft-notice', ['draft' => $waDraft])</div>@endif
                     <form method="post" action="{{ route('leads.message', $lead) }}" class="d-flex gap-2 p-3 border-top">@csrf
-                        <input name="body" class="form-control form-control-sm" maxlength="1000" required placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact." aria-label="Message">
+                        <input name="body" class="form-control form-control-sm" maxlength="1000" required value="{{ old('body', $waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact." aria-label="Message">
                         <button class="btn btn-accent btn-sm" type="submit"><i class="bi bi-send me-1"></i>Send</button>
                     </form>
+                    @if(auth()->user()->canAct())
+                        <form method="post" action="{{ route('leads.draft', $lead) }}" class="px-3 pb-3">@csrf<input type="hidden" name="channel" value="whatsapp"><button class="btn btn-link btn-sm p-0" type="submit">Suggest a draft</button><span class="fs-sm text-muted-2 ms-2">Nothing is sent until you press Send.</span></form>
+                    @endif
                     @if($channel->isSimulated())
                         <form method="post" action="{{ route('leads.simulate-reply', $lead) }}" class="d-flex gap-2 px-3 pb-3">@csrf
                             <input name="body" class="form-control form-control-sm" maxlength="1000" required placeholder="Demo: reply as the customer, e.g. We are 25 people and want to start next month" aria-label="Simulated customer reply">

@@ -63,6 +63,7 @@ class Lead extends Model
             'ai' => 'array',
             'fast_track' => 'boolean',
             'qualified_at' => 'datetime',
+            'handover_at' => 'datetime',
             'first_response_due_at' => 'datetime',
             'first_response_at' => 'datetime',
             'escalated_at' => 'datetime',

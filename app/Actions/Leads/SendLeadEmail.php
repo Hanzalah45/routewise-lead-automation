@@ -61,6 +61,7 @@ class SendLeadEmail
         } else {
             $lead->record('email_sent', "{$actor->name} emailed {$lead->email}: {$subject}", ['message' => $message->id]);
             $this->sla->markContacted($lead->refresh(), $actor->name, 'email', 'sent an email');
+            \App\Services\Engage\HandoverDetector::clear($lead->refresh(), $actor->name);
         }
 
         return $message;

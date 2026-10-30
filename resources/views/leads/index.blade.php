@@ -46,6 +46,7 @@
                     @if($lead->status === 'retrying' && $lead->next_retry_at)<span class="cell-sub mt-1">next try {{ $lead->next_retry_at->diffForHumans() }}</span>@endif
                     @if($lead->awaitingFirstResponse())<span class="tag {{ $lead->sla_status === 'breached' ? 'bad' : 'warn' }} mt-1">{{ $lead->sla_status === 'breached' ? 'Missed deadline' : 'Contact due '.$lead->first_response_due_at?->diffForHumans(null, true) }}</span>@endif
                     @if($lead->fast_track)<span class="tag warn mt-1"><i class="bi bi-lightning-charge-fill"></i> Fast track</span>@endif
+                    @if($lead->handover_at)<span class="tag bad mt-1">Needs a person</span>@endif
                 </td>
                 <td class="text-end text-nowrap"><span class="cell-sub" title="{{ $lead->received_at }}">{{ $lead->received_at->diffForHumans() }}</span></td>
             </tr>
