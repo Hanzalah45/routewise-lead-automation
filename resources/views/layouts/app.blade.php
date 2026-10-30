@@ -38,6 +38,8 @@
                 <a class="side-link {{ request()->routeIs('meetings.*') ? 'active' : '' }}" href="{{ route('meetings.index') }}"><i class="bi bi-calendar-event"></i> Meetings</a>
                 <a class="side-link {{ request()->routeIs('inbox.*') ? 'active' : '' }}" href="{{ route('inbox.index') }}"><i class="bi bi-inbox"></i> Inbox</a>
                 <a class="side-link {{ request()->routeIs('calls.*') ? 'active' : '' }}" href="{{ route('calls.index') }}"><i class="bi bi-telephone"></i> Calls</a>
+                <a class="side-link {{ request()->routeIs('coaching.*') ? 'active' : '' }}" href="{{ route('coaching.index') }}"><i class="bi bi-chat-square-heart"></i> Coaching</a>
+                @can('review')<a class="side-link {{ request()->routeIs('reports.calls') ? 'active' : '' }}" href="{{ route('reports.calls') }}"><i class="bi bi-telephone-inbound"></i> Call report</a>@endcan
                 <a class="side-link {{ request()->routeIs('followups.*') ? 'active' : '' }}" href="{{ route('followups.index') }}"><i class="bi bi-alarm"></i> Follow-ups</a>
                 <a class="side-link {{ request()->routeIs('owners.*') ? 'active' : '' }}" href="{{ route('owners.index') }}"><i class="bi bi-people"></i> Owners</a>
                 <a class="side-link {{ request()->routeIs('scoring.*') ? 'active' : '' }}" href="{{ route('scoring.index') }}"><i class="bi bi-sliders2"></i> Scoring rules</a>

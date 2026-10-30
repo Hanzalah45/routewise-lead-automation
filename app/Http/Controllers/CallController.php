@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Calls\LogCallOutcome;
+use App\Actions\Calls\ScoreCall;
 use App\Models\AuditLog;
 use App\Models\CallRecord;
 use App\Models\Lead;
+use App\Services\Ai\CallSummarizer;
+use App\Services\Calls\CallTranscripts;
 use App\Services\Engage\SlaService;
+use App\Support\CallSettings;
 use App\Support\WorkspaceTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,6 +85,54 @@ class CallController extends Controller
                 echo $body->read(8192);
             }
         }, 200, ['Content-Type' => $meta['type'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Content-Disposition' => 'inline; filename="call-'.$call->uuid.'"']);
+    }
+
+    /** The person who made or took the call records what happened. A callback request becomes a follow-up. */
+    public function outcome(Request $request, CallRecord $call, WorkspaceTime $time, LogCallOutcome $action): RedirectResponse
+    {
+        $data = $request->validate([
+            'outcome' => ['required', 'string', 'in:'.implode(',', array_keys(CallRecord::OUTCOMES))],
+            'note' => ['nullable', 'string', 'max:500'],
+            'callback_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
+        ]);
+        $action->handle($call, $request->user(), $data['outcome'], $data['note'] ?? null, filled($data['callback_at'] ?? null) ? $time->parse($data['callback_at']) : null);
+
+        return back()->with('status', 'Call outcome saved.');
+    }
+
+    public function transcript(Request $request, CallRecord $call, CallTranscripts $transcripts): RedirectResponse
+    {
+        $transcripts->fetch($call, $request->user());
+
+        return back()->with('status', 'Transcript fetched from Zoom.');
+    }
+
+    public function summary(Request $request, CallRecord $call, CallSummarizer $summarizer): RedirectResponse
+    {
+        $summarizer->summarise($call, $request->user());
+
+        return back()->with('status', 'Summary drafted. Check it against the transcript before relying on it.');
+    }
+
+    public function score(Request $request, CallRecord $call, ScoreCall $action): RedirectResponse
+    {
+        $data = $request->validate(['ratings' => ['required', 'array'], 'note' => ['nullable', 'string', 'max:500'], 'coaching_note' => ['nullable', 'string', 'max:1000']]);
+        $score = $action->handle($call, $request->user(), $data['ratings'], $data['note'] ?? null, $data['coaching_note'] ?? null);
+
+        return back()->with('status', "Call scored: {$score->percent}%.");
+    }
+
+    public function settings(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['callback_minutes' => ['required', 'integer', 'between:5,1440'], 'watch_words' => ['nullable', 'string', 'max:1200'], 'rubric' => ['required', 'string', 'max:2500']]);
+        $problem = CallSettings::save($request->boolean('auto_callback'), (int) $data['callback_minutes'], (string) ($data['watch_words'] ?? ''))
+            ?? CallSettings::saveRubric($data['rubric']);
+        if ($problem) {
+            return back()->withInput()->withErrors(['settings' => $problem]);
+        }
+        AuditLog::record('call.settings_changed', $request->user());
+
+        return back()->with('status', 'Call settings saved.');
     }
 
     /** A person says this call was the first real contact. The phone system only says it was answered. */

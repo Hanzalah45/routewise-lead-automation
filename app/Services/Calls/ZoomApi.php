@@ -90,6 +90,37 @@ class ZoomApi
         return ['url' => $r->json('download_url'), 'type' => Arr::get(['MP3' => 'audio/mpeg', 'WAV' => 'audio/wav', 'M4A' => 'audio/mp4'], strtoupper((string) $r->json('file_extension', 'MP3')), 'audio/mpeg'), 'seconds' => (int) $r->json('duration', 0)];
     }
 
+    /**
+     * The transcript Zoom made of one recording, as WebVTT or plain text, or null when Zoom has none. Needs the scope
+     * phone:read:recording_transcript:admin. Written from Zoom's documentation and tested only with faked responses; the endpoint path and
+     * answer shape have not been confirmed against a live account.
+     */
+    public function transcript(string $recordingId): ?string
+    {
+        $r = $this->http()->get(self::BASE.'/phone/recording_transcript/download/'.rawurlencode($recordingId));
+        if ($r->status() === 404) {
+            return null;
+        }
+        if (! $r->successful()) {
+            throw new \RuntimeException('Zoom refused the transcript request (HTTP '.$r->status().').');
+        }
+        $url = $r->json('download_url');
+        if (is_string($url) && $url !== '') {
+            $host = parse_url($url, PHP_URL_HOST) ?: '';
+            if (! preg_match('/(^|\.)zoom\.us$/i', $host) || parse_url($url, PHP_URL_SCHEME) !== 'https') {
+                throw new \RuntimeException('The transcript address is not a Zoom address, so it was not fetched.');
+            }
+            $r = Http::withToken($this->token())->timeout(60)->get($url);
+            if (! $r->successful()) {
+                throw new \RuntimeException('Zoom refused the transcript download (HTTP '.$r->status().').');
+            }
+        } elseif (str_contains((string) $r->header('Content-Type'), 'json')) {
+            return null;
+        }
+
+        return mb_substr($r->body(), 0, 500000);
+    }
+
     /** Streams one recording's bytes. The download address needs the same bearer token. Only the host Zoom itself uses is followed. */
     public function download(string $url): \Psr\Http\Message\StreamInterface
     {

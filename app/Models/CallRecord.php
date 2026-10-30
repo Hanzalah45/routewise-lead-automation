@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToWorkspace;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A call reported by the phone provider. "connected" means the provider says the call was answered: it is NOT proof of a meaningful
@@ -17,11 +18,20 @@ class CallRecord extends Model
 
     public const STATUSES = ['ringing' => 'Ringing', 'connected' => 'Connected', 'ended' => 'Ended', 'missed' => 'Missed', 'rejected' => 'Rejected', 'voicemail' => 'Voicemail'];
 
+    /** What a person says happened on the call. Independent of whether the call counts as first contact. */
+    public const OUTCOMES = ['spoke' => 'Spoke with them', 'no_answer' => 'No answer', 'voicemail_left' => 'Left a voicemail', 'wrong_number' => 'Wrong number', 'callback' => 'Asked for a callback', 'not_interested' => 'Not interested', 'meeting_booked' => 'Meeting agreed'];
+
     protected $guarded = ['id', 'uuid', 'workspace_id'];
 
     protected function casts(): array
     {
-        return ['started_at' => 'datetime', 'answered_at' => 'datetime', 'ended_at' => 'datetime', 'logged_at' => 'datetime', 'reviewed_at' => 'datetime', 'has_recording' => 'boolean'];
+        return ['started_at' => 'datetime', 'answered_at' => 'datetime', 'ended_at' => 'datetime', 'logged_at' => 'datetime', 'reviewed_at' => 'datetime', 'has_recording' => 'boolean',
+            'outcome_at' => 'datetime', 'transcript_at' => 'datetime', 'summary_at' => 'datetime', 'flags' => 'array', 'callback_scheduled' => 'boolean'];
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(CallScore::class);
     }
 
     public function lead(): BelongsTo

@@ -1,5 +1,5 @@
 {{-- The calls the phone system reported for this lead, in order, with the gap since the call before. --}}
-@php($calls = \App\Models\CallRecord::where('lead_id', $lead->id)->orderByRaw('coalesce(started_at, created_at)')->get())
+@php($calls = \App\Models\CallRecord::where('lead_id', $lead->id)->with(['scores.scorer', 'scores.coachee'])->orderByRaw('coalesce(started_at, created_at)')->get())
 @if($calls->isNotEmpty() || \App\Services\Calls\ZoomConnection::isConnected())
 <section class="panel mb-3" id="calls">
     <div class="panel-head"><h2>Calls</h2><span class="sub">From the phone system, {{ $time->zone() }}</span></div>
@@ -19,6 +19,7 @@
                     @endif
                 @endif
                 @if($c->review_status === 'reviewed')<div class="text-muted-2">Reviewed by {{ $c->reviewer?->name }}@if($c->review_note): {{ $c->review_note }}@endif</div>@endif
+                @include('leads.partials.call-extras', ['c' => $c])
                 @if(auth()->user()->canAct() && $lead->first_response_at === null && $c->wasAnswered())
                     <form method="post" action="{{ route('calls.contact', $c) }}" class="mt-2">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">This was the first real contact</button></form>
                 @endif

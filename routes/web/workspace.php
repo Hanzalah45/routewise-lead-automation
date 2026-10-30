@@ -106,6 +106,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
         Route::post('/activities/{activity}/toggle', [ActivityController::class, 'toggle'])->name('activities.toggle');
         Route::post('/calls/{call}/contact', [CallController::class, 'contact'])->name('calls.contact');
+        Route::post('/calls/{call}/outcome', [CallController::class, 'outcome'])->middleware('throttle:60,1')->name('calls.outcome');
+        Route::post('/coaching/{score}/seen', [\App\Http\Controllers\CoachingController::class, 'seen'])->name('coaching.seen');
         Route::post('/follow-ups/{followUp}/complete', [FollowUpController::class, 'complete'])->name('followups.complete');
         Route::post('/follow-ups/{followUp}/reschedule', [FollowUpController::class, 'reschedule'])->name('followups.reschedule');
         Route::post('/follow-ups/{followUp}/cancel', [FollowUpController::class, 'cancel'])->name('followups.cancel');
@@ -120,6 +122,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/automations', [AutomationController::class, 'index'])->name('automations.index');
     Route::get('/reports/pipeline', PipelineReportController::class)->name('reports.pipeline');
     Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
+    Route::get('/coaching', [\App\Http\Controllers\CoachingController::class, 'index'])->name('coaching.index');
     Route::get('/deliveries', [LogController::class, 'deliveries'])->name('deliveries.index');
     Route::get('/outbox', [LogController::class, 'outbox'])->name('outbox.index');
 
@@ -139,6 +142,11 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::middleware('can:review')->group(function () {
         Route::post('/calls/{call}/attach', [CallController::class, 'attach'])->name('calls.attach');
         Route::post('/calls/{call}/review', [CallController::class, 'review'])->name('calls.review');
+        Route::post('/calls/{call}/transcript', [CallController::class, 'transcript'])->middleware('throttle:20,1')->name('calls.transcript');
+        Route::post('/calls/{call}/summary', [CallController::class, 'summary'])->middleware('throttle:20,1')->name('calls.summary');
+        Route::post('/calls/{call}/score', [CallController::class, 'score'])->middleware('throttle:60,1')->name('calls.score');
+        Route::put('/call-settings', [CallController::class, 'settings'])->name('calls.settings');
+        Route::get('/reports/calls', \App\Http\Controllers\CallReportController::class)->name('reports.calls');
         Route::post('/owners/{owner}/handover', [OwnerController::class, 'handover'])->middleware('throttle:20,1')->name('owners.handover');
         Route::post('/inbox/{message}/attach', [\App\Http\Controllers\InboxController::class, 'attach'])->name('inbox.attach');
         Route::post('/inbox/{message}/dismiss', [\App\Http\Controllers\InboxController::class, 'dismiss'])->name('inbox.dismiss');

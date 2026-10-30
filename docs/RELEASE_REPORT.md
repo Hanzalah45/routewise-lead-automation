@@ -38,7 +38,7 @@ are in `C:\laragon\www\corehives-portfolio\tools\check-*.mjs`. They are not part
 
 ## 4. Tests passed, failed, skipped, blocked
 
-Last full run: **547 tests, 547 passed, 5158 assertions, 0 failed, 0 skipped, 0 errors, 203 seconds.** Nothing was blocked. The browser
+Last full run: **570 tests, 570 passed, 5318 assertions, 0 failed, 0 skipped, 0 errors, 94 seconds.** Nothing was blocked. The browser
 scripts passed on their last run (each prints PASS or FAIL per step).
 
 ## 5. Coverage
@@ -90,8 +90,10 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 
 - Everything in section 13 is unproven against the real service; a provider's real payload may differ from its documentation.
 - Zoom live monitoring is **Unsupported** (not in the event feed); WhatsApp group alerts are **Unsupported** (Cloud API).
-- Not implemented: Gmail or Outlook mailbox sync, calendar sync, invitations sent to leads, recording transcripts and AI call summaries,
-  call scorecards, per-user notification preferences, SMS, invoices inside Routewise, tax handling, refunds, custom roles, `.xls` import,
+- Call transcripts, AI call summaries, scorecards, coaching notes, call outcomes, callback follow-ups and the call report (Stage 16) are tested
+  locally only. The Zoom transcript endpoint and its scope are unconfirmed, and a summary needs an AI key set by the operator.
+- Not implemented: Gmail or Outlook mailbox sync, calendar sync, invitations sent to leads, AI-made call scores, a dialer inside Routewise
+  (Zoom Smart Embed), Zoom user to Routewise user mapping, per-user notification preferences, SMS, invoices inside Routewise, tax handling, refunds, custom roles, `.xls` import,
   business-hours or holiday aware reminders, two-factor sign-in, self-service data export and deletion.
 - The Stage 12 commit alone does not pass the suite (syntax slip); the next commit does. Do not deploy from that single commit.
 - Legal review (terms, privacy, recording consent, email rules) and an entity and payment account decision belong to the owner.
@@ -106,7 +108,7 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 | Outgoing mail | SMTP via Laravel mailer (fake mailer, local SMTP sink) | An SMTP account and a sender domain with SPF and DKIM |
 | Inbound email | signed JSON endpoint | A mail service with inbound parsing, or n8n, posting signed JSON |
 | Slack | incoming webhook | A Slack incoming webhook URL |
-| AI provider | draft replies and message reading (faked) | `ROUTEWISE_AI_DRIVER` and an Anthropic or OpenAI key set by the operator (revoke the old leaked OpenAI key first) |
+| AI provider | draft replies and message reading (faked) | `ROUTEWISE_AI_DRIVER` and an Anthropic or OpenAI key set by the operator (revoke the old leaked OpenAI key first); also needed for call summaries |
 | Google or Microsoft calendar and mailbox | Not implemented | OAuth app registrations |
 | Search Console, production Core Web Vitals, screen reader pass | Not done | A deployed site and the owner's account |
 
@@ -114,7 +116,7 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 
 | Claim | Evidence |
 |---|---|
-| 547 tests pass | `php artisan test` output at this commit |
+| 570 tests pass | `php artisan test` output at this commit |
 | Secrets are not shown or logged | assertions in `ZoomCallsTest`, `ZoomApiTest`, `InboxNotificationsTest`, `StripeBillingTest`, `IntegrationsPageTest` |
 | CSP works in a real browser | `check-csp.mjs`: no violations on 14 + 7 pages; injected script did not run |
 | Tenants are isolated | `TenantIsolationTest` and cross-workspace cases in the tests above |

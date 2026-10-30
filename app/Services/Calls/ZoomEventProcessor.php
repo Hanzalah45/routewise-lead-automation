@@ -3,8 +3,10 @@
 namespace App\Services\Calls;
 
 use App\Models\CallRecord;
+use App\Models\FollowUp;
 use App\Models\Lead;
 use App\Models\ProviderEvent;
+use App\Support\CallSettings;
 use App\Support\WorkspaceTime;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
@@ -239,6 +241,40 @@ class ZoomEventProcessor
         };
         $lead->record('call_'.$call->status, $text, ['call' => $call->uuid, 'provider' => 'zoom']);
         $call->forceFill(['logged_at' => now()])->save();
+        $this->scheduleCallback($call, $lead);
+    }
+
+    /**
+     * When the workspace asks for it, a missed incoming call from a known lead becomes a "call back" follow-up for that lead's owner, once per call.
+     * An open call follow-up that already exists is enough, so a lead who rings three times does not get three tasks.
+     */
+    private function scheduleCallback(CallRecord $call, Lead $lead): void
+    {
+        if ($call->callback_scheduled || $call->status !== 'missed' || ! $this->cameFromLead($call, $lead) || ! CallSettings::autoCallback()
+            || in_array($lead->status, [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD], true)) {
+            return;
+        }
+        if (! FollowUp::where('lead_id', $lead->id)->where('status', 'open')->where('kind', 'call')->exists()) {
+            $due = now()->addMinutes(CallSettings::callbackMinutes());
+            $followUp = FollowUp::create(['lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => null, 'kind' => 'call', 'due_at' => $due, 'note' => 'Call back: an incoming call was missed']);
+            $lead->record('followup_scheduled', 'Routewise scheduled a call back for '.$this->time->show($due).' because an incoming call was missed.', ['follow_up' => $followUp->uuid, 'call' => $call->uuid]);
+        }
+        $call->forceFill(['callback_scheduled' => true])->save();
+    }
+
+    /**
+     * Whether the lead was the one calling. The element report says so with a direction; a "missed" event arrives without one, and its name does not
+     * say which side the Zoom user was on, so then the caller's number is compared with the lead's own number.
+     */
+    private function cameFromLead(CallRecord $call, Lead $lead): bool
+    {
+        if (in_array($call->direction, ['inbound', 'outbound'], true)) {
+            return $call->direction === 'inbound';
+        }
+        $digits = fn (?string $n) => preg_replace('/\D/', '', (string) $n);
+        $leadNumber = $digits($lead->phone_e164 ?: $lead->phone);
+
+        return $leadNumber !== '' && $digits($call->from_number) === $leadNumber;
     }
 
     private function claim(string $key): bool

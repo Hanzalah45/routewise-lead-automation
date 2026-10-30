@@ -42,5 +42,27 @@
     </table></div>
     @if($rows->hasPages())<div class="p-3">{{ $rows->links() }}</div>@endif
 </section>
+@if($review)
+<section class="panel mt-3">
+    <div class="panel-head"><div><h2>Call settings</h2><div class="sub">For managers, admins and owners</div></div></div>
+    <div class="panel-body">
+        <form method="post" action="{{ route('calls.settings') }}" class="row g-3">@csrf @method('PUT')
+            @error('settings')<div class="col-12"><div class="notice" role="alert">{{ $message }}</div></div>@enderror
+            <div class="col-md-6">
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="cs-auto" name="auto_callback" value="1" @checked(old('auto_callback', \App\Support\CallSettings::autoCallback()))><label class="form-check-label" for="cs-auto">A missed incoming call from a known lead creates a "call back" follow-up</label></div>
+                <label class="form-label fs-sm" for="cs-min">Call back after (minutes)</label><input class="form-control form-control-sm" type="number" id="cs-min" name="callback_minutes" min="5" max="1440" value="{{ old('callback_minutes', \App\Support\CallSettings::callbackMinutes()) }}" required>
+                <div class="form-text">One follow-up per missed call, and none if the lead already has an open call follow-up.</div>
+                <label class="form-label fs-sm mt-3" for="cs-words">Words to flag in transcripts</label><input class="form-control form-control-sm" id="cs-words" name="watch_words" maxlength="1200" placeholder="competitor name, refund, cancel" value="{{ old('watch_words', implode(', ', \App\Support\CallSettings::watchWords())) }}">
+                <div class="form-text">Separated by commas. A flag only says the word appears in the transcript.</div>
+            </div>
+            <div class="col-md-6"><label class="form-label fs-sm" for="cs-rubric">Scorecard criteria</label>
+                <textarea class="form-control form-control-sm" id="cs-rubric" name="rubric" rows="7" maxlength="2500" required>{{ old('rubric', collect(\App\Support\CallSettings::rubric())->map(fn ($r) => $r['label'].' | '.$r['weight'])->implode("\n")) }}</textarea>
+                <div class="form-text">One per line: description | weight (1 to 100). Old scores keep the criteria they were given.</div></div>
+            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">Save call settings</button></div>
+        </form>
+    </div>
+</section>
+@endif
+
 <p class="fs-sm text-muted-2 mt-3">"Connected" means the phone system says the call was answered. It does not say anything useful was discussed, so it never counts as first contact until a person confirms it on the lead.</p>
 @endsection
