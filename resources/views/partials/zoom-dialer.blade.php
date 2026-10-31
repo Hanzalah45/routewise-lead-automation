@@ -29,11 +29,16 @@
     const setOpen = (open) => { dock.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
     const label = (text) => { status.textContent = text; };
 
+    // The frame's load event fires before Zoom's widget has started listening, and a message sent too early is lost. Zoom gives no ready signal
+    // for the iframe form, so messages wait a few seconds after the load event. (Seen live: a press right after the page opened did nothing.)
+    const WIDGET_START_MS = 4000;
     frame.addEventListener('load', () => {
-        ready = true;
-        // Routewise gets calls, recordings and logs from the Zoom account itself, so the widget is asked not to log or search on its own.
-        post('zp-init-config', { enableSavingLog: false, enableAutoLog: false, enableContactSearching: false, enableContactMatching: false, enableAISummary: false, disableInactiveTabCallEvent: true });
-        waiting.splice(0).forEach((fn) => fn());
+        setTimeout(() => {
+            ready = true;
+            // Routewise gets calls, recordings and logs from the Zoom account itself, so the widget is asked not to log or search on its own.
+            post('zp-init-config', { enableSavingLog: false, enableAutoLog: false, enableContactSearching: false, enableContactMatching: false, enableAISummary: false, disableInactiveTabCallEvent: true });
+            waiting.splice(0).forEach((fn) => fn());
+        }, WIDGET_START_MS);
     });
 
     toggle.addEventListener('click', () => setOpen(! dock.classList.contains('open')));
