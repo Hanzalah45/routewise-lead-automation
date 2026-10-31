@@ -29,7 +29,7 @@
         @endforelse
         @if($lead->phone)<a class="btn btn-outline-secondary btn-sm" href="tel:{{ preg_replace('/[^\d+]/', '', $lead->phone) }}">Call {{ $lead->phone }}</a>
             <span class="fs-sm text-muted-2 ms-2">Opens your phone app. The call is added here when the phone system reports it.</span>
-            @if(\App\Services\Calls\ZoomConnection::isConnected())<a class="btn btn-outline-secondary btn-sm ms-2" href="zoomphonecall:{{ preg_replace('/[^\d+]/', '', $lead->phone) }}">Call in Zoom Phone</a><span class="fs-sm text-muted-2 ms-2">Needs the Zoom desktop app. Not confirmed against a live Zoom install.</span>@endif
+            @if(\App\Services\Calls\ZoomConnection::isConnected())<a class="btn btn-outline-secondary btn-sm ms-2" href="zoomphonecall://{{ preg_replace('/[^\d+]/', '', $lead->phone) }}">Call in Zoom Phone</a><span class="fs-sm text-muted-2 ms-2">Needs the Zoom desktop app. Not confirmed against a live Zoom install.</span>@endif
         @endif
     </div>
 </section>

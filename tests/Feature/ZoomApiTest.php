@@ -214,7 +214,7 @@ class ZoomApiTest extends TestCase
     {
         $lead = $this->lead();
         $manager = User::factory()->manager()->create();
-        $this->actingAs($manager)->get("/leads/{$lead->uuid}")->assertSee('zoomphonecall:+14155550142', false)->assertSee('Not confirmed against a live Zoom install');
+        $this->actingAs($manager)->get("/leads/{$lead->uuid}")->assertSee('zoomphonecall://+14155550142', false)->assertSee('Not confirmed against a live Zoom install');
 
         ZoomConnection::disconnect();
         $this->actingAs($manager)->get("/leads/{$lead->uuid}")->assertDontSee('zoomphonecall', false);
