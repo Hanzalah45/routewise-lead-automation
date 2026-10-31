@@ -115,6 +115,8 @@
     </div>
 </div>
 
+@include('partials.zoom-dialer')
+
 <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">

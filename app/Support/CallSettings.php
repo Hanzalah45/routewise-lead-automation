@@ -25,6 +25,12 @@ class CallSettings
         return Setting::get('calls.auto_callback') === '1';
     }
 
+    /** Whether the Zoom Phone dialer is shown inside Routewise. Off until an admin has set Zoom up for it (see the Calls page). */
+    public static function embeddedDialer(): bool
+    {
+        return Setting::get('calls.embedded_dialer') === '1';
+    }
+
     public static function callbackMinutes(): int
     {
         return max(5, min(1440, (int) (Setting::get('calls.callback_minutes') ?: 30)));
@@ -66,12 +72,13 @@ class CallSettings
         return null;
     }
 
-    public static function save(bool $autoCallback, int $minutes, string $watchWords): ?string
+    public static function save(bool $autoCallback, int $minutes, string $watchWords, bool $embeddedDialer = false): ?string
     {
         $words = array_values(array_unique(array_filter(array_map(fn ($w) => mb_strtolower(trim($w)), explode(',', $watchWords)))));
         if (count($words) > self::MAX_WATCH_WORDS || collect($words)->contains(fn ($w) => mb_strlen($w) > 40)) {
             return 'Use at most '.self::MAX_WATCH_WORDS.' words or short phrases, each up to 40 characters, separated by commas.';
         }
+        Setting::put('calls.embedded_dialer', $embeddedDialer ? '1' : '0');
         Setting::put('calls.auto_callback', $autoCallback ? '1' : '0');
         Setting::put('calls.callback_minutes', (string) max(5, min(1440, $minutes)));
         Setting::put('calls.watch_words', implode(', ', $words));

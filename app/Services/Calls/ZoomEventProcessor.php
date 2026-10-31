@@ -2,6 +2,7 @@
 
 namespace App\Services\Calls;
 
+use App\Models\CallIntent;
 use App\Models\CallRecord;
 use App\Models\FollowUp;
 use App\Models\Lead;
@@ -211,9 +212,26 @@ class ZoomEventProcessor
             [$state, $lead] = $this->matcher->find($call);
             $call->forceFill(['match_state' => $state, 'lead_id' => $lead?->id])->save();
         }
+        $this->creditPlacer($call);
         $this->writeTimeline($call);
 
         return $call;
+    }
+
+    /**
+     * Credits a call to the person who pressed "Call here" on that lead in Routewise a few minutes before it started. Only for calls that are not
+     * known to be incoming, and only a hint: the call itself is what the phone system reported.
+     */
+    private function creditPlacer(CallRecord $call): void
+    {
+        if ($call->placed_by || ! $call->lead_id || $call->direction === 'inbound') {
+            return;
+        }
+        $at = $call->started_at ?? now();
+        $intent = CallIntent::where('lead_id', $call->lead_id)->whereBetween('created_at', [$at->copy()->subMinutes(5), $at->copy()->addMinute()])->latest('id')->first();
+        if ($intent) {
+            $call->forceFill(['placed_by' => $intent->user_id])->save();
+        }
     }
 
     /** One timeline entry per call, written when the call is over and attached to a lead. Never marks first contact. */

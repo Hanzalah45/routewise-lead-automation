@@ -1,0 +1,68 @@
+{{-- The Zoom Phone dialer inside Routewise (Zoom's "Smart Embed" iframe). Shown only when the workspace turned it on, Zoom is connected and the person may act.
+     Routewise puts a number into the dialer with postMessage and listens to its call events, accepting messages only from Zoom's own origin.
+     Message names are from Zoom's Smart Embed guide; they have not yet been exercised against a live Zoom account. --}}
+@auth
+@if(\App\Support\CallSettings::embeddedDialer() && \App\Services\Calls\ZoomConnection::isConnected() && auth()->user()->canAct())
+<style>
+.zdial { position: fixed; right: 16px; bottom: 16px; z-index: 1040; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.zdial-panel { width: 360px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid #d9dee8; border-radius: 12px; box-shadow: 0 12px 32px rgba(10, 23, 51, .18); overflow: hidden; }
+.zdial:not(.open) .zdial-panel { position: absolute; left: -9999px; top: 0; visibility: hidden; }
+.zdial-panel iframe { display: block; width: 100%; height: 600px; max-height: calc(100vh - 140px); border: 0; }
+.zdial-note { padding: 8px 12px; border-top: 1px solid #eef0f5; }
+</style>
+<div class="zdial" id="zdial" role="complementary" aria-label="Zoom Phone dialer">
+    <div class="zdial-panel">
+        <iframe id="zoom-embeddable-phone-iframe" title="Zoom Phone dialer" src="https://applications.zoom.us/integration/phone/embeddablephone/home" allow="clipboard-read; clipboard-write https://applications.zoom.us"></iframe>
+        <div class="zdial-note fs-xs text-muted-2">Sign in to Zoom inside the dialer. Audio runs through the Zoom desktop app, which must be signed in too.</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm shadow" id="zdial-toggle" aria-expanded="false" aria-controls="zdial"><i class="bi bi-telephone me-1"></i><span id="zdial-status">Dialer</span></button>
+</div>
+<script nonce="{{ $cspNonce ?? '' }}">
+(() => {
+    const ORIGIN = 'https://applications.zoom.us';
+    const dock = document.getElementById('zdial'), frame = document.getElementById('zoom-embeddable-phone-iframe');
+    const status = document.getElementById('zdial-status'), toggle = document.getElementById('zdial-toggle');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    let ready = false; const waiting = [];
+    const post = (type, data) => frame.contentWindow.postMessage({ type, data }, ORIGIN);
+    const whenReady = (fn) => (ready ? fn() : waiting.push(fn));
+    const setOpen = (open) => { dock.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
+    const label = (text) => { status.textContent = text; };
+
+    frame.addEventListener('load', () => {
+        ready = true;
+        // Routewise gets calls, recordings and logs from the Zoom account itself, so the widget is asked not to log or search on its own.
+        post('zp-init-config', { enableSavingLog: false, enableAutoLog: false, enableContactSearching: false, enableContactMatching: false, enableAISummary: false, disableInactiveTabCallEvent: true });
+        waiting.splice(0).forEach((fn) => fn());
+    });
+
+    toggle.addEventListener('click', () => setOpen(! dock.classList.contains('open')));
+
+    // Only Zoom's own frame may talk to the page.
+    window.addEventListener('message', (e) => {
+        if (e.origin !== ORIGIN || e.source !== frame.contentWindow || ! e.data || typeof e.data.type !== 'string') return;
+        const d = e.data.data ?? {};
+        switch (e.data.type) {
+            case 'zp-call-ringing-event': label(d.direction === 'inbound' ? 'Incoming call' : 'Ringing…'); if (d.direction === 'inbound') setOpen(true); break;
+            case 'zp-call-connected-event': label('On a call'); break;
+            case 'zp-call-ended-event': label('Call ended' + (d.result ? ' (' + String(d.result).replace(/[^a-z ]/gi, '') + ')' : '')); setTimeout(() => label('Dialer'), 6000); break;
+            default: break;
+        }
+    });
+
+    // A "Call here" button carries the number and the address that records who pressed it.
+    document.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-dial-number]');
+        if (! button) return;
+        e.preventDefault();
+        const number = button.dataset.dialNumber;
+        setOpen(true);
+        if (button.dataset.dialUrl) {
+            fetch(button.dataset.dialUrl, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } }).catch(() => {});
+        }
+        whenReady(() => post('zp-make-call', { number, autoDial: true }));
+    });
+})();
+</script>
+@endif
+@endauth

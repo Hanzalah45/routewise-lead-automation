@@ -107,6 +107,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/activities/{activity}/toggle', [ActivityController::class, 'toggle'])->name('activities.toggle');
         Route::post('/calls/{call}/contact', [CallController::class, 'contact'])->name('calls.contact');
         Route::post('/calls/{call}/outcome', [CallController::class, 'outcome'])->middleware('throttle:60,1')->name('calls.outcome');
+        Route::post('/leads/{lead:uuid}/dial', [\App\Http\Controllers\DialIntentController::class, 'store'])->middleware('throttle:60,1')->name('leads.dial');
         Route::post('/coaching/{score}/seen', [\App\Http\Controllers\CoachingController::class, 'seen'])->name('coaching.seen');
         Route::post('/follow-ups/{followUp}/complete', [FollowUpController::class, 'complete'])->name('followups.complete');
         Route::post('/follow-ups/{followUp}/reschedule', [FollowUpController::class, 'reschedule'])->name('followups.reschedule');

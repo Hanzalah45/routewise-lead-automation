@@ -38,7 +38,7 @@ are in `C:\laragon\www\corehives-portfolio\tools\check-*.mjs`. They are not part
 
 ## 4. Tests passed, failed, skipped, blocked
 
-Last full run: **570 tests, 570 passed, 5318 assertions, 0 failed, 0 skipped, 0 errors, 94 seconds.** Nothing was blocked. The browser
+Last full run: **577 tests, 577 passed, 5363 assertions, 0 failed, 0 skipped, 0 errors, 236 seconds.** Nothing was blocked. The browser
 scripts passed on their last run (each prints PASS or FAIL per step).
 
 ## 5. Coverage
@@ -92,8 +92,10 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 - Zoom live monitoring is **Unsupported** (not in the event feed); WhatsApp group alerts are **Unsupported** (Cloud API).
 - Call transcripts, AI call summaries, scorecards, coaching notes, call outcomes, callback follow-ups and the call report (Stage 16) are tested
   locally only. The Zoom transcript endpoint and its scope are unconfirmed, and a summary needs an AI key set by the operator.
-- Not implemented: Gmail or Outlook mailbox sync, calendar sync, invitations sent to leads, AI-made call scores, a dialer inside Routewise
-  (Zoom Smart Embed), Zoom user to Routewise user mapping, per-user notification preferences, SMS, invoices inside Routewise, tax handling, refunds, custom roles, `.xls` import,
+- A Zoom Phone dialer inside Routewise (Stage 17, Zoom's Smart Embed) exists but is unproven: its message names come from Zoom's guide, it needs
+  the Smart Embed app installed with this site's address approved in Zoom, and it was tested only against a stand-in for Zoom's frame.
+- Not implemented: Gmail or Outlook mailbox sync, calendar sync, invitations sent to leads, AI-made call scores, a full Zoom user to Routewise
+  user mapping (a press of "Call here" only credits the next call to that person), per-user notification preferences, SMS, invoices inside Routewise, tax handling, refunds, custom roles, `.xls` import,
   business-hours or holiday aware reminders, two-factor sign-in, self-service data export and deletion.
 - The Stage 12 commit alone does not pass the suite (syntax slip); the next commit does. Do not deploy from that single commit.
 - Legal review (terms, privacy, recording consent, email rules) and an entity and payment account decision belong to the owner.
@@ -116,7 +118,7 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 
 | Claim | Evidence |
 |---|---|
-| 570 tests pass | `php artisan test` output at this commit |
+| 577 tests pass | `php artisan test` output at this commit |
 | Secrets are not shown or logged | assertions in `ZoomCallsTest`, `ZoomApiTest`, `InboxNotificationsTest`, `StripeBillingTest`, `IntegrationsPageTest` |
 | CSP works in a real browser | `check-csp.mjs`: no violations on 14 + 7 pages; injected script did not run |
 | Tenants are isolated | `TenantIsolationTest` and cross-workspace cases in the tests above |

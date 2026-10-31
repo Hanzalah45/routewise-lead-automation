@@ -48,6 +48,10 @@
     <div class="panel-body">
         <form method="post" action="{{ route('calls.settings') }}" class="row g-3">@csrf @method('PUT')
             @error('settings')<div class="col-12"><div class="notice" role="alert">{{ $message }}</div></div>@enderror
+            <div class="col-12">
+                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cs-dialer" name="embedded_dialer" value="1" @checked(old('embedded_dialer', \App\Support\CallSettings::embeddedDialer()))><label class="form-check-label" for="cs-dialer">Show the Zoom Phone dialer inside Routewise</label></div>
+                <div class="form-text">Turn on only after Zoom is set up for it: the "Zoom Phone Smart Embed" app is installed in your Zoom account with this site's address in its approved domains, "Automatically Call From Third Party Apps" is on in Zoom Phone settings, and each person is signed in to the Zoom desktop app. Without that the dialer panel stays empty. Not yet confirmed against a live Zoom account.</div>
+            </div>
             <div class="col-md-6">
                 <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="cs-auto" name="auto_callback" value="1" @checked(old('auto_callback', \App\Support\CallSettings::autoCallback()))><label class="form-check-label" for="cs-auto">A missed incoming call from a known lead creates a "call back" follow-up</label></div>
                 <label class="form-label fs-sm" for="cs-min">Call back after (minutes)</label><input class="form-control form-control-sm" type="number" id="cs-min" name="callback_minutes" min="5" max="1440" value="{{ old('callback_minutes', \App\Support\CallSettings::callbackMinutes()) }}" required>

@@ -56,6 +56,7 @@ class SecurityHeaders
             "img-src 'self' data:",
             "font-src 'self' data:{$dev}",
             "connect-src 'self'".($dev ? ' ws://localhost:5173 ws://127.0.0.1:5173 ws://[::1]:5173'.$dev : ''),
+            $request->user() ? "frame-src 'self' https://applications.zoom.us" : null,   // the Zoom Phone dialer, only for signed-in pages
             "form-action {$forms}",
             "frame-ancestors 'none'",
             "base-uri 'self'",
