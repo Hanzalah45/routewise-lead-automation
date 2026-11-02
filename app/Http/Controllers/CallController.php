@@ -70,14 +70,16 @@ class CallController extends Controller
     /** Plays a call recording through Routewise so the Zoom token never reaches the browser. Managers only; every play is audited. */
     public function recording(Request $request, CallRecord $call, \App\Services\Calls\ZoomApi $api): \Symfony\Component\HttpFoundation\Response
     {
-        abort_unless($call->has_recording && filled($call->recording_ref) && $api->configured(), 404);
+        abort_unless($call->has_recording && $api->configured(), 404);
         try {
-            $meta = $api->recording($call->recording_ref);
-            abort_if($meta === null || blank($meta['url']), 404);
-            $body = $api->download($meta['url']);
+            $meta = $api->recording((string) $call->recording_ref, $call->started_at, $call->provider_call_id);
+            if ($meta !== null && filled($meta['url'])) {
+                $body = $api->download($meta['url']);
+            }
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
+        abort_unless(isset($body), 404);
         AuditLog::record('call.recording_played', $request->user(), $call);
 
         return response()->stream(function () use ($body) {

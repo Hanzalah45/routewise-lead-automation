@@ -169,7 +169,7 @@ class ZoomApiTest extends TestCase
     {
         $lead = $this->lead();
         $this->fakeZoom([$this->row('r-1')], [
-            'api.zoom.us/v2/phone/recording/rec-r-1' => Http::response(['download_url' => 'https://file.zoom.us/rec/download/abc', 'file_extension' => 'MP3', 'duration' => 190]),
+            'api.zoom.us/v2/phone/recordings*' => Http::response(['recordings' => [['id' => 'rec-other', 'call_id' => 'x', 'download_url' => 'https://zoom.us/v2/phone/recording/download/nope'], ['id' => 'rec-r-1', 'call_id' => 'r-1', 'download_url' => 'https://file.zoom.us/rec/download/abc', 'duration' => 190]], 'next_page_token' => '']),
             'file.zoom.us/*' => Http::response('FAKE-AUDIO-BYTES', 200, ['Content-Type' => 'audio/mpeg']),
         ]);
         app(ZoomHistorySync::class)->run(7);
@@ -189,7 +189,7 @@ class ZoomApiTest extends TestCase
     public function test_a_recording_address_that_is_not_zoom_is_never_fetched_with_the_token(): void
     {
         $this->lead();
-        $this->fakeZoom([$this->row('r-2')], ['api.zoom.us/v2/phone/recording/rec-r-2' => Http::response(['download_url' => 'https://evil.example/steal', 'file_extension' => 'MP3'])]);
+        $this->fakeZoom([$this->row('r-2')], ['api.zoom.us/v2/phone/recordings*' => Http::response(['recordings' => [['id' => 'rec-r-2', 'call_id' => 'r-2', 'download_url' => 'https://evil.example/steal']]])]);
         app(ZoomHistorySync::class)->run(7);
         $call = CallRecord::firstOrFail();
 
@@ -197,6 +197,33 @@ class ZoomApiTest extends TestCase
         Http::assertNotSent(fn ($r) => str_contains($r->url(), 'evil.example'));
     }
 
+    public function test_a_real_history_row_that_says_recorded_marks_the_call_recorded_and_is_found_by_its_call_id(): void
+    {
+        $this->lead();
+        $row = $this->row('r-4');
+        unset($row['has_recording'], $row['recording_id']);
+        $row['recording_status'] = 'recorded';
+        $this->fakeZoom([$row], [
+            'api.zoom.us/v2/phone/recordings*' => Http::response(['recordings' => [['id' => 'other-id', 'call_id' => 'r-4', 'download_url' => 'https://zoom.us/v2/phone/recording/download/file-1']]]),
+            'zoom.us/v2/phone/recording/download/file-1' => Http::response('AUDIO', 200, ['Content-Type' => 'audio/mpeg']),
+        ]);
+        app(ZoomHistorySync::class)->run(7);
+        $call = CallRecord::firstOrFail();
+        $this->assertTrue($call->has_recording);
+
+        $this->actingAs(User::factory()->manager()->create())->get("/calls/{$call->uuid}/recording")->assertOk();
+        Http::assertSent(fn ($r) => str_contains($r->url(), '/phone/recordings') && str_contains($r->url(), 'from=2026-10-29') && str_contains($r->url(), 'to=2026-10-31'));
+    }
+
+    public function test_a_recording_zoom_does_not_list_gives_not_found(): void
+    {
+        $this->lead();
+        $this->fakeZoom([$this->row('r-5')], ['api.zoom.us/v2/phone/recordings*' => Http::response(['recordings' => []])]);
+        app(ZoomHistorySync::class)->run(7);
+        $call = CallRecord::firstOrFail();
+
+        $this->actingAs(User::factory()->manager()->create())->get("/calls/{$call->uuid}/recording")->assertNotFound();
+    }
     public function test_without_api_credentials_there_is_no_player_and_the_route_says_not_found(): void
     {
         $this->lead();

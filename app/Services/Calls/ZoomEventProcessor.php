@@ -76,7 +76,8 @@ class ZoomEventProcessor
             $answered = $c->answered_at !== null || str_contains(strtolower($result), 'connected');
             $c->talk_seconds = $answered && isset($h['duration']) ? (int) $h['duration'] : $c->talk_seconds;
             $c->result = $result !== '' ? $result : ($c->result ?? ($answered ? 'Call connected' : 'No Answer'));
-            if (! empty($h['has_recording']) && ! $c->has_recording) {
+            // Zoom's real history rows say "recorded" in recording_status and carry no recording id (seen live, 2 Nov 2026).
+            if ((! empty($h['has_recording']) || ($h['recording_status'] ?? null) === 'recorded') && ! $c->has_recording) {
                 $c->has_recording = true;
                 $c->recording_ref = $h['recording_id'] ?? $c->recording_ref;
             }

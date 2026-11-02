@@ -76,18 +76,33 @@ class ZoomApi
         } while ($next && ++$pages < 50);
     }
 
-    /** The download address and size Zoom reports for one recording, or null when Zoom does not know it. */
-    public function recording(string $recordingId): ?array
+    /**
+     * The download address and size Zoom reports for one recording, or null when Zoom does not know it. Zoom has no "get one recording" answer
+     * for the id its recording event carries (seen live, 2 Nov 2026: that path is a 404 and the download path rejects the id), so the recordings
+     * list for the days around the call is read and the entry is found by its id or by the call's id. Needs the scope
+     * phone:read:list_call_recordings:admin. The address in the list is the one that downloads (a different file id than the recording id).
+     */
+    public function recording(string $recordingId, ?\DateTimeInterface $near = null, ?string $callId = null): ?array
     {
-        $r = $this->http()->get(self::BASE.'/phone/recording/'.rawurlencode($recordingId));
-        if ($r->status() === 404) {
-            return null;
-        }
-        if (! $r->successful()) {
-            throw new \RuntimeException('Zoom refused the recording request (HTTP '.$r->status().').');
-        }
+        $near = $near ? \Carbon\CarbonImmutable::instance(\Carbon\Carbon::instance($near)) : \Carbon\CarbonImmutable::now();
+        $next = null;
+        $pages = 0;
+        do {
+            $r = $this->http()->get(self::BASE.'/phone/recordings', array_filter([
+                'from' => $near->subDay()->utc()->toDateString(), 'to' => $near->addDay()->utc()->toDateString(), 'page_size' => 100, 'next_page_token' => $next,
+            ]));
+            if (! $r->successful()) {
+                throw new \RuntimeException('Zoom refused the recordings request (HTTP '.$r->status().').');
+            }
+            foreach ((array) $r->json('recordings', []) as $row) {
+                if (($row['id'] ?? null) === $recordingId || ($callId !== null && ($row['call_id'] ?? null) === $callId)) {
+                    return ['url' => $row['download_url'] ?? null, 'type' => 'audio/mpeg', 'seconds' => (int) ($row['duration'] ?? 0)];
+                }
+            }
+            $next = $r->json('next_page_token') ?: null;
+        } while ($next && ++$pages < 20);
 
-        return ['url' => $r->json('download_url'), 'type' => Arr::get(['MP3' => 'audio/mpeg', 'WAV' => 'audio/wav', 'M4A' => 'audio/mp4'], strtoupper((string) $r->json('file_extension', 'MP3')), 'audio/mpeg'), 'seconds' => (int) $r->json('duration', 0)];
+        return null;
     }
 
     /**
