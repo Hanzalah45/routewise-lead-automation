@@ -37,7 +37,7 @@ class CallTranscripts
             $call->forceFill(['transcript_state' => 'unavailable', 'transcript' => null, 'flags' => null])->save();
             AuditLog::record('call.transcript_unavailable', $actor, $call);
 
-            throw RuleViolation::because('Zoom has no transcript for this recording. Zoom makes one only when the account\'s plan and settings produce it.');
+            throw RuleViolation::because('Zoom has no transcript for this recording. Zoom makes one only when the account\'s plan and settings produce it (for example, an admin has to enable transcription in Zoom Phone).');
         }
 
         $call->forceFill(['transcript' => $text, 'transcript_state' => 'fetched', 'transcript_at' => now(), 'flags' => TranscriptFlags::detect($text), 'summary' => null, 'summary_label' => null, 'summary_at' => null])->save();

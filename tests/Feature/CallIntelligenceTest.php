@@ -228,6 +228,16 @@ class CallIntelligenceTest extends TestCase
         Http::assertNotSent(fn ($r) => str_contains($r->url(), 'evil.example'));
     }
 
+    public function test_zoom_saying_the_admin_disabled_transcription_is_no_transcript_not_a_failure(): void
+    {
+        $call = $this->recorded();
+        // The answer Zoom really gave on 2 Nov 2026 (HTTP 400, code 12001).
+        Http::fake(['zoom.us/oauth/token*' => Http::response(['access_token' => 'tok']), 'api.zoom.us/*' => Http::response(['code' => 12001, 'message' => 'Admin has disabled this transcription.'], 400)]);
+
+        $this->actingAs(User::factory()->manager()->create())->post("/calls/{$call->uuid}/transcript")->assertSessionHas('error');
+        $this->assertSame(['unavailable', null], [$call->refresh()->transcript_state, $call->transcript]);
+    }
+
     public function test_when_zoom_has_no_transcript_or_refuses_the_call_says_so_plainly_and_nothing_is_invented(): void
     {
         $manager = User::factory()->manager()->create();

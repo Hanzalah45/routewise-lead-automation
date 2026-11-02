@@ -69,6 +69,13 @@ class ZoomCallsTest extends TestCase
 
     // ------------------------------------------------------------------ verification
 
+    public function test_a_callee_ringing_event_is_stored_like_a_caller_ringing_one(): void
+    {
+        $this->deliver($this->event('phone.callee_ringing', ['call_id' => 'ring-1', 'ringing_start_time' => '2026-10-30T09:00:00Z', 'caller' => ['phone_number' => '+442071234567', 'extension_number' => '1001'], 'callee' => ['phone_number' => self::LEAD_PHONE]]))->assertOk();
+
+        $call = CallRecord::where('provider_call_id', 'ring-1')->firstOrFail();
+        $this->assertSame('2026-10-30 09:00:00', $call->started_at->utc()->format('Y-m-d H:i:s'));
+    }
     public function test_the_signature_follows_zoom_s_documented_scheme(): void
     {
         $v = new ZoomWebhookVerifier();

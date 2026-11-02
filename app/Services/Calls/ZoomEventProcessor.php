@@ -42,7 +42,7 @@ class ZoomEventProcessor
         }
 
         $handled = match ($event) {
-            'phone.caller_ringing' => $this->ringing($object),
+            'phone.caller_ringing', 'phone.callee_ringing' => $this->ringing($object),
             'phone.callee_answered', 'phone.caller_connected' => $this->answered($object),
             'phone.callee_missed' => $this->finish($object, 'missed', $object['handup_result'] ?? 'Missed'),
             'phone.callee_rejected' => $this->finish($object, 'rejected', 'Rejected'),

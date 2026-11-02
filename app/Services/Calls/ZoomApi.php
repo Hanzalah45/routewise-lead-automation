@@ -116,6 +116,11 @@ class ZoomApi
         if ($r->status() === 404) {
             return null;
         }
+        // Seen live, 2 Nov 2026: 400 with code 12001 "Admin has disabled this transcription" (and 12000 "Unable to transcribe this recording")
+        // is Zoom saying there is no transcript, not a failed request. The path itself was right.
+        if ($r->status() === 400 && in_array((int) $r->json('code'), [12000, 12001], true)) {
+            return null;
+        }
         if (! $r->successful()) {
             throw new \RuntimeException('Zoom refused the transcript request (HTTP '.$r->status().').');
         }
