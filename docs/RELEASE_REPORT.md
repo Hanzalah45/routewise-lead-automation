@@ -38,7 +38,7 @@ are in `C:\laragon\www\corehives-portfolio\tools\check-*.mjs`. They are not part
 
 ## 4. Tests passed, failed, skipped, blocked
 
-Last full run: **581 tests, 581 passed, 5371 assertions, 0 failed, 0 skipped, 0 errors, 92 seconds.** Nothing was blocked. The browser
+Last full run: **584 tests, 584 passed, 5384 assertions, 0 failed, 0 skipped, 0 errors, 102 seconds.** Nothing was blocked. The browser
 scripts passed on their last run (each prints PASS or FAIL per step).
 
 ## 5. Coverage
@@ -137,7 +137,7 @@ against their real account. Each integration can be verified independently, in a
 
 `ROUTEWISE_CSP` (enforce, report or off), `ROUTEWISE_MEETING_REMINDER` (minutes, default 60), `ROUTEWISE_FOLLOWUP_GRACE` (minutes, default 60),
 `ROUTEWISE_BILLING_PROVIDER`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_GROWTH`, `STRIPE_API_URL`
-(testing only), `ROUTEWISE_AI_DRIVER`, `ROUTEWISE_ANTHROPIC_KEY`, `ROUTEWISE_OPENAI_KEY` (and the model and URL variants). Per-workspace Zoom, WhatsApp,
+(testing only), `ROUTEWISE_AI_DRIVER`, `ROUTEWISE_ANTHROPIC_KEY`, `ROUTEWISE_OPENAI_KEY` (and the model, transcription model and URL variants). Per-workspace Zoom, WhatsApp,
 Slack and inbound-email secrets are entered on the Integrations page and stored encrypted, not in the environment.
 
 ## Run it

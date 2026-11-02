@@ -238,6 +238,62 @@ class CallIntelligenceTest extends TestCase
         $this->assertSame(['unavailable', null], [$call->refresh()->transcript_state, $call->transcript]);
     }
 
+    private function openAiSpeech(): void
+    {
+        config(['routewise.ai.driver' => 'openai', 'routewise.ai.openai.key' => 'sk-test-secret-speech-key', 'routewise.public_demo' => false]);
+    }
+
+    public function test_when_zoom_has_no_transcript_and_openai_is_set_up_the_recording_is_transcribed_and_labelled(): void
+    {
+        $this->openAiSpeech();
+        $call = $this->recorded(['provider_call_id' => 'pc-1', 'started_at' => '2026-10-30 09:00:00']);
+        Http::fake([
+            'zoom.us/oauth/token*' => Http::response(['access_token' => 'tok']),
+            'api.zoom.us/v2/phone/recording_transcript/*' => Http::response(['code' => 12001, 'message' => 'Admin has disabled this transcription.'], 400),
+            'api.zoom.us/v2/phone/recordings*' => Http::response(['recordings' => [['id' => 'rec-1', 'call_id' => 'pc-1', 'download_url' => 'https://zoom.us/v2/phone/recording/download/f1']]]),
+            'zoom.us/v2/phone/recording/download/f1' => Http::response('AUDIO-BYTES', 200, ['Content-Type' => 'audio/mpeg']),
+            'api.openai.com/v1/audio/transcriptions' => Http::response("We want the Pro plan. What is the price?\n"),
+        ]);
+
+        $this->actingAs(User::factory()->manager()->create())->post("/calls/{$call->uuid}/transcript")->assertSessionHas('status');
+        $call->refresh();
+        $this->assertSame(['fetched', 'OpenAI gpt-4o-mini-transcribe'], [$call->transcript_state, $call->transcript_source]);
+        $this->assertStringContainsString('We want the Pro plan', $call->transcript);
+        $this->assertSame(1, AuditLog::where('action', 'call.transcript_machine_made')->count());
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'audio/transcriptions') && $r->hasHeader('Authorization', 'Bearer sk-test-secret-speech-key') && str_contains($r->body(), 'AUDIO-BYTES'));
+        $this->actingAs(User::factory()->manager()->create())->get("/leads/{$this->lead->uuid}")->assertSee('Machine transcript (OpenAI gpt-4o-mini-transcribe')->assertDontSee('sk-test-secret-speech-key');
+    }
+
+    public function test_without_a_speech_to_text_key_no_audio_leaves_routewise(): void
+    {
+        config(['routewise.ai.driver' => 'anthropic', 'routewise.ai.anthropic.key' => 'sk-ant-x', 'routewise.ai.openai.key' => 'sk-test-unused', 'routewise.public_demo' => false]);
+        $call = $this->recorded(['provider_call_id' => 'pc-2', 'started_at' => '2026-10-30 09:00:00']);
+        Http::fake(['zoom.us/oauth/token*' => Http::response(['access_token' => 'tok']), 'api.zoom.us/*' => Http::response(['code' => 12001], 400)]);
+
+        $this->actingAs(User::factory()->manager()->create())->post("/calls/{$call->uuid}/transcript")->assertSessionHas('error');
+        $this->assertSame('unavailable', $call->refresh()->transcript_state);
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'openai.com') || str_contains($r->url(), '/phone/recordings'));
+    }
+
+    public function test_a_refused_speech_to_text_request_fails_plainly_without_the_key(): void
+    {
+        $this->openAiSpeech();
+        $call = $this->recorded(['provider_call_id' => 'pc-3', 'started_at' => '2026-10-30 09:00:00']);
+        Http::fake([
+            'zoom.us/oauth/token*' => Http::response(['access_token' => 'tok']),
+            'api.zoom.us/v2/phone/recording_transcript/*' => Http::response(['code' => 12001], 400),
+            'api.zoom.us/v2/phone/recordings*' => Http::response(['recordings' => [['id' => 'rec-1', 'call_id' => 'pc-3', 'download_url' => 'https://zoom.us/v2/phone/recording/download/f2']]]),
+            'zoom.us/v2/phone/recording/download/f2' => Http::response('AUDIO', 200),
+            'api.openai.com/*' => Http::response(['error' => 'bad key'], 401),
+        ]);
+
+        $this->actingAs(User::factory()->manager()->create())->post("/calls/{$call->uuid}/transcript");
+        $message = session('error') ?? collect(session('errors')?->all())->implode(' ');
+        $this->assertStringContainsString('OpenAI answered 401', $message);
+        $this->assertStringNotContainsString('sk-test-secret-speech-key', $message);
+        $this->assertSame('failed', $call->refresh()->transcript_state);
+    }
+
     public function test_when_zoom_has_no_transcript_or_refuses_the_call_says_so_plainly_and_nothing_is_invented(): void
     {
         $manager = User::factory()->manager()->create();
@@ -264,7 +320,7 @@ class CallIntelligenceTest extends TestCase
 
         $this->actingAs($agent)->post("/calls/{$call->uuid}/transcript")->assertForbidden();
         $this->actingAs($agent)->post("/calls/{$call->uuid}/summary")->assertForbidden();
-        $this->actingAs($agent)->get("/leads/{$this->lead->uuid}")->assertOk()->assertDontSee('secret words')->assertDontSee('Fetch transcript from Zoom');
+        $this->actingAs($agent)->get("/leads/{$this->lead->uuid}")->assertOk()->assertDontSee('secret words')->assertDontSee('Fetch transcript');
         $this->actingAs(User::factory()->manager()->create())->get("/leads/{$this->lead->uuid}")->assertSee('secret words');
     }
 
@@ -454,8 +510,8 @@ class CallIntelligenceTest extends TestCase
     public function test_the_lead_page_offers_each_person_only_what_their_role_allows(): void
     {
         $call = $this->recorded();
-        $this->actingAs(User::factory()->agent()->create())->get("/leads/{$this->lead->uuid}")->assertOk()->assertSee('Record what happened')->assertDontSee('Score this call')->assertDontSee('Fetch transcript from Zoom');
-        $this->actingAs(User::factory()->manager()->create())->get("/leads/{$this->lead->uuid}")->assertSee('Record what happened')->assertSee('Score this call')->assertSee('Fetch transcript from Zoom');
+        $this->actingAs(User::factory()->agent()->create())->get("/leads/{$this->lead->uuid}")->assertOk()->assertSee('Record what happened')->assertDontSee('Score this call')->assertDontSee('Fetch transcript');
+        $this->actingAs(User::factory()->manager()->create())->get("/leads/{$this->lead->uuid}")->assertSee('Record what happened')->assertSee('Score this call')->assertSee('Fetch transcript');
         $this->actingAs(User::factory()->viewer()->create())->get("/leads/{$this->lead->uuid}")->assertOk()->assertDontSee('Record what happened');
     }
 }

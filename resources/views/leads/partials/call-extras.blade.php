@@ -20,7 +20,7 @@
 @if($review && $c->has_recording)
     <div class="mt-2">
         @if($c->transcript_state === 'fetched')
-            <details><summary class="fs-sm">Transcript from Zoom{{ $c->transcript_at ? ', fetched '.$c->transcript_at->diffForHumans() : '' }}</summary>
+            <details><summary class="fs-sm">{{ $c->transcript_source ? 'Machine transcript ('.$c->transcript_source.', a draft: check it against the recording)' : 'Transcript from Zoom' }}{{ $c->transcript_at ? ', fetched '.$c->transcript_at->diffForHumans() : '' }}</summary>
                 <pre class="fs-sm mt-1 mb-1" style="white-space:pre-wrap;max-height:260px;overflow:auto">{{ $c->transcript }}</pre>
                 <div class="text-muted-2">Spoken by strangers and kept as text. Anyone who may review calls can read it; every fetch is in the audit log.</div></details>
             @php($f = $c->flags ?? [])
@@ -36,7 +36,7 @@
             <form method="post" action="{{ route('calls.summary', $c) }}" class="mt-1">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">{{ $c->summary ? 'Draft the summary again' : 'Draft an AI summary' }}</button></form>
         @else
             <form method="post" action="{{ route('calls.transcript', $c) }}" class="d-flex align-items-center gap-2">@csrf
-                <button class="btn btn-outline-secondary btn-sm" type="submit">Fetch transcript from Zoom</button>
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Fetch transcript</button>
                 @if($c->transcript_state === 'unavailable')<span class="text-muted-2 fs-sm">Zoom had none the last time.</span>@elseif($c->transcript_state === 'failed')<span class="text-muted-2 fs-sm">The last try failed.</span>@endif
             </form>
         @endif

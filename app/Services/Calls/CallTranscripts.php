@@ -6,6 +6,7 @@ use App\Exceptions\RuleViolation;
 use App\Models\AuditLog;
 use App\Models\CallRecord;
 use App\Models\User;
+use App\Services\Ai\RecordingTranscriber;
 
 /**
  * Fetches the transcript Zoom made of a call's recording and keeps it on the call, with the plain text flags. Zoom only has a transcript when
@@ -14,25 +15,35 @@ use App\Models\User;
  */
 class CallTranscripts
 {
-    public function __construct(private readonly ZoomApi $api) {}
+    public function __construct(private readonly ZoomApi $api, private readonly RecordingTranscriber $speech) {}
 
     public function fetch(CallRecord $call, User $actor): void
     {
-        if (! $call->has_recording || blank($call->recording_ref)) {
+        if (! $call->has_recording) {
             throw RuleViolation::because('This call has no recording, so there is nothing to transcribe.');
         }
         if (! $this->api->configured()) {
             throw RuleViolation::because('Connect the Zoom call history credentials first (Integrations).');
         }
 
+        $source = null;
         try {
-            $raw = $this->api->transcript($call->recording_ref);
+            $raw = filled($call->recording_ref) ? $this->api->transcript($call->recording_ref) : null;
+            $text = $raw === null ? '' : TranscriptParser::plain($raw);
+            if ($text === '' && $this->speech->available()) {
+                // Zoom has none: the operator chose a speech-to-text provider, so the recording's audio is sent there.
+                $meta = $this->api->recording((string) $call->recording_ref, $call->started_at, $call->provider_call_id);
+                $made = $meta && filled($meta['url']) ? $this->speech->transcribe($meta['url']) : null;
+                if ($made !== null) {
+                    $text = TranscriptParser::plain($made);
+                    $source = $this->speech->label();
+                }
+            }
         } catch (\RuntimeException $e) {
             $call->forceFill(['transcript_state' => 'failed'])->save();
             throw RuleViolation::because($e->getMessage());
         }
 
-        $text = $raw === null ? '' : TranscriptParser::plain($raw);
         if ($text === '') {
             $call->forceFill(['transcript_state' => 'unavailable', 'transcript' => null, 'flags' => null])->save();
             AuditLog::record('call.transcript_unavailable', $actor, $call);
@@ -40,7 +51,7 @@ class CallTranscripts
             throw RuleViolation::because('Zoom has no transcript for this recording. Zoom makes one only when the account\'s plan and settings produce it (for example, an admin has to enable transcription in Zoom Phone).');
         }
 
-        $call->forceFill(['transcript' => $text, 'transcript_state' => 'fetched', 'transcript_at' => now(), 'flags' => TranscriptFlags::detect($text), 'summary' => null, 'summary_label' => null, 'summary_at' => null])->save();
-        AuditLog::record('call.transcript_fetched', $actor, $call);
+        $call->forceFill(['transcript' => $text, 'transcript_state' => 'fetched', 'transcript_source' => $source, 'transcript_at' => now(), 'flags' => TranscriptFlags::detect($text), 'summary' => null, 'summary_label' => null, 'summary_at' => null])->save();
+        AuditLog::record($source ? 'call.transcript_machine_made' : 'call.transcript_fetched', $actor, $call);
     }
 }

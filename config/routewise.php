@@ -84,7 +84,8 @@ return [
     'ai' => [
         'driver' => env('ROUTEWISE_AI_DRIVER', 'demo'),
         'timeout_seconds' => 8,
-        'openai' => ['key' => env('ROUTEWISE_OPENAI_KEY'), 'model' => env('ROUTEWISE_OPENAI_MODEL', 'gpt-4o-mini'), 'url' => env('ROUTEWISE_OPENAI_URL', 'https://api.openai.com/v1')],
+        'openai' => ['key' => env('ROUTEWISE_OPENAI_KEY'), 'model' => env('ROUTEWISE_OPENAI_MODEL', 'gpt-4o-mini'), 'url' => env('ROUTEWISE_OPENAI_URL', 'https://api.openai.com/v1'),
+            'transcribe_model' => env('ROUTEWISE_OPENAI_TRANSCRIBE_MODEL', 'gpt-4o-mini-transcribe'), 'transcribe_timeout_seconds' => 90],
         'anthropic' => ['key' => env('ROUTEWISE_ANTHROPIC_KEY'), 'model' => env('ROUTEWISE_ANTHROPIC_MODEL', 'claude-haiku-5-5'), 'url' => env('ROUTEWISE_ANTHROPIC_URL', 'https://api.anthropic.com/v1')],
     ],
 
