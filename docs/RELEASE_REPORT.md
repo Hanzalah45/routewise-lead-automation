@@ -2,7 +2,7 @@
 
 Written 30 October 2026 from the repository at the commit that contains this file. Everything below was run or read in this repository;
 nothing is assumed. Status words follow the build directive: **Implemented in code**, **Tested locally**, **Verified against live provider**,
-**Awaiting credentials**, **Unsupported**, **Not implemented**. **The only thing verified against a live external provider is that Zoom accepts the Server-to-Server OAuth credentials (31 October 2026); no call, event, recording, payment, message or alert has been proven live.**
+**Awaiting credentials**, **Unsupported**, **Not implemented**. **Verified against a live provider so far: Zoom accepts the Server-to-Server OAuth credentials and answers the event-URL validation (31 October 2026); and on 2 November 2026 a call placed from Routewise's dialer reached Zoom, was read back from Zoom's call history, matched to the lead and credited to the person who pressed "Call here". No Zoom webhook delivery, recording, transcript, payment, message or alert has been proven live.**
 
 ## Verdict: RESTRICTED
 
@@ -104,7 +104,7 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 
 | Service | What exists | Needed from the owner to verify |
 |---|---|---|
-| Zoom Phone | signed events, history sync, recording playback (faked). **Live on 31 Oct 2026: Zoom accepted the Server-to-Server OAuth credentials (token issued), and Zoom's "Validate" of the event notification URL answered Validated through a temporary public tunnel (the endpoint challenge was answered correctly). Call history was refused with 403 "Zoom Phone has not been enabled for this account"; nothing else was proven live.** | A Zoom Phone subscription on the Zoom account, a public https address for Event Subscriptions (Routewise runs locally), then "Read the last 7 days now" to confirm the call-history scope |
+| Zoom Phone | signed events, history sync, recording playback (faked). **Live on 31 Oct 2026: Zoom accepted the Server-to-Server OAuth credentials (token issued), and Zoom's "Validate" of the event notification URL answered Validated through a temporary public tunnel (the endpoint challenge was answered correctly). Call history was refused with 403 "Zoom Phone has not been enabled for this account" until Zoom Phone was bought; on 2 Nov 2026 it answered with 8 calls, six of them placed from Routewise and matched to the lead. Recordings were not produced (automatic call recording is off in the owner's Zoom account); webhooks, transcripts and summaries are still unproven live.** | A Zoom Phone subscription on the Zoom account, a public https address for Event Subscriptions (Routewise runs locally), then "Read the last 7 days now" to confirm the call-history scope |
 | WhatsApp Cloud API | send and webhook (faked) | Meta business account, phone number id, token, app secret and verify token |
 | Stripe | checkout, webhooks, portal (faked) | Stripe account, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, two price ids, `ROUTEWISE_BILLING_PROVIDER=stripe` |
 | Outgoing mail | SMTP via Laravel mailer (fake mailer, local SMTP sink) | An SMTP account and a sender domain with SPF and DKIM |
