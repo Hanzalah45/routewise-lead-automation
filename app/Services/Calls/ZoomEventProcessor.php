@@ -170,6 +170,9 @@ class ZoomEventProcessor
     private function recordings(array $o): bool
     {
         foreach ((array) ($o['recordings'] ?? []) as $r) {
+            // Zoom's real recording payload has not been seen yet (the stored id is rejected by its download endpoint), so its field names and
+            // the shape of its download address are logged, never their values.
+            \Illuminate\Support\Facades\Log::info('zoom recording payload shape', ['keys' => array_keys((array) $r), 'download_path' => preg_replace('/[0-9a-f]{16,}/i', '{id}', (string) parse_url((string) ($r['download_url'] ?? ''), PHP_URL_PATH))]);
             $this->upsert(['call_id' => $r['call_id'] ?? null, 'caller_did_number' => $r['caller_number'] ?? null, 'callee_did_number' => $r['callee_number'] ?? null], function (CallRecord $c) use ($r) {
                 $c->has_recording = true;
                 $c->recording_ref = $r['id'] ?? $c->recording_ref;
