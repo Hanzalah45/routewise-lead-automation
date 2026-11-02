@@ -177,7 +177,9 @@ class ZoomApiTest extends TestCase
 
         $manager = User::factory()->manager()->create();
         $response = $this->actingAs($manager)->get("/calls/{$call->uuid}/recording")->assertOk();
-        $this->assertSame('FAKE-AUDIO-BYTES', $response->streamedContent());
+        $this->assertSame('FAKE-AUDIO-BYTES', $response->getContent());
+        $this->assertSame('16', $response->headers->get('Content-Length'));
+        $this->assertSame('bytes', $response->headers->get('Accept-Ranges'));
         $this->assertStringContainsString('audio/mpeg', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $this->assertSame(1, AuditLog::where('action', 'call.recording_played')->count());
@@ -186,6 +188,25 @@ class ZoomApiTest extends TestCase
         $this->actingAs(User::factory()->agent()->create())->get("/calls/{$call->uuid}/recording")->assertForbidden();
     }
 
+    public function test_a_player_can_seek_and_only_the_start_of_a_recording_counts_as_a_play(): void
+    {
+        $this->lead();
+        $this->fakeZoom([$this->row('r-6')], [
+            'api.zoom.us/v2/phone/recordings*' => Http::response(['recordings' => [['id' => 'rec-r-6', 'call_id' => 'r-6', 'download_url' => 'https://file.zoom.us/rec/download/abc']]]),
+            'file.zoom.us/*' => fn () => Http::response('0123456789', 200, ['Content-Type' => 'audio/mpeg']),   // a new body per request, as Zoom sends
+        ]);
+        app(ZoomHistorySync::class)->run(7);
+        $call = CallRecord::firstOrFail();
+        $manager = User::factory()->manager()->create();
+
+        $start = $this->actingAs($manager)->get("/calls/{$call->uuid}/recording", ['Range' => 'bytes=0-3'])->assertStatus(206);
+        $this->assertSame(['0123', 'bytes 0-3/10', '4'], [$start->getContent(), $start->headers->get('Content-Range'), $start->headers->get('Content-Length')]);
+        $tail = $this->actingAs($manager)->get("/calls/{$call->uuid}/recording", ['Range' => 'bytes=7-'])->assertStatus(206);
+        $this->assertSame('789', $tail->getContent());
+        $this->actingAs($manager)->get("/calls/{$call->uuid}/recording", ['Range' => 'bytes=50-60'])->assertStatus(416);
+
+        $this->assertSame(1, AuditLog::where('action', 'call.recording_played')->count(), 'a seek is not a second play');
+    }
     public function test_a_recording_address_that_is_not_zoom_is_never_fetched_with_the_token(): void
     {
         $this->lead();

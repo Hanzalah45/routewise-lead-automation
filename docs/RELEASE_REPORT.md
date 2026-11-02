@@ -2,7 +2,7 @@
 
 Written 30 October 2026 from the repository at the commit that contains this file. Everything below was run or read in this repository;
 nothing is assumed. Status words follow the build directive: **Implemented in code**, **Tested locally**, **Verified against live provider**,
-**Awaiting credentials**, **Unsupported**, **Not implemented**. **Verified against a live provider so far: Zoom accepts the Server-to-Server OAuth credentials and answers the event-URL validation (31 October 2026); and on 2 November 2026 a call placed from Routewise's dialer reached Zoom, was read back from Zoom's call history, matched to the lead and credited to the person who pressed "Call here". Zoom webhooks have been delivered live (19 signed events on 2 Nov 2026). A call recording was found and downloaded from Zoom through Routewise's code (an MP3, 2 Nov 2026); transcripts, payment, message and alert delivery have not been proven live.**
+**Awaiting credentials**, **Unsupported**, **Not implemented**. **Verified against a live provider so far: Zoom accepts the Server-to-Server OAuth credentials and answers the event-URL validation (31 October 2026); and on 2 November 2026 a call placed from Routewise's dialer reached Zoom, was read back from Zoom's call history, matched to the lead and credited to the person who pressed "Call here". Zoom webhooks have been delivered live (19 signed events on 2 Nov 2026). A call recording was found, downloaded and played in Chrome through Routewise's code (an MP3, 2-3 Nov 2026), and the dialer's ringing, connected and ended messages reached Routewise's page; transcripts, payment, message and alert delivery have not been proven live.**
 
 ## Verdict: RESTRICTED
 
@@ -38,7 +38,7 @@ are in `C:\laragon\www\corehives-portfolio\tools\check-*.mjs`. They are not part
 
 ## 4. Tests passed, failed, skipped, blocked
 
-Last full run: **584 tests, 584 passed, 5384 assertions, 0 failed, 0 skipped, 0 errors, 102 seconds.** Nothing was blocked. The browser
+Last full run: **585 tests, 585 passed, 5392 assertions, 0 failed, 0 skipped, 0 errors, 57 seconds.** Nothing was blocked. The browser
 scripts passed on their last run (each prints PASS or FAIL per step).
 
 ## 5. Coverage

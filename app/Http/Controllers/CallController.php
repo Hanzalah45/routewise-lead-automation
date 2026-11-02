@@ -80,13 +80,34 @@ class CallController extends Controller
             return back()->with('error', $e->getMessage());
         }
         abort_unless(isset($body), 404);
-        AuditLog::record('call.recording_played', $request->user(), $call);
 
-        return response()->stream(function () use ($body) {
-            while (! $body->eof()) {
-                echo $body->read(8192);
+        // The file is read whole (a call recording is a few hundred kilobytes) so the player gets a length and can seek: seen live, a streamed
+        // answer without a length made Chrome show an endless duration and no seek bar.
+        $bytes = '';
+        while (! $body->eof() && strlen($bytes) < 60_000_000) {
+            $bytes .= $body->read(65536);
+        }
+        $size = strlen($bytes);
+        $headers = ['Content-Type' => $meta['type'], 'Accept-Ranges' => 'bytes', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Content-Disposition' => 'inline; filename="call-'.$call->uuid.'"'];
+
+        $status = 200;
+        if (preg_match('/^bytes=(\d*)-(\d*)$/', (string) $request->header('Range'), $m) && ($m[1] !== '' || $m[2] !== '')) {
+            $from = $m[1] === '' ? max(0, $size - (int) $m[2]) : (int) $m[1];
+            $to = $m[1] === '' || $m[2] === '' ? $size - 1 : min((int) $m[2], $size - 1);
+            if ($from > $to || $from >= $size) {
+                return response('', 416, ['Content-Range' => "bytes */{$size}"]);
             }
-        }, 200, ['Content-Type' => $meta['type'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Content-Disposition' => 'inline; filename="call-'.$call->uuid.'"']);
+            $status = 206;
+            $headers['Content-Range'] = "bytes {$from}-{$to}/{$size}";
+            $bytes = substr($bytes, $from, $to - $from + 1);
+        }
+        // A browser asks for pieces while it plays and seeks; only the request for the start of the recording counts as a play.
+        if ($status === 200 || str_starts_with($headers['Content-Range'], 'bytes 0-')) {
+            AuditLog::record('call.recording_played', $request->user(), $call);
+        }
+        $headers['Content-Length'] = (string) strlen($bytes);
+
+        return response($bytes, $status, $headers);
     }
 
     /** The person who made or took the call records what happened. A callback request becomes a follow-up. */
