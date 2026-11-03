@@ -98,6 +98,7 @@
                         <li><a class="dropdown-item" href="{{ route('audit.index') }}"><i class="bi bi-journal-text me-2"></i>Audit log</a></li>
                     @endcan
                     <li><hr class="dropdown-divider my-1"></li>
+                    <li><a class="dropdown-item" href="{{ route('security.show') }}"><i class="bi bi-shield-lock me-2"></i>Sign-in security</a></li>
                     <li><form method="post" action="{{ route('logout') }}">@csrf<button class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button></form></li>
                 </ul>
             </div>

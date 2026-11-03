@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\SecurityController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InvitationController;
@@ -18,6 +19,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/verify-email/resend', [VerificationController::class, 'resend'])->middleware('throttle:3,1')->name('verification.send');
 
     Route::middleware('verified')->group(function () {
+        Route::get('/account/security', [SecurityController::class, 'show'])->name('security.show');
+        Route::post('/account/security/two-factor', [SecurityController::class, 'begin'])->middleware('throttle:10,1')->name('security.begin');
+        Route::post('/account/security/two-factor/confirm', [SecurityController::class, 'confirm'])->middleware('throttle:10,1')->name('security.confirm');
+        Route::post('/account/security/two-factor/codes', [SecurityController::class, 'regenerate'])->middleware('throttle:5,1')->name('security.regenerate');
+        Route::delete('/account/security/two-factor', [SecurityController::class, 'disable'])->middleware('throttle:5,1')->name('security.disable');
+
         Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])->middleware('throttle:10,1')->name('invitations.accept');
 
         Route::get('/onboarding', [OnboardingController::class, 'create'])->name('onboarding.create');

@@ -38,7 +38,7 @@ are in `C:\laragon\www\corehives-portfolio\tools\check-*.mjs`. They are not part
 
 ## 4. Tests passed, failed, skipped, blocked
 
-Last full run: **585 tests, 585 passed, 5392 assertions, 0 failed, 0 skipped, 0 errors, 57 seconds.** Nothing was blocked. The browser
+Last full run: **602 tests, 602 passed, 5545 assertions, 0 failed, 0 skipped, 0 errors, 75 seconds.** Nothing was blocked. The browser
 scripts passed on their last run (each prints PASS or FAIL per step).
 
 ## 5. Coverage
@@ -96,7 +96,7 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
   the Smart Embed app installed with this site's address approved in Zoom, and it was tested only against a stand-in for Zoom's frame.
 - Not implemented: Gmail or Outlook mailbox sync, calendar sync, invitations sent to leads, AI-made call scores, a full Zoom user to Routewise
   user mapping (a press of "Call here" only credits the next call to that person), per-user notification preferences, SMS, invoices inside Routewise, tax handling, refunds, custom roles, `.xls` import,
-  business-hours or holiday aware reminders, two-factor sign-in, self-service data export and deletion.
+  business-hours or holiday aware reminders, self-service data export and deletion. Two-factor sign-in now exists (Stage 19, below) but is not enforced for anyone and has no QR code.
 - The Stage 12 commit alone does not pass the suite (syntax slip); the next commit does. Do not deploy from that single commit.
 - Legal review (terms, privacy, recording consent, email rules) and an entity and payment account decision belong to the owner.
 

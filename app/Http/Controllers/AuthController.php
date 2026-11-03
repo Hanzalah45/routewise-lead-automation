@@ -19,9 +19,9 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request, AttemptLogin $attempt): RedirectResponse
     {
-        $attempt->handle($request, $request->validated('email'), $request->validated('password'), $request->boolean('remember'));
+        $signedIn = $attempt->handle($request, $request->validated('email'), $request->validated('password'), $request->boolean('remember'));
 
-        return redirect()->intended(route('dashboard'));
+        return $signedIn ? redirect()->intended(route('dashboard')) : redirect()->route('two-factor.challenge');
     }
 
     /** One-click session for the hosted showcase. It is a seeded agent, never an admin. */
