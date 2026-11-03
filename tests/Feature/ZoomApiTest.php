@@ -93,6 +93,19 @@ class ZoomApiTest extends TestCase
         $this->assertNotNull(Setting::get('zoom.last_sync_at'));
     }
 
+    public function test_a_new_unanswered_call_whose_result_is_worded_unexpectedly_still_syncs(): void
+    {
+        // Seen live (3 Nov 2026): a new row with a result Routewise does not know gave a null status and failed the whole sync.
+        $this->lead();
+        $this->fakeZoom([$this->row('odd-1', ['call_result' => 'Hang Up', 'answer_start_time' => null, 'duration' => 0, 'has_recording' => false])]);
+
+        $run = app(ZoomHistorySync::class)->run(7);
+
+        $this->assertSame(1, $run['read']);
+        $this->assertSame('ended', CallRecord::where('provider_call_id', 'odd-1')->value('status'));
+        $this->assertNull(Setting::get('zoom.last_sync_error'));
+    }
+
     public function test_history_fills_a_call_the_webhook_already_started_without_duplicating_it(): void
     {
         $this->lead();

@@ -194,7 +194,8 @@ class ZoomEventProcessor
             str_contains($r, 'voicemail') => 'voicemail',
             str_contains($r, 'reject') => 'rejected',
             str_contains($r, 'no answer'), str_contains($r, 'busy'), str_contains($r, 'cancel'), str_contains($r, 'miss') => 'missed',
-            default => $c->wasAnswered() ? 'ended' : $c->status,
+            // A history row only exists for a call that is over; a new record has no status yet, and a result Zoom words differently stays "ended".
+            default => $c->wasAnswered() ? 'ended' : ($c->status ?? 'ended'),
         };
     }
 
