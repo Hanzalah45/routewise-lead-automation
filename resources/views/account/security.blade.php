@@ -48,6 +48,17 @@
                 @error('password')@if(! $user->hasTwoFactor())<div class="text-danger fs-sm mt-2">{{ $message }}</div>@endif @enderror
             </div>
         </section>
+
+        <section class="panel mt-3">
+            <div class="panel-head"><h2>Download my data</h2></div>
+            <div class="panel-body">
+                <p class="fs-sm">A JSON file of what is held about you as a person: your profile, the workspaces you belong to and your role in each, and the sign-in and security events recorded against your account. It never contains your password, authenticator key or recovery codes. Leads and calls belong to the workspace; its admins export those.</p>
+                <form method="post" action="{{ route('account.export') }}" class="row g-2 align-items-end">@csrf
+                    <div class="col-md-7"><label class="form-label fs-sm" for="ex-pw">Password</label><input class="form-control form-control-sm @error('export_password') is-invalid @enderror" type="password" id="ex-pw" name="export_password" autocomplete="current-password" required>@error('export_password')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-5"><button class="btn btn-outline-secondary btn-sm" type="submit">Download</button></div>
+                </form>
+            </div>
+        </section>
     </div>
 </div>
 @endsection

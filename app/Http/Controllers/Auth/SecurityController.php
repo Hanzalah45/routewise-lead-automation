@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Auth\ExportAccountData;
 use App\Actions\Auth\TwoFactor;
+use App\Exceptions\RuleViolation;
 use App\Http\Controllers\Controller;
 use App\Support\Totp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** A person's own sign-in security: the authenticator-app second step and its recovery codes. */
 class SecurityController extends Controller
@@ -46,6 +50,22 @@ class SecurityController extends Controller
         $codes = $twoFactor->regenerate($request->user(), (string) $request->validate(['password' => ['required', 'string']])['password']);
 
         return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', 'New recovery codes made. The old ones no longer work.');
+    }
+
+    /** A download of the person's own data. Asks for the password again so a left-open browser cannot pull it. */
+    public function export(Request $request, ExportAccountData $export): StreamedResponse
+    {
+        $request->validate(['export_password' => ['required', 'string']]);
+        if (! Hash::check((string) $request->input('export_password'), $request->user()->password)) {
+            throw RuleViolation::onField('export_password', 'That password is not right.');
+        }
+        $data = $export->handle($request->user());
+
+        return response()->streamDownload(
+            fn () => print json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'my-routewise-data-'.now()->format('Y-m-d').'.json',
+            ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store']
+        );
     }
 
     public function disable(Request $request, TwoFactor $twoFactor): RedirectResponse
