@@ -24,6 +24,10 @@ Schedule::command('zoom:sync')->hourly()->withoutOverlapping();
 // Paid periods that ran out make the workspace read-only.
 Schedule::command('billing:expire')->hourly()->withoutOverlapping();
 
+// The scheduler proves it is alive: the health check reads this heartbeat. Then a health check every 5 minutes emails the operator when something is wrong.
+Schedule::call(fn () => \App\Services\Health\HealthCheck::beat())->everyMinute()->name('heartbeat');
+Schedule::command('routewise:health --alert')->everyFiveMinutes()->withoutOverlapping()->when(fn () => filled(config('routewise.health.alert_email')));
+
 // Encrypted backup every night and a restore drill every week, only once an operator has set a backup passphrase.
 Schedule::command('routewise:backup')->dailyAt('02:30')->withoutOverlapping()->when(fn () => strlen((string) config('routewise.backup.passphrase')) >= 16);
 Schedule::command('routewise:backup-verify')->weeklyOn(0, '04:00')->withoutOverlapping()->when(fn () => strlen((string) config('routewise.backup.passphrase')) >= 16);

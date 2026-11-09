@@ -18,5 +18,8 @@ Route::post('/v1/email/inbound/{key}', [\App\Http\Controllers\Api\InboundEmailCo
 Route::get('/v1/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify'])->name('whatsapp.verify');
 Route::post('/v1/whatsapp/webhook', [WhatsAppWebhookController::class, 'receive'])->middleware('throttle:webhooks')->name('whatsapp.receive');
 
+// Operator health check for an uptime monitor (Bearer token, off until ROUTEWISE_HEALTH_TOKEN is set). No customer data in the answer.
+Route::get('/v1/health', \App\Http\Controllers\Api\HealthController::class)->middleware('throttle:60,1')->name('health');
+
 // Bundled Mock CRM (Bearer token): a sandbox for demos and tests. Leads go to Routewise's own CRM by default.
 Route::any('/mock-crm/v1/{path}', MockCrmController::class)->where('path', '.*')->name('mock-crm');

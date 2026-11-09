@@ -56,15 +56,24 @@ class ZoomCallsTest extends TestCase
         return $this->call('POST', '/api/v1/zoom/webhook/'.($key ?? $this->key), [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_ZM_REQUEST_TIMESTAMP' => $ts, 'HTTP_X_ZM_SIGNATURE' => $sig], $raw);
     }
 
-    /** The events of one outbound call that was answered, in the order Zoom sends them. */
+    /** The events of one outbound call that was answered, in the order Zoom sends them. @return list<array<string,mixed>> */
+    private function outboundCallEvents(string $callId, string $to): array
+    {
+        return [
+            $this->event('phone.caller_ringing', ['call_id' => $callId, 'ringing_start_time' => '2026-10-30T09:00:00Z', 'caller' => ['phone_number' => '+442071234567', 'extension_number' => '1001'], 'callee' => ['phone_number' => $to]]),
+            $this->event('phone.callee_answered', ['call_id' => $callId, 'ringing_start_time' => '2026-10-30T09:00:00Z', 'answer_start_time' => '2026-10-30T09:00:08Z', 'caller' => ['phone_number' => '+442071234567'], 'callee' => ['phone_number' => $to]]),
+            $this->event('phone.caller_ended', ['call_id' => $callId, 'call_end_time' => '2026-10-30T09:03:18Z', 'caller' => ['phone_number' => '+442071234567'], 'callee' => ['phone_number' => $to]]),
+            $this->event('phone.caller_call_element_completed', ['call_elements' => [['call_element_id' => 'el-'.$callId, 'call_id' => $callId, 'start_time' => '2026-10-30T09:00:00Z', 'answer_time' => '2026-10-30T09:00:08Z',
+                'end_time' => '2026-10-30T09:03:18Z', 'direction' => 'outbound', 'result' => 'Call connected', 'talk_time' => 190, 'recording_id' => 'rec-'.$callId, 'caller_did_number' => '+442071234567', 'callee_did_number' => $to]]]),
+            $this->event('phone.recording_completed', ['recordings' => [['id' => 'rec-'.$callId, 'call_id' => $callId, 'call_element_id' => 'el-'.$callId, 'direction' => 'outbound', 'date_time' => '2026-10-30T09:00:00Z', 'duration' => 190, 'caller_number' => '+442071234567', 'callee_number' => $to]]]),
+        ];
+    }
+
     private function answeredOutboundCall(string $callId = 'call-1', string $to = self::LEAD_PHONE): void
     {
-        $this->deliver($this->event('phone.caller_ringing', ['call_id' => $callId, 'ringing_start_time' => '2026-10-30T09:00:00Z', 'caller' => ['phone_number' => '+442071234567', 'extension_number' => '1001'], 'callee' => ['phone_number' => $to]]))->assertOk();
-        $this->deliver($this->event('phone.callee_answered', ['call_id' => $callId, 'ringing_start_time' => '2026-10-30T09:00:00Z', 'answer_start_time' => '2026-10-30T09:00:08Z', 'caller' => ['phone_number' => '+442071234567'], 'callee' => ['phone_number' => $to]]))->assertOk();
-        $this->deliver($this->event('phone.caller_ended', ['call_id' => $callId, 'call_end_time' => '2026-10-30T09:03:18Z', 'caller' => ['phone_number' => '+442071234567'], 'callee' => ['phone_number' => $to]]))->assertOk();
-        $this->deliver($this->event('phone.caller_call_element_completed', ['call_elements' => [['call_element_id' => 'el-'.$callId, 'call_id' => $callId, 'start_time' => '2026-10-30T09:00:00Z', 'answer_time' => '2026-10-30T09:00:08Z',
-            'end_time' => '2026-10-30T09:03:18Z', 'direction' => 'outbound', 'result' => 'Call connected', 'talk_time' => 190, 'recording_id' => 'rec-'.$callId, 'caller_did_number' => '+442071234567', 'callee_did_number' => $to]]]))->assertOk();
-        $this->deliver($this->event('phone.recording_completed', ['recordings' => [['id' => 'rec-'.$callId, 'call_id' => $callId, 'call_element_id' => 'el-'.$callId, 'direction' => 'outbound', 'date_time' => '2026-10-30T09:00:00Z', 'duration' => 190, 'caller_number' => '+442071234567', 'callee_number' => $to]]]))->assertOk();
+        foreach ($this->outboundCallEvents($callId, $to) as $event) {
+            $this->deliver($event)->assertOk();
+        }
     }
 
     // ------------------------------------------------------------------ verification
@@ -198,6 +207,19 @@ class ZoomCallsTest extends TestCase
         $this->answeredOutboundCall('late-1');
         $this->deliver($this->event('phone.callee_missed', ['call_id' => 'late-1', 'handup_result' => 'Call Cancel']))->assertOk();
         $this->assertSame('ended', CallRecord::where('provider_call_id', 'late-1')->firstOrFail()->status);
+    }
+
+    public function test_the_events_of_one_call_arriving_in_the_wrong_order_end_in_the_same_record(): void
+    {
+        foreach (array_reverse($this->outboundCallEvents('rev-1', self::LEAD_PHONE)) as $event) {
+            $this->deliver($event)->assertOk();
+        }
+
+        $call = CallRecord::where('provider_call_id', 'rev-1')->firstOrFail();
+        $this->assertSame(1, CallRecord::count());
+        $this->assertSame(['outbound', 'ended', 'matched', 190, true, 'rec-rev-1'], [$call->direction, $call->status, $call->match_state, $call->talk_seconds, $call->has_recording, $call->recording_ref]);
+        $this->assertSame($this->lead->id, $call->lead_id);
+        $this->assertCount(1, $this->lead->events()->where('type', 'like', 'call_%')->get(), 'still one entry per call');
     }
 
     // ------------------------------------------------------------------ matching

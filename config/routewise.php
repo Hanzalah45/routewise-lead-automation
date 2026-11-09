@@ -27,6 +27,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Health
+    |--------------------------------------------------------------------------
+    | GET /api/v1/health answers an uptime monitor when sent `Authorization: Bearer <token>`; with no token (or under 24 characters) the
+    | endpoint does not exist. The alert address gets one email an hour at most while `routewise:health --alert` finds a problem.
+    */
+    'health' => [
+        'token' => env('ROUTEWISE_HEALTH_TOKEN'),
+        'alert_email' => env('ROUTEWISE_ALERT_EMAIL'),
+        'min_free_disk_percent' => (int) env('ROUTEWISE_MIN_FREE_DISK_PERCENT', 10),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Backups
     |--------------------------------------------------------------------------
     | `php artisan routewise:backup` writes an encrypted file here. The passphrase is separate from APP_KEY and must be kept elsewhere

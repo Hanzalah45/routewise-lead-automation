@@ -109,17 +109,32 @@ class WhatsAppWebhookController extends Controller
             return false;
         }
 
-        $conversations->recordInbound($lead, $text, $id);
+        try {
+            $conversations->recordInbound($lead, $text, $id);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            return false;   // the same delivery reached us twice at once and the other copy won: it is stored once
+        }
 
         return true;
     }
 
     private function applyStatus(array $status): void
     {
-        $map = ['sent' => 'sent', 'delivered' => 'delivered', 'read' => 'read', 'failed' => 'failed'];
-        $new = $map[$status['status'] ?? ''] ?? null;
-        if ($new && ! empty($status['id'])) {
-            Message::where('external_id', $status['id'])->where('direction', 'out')->update(['status' => $new]);
+        $progress = ['sent' => 1, 'delivered' => 2, 'read' => 3];
+        $new = $status['status'] ?? '';
+        if (! in_array($new, ['sent', 'delivered', 'read', 'failed'], true) || empty($status['id'])) {
+            return;
+        }
+        // Receipts can arrive in any order and more than once: a status only ever moves forward, and a late failure never undoes a message
+        // that was already delivered or read.
+        foreach (Message::where('external_id', $status['id'])->where('direction', 'out')->get() as $message) {
+            $current = (string) $message->status;
+            $moves = $new === 'failed'
+                ? ! in_array($current, ['delivered', 'read'], true)
+                : ($progress[$new] > ($progress[$current] ?? 0));
+            if ($moves && $current !== $new) {
+                $message->update(['status' => $new]);
+            }
         }
     }
 }

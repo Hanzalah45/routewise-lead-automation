@@ -287,4 +287,35 @@ class ConversationTest extends TestCase
 
         $this->assertSame('read', $lead->messages()->sole()->status);
     }
+
+    public function test_receipts_that_arrive_late_or_twice_never_move_a_message_backwards(): void
+    {
+        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        $lead = $this->lead();
+        $lead->messages->sole()->update(['external_id' => 'wamid.OUT2', 'status' => 'sent']);
+        $receipt = fn (string $s) => ['entry' => [['changes' => [['value' => ['metadata' => ['phone_number_id' => '1'], 'statuses' => [['id' => 'wamid.OUT2', 'status' => $s]]]]]]]];
+
+        $this->waPost($receipt('read'))->assertOk();
+        $this->waPost($receipt('delivered'))->assertOk();   // the earlier step arrives late
+        $this->waPost($receipt('sent'))->assertOk();
+        $this->waPost($receipt('read'))->assertOk();        // and the same one again
+        $this->assertSame('read', $lead->messages()->sole()->status);
+
+        $this->waPost($receipt('failed'))->assertOk();      // a failure after delivery is stale news
+        $this->assertSame('read', $lead->messages()->sole()->status);
+    }
+
+    public function test_a_failure_receipt_for_a_message_that_was_only_sent_is_applied_and_a_receipt_for_an_unknown_id_changes_nothing(): void
+    {
+        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        $lead = $this->lead();
+        $lead->messages->sole()->update(['external_id' => 'wamid.OUT3', 'status' => 'sent']);
+        $receipt = fn (string $id, string $s) => ['entry' => [['changes' => [['value' => ['metadata' => ['phone_number_id' => '1'], 'statuses' => [['id' => $id, 'status' => $s]]]]]]]];
+
+        $this->waPost($receipt('wamid.UNKNOWN', 'read'))->assertOk();
+        $this->assertSame('sent', $lead->messages()->sole()->status);
+
+        $this->waPost($receipt('wamid.OUT3', 'failed'))->assertOk();
+        $this->assertSame('failed', $lead->messages()->sole()->status);
+    }
 }
