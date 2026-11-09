@@ -1,42 +1,59 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', $contact->fullName())
 
-@section('content')
-@php($canAct = auth()->user()->canAct())
-<a class="fs-sm text-muted-2" href="{{ route('contacts.index') }}"><i class="bi bi-arrow-left"></i> All contacts</a>
-<x-page-head :title="$contact->fullName()" :sub="trim(($contact->job_title ?? '').($contact->company ? ' at '.$contact->company->name : ''))">
-    @if($canAct)
-        <a class="btn btn-outline-secondary btn-sm" href="{{ route('deals.create', ['contact' => $contact->uuid]) }}"><i class="bi bi-plus-lg me-1"></i>New deal</a>
-        <a class="btn btn-outline-secondary btn-sm" href="{{ route('contacts.edit', $contact) }}">Edit</a>
-        <form method="post" action="{{ route('contacts.destroy', $contact) }}" data-confirm="{{ $contact->fullName() }} will be deleted. Their deals are kept." data-confirm-title="Delete contact?" data-confirm-ok="Delete">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Delete</button></form>
-    @endif
-</x-page-head>
+@php
+    $canAct = auth()->user()->canAct();
+    $btn = 'inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3';
+@endphp
 
-<div class="row g-3">
-    <div class="col-xl-5">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Details</h2></div>
-            <dl class="kv panel-body mb-0">
-                <dt>Email</dt><dd>{{ $contact->email ?? '—' }}</dd>
-                <dt>Phone</dt><dd>{{ $contact->phone ?? '—' }}</dd>
-                <dt>Company</dt><dd>@if($contact->company)<a href="{{ route('companies.show', $contact->company) }}">{{ $contact->company->name }}</a>@else — @endif</dd>
-                <dt>Country</dt><dd>{{ $contact->country ?? '—' }}</dd>
-                <dt>Owner</dt><dd>{{ $contact->owner?->name ?? '—' }}</dd>
-                <dt>Source</dt><dd>{{ $contact->source ?? 'manual' }}</dd>
-                @if(isset($contact->properties['lead_tier']))<dt>Lead score</dt><dd>{{ $contact->properties['lead_score'] ?? '' }} ({{ $contact->properties['lead_tier'] }})</dd>@endif
-            </dl>
-        </section>
-        <section class="panel panel-flush">
-            <div class="panel-head"><h2>Deals</h2><span class="sub">{{ $contact->deals->count() }}</span></div>
-            @forelse($contact->deals as $d)
-                <a class="d-flex justify-content-between p-3 border-bottom text-decoration-none" href="{{ route('deals.show', $d) }}"><span>{{ $d->name }}<span class="cell-sub">{{ $d->stage->name }}</span></span><span class="num">{{ \App\Support\Money::format($d->amount_cents, $d->currency) }}</span></a>
-            @empty
-                <div class="empty"><i class="bi bi-briefcase"></i>No deals yet.</div>
-            @endforelse
-        </section>
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <div class="flex h-[52px] shrink-0 items-center gap-2 px-5 text-[13px] md:px-8">
+        <a href="{{ route('contacts.index') }}" class="text-ink-3 transition hover:text-ink">Contacts</a>
+        <span class="text-ink-3">/</span>
+        <span class="truncate font-medium">{{ $contact->fullName() }}</span>
     </div>
-    <div class="col-xl-7">
-        @include('crm.partials.activities', ['subject' => $contact, 'action' => route('contacts.activities.store', $contact)])
+
+    <header class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 border-t border-line px-5 pt-7 pb-6 md:px-8">
+        <div class="flex min-w-0 gap-5">
+            <span class="av av-{{ crc32($contact->fullName()) % 6 }} hidden size-[64px] shrink-0 place-items-center rounded-full text-[20px] font-semibold sm:grid">{{ $contact->initials() }}</span>
+            <div class="min-w-0">
+                <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em] md:text-[32px] md:leading-[38px]">{{ $contact->fullName() }}</h1>
+                <p class="mt-1 text-[14px] text-ink-3">{{ trim(($contact->job_title ?? '').($contact->company ? ' at '.$contact->company->name : '')) ?: 'No role or company on file' }}</p>
+            </div>
+        </div>
+        @if ($canAct)
+        <div class="flex flex-wrap items-center gap-1">
+            <a href="{{ route('deals.create', ['contact' => $contact->uuid]) }}" class="{{ $btn }}">New deal</a>
+            <a href="{{ route('contacts.edit', $contact) }}" class="{{ $btn }}">Edit</a>
+            <x-ui.confirm-delete :action="route('contacts.destroy', $contact)" :message="$contact->fullName().' will be deleted. Their deals are kept.'"/>
+        </div>
+        @endif
+    </header>
+
+    <div class="flex min-h-0 flex-1 flex-col border-t border-line lg:flex-row">
+        <div class="min-w-0 flex-1 px-5 py-6 md:px-8"><div class="max-w-2xl">@include('crm.partials.activities', ['subject' => $contact, 'action' => route('contacts.activities.store', $contact)])</div></div>
+
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this contact">
+            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
+            <dl class="mt-4 grid gap-4 text-[13.5px]">
+                @foreach ([['Email', $contact->email], ['Phone', $contact->phone], ['Country', $contact->country], ['Owner', $contact->owner?->name], ['Source', $contact->source ?? 'manual']] as [$label, $value])
+                    <div><dt class="text-[12px] text-ink-3">{{ $label }}</dt><dd class="truncate {{ $value ? '' : 'text-ink-3' }}">{{ $value ?: 'Not on file' }}</dd></div>
+                @endforeach
+                <div><dt class="text-[12px] text-ink-3">Company</dt><dd>@if ($contact->company)<a href="{{ route('companies.show', $contact->company) }}" class="text-accent hover:underline">{{ $contact->company->name }}</a>@else<span class="text-ink-3">Not on file</span>@endif</dd></div>
+                @if (isset($contact->properties['lead_tier']))<div><dt class="text-[12px] text-ink-3">Lead score</dt><dd>{{ $contact->properties['lead_score'] ?? '' }} ({{ $contact->properties['lead_tier'] }})</dd></div>@endif
+            </dl>
+
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Deals · {{ $contact->deals->count() }}</h2>
+            @forelse ($contact->deals as $d)
+                <a href="{{ route('deals.show', $d) }}" class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-3 transition hover:bg-surface-2">
+                    <span class="min-w-0"><span class="block truncate text-[14px] font-medium">{{ $d->name }}</span><span class="block text-[12.5px] text-ink-3">{{ $d->stage->name }}</span></span>
+                    <span class="shrink-0 text-[13.5px] text-ink-2">{{ \App\Support\Money::format($d->amount_cents, $d->currency) }}</span>
+                </a>
+            @empty
+                <p class="mt-3 text-[13.5px] text-ink-3">No deals yet.</p>
+            @endforelse
+        </aside>
     </div>
 </div>
 @endsection

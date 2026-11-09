@@ -1,59 +1,83 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', $deal->name)
 
-@section('content')
-@php($canAct = auth()->user()->canAct())
-<a class="fs-sm text-muted-2" href="{{ route('deals.index') }}"><i class="bi bi-arrow-left"></i> All deals</a>
-<x-page-head :title="$deal->name" :sub="$deal->stage->name.' · '.\App\Support\Money::format($deal->amount_cents, $deal->currency)">
-    @if($canAct)
-        <a class="btn btn-outline-secondary btn-sm" href="{{ route('deals.edit', $deal) }}">Edit</a>
-        <form method="post" action="{{ route('deals.destroy', $deal) }}" data-confirm="This deal will be deleted." data-confirm-title="Delete deal?" data-confirm-ok="Delete">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Delete</button></form>
-    @endif
-</x-page-head>
+@php
+    $canAct = auth()->user()->canAct();
+    $btn = 'inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $statusClass = ['won' => 'bg-ok-soft text-ok', 'lost' => 'bg-late-soft text-late', 'open' => 'bg-accent-soft text-accent'][$deal->status] ?? 'bg-surface-3 text-ink-2';
+    $field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-[14px] outline-none transition focus:border-accent';
+@endphp
 
-<div class="row g-3">
-    <div class="col-xl-5">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Details</h2><span class="tag {{ ['won' => 'ok', 'lost' => 'bad', 'open' => 'info'][$deal->status] ?? '' }}">{{ ucfirst($deal->status) }}</span></div>
-            <dl class="kv panel-body mb-0">
-                <dt>Stage</dt><dd>{{ $deal->stage->name }} <span class="text-muted-2">({{ $deal->stage->probability }}%)</span></dd>
-                <dt>Amount</dt><dd>{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }} <span class="tag {{ $deal->amount_status === 'confirmed' ? 'ok' : '' }}">{{ $deal->amountLabel() }}</span>@if($deal->amount_cents !== null)<div class="fs-sm text-muted-2">@if($deal->amount_source === 'unknown')Recorded before amounts were tracked, so who entered it is not known.@else Set by {{ $amountSetBy ?? 'someone who has since been removed' }}@if($deal->amount_set_at) on {{ $deal->amount_set_at->format('j M Y, H:i') }}@endif.@endif</div>@endif</dd>
-                <dt>Expected close</dt><dd>{{ $deal->expected_close_on?->format('j M Y') ?? '—' }}</dd>
-                <dt>Contact</dt><dd>@if($deal->contact)<a href="{{ route('contacts.show', $deal->contact) }}">{{ $deal->contact->fullName() }}</a>@else — @endif</dd>
-                <dt>Company</dt><dd>@if($deal->company)<a href="{{ route('companies.show', $deal->company) }}">{{ $deal->company->name }}</a>@else — @endif</dd>
-                <dt>Owner</dt><dd>{{ $deal->owner?->name ?? '—' }}</dd>
-                @if($deal->closed_at)<dt>Closed</dt><dd>{{ $deal->closed_at->format('j M Y, H:i') }}</dd>@endif
-                @if($deal->lost_reason)<dt>Lost because</dt><dd>{{ $deal->lost_reason }}</dd>@endif
-            </dl>
-        </section>
-        @if($changes->isNotEmpty())
-            <section class="panel mb-3">
-                <div class="panel-head"><h2>Amount history</h2><span class="sub">Every change, newest first</span></div>
-                <div class="panel-body fs-sm">
-                    @foreach($changes as $c)
-                        <div class="mb-2">{{ $c->created_at->format('j M Y, H:i') }}: {{ $c->user?->name ?? 'System' }} changed the amount from
-                            <b>{{ \App\Support\Money::format($c->old_amount_cents, $c->old_currency ?? $deal->currency) }}@if($c->old_status) ({{ $c->old_status }})@endif</b> to
-                            <b>{{ \App\Support\Money::format($c->new_amount_cents, $c->new_currency ?? $deal->currency) }}@if($c->new_status) ({{ $c->new_status }})@endif</b>.</div>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-        @if($canAct)
-            <section class="panel">
-                <div class="panel-head"><h2>Move to stage</h2></div>
-                <form method="post" action="{{ route('deals.move', $deal) }}" class="panel-body" novalidate>
-                    @csrf
-                    <label class="form-label" for="stage_id">Stage</label>
-                    <select class="form-select mb-3" id="stage_id" name="stage_id">@foreach($deal->pipeline->stages as $s)<option value="{{ $s->id }}" @selected($s->id === $deal->stage_id)>{{ $s->name }}</option>@endforeach</select>
-                    <label class="form-label" for="lost_reason">Reason, if lost <span class="text-muted-2">(optional)</span></label>
-                    <input class="form-control mb-3" id="lost_reason" name="lost_reason" maxlength="190">
-                    <button class="btn btn-primary btn-sm" type="submit">Move</button>
-                </form>
-            </section>
-        @endif
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <div class="flex h-[52px] shrink-0 items-center gap-2 px-5 text-[13px] md:px-8">
+        <a href="{{ route('deals.focus') }}" class="text-ink-3 transition hover:text-ink">Pipeline</a>
+        <span class="text-ink-3">/</span>
+        <span class="truncate font-medium">{{ $deal->name }}</span>
     </div>
-    <div class="col-xl-7">
-        @include('crm.partials.activities', ['subject' => $deal, 'action' => route('deals.activities.store', $deal)])
+
+    <header class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 border-t border-line px-5 pt-7 pb-6 md:px-8">
+        <div class="min-w-0">
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em] md:text-[32px] md:leading-[38px]">{{ $deal->name }}</h1>
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+                <span class="rounded-full px-2.5 py-1 font-medium {{ $statusClass }}">{{ ucfirst($deal->status) }}</span>
+                <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $deal->stage->name }} · {{ $deal->stage->probability }}%</span>
+                <span class="text-[20px] font-semibold tracking-tight">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}</span>
+                <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $deal->amountLabel() }}</span>
+            </div>
+        </div>
+        @if ($canAct)
+        <div class="flex flex-wrap items-center gap-1">
+            <a href="{{ route('deals.edit', $deal) }}" class="{{ $btn }}">Edit</a>
+            <x-ui.confirm-delete :action="route('deals.destroy', $deal)" message="This deal will be deleted."/>
+        </div>
+        @endif
+    </header>
+
+    <div class="flex min-h-0 flex-1 flex-col border-t border-line lg:flex-row">
+        <div class="min-w-0 flex-1 px-5 py-6 md:px-8"><div class="max-w-2xl">@include('crm.partials.activities', ['subject' => $deal, 'action' => route('deals.activities.store', $deal)])</div></div>
+
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this deal">
+            @if ($canAct)
+            <form method="post" action="{{ route('deals.move', $deal) }}" novalidate class="mb-8 grid gap-2.5">
+                @csrf
+                <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Move to stage</h2>
+                <label for="stage_id" class="sr-only">Stage</label>
+                <select id="stage_id" name="stage_id" class="{{ $field }}">@foreach ($deal->pipeline->stages as $s)<option value="{{ $s->id }}" @selected($s->id === $deal->stage_id)>{{ $s->name }}</option>@endforeach</select>
+                <label for="lost_reason" class="sr-only">Reason, if lost</label>
+                <input id="lost_reason" name="lost_reason" maxlength="190" placeholder="Reason, if lost (optional)" class="{{ $field }} placeholder:text-ink-3">
+                <button type="submit" class="h-10 rounded-lg bg-accent text-[14px] font-medium text-accent-ink transition hover:opacity-90">Move</button>
+            </form>
+            @endif
+
+            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
+            <dl class="mt-4 grid gap-4 text-[13.5px]">
+                <div><dt class="text-[12px] text-ink-3">Expected close</dt><dd>{{ $deal->expected_close_on?->format('j M Y') ?? 'Not set' }}</dd></div>
+                <div><dt class="text-[12px] text-ink-3">Contact</dt><dd>@if ($deal->contact)<a href="{{ route('contacts.show', $deal->contact) }}" class="text-accent hover:underline">{{ $deal->contact->fullName() }}</a>@else<span class="text-ink-3">Not on file</span>@endif</dd></div>
+                <div><dt class="text-[12px] text-ink-3">Company</dt><dd>@if ($deal->company)<a href="{{ route('companies.show', $deal->company) }}" class="text-accent hover:underline">{{ $deal->company->name }}</a>@else<span class="text-ink-3">Not on file</span>@endif</dd></div>
+                <div><dt class="text-[12px] text-ink-3">Owner</dt><dd class="{{ $deal->owner ? '' : 'text-ink-3' }}">{{ $deal->owner?->name ?? 'Not assigned' }}</dd></div>
+                @if ($deal->amount_cents !== null)
+                    <div><dt class="text-[12px] text-ink-3">Amount entered</dt><dd class="text-ink-2">
+                        @if ($deal->amount_source === 'unknown')Recorded before amounts were tracked, so who entered it is not known.
+                        @else Set by {{ $amountSetBy ?? 'someone who has since been removed' }}@if ($deal->amount_set_at) on {{ $deal->amount_set_at->format('j M Y, H:i') }}@endif.
+                        @endif
+                    </dd></div>
+                @endif
+                @if ($deal->closed_at)<div><dt class="text-[12px] text-ink-3">Closed</dt><dd>{{ $deal->closed_at->format('j M Y, H:i') }}</dd></div>@endif
+                @if ($deal->lost_reason)<div><dt class="text-[12px] text-ink-3">Lost because</dt><dd>{{ $deal->lost_reason }}</dd></div>@endif
+            </dl>
+
+            @if ($changes->isNotEmpty())
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Amount history</h2>
+            <ul class="mt-3 grid gap-3 text-[13px] text-ink-2">
+                @foreach ($changes as $c)
+                    <li>{{ $c->created_at->format('j M Y, H:i') }}: {{ $c->user?->name ?? 'System' }} changed the amount from
+                        <b class="font-medium text-ink">{{ \App\Support\Money::format($c->old_amount_cents, $c->old_currency ?? $deal->currency) }}@if ($c->old_status) ({{ $c->old_status }})@endif</b> to
+                        <b class="font-medium text-ink">{{ \App\Support\Money::format($c->new_amount_cents, $c->new_currency ?? $deal->currency) }}@if ($c->new_status) ({{ $c->new_status }})@endif</b>.</li>
+                @endforeach
+            </ul>
+            @endif
+        </aside>
     </div>
 </div>
 @endsection
