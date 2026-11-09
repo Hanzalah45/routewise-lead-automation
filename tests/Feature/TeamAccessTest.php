@@ -103,7 +103,7 @@ class TeamAccessTest extends TestCase
     {
         $second = User::factory()->owner()->create();
 
-        $this->actingAs($this->owner)->post('/team/leave')->assertRedirect(route('dashboard'));
+        $this->actingAs($this->owner)->post('/team/leave')->assertRedirect(route('today'));
 
         $this->assertSame('revoked', $this->membershipOf($this->owner)?->status ?? 'revoked');
         $this->assertSame(1, $this->workspace->activeOwnerCount());
@@ -136,7 +136,7 @@ class TeamAccessTest extends TestCase
 
         // the right, verified address
         $invitee = User::factory()->create(['email' => 'Invitee@Acme.example']);
-        $this->actingAs($invitee)->post("/invitations/{$token}/accept")->assertRedirect(route('dashboard'));
+        $this->actingAs($invitee)->post("/invitations/{$token}/accept")->assertRedirect(route('today'));
         $this->assertSame('member', $other->membershipOf($invitee)->role);
         $this->assertNotNull($invitation->fresh()->accepted_at);
 

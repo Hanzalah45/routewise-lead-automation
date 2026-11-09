@@ -60,7 +60,7 @@ class MarketingSiteTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/')->assertRedirect(route('dashboard'));
+        $this->actingAs($user)->get('/')->assertRedirect(route('today'));
         $this->get('/pricing')->assertOk()->assertSee('Open app');
     }
 

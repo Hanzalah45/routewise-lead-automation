@@ -49,7 +49,7 @@ class AdminUiTest extends TestCase
 
     public function test_the_root_redirects_to_the_dashboard_and_login_page_renders(): void
     {
-        $this->actingAs($this->agent)->get('/')->assertRedirect('/dashboard');
+        $this->actingAs($this->agent)->get('/')->assertRedirect('/today');
         auth()->logout();
         $this->get('/login')->assertOk()->assertSee('Every lead scored, owned and in the CRM.');
     }
@@ -73,7 +73,7 @@ class AdminUiTest extends TestCase
 
         $this->post('/login', ['email' => 'me@routewise.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->post('/login', ['email' => 'me@routewise.test', 'password' => 'secret-pass'])->assertRedirect('/dashboard');
+        $this->post('/login', ['email' => 'me@routewise.test', 'password' => 'secret-pass'])->assertRedirect('/today');
         $this->assertAuthenticatedAs($user);
         $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();

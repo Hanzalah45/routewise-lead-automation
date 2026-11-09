@@ -48,7 +48,7 @@ class TwoFactorChallengeController extends Controller
         $request->session()->regenerate();
         AuditLog::record('auth.login', $user, null, ['two_factor' => true], $user->currentWorkspace());
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('today'));
     }
 
     /** @return array{user:int,remember:bool,until:int,failed:int}|null */

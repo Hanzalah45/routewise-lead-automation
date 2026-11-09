@@ -29,7 +29,7 @@ class PublicDemoTest extends TestCase
         config(['routewise.public_demo' => true]);
         $user = $this->agent();
 
-        $this->post('/demo-login')->assertRedirect(route('dashboard'));
+        $this->post('/demo-login')->assertRedirect(route('today'));
         $this->assertAuthenticatedAs($user);
 
         auth()->logout();

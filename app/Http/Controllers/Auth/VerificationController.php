@@ -13,7 +13,7 @@ class VerificationController extends Controller
 {
     public function notice(Request $request): View|RedirectResponse
     {
-        return $request->user()->hasVerifiedEmail() ? redirect()->route('dashboard') : view('auth.verify-email');
+        return $request->user()->hasVerifiedEmail() ? redirect()->route('today') : view('auth.verify-email');
     }
 
     /** The emailed link is signed and tied to this user and email: Laravel checks both before this runs. */
@@ -24,7 +24,7 @@ class VerificationController extends Controller
             AuditLog::record('auth.email_verified', $request->user());
         }
 
-        return redirect()->intended(route('dashboard'))->with('status', 'Your email address is verified.');
+        return redirect()->intended(route('today'))->with('status', 'Your email address is verified.');
     }
 
     public function resend(Request $request): RedirectResponse

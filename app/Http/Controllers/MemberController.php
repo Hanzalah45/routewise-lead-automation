@@ -69,6 +69,6 @@ class MemberController extends Controller
         $workspace = $this->current->require();
         $leave->handle($workspace, $request->user());
 
-        return redirect()->route('dashboard')->with('status', "You left {$workspace->name}.");
+        return redirect()->route('today')->with('status', "You left {$workspace->name}.");
     }
 }

@@ -95,7 +95,7 @@ class AccountLifecycleTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->post('/onboarding', $this->workspaceInput())->assertRedirect(route('dashboard'));
+        $this->actingAs($user)->post('/onboarding', $this->workspaceInput())->assertRedirect(route('today'));
 
         $workspace = Workspace::firstOrFail();
         $this->assertSame('trial', $workspace->plan);
@@ -126,7 +126,7 @@ class AccountLifecycleTest extends TestCase
         $this->actingAs($user);
 
         foreach (range(1, 5) as $i) {
-            $this->post('/onboarding', $this->workspaceInput(['name' => "Co {$i}"]))->assertRedirect(route('dashboard'));
+            $this->post('/onboarding', $this->workspaceInput(['name' => "Co {$i}"]))->assertRedirect(route('today'));
         }
         $this->post('/onboarding', $this->workspaceInput(['name' => 'Co 6']))->assertSessionHas('error');
         $this->assertSame(5, Workspace::count());

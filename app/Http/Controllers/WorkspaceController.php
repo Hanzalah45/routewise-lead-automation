@@ -50,7 +50,7 @@ class WorkspaceController extends Controller
     {
         $switch->handle($request->user(), $workspace);
 
-        return redirect()->route('dashboard')->with('status', "Now working in {$workspace->name}.");
+        return redirect()->route('today')->with('status', "Now working in {$workspace->name}.");
     }
 
     public function removeSampleData(Request $request, RemoveSampleData $remove): RedirectResponse

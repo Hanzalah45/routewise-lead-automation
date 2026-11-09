@@ -76,7 +76,7 @@ class TwoFactorTest extends TestCase
         $this->assertFalse($this->user->refresh()->hasTwoFactor());
 
         $this->post('/logout');
-        $this->password()->assertRedirect(route('dashboard'));
+        $this->password()->assertRedirect(route('today'));
         $this->assertAuthenticatedAs($this->user);
     }
 
@@ -116,7 +116,7 @@ class TwoFactorTest extends TestCase
         [$secret] = $this->enrol();
         $this->password();
 
-        $this->post(route('two-factor.verify'), ['code' => Totp::code($secret, Totp::step())])->assertRedirect(route('dashboard'));
+        $this->post(route('two-factor.verify'), ['code' => Totp::code($secret, Totp::step())])->assertRedirect(route('today'));
 
         $this->assertAuthenticatedAs($this->user);
         $this->assertTrue(AuditLog::where('action', 'auth.login')->where('user_id', $this->user->id)->get()->contains(fn ($l) => ($l->meta['two_factor'] ?? false) === true));
@@ -127,7 +127,7 @@ class TwoFactorTest extends TestCase
         [$secret] = $this->enrol();
         $this->password();
         $code = Totp::code($secret, Totp::step());
-        $this->post(route('two-factor.verify'), ['code' => $code])->assertRedirect(route('dashboard'));
+        $this->post(route('two-factor.verify'), ['code' => $code])->assertRedirect(route('today'));
         $this->post('/logout');
 
         $this->password();
@@ -140,7 +140,7 @@ class TwoFactorTest extends TestCase
         [, $codes] = $this->enrol();
 
         $this->password();
-        $this->post(route('two-factor.verify'), ['code' => $codes[0]])->assertRedirect(route('dashboard'));
+        $this->post(route('two-factor.verify'), ['code' => $codes[0]])->assertRedirect(route('today'));
         $this->assertCount(7, $this->user->refresh()->two_factor_recovery_codes);
         $this->post('/logout');
 

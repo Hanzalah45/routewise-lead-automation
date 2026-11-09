@@ -21,7 +21,7 @@ class AuthController extends Controller
     {
         $signedIn = $attempt->handle($request, $request->validated('email'), $request->validated('password'), $request->boolean('remember'));
 
-        return $signedIn ? redirect()->intended(route('dashboard')) : redirect()->route('two-factor.challenge');
+        return $signedIn ? redirect()->intended(route('today')) : redirect()->route('two-factor.challenge');
     }
 
     /** One-click session for the hosted showcase. It is a seeded agent, never an admin. */
@@ -36,7 +36,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route('today');
     }
 
     public function logout(Request $request): RedirectResponse
