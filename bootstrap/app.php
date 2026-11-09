@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Hosted behind a TLS-terminating proxy (Render and similar): trust it so URLs and cookies use https.
         $middleware->trustProxies(at: '*');
+        // Someone who is already signed in and opens a guest page (sign-in, sign-up) is sent to Today.
+        $middleware->redirectUsersTo('/today');
         // The workspace must be known before route-model binding, so it joins the web group and is ordered ahead of SubstituteBindings.
         $middleware->appendToGroup('web', \App\Http\Middleware\ResolveWorkspace::class);
         $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: \App\Http\Middleware\ResolveWorkspace::class);

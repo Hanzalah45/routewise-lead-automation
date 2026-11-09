@@ -1,26 +1,15 @@
-@extends('auth.shell')
+@extends('layouts.guest')
 @section('title', 'Choose a new password')
 
-@section('form')
-    <h2 class="mb-1">Choose a new password</h2>
-    <p class="text-muted-2 mb-4">At least 10 characters, with letters and numbers.</p>
-    <form method="post" action="{{ route('password.update') }}" novalidate>
+@section('content')
+    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Choose a new password</h2>
+    <p class="mt-1 mb-6 text-[14px] text-ink-2">At least 10 characters, with letters and numbers.</p>
+    <form method="post" action="{{ route('password.update') }}" novalidate class="grid gap-4">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email', $email) }}" class="form-control @error('email') is-invalid @enderror" autocomplete="username" required>
-            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
-            <label for="password" class="form-label">New password</label>
-            <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required minlength="10" autofocus>
-            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-4">
-            <label for="password_confirmation" class="form-label">Repeat it</label>
-            <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" autocomplete="new-password" required>
-        </div>
-        <button class="btn btn-primary w-100" type="submit">Change password</button>
+        <x-ui.field name="email" label="Email" type="email" :value="old('email', $email)" autocomplete="username"/>
+        <x-ui.field name="password" label="New password" type="password" autocomplete="new-password" minlength="10" :autofocus="true"/>
+        <x-ui.field name="password_confirmation" label="Repeat it" type="password" autocomplete="new-password"/>
+        <x-ui.button>Change password</x-ui.button>
     </form>
 @endsection

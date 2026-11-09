@@ -58,6 +58,15 @@ Alpine.data('today', () => ({
     get curHasPhone() { return !!(this.cur && this.cur.phone); },
 }));
 
+/** The local demo account buttons on the sign-in page fill the form; the password is the seeded demo one. */
+Alpine.data('loginFill', () => ({
+    fill(event) {
+        document.getElementById('email').value = event.currentTarget.dataset.fill;
+        document.getElementById('password').value = 'password';
+        document.getElementById('password').focus();
+    },
+}));
+
 /** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
 Alpine.data('autoSubmit', () => ({
     submit(event) { event.target.form.submit(); },

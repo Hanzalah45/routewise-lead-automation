@@ -1,17 +1,13 @@
-@extends('auth.shell')
+@extends('layouts.guest')
 @section('title', 'Reset your password')
 
-@section('form')
-    <h2 class="mb-1">Forgot your password?</h2>
-    <p class="text-muted-2 mb-4">Enter your email and we will send a link to choose a new one.</p>
-    <form method="post" action="{{ route('password.email') }}" novalidate>
+@section('content')
+    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Forgot your password?</h2>
+    <p class="mt-1 mb-6 text-[14px] text-ink-2">Enter your email and we will send a link to choose a new one.</p>
+    <form method="post" action="{{ route('password.email') }}" novalidate class="grid gap-4">
         @csrf
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" autocomplete="email" required autofocus>
-            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        </div>
-        <button class="btn btn-primary w-100" type="submit">Send reset link</button>
+        <x-ui.field name="email" label="Email" type="email" :value="old('email')" autocomplete="email" :autofocus="true"/>
+        <x-ui.button>Send reset link</x-ui.button>
     </form>
-    <p class="fs-sm text-muted-2 mt-4 mb-0"><a href="{{ route('login') }}">Back to sign in</a></p>
+    <p class="mt-6 text-[13.5px]"><a href="{{ route('login') }}" class="font-medium text-accent hover:underline">Back to sign in</a></p>
 @endsection

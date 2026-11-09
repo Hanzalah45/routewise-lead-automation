@@ -1,14 +1,14 @@
-@extends('auth.shell')
+@extends('layouts.guest')
 @section('title', 'Verify your email')
 
-@section('form')
-    <h2 class="mb-1">Check your email</h2>
-    <p class="text-muted-2 mb-4">We sent a verification link to <b>{{ auth()->user()->email }}</b>. Open it to continue. The link works once.</p>
-    <form method="post" action="{{ route('verification.send') }}" class="mb-3">@csrf
-        <button class="btn btn-primary w-100" type="submit">Send the link again</button>
+@section('content')
+    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Check your email</h2>
+    <p class="mt-1 mb-6 text-[14px] text-ink-2">We sent a verification link to <b class="font-medium text-ink">{{ auth()->user()->email }}</b>. Open it to continue. The link works once.</p>
+    <form method="post" action="{{ route('verification.send') }}">@csrf
+        <x-ui.button>Send the link again</x-ui.button>
     </form>
-    <form method="post" action="{{ route('logout') }}">@csrf
-        <button class="btn btn-link p-0" type="submit">Use a different account</button>
+    <form method="post" action="{{ route('logout') }}" class="mt-3">@csrf
+        <button type="submit" class="text-[13.5px] font-medium text-accent hover:underline">Use a different account</button>
     </form>
-    <p class="fs-xs text-muted-2 mt-4 mb-0">Nothing arrived? Look in spam, or check that the address is spelled correctly.</p>
+    <p class="mt-6 text-[12.5px] text-ink-3">Nothing arrived? Look in spam, or check that the address is spelled correctly.</p>
 @endsection

@@ -47,11 +47,11 @@ class AdminUiTest extends TestCase
         $this->post("/leads/{$lead->uuid}/retry")->assertRedirect('/login');
     }
 
-    public function test_the_root_redirects_to_the_dashboard_and_login_page_renders(): void
+    public function test_the_root_redirects_to_today_and_login_page_renders(): void
     {
         $this->actingAs($this->agent)->get('/')->assertRedirect('/today');
         auth()->logout();
-        $this->get('/login')->assertOk()->assertSee('Every lead scored, owned and in the CRM.');
+        $this->get('/login')->assertOk()->assertSee('Answer every lead fast, and never lose one.');
     }
 
     public function test_every_page_renders_for_an_admin_with_data_in_the_system(): void

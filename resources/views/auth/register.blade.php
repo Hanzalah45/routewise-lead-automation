@@ -1,37 +1,20 @@
-@extends('auth.shell')
+@extends('layouts.guest')
 @section('title', 'Create your account')
 
-@section('form')
-    <h2 class="mb-1">Create your account</h2>
-    <p class="text-muted-2 mb-4">Start a {{ config('routewise.trial_days') }}-day free trial. No card is asked for.</p>
-    <form method="post" action="{{ route('register.store') }}" novalidate>
+@section('content')
+    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Create your account</h2>
+    <p class="mt-1 mb-6 text-[14px] text-ink-2">Start a {{ config('routewise.trial_days') }}-day free trial. No card is asked for.</p>
+    <form method="post" action="{{ route('register.store') }}" novalidate class="grid gap-4">
         @csrf
-        <div class="mb-3">
-            <label for="name" class="form-label">Your name</label>
-            <input type="text" id="name" name="name" value="{{ old('name') }}" class="form-control @error('name') is-invalid @enderror" autocomplete="name" required autofocus maxlength="120">
-            @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        <x-ui.field name="name" label="Your name" :value="old('name')" autocomplete="name" :autofocus="true" maxlength="120"/>
+        <x-ui.field name="email" label="Work email" type="email" :value="old('email')" autocomplete="email"/>
+        <x-ui.field name="password" label="Password" type="password" autocomplete="new-password" minlength="10" hint="At least 10 characters, with letters and numbers."/>
+        <x-ui.field name="password_confirmation" label="Repeat the password" type="password" autocomplete="new-password"/>
+        <div>
+            <label class="flex items-start gap-2.5 text-[13.5px] text-ink-2"><input type="checkbox" name="terms" id="terms" value="1" required class="mt-0.5 size-4 rounded border-line-strong accent-[var(--accent)]"><span>I agree to the <a href="{{ url('/terms') }}" target="_blank" rel="noopener" class="font-medium text-accent hover:underline">terms</a> and the <a href="{{ url('/privacy') }}" target="_blank" rel="noopener" class="font-medium text-accent hover:underline">privacy policy</a>.</span></label>
+            @error('terms')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
         </div>
-        <div class="mb-3">
-            <label for="email" class="form-label">Work email</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" autocomplete="email" required>
-            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required minlength="10">
-            <div class="form-text">At least 10 characters, with letters and numbers.</div>
-            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
-            <label for="password_confirmation" class="form-label">Repeat the password</label>
-            <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" autocomplete="new-password" required>
-        </div>
-        <div class="form-check mb-4">
-            <input class="form-check-input @error('terms') is-invalid @enderror" type="checkbox" name="terms" id="terms" value="1" required>
-            <label class="form-check-label" for="terms">I agree to the <a href="{{ url('/terms') }}" target="_blank" rel="noopener">terms</a> and the <a href="{{ url('/privacy') }}" target="_blank" rel="noopener">privacy policy</a>.</label>
-            @error('terms')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-        </div>
-        <button class="btn btn-primary w-100" type="submit">Create account</button>
+        <x-ui.button>Create account</x-ui.button>
     </form>
-    <p class="fs-sm text-muted-2 mt-4 mb-0">Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
+    <p class="mt-6 text-[13.5px] text-ink-2">Already have an account? <a href="{{ route('login') }}" class="font-medium text-accent hover:underline">Sign in</a></p>
 @endsection
