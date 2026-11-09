@@ -1,0 +1,8 @@
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'wide' => false])
+<div @class(['sm:col-span-2' => $wide])>
+    <label for="{{ $name }}" class="mb-1.5 block text-[13px] font-medium text-ink-2">{{ $label }}</label>
+    <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name, $value) }}"
+           {{ $attributes->class(['h-11 w-full rounded-xl border bg-surface px-3.5 text-[14.5px] outline-none transition placeholder:text-ink-3 focus:border-accent', $errors->has($name) ? 'border-late' : 'border-line']) }}>
+    @if ($hint)<p class="mt-1.5 text-[12.5px] text-ink-3">{{ $hint }}</p>@endif
+    @error($name)<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
+</div>
