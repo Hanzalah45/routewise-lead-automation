@@ -24,15 +24,21 @@ Alpine.data('shell', () => ({
 /** The workspace's own time in the header. */
 Alpine.data('workspaceClock', () => ({
     now: Date.now(),
-    init() { setInterval(() => (this.now = Date.now()), 1000); },
-    get text() { return fmt(undefined, { hour: 'numeric', minute: '2-digit' }).format(this.now); },
+    zone: undefined,
+    init() {
+        this.zone = this.$el.dataset.zone || undefined;
+        setInterval(() => (this.now = Date.now()), 1000);
+    },
+    get text() { try { return fmt(this.zone, { hour: 'numeric', minute: '2-digit' }).format(this.now); } catch (e) { return fmt(undefined, { hour: 'numeric', minute: '2-digit' }).format(this.now); } },
 }));
 
-const clockText = (due, now) => {
+// "5h 28m" for an hour or more, "12m 30s" below an hour: units are spelled out so nobody has to guess what 5:28:58 means.
+const clockText = (due, now, withSeconds = false) => {
     const s = Math.floor(Math.abs(due - now) / 1000);
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    const mm = String(m).padStart(2, '0'), ss = String(sec).padStart(2, '0');
-    return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    if (h >= 24) return `${Math.floor(h / 24)}d ${h % 24}h`;
+    if (h) return withSeconds ? `${h}h ${String(m).padStart(2, '0')}m ${String(sec).padStart(2, '0')}s` : `${h}h ${m}m`;
+    return `${m}m ${String(sec).padStart(2, '0')}s`;
 };
 
 /** The Today screen: the selected lead and the side panel. Rows come from the server as JSON on the root element. */
@@ -49,8 +55,8 @@ Alpine.data('today', () => ({
     get cur() { return this.rows.find((r) => r.id === this.sel) || null; },
     get has() { return this.cur !== null; },
     get curLate() { return this.cur ? this.now > this.cur.due : false; },
-    get curClock() { return this.cur ? clockText(this.cur.due, this.now) : ''; },
-    get curClockLabel() { return this.curLate ? 'Overdue by' : 'Reply within'; },
+    get curClock() { return this.cur ? clockText(this.cur.due, this.now, true) : ''; },
+    get curClockLabel() { return this.curLate ? 'Reply is overdue by' : 'Time left to reply'; },
     get curBox() { return 'mx-6 mt-5 border-y border-line py-4'; },
     get curBoxLabel() { return 'text-[11.5px] font-medium uppercase tracking-wide ' + (this.curLate ? 'text-late' : 'text-ink-3'); },
     get curBoxClock() { return 'clock mt-1 text-[34px] font-medium leading-none ' + (this.curLate ? 'text-late' : 'text-ink'); },
@@ -86,8 +92,8 @@ Alpine.data('focusClock', () => ({
         setInterval(() => (this.now = Date.now()), 1000);
     },
     get late() { return this.now > this.due; },
-    get label() { return clockText(this.due, this.now); },
-    get caption() { return this.late ? 'OVERDUE BY' : 'REPLY WITHIN'; },
+    get label() { return clockText(this.due, this.now, true); },
+    get caption() { return this.late ? 'REPLY IS OVERDUE BY' : 'TIME LEFT TO REPLY'; },
     get captionClass() { return 'text-[11.5px] font-medium tracking-[.08em] ' + (this.late ? 'text-late' : 'text-ink-3'); },
     get clockClass() { return 'clock text-[40px] md:text-[44px] font-medium leading-none ' + (this.late ? 'text-late' : 'text-ink'); },
 }));
@@ -110,7 +116,7 @@ Alpine.data('leadRow', () => ({
     get clock() { return clockText(this.due, this.now); },
     get clockClass() { return 'clock text-[20px] font-semibold leading-6 ' + (this.state === 'late' ? 'text-late' : this.state === 'soon' ? 'text-warn' : 'text-ink'); },
     // Every clock says what it measures: time left to reply, or how long the reply is overdue.
-    get clockCaption() { return this.state === 'late' ? 'overdue by' : this.state === 'soon' ? 'left, due soon' : 'left to reply'; },
+    get clockCaption() { return this.state === 'late' ? 'overdue' : this.state === 'soon' ? 'left, due soon' : 'left to reply'; },
     get captionClass() { return 'text-[11px] font-medium ' + (this.state === 'late' ? 'text-late' : this.state === 'soon' ? 'text-warn' : 'text-ink-3'); },
     get railClass() { return 'absolute inset-y-0 start-0 w-[3px] ' + (this.state === 'late' ? 'bg-late' : this.state === 'soon' ? 'bg-warn' : 'bg-transparent'); },
     get hasZone() { return this.zone !== ''; },

@@ -74,4 +74,24 @@ class TodayScreenTest extends TestCase
 
         $this->actingAs($this->member($other))->get('/today')->assertOk()->assertDontSee('Private Pia')->assertSee('Everyone has been answered');
     }
+    public function test_the_filters_narrow_the_list_and_say_how_many_are_shown(): void
+    {
+        $this->seedScoring();
+        $this->owner('Sam Ortega');
+        $source = $this->source();
+        $this->webhook($source, $this->goodLead(['name' => 'Late Lena', 'email' => 'late@lenaco.example', 'phone' => '+44 20 7946 0101', 'company' => 'Lenaco Roofing']))->assertCreated();
+        $this->webhook($source, $this->goodLead(['name' => 'Soon Sven', 'email' => 'soon@svenhvac.example', 'phone' => '+44 20 7946 0202', 'company' => 'Sven HVAC']))->assertCreated();
+        Lead::where('email', 'late@lenaco.example')->update(['first_response_due_at' => now()->subMinutes(10), 'first_response_at' => null]);
+        Lead::where('email', 'soon@svenhvac.example')->update(['first_response_due_at' => now()->addMinutes(3), 'first_response_at' => null]);
+        $this->actingAs($this->member($this->workspace));
+
+        $overdue = $this->get('/today?when=overdue')->assertOk()->getContent();
+        $this->assertStringContainsString('Late Lena', $overdue);
+        $this->assertStringNotContainsString('Soon Sven', $overdue);
+        $this->assertStringContainsString('Showing 1 of 2', $overdue);
+
+        $this->get('/today?q=hvac')->assertOk()->assertSee('Soon Sven')->assertDontSee('Late Lena');
+        $this->get('/today?q=nobody-by-this-name')->assertOk()->assertSee('No lead matches these filters.')->assertSee('Clear');
+        $this->get('/today?owner[]=1&when[]=x&q[]=y')->assertOk()->assertSee('Late Lena');
+    }
 }

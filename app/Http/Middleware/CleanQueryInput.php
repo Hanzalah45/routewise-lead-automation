@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 class CleanQueryInput
 {
     /** Search and filter boxes. Other keys (a list of ticked ids for an export, for example) may legitimately be lists. */
-    private const SINGLE = ['q', 'owner', 'tier', 'source', 'status', 'sla', 'page', 'tab', 'stage', 'sort', 'dir', 'channel', 'direction', 'c', 'lead'];
+    private const SINGLE = ['q', 'owner', 'tier', 'source', 'status', 'sla', 'page', 'tab', 'stage', 'sort', 'dir', 'channel', 'direction', 'c', 'lead', 'when'];
 
     public function handle(Request $request, Closure $next): Response
     {

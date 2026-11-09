@@ -49,10 +49,12 @@
             <div class="min-w-0">
                 <p class="text-[13px] text-ink-3">{{ $greeting }}, {{ $firstName }}</p>
                 <h1 class="mt-0.5 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">
-                    @if ($queue->isEmpty())
+                    @if ($queue->isEmpty() && $filtering)
+                        No lead matches these filters.
+                    @elseif ($queue->isEmpty())
                         Everyone has been answered.
                     @else
-                        {{ $queue->count() }} {{ \Illuminate\Support\Str::plural('lead', $queue->count()) }} waiting for a reply
+                        {{ $queue->count() }} {{ \Illuminate\Support\Str::plural('lead', $queue->count()) }} {{ $queue->count() === 1 ? 'needs' : 'need' }} a first reply
                     @endif
                 </h1>
                 @if ($actionLine)<p class="mt-1.5 max-w-xl text-[14px] text-ink-2">{{ $actionLine }}</p>@endif
@@ -62,9 +64,9 @@
                     <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
                     <input type="search" name="q" placeholder="Search leads" aria-label="Search leads" class="h-10 w-56 rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:w-72 focus:border-accent focus:bg-surface">
                 </form>
-                <div class="text-end leading-tight" x-data="workspaceClock">
+                <div class="text-end leading-tight" x-data="workspaceClock" data-zone="{{ $zone }}">
                     <div class="clock text-[15px] font-medium" x-text="text"></div>
-                    <div class="text-[11.5px] text-ink-3">Workspace time</div>
+                    <div class="text-[11.5px] text-ink-3">Workspace time · {{ $zoneLabel }}</div>
                 </div>
                 <a href="{{ route('leads.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -73,27 +75,44 @@
             </div>
         </header>
 
+        @php $sel = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent'; @endphp
+        <form method="get" action="{{ route('today') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8" aria-label="Filter the waiting leads">
+            <div class="relative min-w-[200px] flex-1 md:max-w-[260px]">
+                <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" name="q" value="{{ request('q') }}" maxlength="80" placeholder="Name, email or company" aria-label="Search waiting leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
+            </div>
+            <select name="when" @change="submit" aria-label="How late" class="{{ $sel }}"><option value="">Any deadline</option>@foreach (['overdue' => 'Overdue', 'soon' => 'Due in 5 minutes', 'later' => 'Due later'] as $k => $l)<option value="{{ $k }}" @selected(request('when') === $k)>{{ $l }}</option>@endforeach</select>
+            <select name="owner" @change="submit" aria-label="Owner" class="{{ $sel }}"><option value="">Any owner</option><option value="none" @selected(request('owner') === 'none')>No owner</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select>
+            <select name="source" @change="submit" aria-label="Where it came from" class="{{ $sel }}"><option value="">Any source</option>@foreach ($sources as $s)<option value="{{ $s->id }}" @selected((string) request('source') === (string) $s->id)>{{ $s->name }}</option>@endforeach</select>
+            <button class="sr-only" type="submit">Apply filters</button>
+            @if ($filtering)
+                <a href="{{ route('today') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>
+                <span class="text-[13px] text-ink-3">Showing {{ $queue->count() }} of {{ $waitingTotal }}</span>
+            @endif
+        </form>
+
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
-            <div><span class="clock text-[22px] font-semibold">{{ $queue->count() }}</span> <span class="ms-1 text-[12px] text-ink-3">need a reply</span></div>
-            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">overdue</span></div>
-            <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">answered today</span></div>
-            @unless ($queue->isEmpty())<div class="ms-auto hidden text-[13px] text-ink-3 md:block">Start with the first lead.</div>@endunless
+            <div><span class="clock text-[22px] font-semibold">{{ $queue->count() }}</span> <span class="ms-1 text-[12px] text-ink-3">waiting for a first reply</span></div>
+            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">past the deadline</span></div>
+            <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">first replies sent today</span></div>
+            @unless ($queue->isEmpty())<div class="ms-auto hidden text-[13px] text-ink-3 md:block">Reply to the top lead first.</div>@endunless
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto pb-6">
             @if ($queue->isEmpty())
                 <div class="mx-auto grid max-w-sm place-items-center gap-3 px-6 py-24 text-center">
                     <span class="grid size-12 place-items-center rounded-2xl bg-ok-soft text-ok"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
-                    <p class="text-[15px] font-medium">Nothing is waiting.</p>
-                    <p class="text-[13px] text-ink-3">New leads appear here the moment they arrive, with a clock already running.</p>
+                    <p class="text-[15px] font-medium">{{ $filtering ? 'Nothing matches.' : 'Nothing is waiting.' }}</p>
+                    <p class="text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters, or clear them to see everyone who is waiting.' : 'New leads appear here the moment they arrive, with a clock already running.' }}</p>
                 </div>
             @else
             <div class="hidden items-center gap-3 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 sm:flex md:gap-4 md:px-8" aria-hidden="true">
-                <span class="w-[104px] shrink-0">Reply deadline</span>
+                <span class="w-[104px] shrink-0">Time to reply</span>
                 <span class="size-9 shrink-0"></span>
-                <span class="min-w-0 flex-1">Lead and what they asked</span>
-                <span class="hidden min-w-[120px] shrink-0 lg:block">Where from</span>
-                <span class="min-w-[88px] shrink-0">Their time</span>
+                <span class="min-w-0 flex-1">Lead and message</span>
+                <span class="hidden w-[110px] shrink-0 xl:block">Owner</span>
+                <span class="hidden min-w-[120px] shrink-0 2xl:block">Source</span>
+                <span class="min-w-[88px] shrink-0">Lead's local time</span>
                 <span class="min-w-[92px] shrink-0"></span>
             </div>
             <ul role="list">
@@ -115,7 +134,8 @@
                             </div>
                             <div class="truncate text-[13.5px] text-ink-2">{{ $r['want'] }}</div>
                         </div>
-                        <div class="hidden min-w-[120px] shrink-0 items-center gap-2 text-[12.5px] text-ink-3 lg:flex">
+                        <div class="hidden w-[110px] shrink-0 truncate text-[12.5px] xl:block {{ $r['owner'] ? 'text-ink-2' : 'font-medium text-late' }}">{{ $r['owner'] ?: 'No owner' }}</div>
+                        <div class="hidden min-w-[120px] shrink-0 items-center gap-2 text-[12.5px] text-ink-3 2xl:flex">
                             <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['kind']] }}"/></svg>
                             <div class="min-w-0">
                                 <div class="truncate">{{ $r['source'] }}</div>
@@ -125,12 +145,12 @@
                         @if ($r['zone'])
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] sm:block">
                             <div class="flex items-center gap-1.5"><span :class="dotClass"></span><span class="clock" x-text="localText"></span></div>
-                            <div class="text-[11px] text-ink-3">{{ $r['country'] }} · local, estimated</div>
+                            <div class="text-[11px] text-ink-3">{{ $r['country'] }} · estimated from country</div>
                         </div>
                         @else
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] text-ink-3 sm:block">—</div>
                         @endif
-                        <a href="{{ $r['href'] }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas focus-visible:border-ink focus-visible:bg-ink focus-visible:text-canvas active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
+                        <a href="{{ $r['href'] }}" aria-label="{{ $r['action'] }} {{ $r['name'] }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas focus-visible:border-ink focus-visible:bg-ink focus-visible:text-canvas active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
                     </div>
                 </li>
                 @endforeach

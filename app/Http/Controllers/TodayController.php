@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lead;
+use App\Models\LeadSource;
+use App\Models\Owner;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -21,18 +24,37 @@ class TodayController extends Controller
         'EG' => 'Africa/Cairo', 'TR' => 'Europe/Istanbul', 'SG' => 'Asia/Singapore', 'PH' => 'Asia/Manila',
     ];
 
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
         $user = auth()->user();
         $base = Lead::query()->visible()->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD]);
 
-        $queue = (clone $base)
+        $waiting = (clone $base)
+            ->whereNull('first_response_at')
+            // A lead that escalated twice has no deadline any more (SlaService clears it) but nobody has answered: it is the most overdue of all.
+            ->where(fn ($q) => $q->whereNotNull('first_response_due_at')->orWhere('escalation_level', '>=', 2));
+        $waitingTotal = (clone $waiting)->count();
+
+        $q = trim((string) $request->query('q', ''));
+        $owner = (string) $request->query('owner', '');
+        $source = (string) $request->query('source', '');
+        $when = in_array($request->query('when'), ['overdue', 'soon', 'later'], true) ? $request->query('when') : '';
+        $filtering = $q !== '' || $owner !== '' || $source !== '' || $when !== '';
+
+        $queue = (clone $waiting)
+            ->when($q !== '', function ($w) use ($q) {
+                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_substr($q, 0, 80)).'%';
+                $w->where(fn ($x) => $x->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('company', 'like', $like));
+            })
+            ->when($owner === 'none', fn ($w) => $w->whereNull('owner_id'))
+            ->when(ctype_digit($owner), fn ($w) => $w->where('owner_id', (int) $owner))
+            ->when(ctype_digit($source), fn ($w) => $w->where('lead_source_id', (int) $source))
             ->whereNull('first_response_at')
             // A lead that escalated twice has no deadline any more (SlaService clears it) but nobody has answered: it is the most overdue of all.
             ->where(fn ($q) => $q->whereNotNull('first_response_due_at')->orWhere('escalation_level', '>=', 2))
             ->with(['owner', 'source', 'events'])
             ->orderByRaw('first_response_due_at is not null, first_response_due_at')
-            ->limit(40)
+            ->limit(100)
             ->get()
             ->map(fn (Lead $lead) => [
                 'lead' => $lead,
@@ -42,10 +64,26 @@ class TodayController extends Controller
                 'needs_person' => $lead->status === Lead::STATUS_DEAD || $lead->owner_id === null,
             ]);
 
+        // Time-based filter: overdue now, due within five minutes, or comfortably later.
+        $nowMs = now()->getTimestampMs();
+        if ($when !== '') {
+            $queue = $queue->filter(fn ($row) => match ($when) {
+                'overdue' => $row['due_ms'] < $nowMs,
+                'soon' => $row['due_ms'] >= $nowMs && $row['due_ms'] < $nowMs + 300000,
+                default => $row['due_ms'] >= $nowMs + 300000,
+            })->values();
+        }
+
         $top = $queue->first();
 
         return view('today', [
             'queue' => $queue,
+            'filtering' => $filtering,
+            'zone' => app(\App\Support\WorkspaceTime::class)->zone(),
+            'zoneLabel' => now(app(\App\Support\WorkspaceTime::class)->zone())->format('T (P)'),
+            'waitingTotal' => $waitingTotal,
+            'owners' => Owner::orderBy('name')->get(),
+            'sources' => LeadSource::orderBy('name')->get(),
             'actionLine' => $top ? \App\Support\ActionLine::for($top['lead'], \Illuminate\Support\Carbon::createFromTimestampMs($top['due_ms'])) : null,
             'overdue' => $queue->filter(fn ($row) => $row['due_ms'] < now()->getTimestampMs())->count(),
             'contactedToday' => (clone $base)->where('first_response_at', '>=', now()->startOfDay())->count(),
