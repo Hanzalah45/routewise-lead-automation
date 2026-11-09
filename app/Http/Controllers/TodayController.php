@@ -84,10 +84,24 @@ class TodayController extends Controller
             'waitingTotal' => $waitingTotal,
             'owners' => Owner::orderBy('name')->get(),
             'sources' => LeadSource::orderBy('name')->get(),
-            'actionLine' => $top ? \App\Support\ActionLine::for($top['lead'], \Illuminate\Support\Carbon::createFromTimestampMs($top['due_ms'])) : null,
+            'actionLine' => $top ? $this->headline($top) : null,
             'overdue' => $queue->filter(fn ($row) => $row['due_ms'] < now()->getTimestampMs())->count(),
             'contactedToday' => (clone $base)->where('first_response_at', '>=', now()->startOfDay())->count(),
             'firstName' => explode(' ', trim((string) $user->name))[0] ?: 'there',
         ]);
+    }
+
+    /** The one sentence under the title: the longest wait, by full name, who owns it, what to do. */
+    private function headline(array $top): string
+    {
+        $lead = $top['lead'];
+        $due = \Illuminate\Support\Carbon::createFromTimestampMs($top['due_ms']);
+        $span = $due->diffForHumans(now(), \Carbon\CarbonInterface::DIFF_ABSOLUTE);
+        $owner = $lead->owner?->name ? 'Owner: '.$lead->owner->name.'.' : 'Nobody owns this lead yet.';
+        $lead_ = $lead->fullName();
+
+        return $due->lt(now())
+            ? "Longest wait: {$lead_}, {$span} past the deadline. {$owner} {$top['action']} first."
+            : "Next deadline: {$lead_}, {$span} left to reply. {$owner} {$top['action']} first.";
     }
 }

@@ -93,7 +93,7 @@
 
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
             <div><span class="clock text-[22px] font-semibold">{{ $queue->count() }}</span> <span class="ms-1 text-[12px] text-ink-3">waiting for a first reply</span></div>
-            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">past the deadline</span></div>
+            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">of them past the deadline</span></div>
             <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">first replies sent today</span></div>
             @unless ($queue->isEmpty())<div class="ms-auto hidden text-[13px] text-ink-3 md:block">Reply to the top lead first.</div>@endunless
         </div>
@@ -103,7 +103,8 @@
                 <div class="mx-auto grid max-w-sm place-items-center gap-3 px-6 py-24 text-center">
                     <span class="grid size-12 place-items-center rounded-2xl bg-ok-soft text-ok"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
                     <p class="text-[15px] font-medium">{{ $filtering ? 'Nothing matches.' : 'Nothing is waiting.' }}</p>
-                    <p class="text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters, or clear them to see everyone who is waiting.' : 'New leads appear here the moment they arrive, with a clock already running.' }}</p>
+                    <p class="text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters, or clear them to see everyone who is waiting.' : 'New leads appear here as soon as they arrive, with the reply timer already running.' }}</p>
+                    @unless ($filtering)<a href="{{ route('leads.create') }}" class="mt-1 inline-flex h-10 items-center rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90">Add a lead by hand</a>@endunless
                 </div>
             @else
             <div class="hidden items-center gap-3 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 sm:flex md:gap-4 md:px-8" aria-hidden="true">
@@ -150,12 +151,12 @@
                         @else
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] text-ink-3 sm:block">—</div>
                         @endif
-                        <a href="{{ $r['href'] }}" aria-label="{{ $r['action'] }} {{ $r['name'] }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas focus-visible:border-ink focus-visible:bg-ink focus-visible:text-canvas active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
+                        <a href="{{ $r['href'] }}" aria-label="{{ $r['action'] }} {{ $r['name'] }}" title="{{ $r['action'] === 'Call' ? 'Opens your phone or calling app' : 'Opens your email app' }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas focus-visible:border-ink focus-visible:bg-ink focus-visible:text-canvas active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
                     </div>
                 </li>
                 @endforeach
             </ul>
-            <p class="px-8 pt-6 text-[12.5px] text-ink-3">That is everyone waiting. New leads appear here the moment they arrive.</p>
+            <p class="px-8 pt-6 text-[12.5px] text-ink-3">No more leads are waiting. New ones appear here as soon as they arrive.</p>
             @endif
         </div>
     </div>

@@ -42,7 +42,7 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-baseline justify-between gap-3">
                                         <span class="truncate text-[14.5px] {{ $m->direction === 'in' ? 'font-semibold' : 'font-medium' }}">{{ $m->lead->fullName() }}</span>
-                                        <span class="shrink-0 text-[12px] text-ink-3">{{ $m->created_at->diffForHumans(null, true, true) }}</span>
+                                        <span class="shrink-0 text-[12px] text-ink-3">{{ $m->created_at->diffForHumans(null, true, true) }} ago</span>
                                     </span>
                                     <span class="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-2">
                                         <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $m->channel === 'email' ? $ic['mail'] : $ic['chat'] }}"/></svg>

@@ -41,6 +41,9 @@
     </form>
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
+        <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true">
+            <span class="size-10 shrink-0"></span><span class="min-w-0 flex-1">Lead and message</span><span class="hidden w-40 shrink-0 lg:block">Source</span><span class="w-36 shrink-0">Owner</span><span class="w-24 shrink-0">Temperature</span><span class="w-20 shrink-0 text-end">Received</span>
+        </div>
         <ul role="list">
             @forelse ($leads as $l)
                 <li class="rise" style="--i: {{ min($loop->index, 8) }}">
@@ -56,7 +59,7 @@
                         <span class="hidden w-40 shrink-0 truncate text-[13px] text-ink-2 lg:block">{{ $l->source?->name ?? 'Direct' }}</span>
                         <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $l->owner?->name ?? 'Not assigned' }}</span>
                         <span class="flex w-24 shrink-0 items-center gap-2 text-[13px] text-ink-2"><span class="size-2 rounded-full {{ $tierDot[$l->tier] ?? 'bg-ink-3' }}"></span>{{ ucfirst((string) $l->tier) }}</span>
-                        <span class="w-20 shrink-0 text-end text-[12.5px] text-ink-3">{{ $l->received_at?->diffForHumans(null, true, true) }}</span>
+                        <span class="w-20 shrink-0 text-end text-[12.5px] text-ink-3">{{ $l->received_at?->diffForHumans(null, true, true) }} ago</span>
                     </a>
                 </li>
             @empty

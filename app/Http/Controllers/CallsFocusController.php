@@ -34,6 +34,8 @@ class CallsFocusController extends Controller
             'review' => $review,
             'rows' => $query->paginate(25)->withQueryString(),
             'counts' => ['all' => $base()->count(), 'unmatched' => $review ? $base()->whereNull('lead_id')->count() : 0, 'unreviewed' => $unreviewed()->count()],
+            // Only needed when a call has no lead yet: the person picks one instead of copying an address.
+            'leadChoices' => $review ? \App\Models\Lead::query()->visible()->orderByDesc('id')->limit(100)->get(['uuid', 'first_name', 'last_name', 'email', 'company']) : collect(),
             'connected' => \App\Services\Calls\ZoomConnection::isConnected(),
         ]);
     }

@@ -31,6 +31,9 @@
     @endunless
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
+        <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true">
+            <span class="min-w-0 flex-1">Caller</span><span class="w-36 shrink-0">Result and length</span><span class="w-36 shrink-0">When (workspace time)</span><span class="w-60 shrink-0 text-end">Action</span>
+        </div>
         <ul role="list">
             @forelse ($rows as $c)
                 @php
@@ -64,10 +67,10 @@
                         @if ($c->review_status === 'reviewed')
                             <span class="inline-flex items-center gap-1.5 text-[12.5px] text-ok"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Reviewed</span>
                         @elseif ($review && $c->lead_id && $c->isFinal())
-                            <form method="post" action="{{ route('calls.review', $c) }}">@csrf<button class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink">Mark reviewed</button></form>
+                            <form method="post" action="{{ route('calls.review', $c) }}">@csrf<button class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink">Mark as reviewed</button></form>
                         @elseif ($review && ! $c->lead_id)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="flex gap-2">@csrf
-                                <input name="lead" required placeholder="Lead ID" aria-label="Lead ID" class="h-8 w-28 rounded-lg border border-line bg-surface-2 px-2.5 text-[12.5px] outline-none focus:border-accent">
+                                <select name="lead" required aria-label="Which lead was this call with?" class="h-8 w-44 rounded-lg border border-line bg-surface-2 px-2 text-[12.5px] outline-none focus:border-accent"><option value="">Choose the lead…</option>@foreach ($leadChoices as $lc)<option value="{{ $lc->uuid }}">{{ $lc->fullName() }}{{ $lc->company ? ' · '.$lc->company : '' }}</option>@endforeach</select>
                                 <button class="h-8 rounded-lg bg-ink px-3 text-[12.5px] font-medium text-canvas">Attach</button>
                             </form>
                         @endif

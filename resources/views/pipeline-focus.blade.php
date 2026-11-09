@@ -64,7 +64,7 @@
                                     <form method="post" action="{{ route('deals.move', $deal) }}" x-data="autoSubmit" class="shrink-0">
                                         @csrf
                                         <label class="sr-only" for="mv-{{ $deal->id }}">Move {{ $deal->name }} to</label>
-                                        <select id="mv-{{ $deal->id }}" name="stage_id" @change="submit" class="h-7 max-w-[112px] rounded-lg border border-transparent bg-transparent px-1.5 text-[12px] text-ink-3 outline-none transition hover:border-line hover:text-ink focus:border-accent">
+                                        <select id="mv-{{ $deal->id }}" name="stage_id" title="Move this deal to another stage" @change="submit" class="h-7 max-w-[112px] rounded-lg border border-transparent bg-transparent px-1.5 text-[12px] text-ink-3 outline-none transition hover:border-line hover:text-ink focus:border-accent">
                                             @foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected($s->id === $deal->stage_id)>{{ $s->id === $deal->stage_id ? $s->name : 'Move to '.$s->name }}</option>@endforeach
                                         </select>
                                     </form>
