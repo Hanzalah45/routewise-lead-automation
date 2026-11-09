@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\Leads\LeadFilterRequest;
+use App\Models\LeadSource;
+use App\Models\Owner;
+use App\Queries\LeadListQuery;
+use Illuminate\View\View;
+
+/**
+ * Every lead, searchable and filterable. Same query, same visibility rules and same filters as the classic leads page; a new screen on top.
+ */
+class LeadsListController extends Controller
+{
+    public function __invoke(LeadFilterRequest $request, LeadListQuery $list): View
+    {
+        $counts = $list->statusCounts();
+
+        return view('leads-list', [
+            'leads' => $list->page($request->validated(), 25),
+            'total' => $counts->sum(),
+            'attention' => $list->attention($counts),
+            'sources' => LeadSource::orderBy('name')->get(),
+            'owners' => Owner::orderBy('name')->get(),
+            'canAct' => $request->user()->canAct(),
+            'canExport' => $request->user()->can('export'),
+        ]);
+    }
+}

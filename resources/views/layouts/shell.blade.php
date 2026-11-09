@@ -12,7 +12,7 @@
 @php
     $nav = [
         ['Today', route('today'), 'today', 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
-        ['Leads', route('leads.index'), 'leads*', 'M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 19v-1a4 4 0 0 0-3-3.9M16 4.2a3.5 3.5 0 0 1 0 6.6'],
+        ['Leads', route('leads.list'), 'leads*', 'M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 19v-1a4 4 0 0 0-3-3.9M16 4.2a3.5 3.5 0 0 1 0 6.6'],
         ['Pipeline', route('deals.focus'), 'deals*', 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v5h-4z'],
         ['Inbox', route('inbox.focus'), 'inbox*', 'M21 12.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8M3 8l9 6 9-6'],
         ['Calls', route('calls.focus'), 'calls*', 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z'],

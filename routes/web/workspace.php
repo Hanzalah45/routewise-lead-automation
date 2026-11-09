@@ -40,6 +40,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
     // Leads: everyone reads, members and above work them.
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('/leads/list', \App\Http\Controllers\LeadsListController::class)->name('leads.list');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
     Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
