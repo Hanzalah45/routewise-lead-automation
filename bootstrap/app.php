@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['workspace.required' => \App\Http\Middleware\RequireWorkspace::class]);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);   // global, so a 404 for an unknown path is covered too
         $middleware->appendToGroup('web', \App\Http\Middleware\SweepDueRetries::class);
+        $middleware->prependToGroup('web', \App\Http\Middleware\CleanQueryInput::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\SweepDueRetries::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

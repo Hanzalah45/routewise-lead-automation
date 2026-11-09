@@ -10,7 +10,8 @@
         @csrf
         @if ($method !== 'post') @method($method) @endif
         <div class="grid max-w-3xl gap-5 sm:grid-cols-2">{{ $slot }}</div>
-        <div class="mt-8 flex max-w-3xl items-center gap-3">
+        <p class="mt-6 max-w-3xl text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
+        <div class="mt-4 flex max-w-3xl items-center gap-3">
             <button type="submit" class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">{{ $submit }}</button>
             <a href="{{ $back }}" class="h-11 content-center rounded-xl px-4 text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">Cancel</a>
         </div>

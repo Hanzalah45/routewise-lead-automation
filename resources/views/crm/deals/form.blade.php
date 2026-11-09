@@ -7,9 +7,9 @@
 <x-ui.form-page :title="$deal->exists ? 'Edit '.$deal->name : 'New deal'" sub="Amounts are stored per currency and never converted."
     :action="$deal->exists ? route('deals.update', $deal) : route('deals.store')" :method="$deal->exists ? 'put' : 'post'"
     :back="$deal->exists ? route('deals.show', $deal) : route('deals.focus')" submit="Save deal">
-    <x-ui.f-input name="name" label="Deal name" :value="$deal->name" wide required maxlength="160"/>
-    <x-ui.f-input name="amount" label="Amount" :value="$amount" inputmode="decimal" placeholder="12500"/>
-    <x-ui.f-select name="currency" label="Currency">@foreach (\App\Models\Deal::CURRENCIES as $cur)<option value="{{ $cur }}" @selected(old('currency', $deal->currency ?: 'USD') === $cur)>{{ $cur }}</option>@endforeach</x-ui.f-select>
+    <x-ui.f-input name="name" label="Deal name" :value="$deal->name" wide required minlength="2" maxlength="160"/>
+    <x-ui.f-input name="amount" label="Amount" :value="$amount" inputmode="decimal" placeholder="12500" maxlength="15" hint="Numbers only, like 12500 or 12,500.50."/>
+    <x-ui.f-select name="currency" label="Currency" required>@foreach (\App\Models\Deal::CURRENCIES as $cur)<option value="{{ $cur }}" @selected(old('currency', $deal->currency ?: 'USD') === $cur)>{{ $cur }}</option>@endforeach</x-ui.f-select>
     <x-ui.f-select name="amount_status" label="This amount is" hint="Leave the amount empty to keep it Not set. Choose Confirmed only for a figure that is agreed.">
         <option value="estimated" @selected(old('amount_status', $deal->amount_status ?? 'estimated') === 'estimated')>Estimated</option>
         <option value="confirmed" @selected(old('amount_status', $deal->amount_status) === 'confirmed')>Confirmed</option>

@@ -6,7 +6,7 @@
     :action="route('leads.store')" :back="route('leads.list')" submit="Create lead">
     <x-ui.f-input name="name" label="Name" required maxlength="160"/>
     <x-ui.f-input name="company" label="Company" maxlength="190"/>
-    <x-ui.f-input name="email" label="Email" type="email" maxlength="190"/>
+    <x-ui.f-input name="email" label="Email" type="email" maxlength="190" hint="Email or phone is needed, one of the two."/>
     <x-ui.f-input name="phone" label="Phone, with country code" maxlength="40" placeholder="+971 4 555 0188" hint="An email address or a phone number is required."/>
     <x-ui.f-input name="job_title" label="Job title" maxlength="190"/>
     <x-ui.f-select name="country" label="Country"><option value="">Not set</option>@foreach ($countries as $code => $label)<option value="{{ $code }}" @selected(old('country') === $code)>{{ $label }}</option>@endforeach</x-ui.f-select>

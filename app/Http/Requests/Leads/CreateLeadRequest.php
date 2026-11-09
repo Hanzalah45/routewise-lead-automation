@@ -14,7 +14,8 @@ class CreateLeadRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['country' => $this->filled('country') ? strtoupper(trim((string) $this->input('country'))) : null]);
+        $country = $this->input('country');
+        $this->merge(['country' => is_string($country) && trim($country) !== '' ? strtoupper(trim($country)) : (is_string($country) ? null : $country)]);
     }
 
     public function rules(): array

@@ -4,18 +4,19 @@ namespace App\Http\Requests\Crm;
 
 use App\Http\Requests\Concerns\ScopesToWorkspace;
 use App\Support\Countries;
+use App\Http\Requests\Concerns\ReadsText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class CompanyRequest extends FormRequest
 {
-    use ScopesToWorkspace;
+    use ReadsText, ScopesToWorkspace;
 
     protected function prepareForValidation(): void
     {
-        $domain = filled($this->input('domain')) ? mb_strtolower(trim((string) $this->input('domain'))) : null;
+        $domain = $this->text('domain') !== null ? mb_strtolower((string) $this->text('domain')) : null;
         $domain = $domain ? preg_replace('#^(https?://)?(www\.)?#', '', rtrim($domain, '/')) : null;
-        $this->merge(['domain' => $domain, 'country' => filled($this->input('country')) ? strtoupper((string) $this->input('country')) : null]);
+        $this->merge(['domain' => $domain, 'country' => $this->text('country') !== null ? strtoupper((string) $this->text('country')) : null]);
     }
 
     public function rules(): array

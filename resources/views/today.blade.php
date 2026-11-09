@@ -88,6 +88,14 @@
                     <p class="text-[13px] text-ink-3">New leads appear here the moment they arrive, with a clock already running.</p>
                 </div>
             @else
+            <div class="hidden items-center gap-3 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 sm:flex md:gap-4 md:px-8" aria-hidden="true">
+                <span class="w-[104px] shrink-0">Reply deadline</span>
+                <span class="size-9 shrink-0"></span>
+                <span class="min-w-0 flex-1">Lead and what they asked</span>
+                <span class="hidden min-w-[120px] shrink-0 lg:block">Where from</span>
+                <span class="min-w-[88px] shrink-0">Their time</span>
+                <span class="min-w-[92px] shrink-0"></span>
+            </div>
             <ul role="list">
                 @foreach ($rows as $r)
                 <li class="rise" style="--i: {{ $loop->index }}">
@@ -117,8 +125,10 @@
                         @if ($r['zone'])
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] sm:block">
                             <div class="flex items-center gap-1.5"><span :class="dotClass"></span><span class="clock" x-text="localText"></span></div>
-                            <div class="text-[11px] text-ink-3">{{ $r['country'] }} · estimated</div>
+                            <div class="text-[11px] text-ink-3">{{ $r['country'] }} · local, estimated</div>
                         </div>
+                        @else
+                        <div class="hidden min-w-[88px] shrink-0 text-[12.5px] text-ink-3 sm:block">—</div>
                         @endif
                         <a href="{{ $r['href'] }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas focus-visible:border-ink focus-visible:bg-ink focus-visible:text-canvas active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
                     </div>

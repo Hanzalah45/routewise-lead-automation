@@ -106,3 +106,7 @@ body { background:
        No separate monospace face: it spaced the digits and colons apart and read like a terminal. */
     .clock { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11"; letter-spacing: -0.02em; direction: ltr; unicode-bidi: isolate; }
 }
+
+/* Hide the left menu on wide screens; a thin rail keeps the button to bring it back. */
+.nav-closed .nav-aside { display: none; }
+@media (min-width: 48rem) { .nav-closed .nav-rail { display: flex; } }

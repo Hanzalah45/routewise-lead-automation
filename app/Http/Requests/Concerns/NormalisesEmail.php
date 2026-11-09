@@ -8,7 +8,8 @@ trait NormalisesEmail
     protected function prepareForValidation(): void
     {
         if ($this->has('email')) {
-            $this->merge(['email' => mb_strtolower(trim((string) $this->input('email')))]);
+            $email = $this->input('email');
+            $this->merge(['email' => is_string($email) ? mb_strtolower(trim($email)) : null]);
         }
     }
 }

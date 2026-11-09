@@ -2,7 +2,7 @@
 @section('title', $contact->exists ? 'Edit contact' : 'Add contact')
 
 @section('content')
-<x-ui.form-page :title="$contact->exists ? 'Edit '.$contact->fullName() : 'Add contact'" sub="Email addresses are unique in your workspace."
+<x-ui.form-page :title="$contact->exists ? 'Edit '.$contact->fullName() : 'Add contact'" sub="Give at least a name or an email address. Each email address can be used once in your workspace."
     :action="$contact->exists ? route('contacts.update', $contact) : route('contacts.store')" :method="$contact->exists ? 'put' : 'post'"
     :back="$contact->exists ? route('contacts.show', $contact) : route('contacts.index')" submit="Save contact">
     <x-ui.f-input name="first_name" label="First name" :value="$contact->first_name" maxlength="80"/>

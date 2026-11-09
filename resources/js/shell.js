@@ -13,6 +13,11 @@ Alpine.data('shell', () => ({
         document.documentElement.classList.toggle('dark', this.dark);
         try { localStorage.setItem('rw-theme', this.dark ? 'dark' : 'light'); } catch (e) {}
     },
+    // The left menu can be hidden; the choice is remembered on this device.
+    toggleNav() {
+        const closed = document.documentElement.classList.toggle('nav-closed');
+        try { localStorage.setItem('rw-nav', closed ? 'closed' : 'open'); } catch (e) {}
+    },
     toggleRtl() { document.documentElement.dir = document.documentElement.dir === 'rtl' ? 'ltr' : 'rtl'; },
 }));
 
@@ -104,9 +109,9 @@ Alpine.data('leadRow', () => ({
     get state() { return this.left < 0 ? 'late' : this.left < 300000 ? 'soon' : 'ok'; },
     get clock() { return clockText(this.due, this.now); },
     get clockClass() { return 'clock text-[20px] font-semibold leading-6 ' + (this.state === 'late' ? 'text-late' : this.state === 'soon' ? 'text-warn' : 'text-ink'); },
-    // The colour already says "late"; only the amber warning gets a word.
-    get clockCaption() { return this.state === 'soon' ? 'due soon' : ''; },
-    get captionClass() { return 'text-[11px] font-medium ' + (this.state === 'late' ? 'text-late' : 'text-ink-3'); },
+    // Every clock says what it measures: time left to reply, or how long the reply is overdue.
+    get clockCaption() { return this.state === 'late' ? 'overdue by' : this.state === 'soon' ? 'left, due soon' : 'left to reply'; },
+    get captionClass() { return 'text-[11px] font-medium ' + (this.state === 'late' ? 'text-late' : this.state === 'soon' ? 'text-warn' : 'text-ink-3'); },
     get railClass() { return 'absolute inset-y-0 start-0 w-[3px] ' + (this.state === 'late' ? 'bg-late' : this.state === 'soon' ? 'bg-warn' : 'bg-transparent'); },
     get hasZone() { return this.zone !== ''; },
     get localText() { try { return fmt(this.zone, { hour: 'numeric', minute: '2-digit' }).format(this.now); } catch (e) { return ''; } },

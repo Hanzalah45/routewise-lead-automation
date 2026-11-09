@@ -4,16 +4,19 @@ namespace App\Http\Requests\Crm;
 
 use App\Http\Requests\Concerns\ScopesToWorkspace;
 use App\Support\Countries;
+use App\Http\Requests\Concerns\ReadsText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ContactRequest extends FormRequest
 {
-    use ScopesToWorkspace;
+    use ReadsText, ScopesToWorkspace;
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['email' => filled($this->input('email')) ? mb_strtolower(trim((string) $this->input('email'))) : null, 'country' => filled($this->input('country')) ? strtoupper((string) $this->input('country')) : null]);
+        $email = $this->text('email');
+        $country = $this->text('country');
+        $this->merge(['email' => $email !== null ? mb_strtolower($email) : null, 'country' => $country !== null ? strtoupper($country) : null]);
     }
 
     public function rules(): array

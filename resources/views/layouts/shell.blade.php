@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'Today') · Routewise</title>
     <script nonce="{{ $cspNonce ?? '' }}">
-        try { var t = localStorage.getItem('rw-theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}
+        try { var t = localStorage.getItem('rw-theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); if (localStorage.getItem('rw-nav') === 'closed') document.documentElement.classList.add('nav-closed'); } catch (e) {}
     </script>
     @vite(['resources/css/shell.css', 'resources/js/shell.js'])
 </head>
@@ -23,13 +23,18 @@
 <body class="min-h-dvh bg-canvas text-ink" x-data="shell">
 <div class="flex min-h-dvh">
     {{-- Sidebar: six places, nothing else --}}
-    <aside class="hidden md:flex w-[220px] shrink-0 flex-col px-3 py-4" aria-label="Main">
-        <a href="{{ route('today') }}" class="flex items-center gap-2 px-2 pb-5">
+    <aside class="nav-aside hidden md:flex w-[220px] shrink-0 flex-col px-3 py-4" aria-label="Main">
+        <div class="flex items-start justify-between pb-5">
+        <a href="{{ route('today') }}" class="flex items-center gap-2 px-2">
             <span class="grid size-7 place-items-center rounded-lg bg-ink text-canvas">
                 <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg>
             </span>
             <span class="text-[15px] font-semibold tracking-tight">Routewise</span>
         </a>
+        <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Hide the menu" title="Hide the menu">
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        </div>
         <nav class="grid gap-0.5">
             @foreach ($nav as [$label, $href, $match, $icon])
                 @php($on = request()->routeIs($match) || request()->is($match))
@@ -57,6 +62,12 @@
             </div>
         </div>
     </aside>
+
+    <div class="nav-rail hidden w-11 shrink-0 justify-center pt-4 md:py-4">
+        <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Show the menu" title="Show the menu">
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+    </div>
 
     <div class="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
         <main class="sheet-glow flex min-h-dvh flex-1 flex-col md:min-h-0 md:rounded-2xl md:border md:border-line md:shadow-pop">
