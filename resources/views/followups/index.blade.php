@@ -10,7 +10,7 @@
 
     <nav class="flex gap-1 overflow-x-auto px-5 pb-3 md:px-8" aria-label="Follow-up lists">
         @foreach ($tabs as $key => $label)
-            <a href="{{ route('followups.index', ['tab' => $key]) }}" class="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition {{ $tab === $key ? 'bg-ink text-canvas' : 'text-ink-2 hover:bg-surface-3' }}">{{ $label }}<span class="text-[12px] {{ $tab === $key ? 'opacity-70' : 'text-ink-3' }}">{{ $counts[$key] }}</span></a>
+            <a href="{{ route('followups.index', ['tab' => $key]) }}" class="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition {{ $tab === $key ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">{{ $label }}<span class="text-[12px] {{ $tab === $key ? 'opacity-70' : 'text-ink-3' }}">{{ $counts[$key] }}</span></a>
         @endforeach
     </nav>
 

@@ -60,7 +60,7 @@ class TodayController extends Controller
                 'lead' => $lead,
                 'due_ms' => ($lead->first_response_due_at ?? $lead->escalated_at ?? $lead->received_at ?? now())->getTimestampMs(),
                 'zone' => self::ZONES[strtoupper((string) $lead->country)] ?? null,
-                'action' => $lead->phone ? 'Call' : 'Email',
+                'action' => $lead->phone ? 'Call' : ($lead->email ? 'Email' : 'Open'),
                 'needs_person' => $lead->status === Lead::STATUS_DEAD || $lead->owner_id === null,
             ]);
 
@@ -96,7 +96,8 @@ class TodayController extends Controller
     {
         $lead = $top['lead'];
         $due = \Illuminate\Support\Carbon::createFromTimestampMs($top['due_ms']);
-        $span = $due->diffForHumans(now(), \Carbon\CarbonInterface::DIFF_ABSOLUTE);
+        $mins = (int) max(0, floor(abs($due->diffInSeconds(now(), false)) / 60));
+        $span = $mins >= 1440 ? intdiv($mins, 1440).'d '.intdiv($mins % 1440, 60).'h' : ($mins >= 60 ? intdiv($mins, 60).'h '.($mins % 60).'m' : $mins.'m');
         $owner = $lead->owner?->name ? 'Owner: '.$lead->owner->name.'.' : 'Nobody owns this lead yet.';
         $lead_ = $lead->fullName();
 

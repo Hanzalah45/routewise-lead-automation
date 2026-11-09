@@ -74,7 +74,7 @@
                 <label for="note-body" class="sr-only">Write a note</label>
                 <textarea id="note-body" name="body" rows="2" maxlength="1000" required placeholder="Write a note about this lead…" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>
                 @error('body')<p class="px-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
-                <div class="flex justify-end pt-1"><button type="submit" class="h-9 rounded-lg bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90">Save note</button></div>
+                <div class="flex justify-end pt-1"><button type="submit" class="h-9 rounded-lg bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Save note</button></div>
             </form>
             @endcan
             <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Activity</h2>

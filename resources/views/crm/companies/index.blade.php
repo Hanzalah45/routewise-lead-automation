@@ -11,7 +11,7 @@
             <p class="mt-1 text-[14px] text-ink-2">{{ number_format($total) }} {{ $total === 1 ? 'company' : 'companies' }}. Matched by name or web domain, so none is created twice.</p>
         </div>
         @if ($canAct)
-            <a href="{{ route('companies.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add company</a>
+            <a href="{{ route('companies.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add company</a>
         @endif
     </header>
 

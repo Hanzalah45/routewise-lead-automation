@@ -15,7 +15,7 @@
                 <select id="kind" name="kind" class="{{ $field }}">@foreach (\App\Models\Activity::KINDS as $key => $label)<option value="{{ $key }}" @selected(old('kind', 'note') === $key)>{{ $label }}</option>@endforeach</select>
                 <label for="due_at" class="sr-only">Due (tasks)</label>
                 <input id="due_at" type="datetime-local" name="due_at" value="{{ old('due_at') }}" title="Due, for tasks" class="{{ $field }} text-[13.5px]">
-                <button type="submit" class="ms-auto h-9 rounded-lg bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90">Add</button>
+                <button type="submit" class="ms-auto h-9 rounded-lg bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Add</button>
             </div>
             @error('due_at')<p class="px-1 pt-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
         </form>

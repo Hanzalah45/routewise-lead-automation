@@ -71,7 +71,7 @@
                         @elseif ($review && ! $c->lead_id)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="flex gap-2">@csrf
                                 <select name="lead" required aria-label="Which lead was this call with?" class="h-8 w-44 rounded-lg border border-line bg-surface-2 px-2 text-[12.5px] outline-none focus:border-accent"><option value="">Choose the lead…</option>@foreach ($leadChoices as $lc)<option value="{{ $lc->uuid }}">{{ $lc->fullName() }}{{ $lc->company ? ' · '.$lc->company : '' }}</option>@endforeach</select>
-                                <button class="h-8 rounded-lg bg-ink px-3 text-[12.5px] font-medium text-canvas">Attach</button>
+                                <button class="h-8 rounded-lg bg-accent px-3 text-[12.5px] font-medium text-accent-ink">Attach</button>
                             </form>
                         @endif
                     </div>

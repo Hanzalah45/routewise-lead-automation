@@ -16,7 +16,8 @@
         'due' => $r['due_ms'],
         'zone' => $r['zone'],
         'action' => $r['action'],
-        'href' => $r['action'] === 'Call' ? 'tel:'.$r['lead']->phone : 'mailto:'.$r['lead']->email,
+        'href' => $r['action'] === 'Call' ? 'tel:'.$r['lead']->phone : ($r['action'] === 'Email' ? 'mailto:'.$r['lead']->email : route('leads.focus', $r['lead']->uuid)),
+        'dueAt' => \Illuminate\Support\Carbon::createFromTimestampMs($r['due_ms'])->setTimezone($zone)->format('g:i A, j M'),
         'phone' => $r['lead']->phone,
         'email' => $r['lead']->email,
         'person' => $r['needs_person'],
@@ -45,7 +46,8 @@
 @endphp
 
 @section('content')
-<div x-data="today" data-rows='@json($rows)' class="flex min-h-0 flex-1">
+<div x-data="today" data-today-root data-rows='@json($rows)' class="flex min-h-0 flex-1">
+    <p class="sr-only" role="status" aria-live="polite" x-text="announce"></p>
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-5 md:px-8">
             <div class="min-w-0">
@@ -68,16 +70,17 @@
                 </form>
                 <div class="text-end leading-tight" x-data="workspaceClock" data-zone="{{ $zone }}">
                     <div class="clock text-[15px] font-medium" x-text="text"></div>
-                    <div class="text-[11.5px] text-ink-3">Workspace time · {{ $zoneLabel }}</div>
+                    <div class="text-[12px] text-ink-3">Workspace time · {{ $zoneLabel }}</div>
                 </div>
-                <a href="{{ route('leads.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90 active:scale-[.98]">
+                <a href="{{ route('leads.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium text-ink transition hover:bg-surface-3 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                     Add lead
                 </a>
             </div>
         </header>
 
-        @php $sel = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent'; @endphp
+        <div x-show="hasNotice" class="mx-5 mb-3 flex items-center gap-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="status"><span class="flex-1" x-text="notice"></span><button type="button" @click="dismissNotice" class="font-medium underline">Dismiss</button></div>
+        @php $sel = 'h-10 rounded-xl border px-3 text-[13.5px] outline-none transition focus:border-accent'; $on = 'border-accent bg-accent-soft text-accent'; $off = 'border-line bg-surface text-ink-2 hover:border-line-strong'; @endphp
         <div x-data="filterBox" data-open="{{ $filtering ? 1 : 0 }}">
             <div class="px-5 pb-3 md:hidden"><button type="button" @click="toggle" class="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-[13.5px] font-medium text-ink-2" x-text="buttonLabel">Filters</button>@if ($filtering)<span class="ms-3 text-[13px] text-ink-3">Showing {{ $queue->count() }} of {{ $waitingTotal }}</span>@endif</div>
         <form method="get" action="{{ route('today') }}" x-data="autoSubmit" class="flex-wrap items-center gap-2 px-5 pb-4 md:px-8" :class="boxClass" aria-label="Filter the waiting leads">
@@ -85,9 +88,9 @@
                 <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
                 <input type="search" name="q" value="{{ request('q') }}" maxlength="80" placeholder="Name, email or company" aria-label="Search waiting leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
             </div>
-            <select name="when" @change="submit" aria-label="How late" class="{{ $sel }}"><option value="">Any deadline</option>@foreach (['overdue' => 'Overdue', 'soon' => 'Due in 5 minutes', 'later' => 'Due later'] as $k => $l)<option value="{{ $k }}" @selected(request('when') === $k)>{{ $l }}</option>@endforeach</select>
-            <select name="owner" @change="submit" aria-label="Owner" class="{{ $sel }}"><option value="">Any owner</option><option value="none" @selected(request('owner') === 'none')>No owner</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select>
-            <select name="source" @change="submit" aria-label="Where it came from" class="{{ $sel }}"><option value="">Any source</option>@foreach ($sources as $s)<option value="{{ $s->id }}" @selected((string) request('source') === (string) $s->id)>{{ $s->name }}</option>@endforeach</select>
+            <select name="when" @change="submit" aria-label="How late" class="{{ $sel }} {{ request('when') ? $on : $off }}"><option value="">Any deadline</option>@foreach (['overdue' => 'Overdue', 'soon' => 'Due in 5 minutes', 'later' => 'Due later'] as $k => $l)<option value="{{ $k }}" @selected(request('when') === $k)>{{ $l }}</option>@endforeach</select>
+            <select name="owner" @change="submit" aria-label="Owner" class="{{ $sel }} {{ request('owner') ? $on : $off }}"><option value="">Any owner</option><option value="none" @selected(request('owner') === 'none')>No owner</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select>
+            <select name="source" @change="submit" aria-label="Where it came from" class="{{ $sel }} {{ request('source') ? $on : $off }}"><option value="">Any source</option>@foreach ($sources as $s)<option value="{{ $s->id }}" @selected((string) request('source') === (string) $s->id)>{{ $s->name }}</option>@endforeach</select>
             <button class="sr-only" type="submit">Apply filters</button>
             @if ($filtering)
                 <a href="{{ route('today') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>
@@ -98,27 +101,27 @@
 
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
             <div><span class="clock text-[22px] font-semibold">{{ $queue->count() }}</span> <span class="ms-1 text-[12px] text-ink-3">waiting for a first reply</span></div>
-            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">of them past the deadline</span></div>
-            <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">first replies sent today</span></div>
-            @unless ($queue->isEmpty())<div class="ms-auto hidden text-[13px] text-ink-3 md:block">Reply to the top lead first.</div>@endunless
+            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ $overdue === 1 ? 'is' : 'are' }} past the deadline</span></div>
+            <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ \Illuminate\Support\Str::plural('first reply', $contactedToday) }} sent today</span></div>
+            <div class="ms-auto hidden text-[12.5px] text-ink-3 md:block"><span x-show="failed" class="text-warn">Could not update. Trying again. </span><span>Live · updated {{ now(app(\App\Support\WorkspaceTime::class)->zone())->format('g:i:s A') }}</span></div>
         </div>
 
-        <div class="min-h-0 flex-1 overflow-y-auto pb-6">
+        <div data-today-list class="min-h-0 flex-1 overflow-y-auto pb-6">
             @if ($queue->isEmpty())
                 <div class="mx-auto grid max-w-sm place-items-center gap-3 px-6 py-24 text-center">
                     <span class="grid size-12 place-items-center rounded-2xl {{ $filtering ? 'bg-surface-3 text-ink-3' : 'bg-ok-soft text-ok' }}"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $filtering ? 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-3.5-3.5' : 'm5 12 5 5 9-10' }}"/></svg></span>
                     <p class="text-[15px] font-medium">{{ $filtering ? 'Nothing matches.' : 'Nothing is waiting.' }}</p>
                     <p class="text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters, or clear them to see everyone who is waiting.' : 'New leads appear here as soon as they arrive, with the reply timer already running.' }}</p>
-                    @unless ($filtering)<a href="{{ route('leads.create') }}" class="mt-1 inline-flex h-10 items-center rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90">Add a lead by hand</a>@endunless
+                    @unless ($filtering)<a href="{{ route('leads.create') }}" class="mt-1 inline-flex h-10 items-center rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Add a lead by hand</a>@endunless
                 </div>
             @else
-            <div class="hidden items-center gap-3 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 sm:flex md:gap-4 md:px-8" aria-hidden="true">
+            <div class="hidden items-center gap-3 border-b border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 sm:flex md:gap-4 md:px-8" aria-hidden="true">
                 <span class="w-[104px] shrink-0">Time to reply</span>
                 <span class="size-9 shrink-0"></span>
                 <span class="min-w-0 flex-1">Lead and message</span>
                 <span class="hidden w-[110px] shrink-0 xl:block">Owner</span>
                 <span class="hidden min-w-[120px] shrink-0 2xl:block">Source</span>
-                <span class="min-w-[88px] shrink-0">Lead's local time</span>
+                <span class="min-w-[88px] shrink-0" title="Estimated from the lead's country">Lead's local time (est.)</span>
                 <span class="min-w-[92px] shrink-0"></span>
             </div>
             <ul role="list">
@@ -136,7 +139,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
                                 <span class="truncate text-[15px] font-semibold">{{ $r['name'] }}</span>
-                                @if ($r['person'])<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">Needs a person</span>@endif
+                                @if ($r['person'])<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[12px] font-medium text-late">Needs a person</span>@endif
                             </div>
                             <div class="truncate text-[13.5px] text-ink-2">{{ $r['want'] }}</div>
                             <div class="truncate text-[12px] xl:hidden {{ $r['owner'] ? 'text-ink-3' : 'font-medium text-late' }}">{{ $r['owner'] ? 'Owner: '.$r['owner'] : 'No owner' }}</div>
@@ -146,23 +149,23 @@
                             <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['kind']] }}"/></svg>
                             <div class="min-w-0">
                                 <div class="truncate">{{ $r['source'] }}</div>
-                                <div class="truncate text-[11.5px]">{{ $r['company'] ?: '—' }}</div>
+                                <div class="truncate text-[12px]">{{ $r['company'] ?: '—' }}</div>
                             </div>
                         </div>
                         @if ($r['zone'])
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] sm:block">
                             <div class="flex items-center gap-1.5"><span :class="dotClass"></span><span class="clock" x-text="localText"></span></div>
-                            <div class="max-w-[110px] truncate text-[11px] text-ink-3" title="{{ $r['countryName'] }}: time estimated from the country">{{ $r['countryName'] }} · estimated</div>
+                            <div class="max-w-[120px] truncate text-[12px] text-ink-3" title="{{ $r['countryName'] }}: time estimated from the country">{{ $r['countryName'] }}</div>
                         </div>
                         @else
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] text-ink-3 sm:block">—</div>
                         @endif
-                        <a href="{{ $r['href'] }}" aria-label="{{ $r['action'] }} {{ $r['name'] }}" title="{{ $r['action'] === 'Call' ? 'Opens your phone or calling app' : 'Opens your email app' }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas focus-visible:border-ink focus-visible:bg-ink focus-visible:text-canvas active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
+                        <a href="{{ $r['href'] }}" aria-label="{{ $r['action'] }} {{ $r['name'] }}" title="{{ $r['action'] === 'Call' ? 'Opens your phone or calling app' : 'Opens your email app' }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-accent group-hover:bg-accent-soft group-hover:text-accent focus-visible:border-accent focus-visible:bg-accent-soft focus-visible:text-accent active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
                     </div>
                 </li>
                 @endforeach
             </ul>
-            <p class="px-8 pt-6 text-[12.5px] text-ink-3">No more leads are waiting. New ones appear here as soon as they arrive.</p>
+            <p class="px-8 pt-6 text-[12.5px] text-ink-3">That is everyone waiting for a first reply ({{ $queue->count() }}). New leads appear here as soon as they arrive.</p>
             @endif
         </div>
     </div>
@@ -179,12 +182,14 @@
                 <div :class="curBox">
                     <div :class="curBoxLabel" x-text="curClockLabel"></div>
                     <div :class="curBoxClock" x-text="curClock"></div>
+                    <div class="mt-1.5 text-[12px] text-ink-3" x-text="curDue"></div>
                 </div>
                 <div class="px-6 pt-4">
                     <a :href="cur.href" class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]" x-text="curAction"></a>
+                    <a :href="cur.url" class="mt-2 block text-center text-[12.5px] text-ink-3 underline-offset-2 hover:text-ink hover:underline">Already replied? Mark it done</a>
                 </div>
                 <div class="px-6 pt-5">
-                    <div class="text-[11.5px] font-medium uppercase tracking-wide text-ink-3">They wrote</div>
+                    <div class="text-[12px] font-medium uppercase tracking-wide text-ink-3">They wrote</div>
                     <p class="mt-1.5 text-[13.5px] leading-relaxed text-ink-2" x-text="cur.full"></p>
                 </div>
                 <dl class="mt-5 grid gap-3 px-6 text-[13px]">
@@ -194,7 +199,7 @@
                     <div class="flex justify-between gap-4"><dt class="text-ink-3">Email</dt><dd class="min-w-0 truncate" x-text="cur.email"></dd></div>
                 </dl>
                 <div class="mt-6 min-h-0 flex-1 overflow-y-auto px-6" x-show="curHasEvents">
-                    <div class="text-[11.5px] font-medium uppercase tracking-wide text-ink-3">Activity</div>
+                    <div class="text-[12px] font-medium uppercase tracking-wide text-ink-3">Activity</div>
                     <ol class="mt-3 grid gap-3 border-s border-line ps-4">
                         <template x-for="e in cur.events" :key="e.id">
                             <li class="relative text-[12.5px] leading-snug text-ink-2">

@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="rw-now" content="{{ now()->getTimestampMs() }}">
     <title>@yield('title', 'Today') · Routewise</title>
     <script nonce="{{ $cspNonce ?? '' }}">
         try { var t = localStorage.getItem('rw-theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); if (localStorage.getItem('rw-nav') === 'closed') document.documentElement.classList.add('nav-closed'); } catch (e) {}
@@ -32,7 +33,7 @@
             <span class="text-[15px] font-semibold tracking-tight">Routewise</span>
         </a>
         <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Hide the menu" title="Hide the menu">
-            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="rtl:hidden" d="M15 6l-6 6 6 6"/><path class="hidden rtl:inline" d="M9 6l6 6-6 6"/></svg>
         </button>
         </div>
         <nav class="grid gap-0.5">
@@ -43,15 +44,18 @@
                     <svg viewBox="0 0 24 24" class="size-[17px] {{ $on ? 'text-accent' : 'text-ink-3 group-hover:text-ink-2' }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
                     {{ $label }}
                     @if ($label === 'Today' && ($navOverdue ?? 0) > 0)
-                        <span class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $navOverdue }}</span>
+                        <span data-nav-badge title="Leads past their reply deadline" class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $navOverdue }}</span>
                     @endif
                 </a>
             @endforeach
         </nav>
         <div class="mt-auto grid gap-1">
             <div class="flex items-center gap-1 px-1">
-                <button type="button" @click="toggleDark" class="h-8 flex-1 rounded-lg text-xs font-medium text-ink-2 hover:bg-surface-3" x-text="themeLabel">Dark mode</button>
-                <button type="button" @click="toggleRtl" class="h-8 rounded-lg px-2 text-xs font-medium text-ink-3 hover:bg-surface-3" title="Preview right-to-left">RTL</button>
+                <button type="button" @click="toggleDark" class="flex h-9 flex-1 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 hover:text-ink" aria-label="Switch between light and dark mode">
+                    <svg viewBox="0 0 24 24" class="size-[17px] text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+                    <span x-text="themeLabel">Dark mode</span>
+                </button>
+                @if (app()->isLocal())<button type="button" @click="toggleRtl" class="h-9 rounded-lg px-2 text-[12px] font-medium text-ink-3 transition hover:bg-surface-3" title="Developer preview: right-to-left layout">RTL</button>@endif
             </div>
             <div class="flex items-center gap-2.5 rounded-lg px-2 py-2">
                 <span class="grid size-8 place-items-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
@@ -65,7 +69,7 @@
 
     <div class="nav-rail hidden w-11 shrink-0 justify-center pt-4 md:py-4">
         <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Show the menu" title="Show the menu">
-            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="rtl:hidden" d="M9 6l6 6-6 6"/><path class="hidden rtl:inline" d="M15 6l-6 6 6 6"/></svg>
         </button>
     </div>
 
@@ -80,7 +84,7 @@
                 <a href="{{ $href }}" class="flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium {{ $on ? 'text-accent' : 'text-ink-3' }}">
                     <span class="relative">
                         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
-                        @if ($label === 'Today' && ($navOverdue ?? 0) > 0)<span class="absolute -end-2.5 -top-1.5 rounded-full bg-late px-1 text-[10px] font-semibold leading-4 text-white">{{ $navOverdue }}</span>@endif
+                        @if ($label === 'Today' && ($navOverdue ?? 0) > 0)<span data-nav-badge title="Leads past their reply deadline" class="absolute -end-2.5 -top-1.5 rounded-full bg-late px-1 text-[10px] font-semibold leading-4 text-white">{{ $navOverdue }}</span>@endif
                     </span>
                     {{ $label }}
                 </a>

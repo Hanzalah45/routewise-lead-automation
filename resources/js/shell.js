@@ -2,6 +2,14 @@ import '@fontsource-variable/geist';
 // The CSP build: the page policy forbids unsafe-eval, so every expression below is a plain property or method.
 import Alpine from '@alpinejs/csp';
 
+// Timers run on the server's clock: the page says what time the server thinks it is, and the browser only counts from there.
+const SKEW = (() => {
+    const m = document.querySelector('meta[name="rw-now"]');
+    const server = m ? Number(m.content) : NaN;
+    return Number.isFinite(server) ? server - Date.now() : 0;
+})();
+const nowMs = () => Date.now() + SKEW;
+
 const fmt = (zone, opts) => new Intl.DateTimeFormat('en', { timeZone: zone, ...opts });
 
 /** Theme and direction switches (the sidebar footer). */
@@ -23,12 +31,14 @@ Alpine.data('shell', () => ({
 
 /** The workspace's own time in the header. */
 Alpine.data('workspaceClock', () => ({
-    now: Date.now(),
+    now: nowMs(),
     zone: undefined,
+    timer: null,
     init() {
         this.zone = this.$el.dataset.zone || undefined;
-        setInterval(() => (this.now = Date.now()), 1000);
+        this.timer = setInterval(() => (this.now = nowMs()), 1000);
     },
+    destroy() { clearInterval(this.timer); },
     get text() { try { return fmt(this.zone, { hour: 'numeric', minute: '2-digit' }).format(this.now); } catch (e) { return fmt(undefined, { hour: 'numeric', minute: '2-digit' }).format(this.now); } },
 }));
 
@@ -45,24 +55,82 @@ const clockText = (due, now, withSeconds = false) => {
 Alpine.data('today', () => ({
     rows: [],
     sel: null,
-    now: Date.now(),
+    now: nowMs(),
+    timer: null,
+    poll: null,
+    failed: false,
+    notice: '',
+    announce: '',
     init() {
         this.rows = JSON.parse(this.$el.dataset.rows || '[]');
-        this.sel = this.rows.length ? this.rows[0].id : null;
-        setInterval(() => (this.now = Date.now()), 1000);
+        let saved = null;
+        try { saved = sessionStorage.getItem('rw-today-sel'); } catch (e) {}
+        const found = this.rows.some((r) => r.id === saved);
+        this.sel = found ? saved : (this.rows.length ? this.rows[0].id : null);
+        // Coming back from a refresh: say what changed, and keep the list where the person was reading.
+        const carry = window.__todayCarry;
+        window.__todayCarry = null;
+        if (carry) {
+            if (carry.leftName && !found) this.notice = carry.leftName + ' is no longer waiting for a first reply. Someone replied, or the lead moved.';
+            this.announce = carry.announce || '';
+            const list = this.$el.querySelector('[data-today-list]');
+            if (list) list.scrollTop = carry.scroll || 0;
+        }
+        this.timer = setInterval(() => (this.now = nowMs()), 1000);
+        // The list keeps itself current: an answered, reassigned or removed lead leaves, a new one arrives.
+        this.poll = setInterval(() => this.refresh(), 20000);
     },
-    pick(event) { this.sel = event.currentTarget.dataset.id; },
+    destroy() { clearInterval(this.timer); clearInterval(this.poll); },
+    dismissNotice() { this.notice = ''; },
+    get hasNotice() { return this.notice !== ''; },
+    async refresh() {
+        if (document.hidden) return;
+        const active = document.activeElement;
+        if (active && ['INPUT', 'SELECT', 'TEXTAREA'].includes(active.tagName)) return;
+        const list = this.$el.querySelector('[data-today-list]');
+        // Never move a row while the pointer is on the list.
+        if (list && list.matches(':hover')) return;
+        try {
+            const res = await fetch(location.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+            if (res.redirected && res.url.includes('/login')) { location.reload(); return; }
+            if (!res.ok) throw new Error('bad status');
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            const fresh = doc.querySelector('[data-today-root]');
+            if (!fresh) throw new Error('no root');
+            const mine = [...document.querySelectorAll('[data-nav-badge]')];
+            const theirs = [...doc.querySelectorAll('[data-nav-badge]')];
+            if (theirs.length > mine.length) { location.reload(); return; }
+            mine.forEach((el, i) => { if (theirs[i]) el.textContent = theirs[i].textContent; else el.remove(); });
+
+            const nextRows = JSON.parse(fresh.dataset.rows || '[]');
+            const before = new Set(this.rows.map((r) => r.id));
+            const after = new Set(nextRows.map((r) => r.id));
+            const arrived = nextRows.filter((r) => !before.has(r.id)).length;
+            const left = this.rows.filter((r) => !after.has(r.id)).length;
+            const bits = [];
+            if (arrived) bits.push(arrived + (arrived === 1 ? ' new lead needs' : ' new leads need') + ' a first reply');
+            if (left) bits.push(left + (left === 1 ? ' lead was' : ' leads were') + ' answered or moved');
+            const gone = this.rows.find((r) => r.id === this.sel && !after.has(r.id));
+            window.__todayCarry = { scroll: list ? list.scrollTop : 0, announce: bits.join('. '), leftName: gone ? gone.name : '' };
+            this.$el.replaceWith(fresh);
+        } catch (e) { this.failed = true; }
+    },
+    pick(event) {
+        this.sel = event.currentTarget.dataset.id;
+        try { sessionStorage.setItem('rw-today-sel', this.sel); } catch (e) {}
+    },
     get cur() { return this.rows.find((r) => r.id === this.sel) || null; },
     get has() { return this.cur !== null; },
     get curLate() { return this.cur ? this.now > this.cur.due : false; },
     get curClock() { return this.cur ? clockText(this.cur.due, this.now, true) : ''; },
+    get curDue() { return this.cur ? (this.curLate ? 'Reply was due ' : 'Reply is due ') + this.cur.dueAt : ''; },
     get curClockLabel() { return this.curLate ? 'Reply is overdue by' : 'Time left to reply'; },
     get curBox() { return 'mx-6 mt-5 border-y border-line py-4'; },
     get curBoxLabel() { return 'text-[11.5px] font-medium uppercase tracking-wide ' + (this.curLate ? 'text-late' : 'text-ink-3'); },
     get curBoxClock() { return 'clock mt-1 text-[34px] font-medium leading-none ' + (this.curLate ? 'text-late' : 'text-ink'); },
     get curOwner() { return this.cur && this.cur.owner ? this.cur.owner : 'Not assigned'; },
     get curOwnerClass() { return this.cur && this.cur.owner ? '' : 'text-late'; },
-    get curAction() { return this.cur ? this.cur.action + ' now' : ''; },
+    get curAction() { return this.cur ? (this.cur.action === 'Open' ? 'Open this lead' : this.cur.action + ' now') : ''; },
     get curSub() { return this.cur ? this.cur.company || this.cur.source : ''; },
     get curAvatar() { return 'av av-' + (this.cur ? this.cur.hue : 0) + ' grid size-12 place-items-center rounded-full text-[15px] font-semibold'; },
     get curHasEvents() { return !!(this.cur && this.cur.events && this.cur.events.length); },
@@ -95,11 +163,13 @@ Alpine.data('autoSubmit', () => ({
 /** The big clock on the lead page: the deadline is a data attribute, the browser only counts. */
 Alpine.data('focusClock', () => ({
     due: 0,
-    now: Date.now(),
+    now: nowMs(),
+    timer: null,
     init() {
         this.due = Number(this.$el.dataset.due);
-        setInterval(() => (this.now = Date.now()), 1000);
+        this.timer = setInterval(() => (this.now = nowMs()), 1000);
     },
+    destroy() { clearInterval(this.timer); },
     get late() { return this.now > this.due; },
     get label() { return clockText(this.due, this.now, true); },
     get caption() { return this.late ? 'REPLY IS OVERDUE BY' : 'TIME LEFT TO REPLY'; },
@@ -111,12 +181,14 @@ Alpine.data('focusClock', () => ({
 Alpine.data('leadRow', () => ({
     due: 0,
     zone: '',
-    now: Date.now(),
+    now: nowMs(),
+    timer: null,
     init() {
         this.due = Number(this.$el.dataset.due);
         this.zone = this.$el.dataset.zone || '';
-        setInterval(() => (this.now = Date.now()), 1000);
+        this.timer = setInterval(() => (this.now = nowMs()), 1000);
     },
+    destroy() { clearInterval(this.timer); },
     get selected() { return this.$data.sel === this.$el.dataset.id; },
     get rowClass() { return this.selected ? 'bg-surface-2' : 'hover:bg-surface-2'; },
     get left() { return this.due - this.now; },
