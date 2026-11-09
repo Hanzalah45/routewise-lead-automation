@@ -62,6 +62,15 @@
                         </li>
                     @endforelse
                 </ul>
+                @if ($list->total() > 0)
+                    <div class="flex items-center justify-between gap-2 px-5 py-3 text-[12.5px] text-ink-3 md:px-6">
+                        <span>{{ number_format($list->firstItem()) }}–{{ number_format($list->lastItem()) }} of {{ number_format($list->total()) }}</span>
+                        <span class="flex gap-1">
+                            @if ($list->previousPageUrl())<a href="{{ $list->previousPageUrl() }}" class="rounded-lg px-2.5 py-1.5 font-medium text-ink-2 hover:bg-surface-3">Newer</a>@endif
+                            @if ($list->nextPageUrl())<a href="{{ $list->nextPageUrl() }}" class="rounded-lg px-2.5 py-1.5 font-medium text-ink-2 hover:bg-surface-3">Older</a>@endif
+                        </span>
+                    </div>
+                @endif
             @endif
         </div>
     </section>
@@ -104,6 +113,10 @@
                 <a href="{{ route('leads.focus', $lead->uuid) }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Open lead</a>
             </header>
             <div class="min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-8">
+                @if ($threadTotal > $thread->count())
+                    <p class="mx-auto mb-5 max-w-2xl text-center text-[12.5px] text-ink-3">Showing the latest {{ $thread->count() }} of {{ number_format($threadTotal) }} messages.
+                        <a href="{{ request()->fullUrlWithQuery(['lead' => $lead->uuid, 'thread' => min(500, $threadSize + 50)]) }}" class="ms-1 font-medium text-accent hover:underline">Show 50 earlier messages</a></p>
+                @endif
                 <ol class="mx-auto grid max-w-2xl gap-4" role="list">
                     @foreach ($thread as $m)
                         @php($in = $m->direction === 'in')

@@ -97,7 +97,6 @@ class DealController extends Controller
 
         return [
             'deal' => $deal, 'pipeline' => $pipeline, 'owners' => Owner::where('active', true)->orderBy('name')->get(),
-            'contacts' => Contact::visible()->orderByRaw('lower(coalesce(last_name, first_name, email))')->limit(500)->get(), 'companies' => Company::visible()->orderBy('name')->limit(500)->get(),
         ];
     }
 }

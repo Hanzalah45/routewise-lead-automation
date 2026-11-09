@@ -11,9 +11,9 @@ use Illuminate\Support\Collection;
 class LeadListQuery
 {
     /** @param  array<string,mixed>  $filters  status, tier, source, owner, sla, q */
-    public function page(array $filters, int $perPage = 15): LengthAwarePaginator
+    public function page(array $filters, ?int $perPage = null): LengthAwarePaginator
     {
-        return $this->filtered($filters)->orderByDesc('received_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
+        return \App\Support\Paging::guard($this->filtered($filters)->orderByDesc('received_at')->orderByDesc('id')->paginate($perPage ?? \App\Support\Paging::size())->withQueryString());
     }
 
     /** @return Collection<string,int> lead count per status */

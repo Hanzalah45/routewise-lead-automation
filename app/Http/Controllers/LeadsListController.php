@@ -18,7 +18,7 @@ class LeadsListController extends Controller
         $counts = $list->statusCounts();
 
         return view('leads-list', [
-            'leads' => $list->page($request->validated(), 25),
+            'leads' => $list->page($request->validated()),
             'total' => $counts->sum(),
             'attention' => $list->attention($counts),
             'sources' => LeadSource::orderBy('name')->get(),

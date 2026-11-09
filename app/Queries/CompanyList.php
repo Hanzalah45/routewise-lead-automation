@@ -8,7 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 class CompanyList
 {
     /** @param  array{q?:?string}  $filters */
-    public function page(array $filters, int $perPage = 20): LengthAwarePaginator
+    public function page(array $filters, ?int $perPage = null): LengthAwarePaginator
     {
         $query = Company::visible()->with('owner')->withCount(['contacts' => fn ($q) => $q->visible(), 'deals' => fn ($q) => $q->visible()])->orderByRaw('lower(name) asc');
 
@@ -17,6 +17,6 @@ class CompanyList
             $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('domain', 'like', $like)->orWhere('industry', 'like', $like));
         }
 
-        return $query->paginate($perPage)->withQueryString();
+        return \App\Support\Paging::guard($query->paginate($perPage ?? \App\Support\Paging::size())->withQueryString());
     }
 }

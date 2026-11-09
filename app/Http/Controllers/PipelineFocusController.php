@@ -17,7 +17,8 @@ class PipelineFocusController extends Controller
     public function __invoke(Request $request, PipelineProvisioner $pipelines, DealBoard $board): View
     {
         $pipeline = $pipelines->ensureDefault();
-        $columns = $board->columns($pipeline, $request->query('owner'));
+        $limits = collect((array) $request->query('show'))->filter(fn ($n, $id) => ctype_digit((string) $id) && ctype_digit((string) $n))->mapWithKeys(fn ($n, $id) => [(int) $id => (int) $n])->all();
+        $columns = $board->columns($pipeline, $request->query('owner'), $limits);
 
         // The money still to be won: open stages only, summed per currency (Routewise never converts currencies).
         $open = [];
@@ -32,6 +33,7 @@ class PipelineFocusController extends Controller
             'columns' => $columns,
             'owners' => Owner::orderBy('name')->get(),
             'openTotals' => $open,
+            'shown' => $limits,
             'canAct' => $request->user()->canAct(),
         ]);
     }

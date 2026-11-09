@@ -26,7 +26,7 @@ class FollowUpController extends Controller
 
         return view('followups.index', [
             'tab' => $tab, 'tabs' => FollowUpBoard::TABS, 'counts' => $board->counts($time->zone()),
-            'rows' => $query->paginate(20)->withQueryString(), 'time' => $time, 'grace' => FollowUpMonitor::graceMinutes(),
+            'rows' => \App\Support\Paging::guard($query->paginate(\App\Support\Paging::size())->withQueryString()), 'time' => $time, 'grace' => FollowUpMonitor::graceMinutes(),
         ]);
     }
 

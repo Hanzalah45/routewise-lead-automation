@@ -29,66 +29,75 @@ class TodayController extends Controller
         $user = auth()->user();
         $base = Lead::query()->visible()->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD]);
 
-        $waiting = (clone $base)
-            ->whereNull('first_response_at')
-            // A lead that escalated twice has no deadline any more (SlaService clears it) but nobody has answered: it is the most overdue of all.
+        // Waiting = nobody has replied and there is a deadline, or the lead escalated twice (SlaService then clears the deadline: the most overdue of all).
+        $waiting = (clone $base)->whereNull('first_response_at')
             ->where(fn ($q) => $q->whereNotNull('first_response_due_at')->orWhere('escalation_level', '>=', 2));
         $waitingTotal = (clone $waiting)->count();
 
-        $q = trim((string) $request->query('q', ''));
+        $term = mb_substr(trim((string) $request->query('q', '')), 0, 80);
         $owner = (string) $request->query('owner', '');
         $source = (string) $request->query('source', '');
         $when = in_array($request->query('when'), ['overdue', 'soon', 'later'], true) ? $request->query('when') : '';
-        $filtering = $q !== '' || $owner !== '' || $source !== '' || $when !== '';
+        $filtering = $term !== '' || $owner !== '' || $source !== '' || $when !== '';
 
-        $queue = (clone $waiting)
-            ->when($q !== '', function ($w) use ($q) {
-                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_substr($q, 0, 80)).'%';
+        $now = now();
+        $overdueSql = fn ($q) => $q->where('first_response_due_at', '<', $now)->orWhere(fn ($x) => $x->whereNull('first_response_due_at')->where('escalation_level', '>=', 2));
+
+        $matching = (clone $waiting)
+            ->when($term !== '', function ($w) use ($term) {
+                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                 $w->where(fn ($x) => $x->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('company', 'like', $like));
             })
             ->when($owner === 'none', fn ($w) => $w->whereNull('owner_id'))
             ->when(ctype_digit($owner), fn ($w) => $w->where('owner_id', (int) $owner))
             ->when(ctype_digit($source), fn ($w) => $w->where('lead_source_id', (int) $source))
-            ->whereNull('first_response_at')
-            // A lead that escalated twice has no deadline any more (SlaService clears it) but nobody has answered: it is the most overdue of all.
-            ->where(fn ($q) => $q->whereNotNull('first_response_due_at')->orWhere('escalation_level', '>=', 2))
-            ->with(['owner', 'source', 'events'])
-            ->orderByRaw('first_response_due_at is not null, first_response_due_at')
-            ->limit(100)
-            ->get()
-            ->map(fn (Lead $lead) => [
-                'lead' => $lead,
-                'due_ms' => ($lead->first_response_due_at ?? $lead->escalated_at ?? $lead->received_at ?? now())->getTimestampMs(),
-                'zone' => self::ZONES[strtoupper((string) $lead->country)] ?? null,
-                'action' => $lead->phone ? 'Call' : ($lead->email ? 'Email' : 'Open'),
-                'needs_person' => $lead->status === Lead::STATUS_DEAD || $lead->owner_id === null,
-            ]);
+            ->when($when === 'overdue', fn ($w) => $w->where($overdueSql))
+            ->when($when === 'soon', fn ($w) => $w->whereBetween('first_response_due_at', [$now, $now->copy()->addMinutes(5)->subSecond()]))
+            ->when($when === 'later', fn ($w) => $w->where('first_response_due_at', '>=', $now->copy()->addMinutes(5)));
 
-        // Time-based filter: overdue now, due within five minutes, or comfortably later.
-        $nowMs = now()->getTimestampMs();
-        if ($when !== '') {
-            $queue = $queue->filter(fn ($row) => match ($when) {
-                'overdue' => $row['due_ms'] < $nowMs,
-                'soon' => $row['due_ms'] >= $nowMs && $row['due_ms'] < $nowMs + 300000,
-                default => $row['due_ms'] >= $nowMs + 300000,
-            })->values();
-        }
+        // Never more than one page of rows is read: 25 a page by default. NULL deadlines (escalated twice) sort first, then the earliest deadline.
+        $page = \App\Support\Paging::guard((clone $matching)->with(['owner', 'source'])->orderBy('first_response_due_at')->orderBy('id')->paginate(\App\Support\Paging::size())->withQueryString());
+        $events = $this->recentEvents($page->getCollection()->pluck('id')->all());
+
+        $queue = $page->getCollection()->map(fn (Lead $lead) => [
+            'lead' => $lead,
+            'due_ms' => ($lead->first_response_due_at ?? $lead->escalated_at ?? $lead->received_at ?? now())->getTimestampMs(),
+            'zone' => self::ZONES[strtoupper((string) $lead->country)] ?? null,
+            'action' => $lead->phone ? 'Call' : ($lead->email ? 'Email' : 'Open'),
+            'needs_person' => $lead->status === Lead::STATUS_DEAD || $lead->owner_id === null,
+            'events' => $events[$lead->id] ?? [],
+        ]);
 
         $top = $queue->first();
 
         return view('today', [
             'queue' => $queue,
+            'page' => $page,
             'filtering' => $filtering,
             'zone' => app(\App\Support\WorkspaceTime::class)->zone(),
             'zoneLabel' => now(app(\App\Support\WorkspaceTime::class)->zone())->format('T (P)'),
             'waitingTotal' => $waitingTotal,
+            'matchTotal' => $page->total(),
             'owners' => Owner::orderBy('name')->get(),
             'sources' => LeadSource::orderBy('name')->get(),
-            'actionLine' => $top ? $this->headline($top) : null,
-            'overdue' => $queue->filter(fn ($row) => $row['due_ms'] < now()->getTimestampMs())->count(),
-            'contactedToday' => (clone $base)->where('first_response_at', '>=', now()->startOfDay())->count(),
+            'actionLine' => $top && $page->currentPage() === 1 ? $this->headline($top) : null,
+            'overdue' => (clone $matching)->where($overdueSql)->count(),
+            'contactedToday' => (clone $base)->where('first_response_at', '>=', $now->copy()->startOfDay())->count(),
             'firstName' => explode(' ', trim((string) $user->name))[0] ?: 'there',
         ]);
+    }
+
+    /** The latest three events of each lead on the page, in one query, however long those leads' histories are. @return array<int,list<object>> */
+    private function recentEvents(array $leadIds): array
+    {
+        if ($leadIds === []) {
+            return [];
+        }
+        $ranked = \Illuminate\Support\Facades\DB::table('lead_events')->whereIn('lead_id', $leadIds)
+            ->selectRaw('id, lead_id, message, created_at, row_number() over (partition by lead_id order by id desc) as rn');
+
+        return \Illuminate\Support\Facades\DB::query()->fromSub($ranked, 'e')->where('rn', '<=', 3)->orderBy('lead_id')->orderByDesc('id')->get()
+            ->groupBy('lead_id')->map(fn ($g) => $g->all())->all();
     }
 
     /** The one sentence under the title: the longest wait, by full name, who owns it, what to do. */

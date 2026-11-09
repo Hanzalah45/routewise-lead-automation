@@ -70,7 +70,7 @@
                             <form method="post" action="{{ route('calls.review', $c) }}">@csrf<button class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink">Mark as reviewed</button></form>
                         @elseif ($review && ! $c->lead_id)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="flex gap-2">@csrf
-                                <select name="lead" required aria-label="Which lead was this call with?" class="h-8 w-44 rounded-lg border border-line bg-surface-2 px-2 text-[12.5px] outline-none focus:border-accent"><option value="">Choose the lead…</option>@foreach ($leadChoices as $lc)<option value="{{ $lc->uuid }}">{{ $lc->fullName() }}{{ $lc->company ? ' · '.$lc->company : '' }}</option>@endforeach</select>
+                                <x-ui.lookup name="lead" label="Which lead was this call with?" kind="leads" compact placeholder="Search the lead"/>
                                 <button class="h-8 rounded-lg bg-accent px-3 text-[12.5px] font-medium text-accent-ink">Attach</button>
                             </form>
                         @endif
@@ -89,12 +89,7 @@
                 </li>
             @endforelse
         </ul>
-        @if ($rows->hasPages())
-            <div class="flex items-center justify-between px-5 py-4 text-[13px] md:px-8">
-                @if ($rows->previousPageUrl())<a href="{{ $rows->previousPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Newer</a>@else<span></span>@endif
-                @if ($rows->nextPageUrl())<a href="{{ $rows->nextPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Older</a>@endif
-            </div>
-        @endif
+        <x-ui.pager :page="$rows" noun="calls"/>
         @if ($review)<p class="px-5 pb-6 text-[13px] text-ink-3 md:px-8"><a href="{{ route('calls.index') }}" class="underline hover:text-ink">Call settings, scorecards and recordings</a> are on the classic calls page.</p>@endif
     </div>
 </div>

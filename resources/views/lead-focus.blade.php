@@ -97,6 +97,10 @@
                     </li>
                 @endforeach
             </ol>
+            @if ($feedTotal > $feed->count())
+                <p class="mt-6 max-w-2xl text-[13px] text-ink-3">Showing the latest {{ $feed->count() }} of {{ number_format($feedTotal) }} activities.
+                    <a href="{{ request()->fullUrlWithQuery(['feed' => min(300, $feedSize + 30)]) }}" class="ms-1 font-medium text-accent hover:underline">Show 30 older</a></p>
+            @endif
             @endif
         </section>
 

@@ -9,7 +9,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 class ContactList
 {
     /** @param  array{q?:?string,owner?:?string}  $filters */
-    public function page(array $filters, int $perPage = 20): LengthAwarePaginator
+    public function page(array $filters, ?int $perPage = null): LengthAwarePaginator
     {
         $query = Contact::visible()->with(['company', 'owner'])->orderByRaw('lower(coalesce(last_name, first_name, email)) asc')->orderBy('id');
 
@@ -22,6 +22,6 @@ class ContactList
             $owner === 'none' ? $query->whereNull('owner_id') : $query->where('owner_id', $owner);
         }
 
-        return $query->paginate($perPage)->withQueryString();
+        return \App\Support\Paging::guard($query->paginate($perPage ?? \App\Support\Paging::size())->withQueryString());
     }
 }

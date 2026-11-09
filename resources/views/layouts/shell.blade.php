@@ -22,7 +22,7 @@
     $user = auth()->user();
 @endphp
 <body class="min-h-dvh bg-canvas text-ink" x-data="shell">
-<div class="flex min-h-dvh">
+<div class="flex min-h-dvh md:h-dvh md:overflow-hidden">
     {{-- Sidebar: six places, nothing else --}}
     <aside class="nav-aside hidden md:flex w-[220px] shrink-0 flex-col px-3 py-4" aria-label="Main">
         <div class="flex items-start justify-between pb-5">
@@ -73,8 +73,20 @@
         </button>
     </div>
 
-    <div class="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
-        <main class="sheet-glow flex min-h-dvh flex-1 flex-col md:min-h-0 md:rounded-2xl md:border md:border-line md:shadow-pop">
+    <div class="flex min-w-0 flex-1 flex-col md:min-h-0 md:py-2 md:pe-2">
+        {{-- What just happened: saved, failed, or moved. Read out politely; closes itself after a while, or with the button. --}}
+        @php($flash = collect(['status' => ['bg-ok-soft text-ok', 'status'], 'notice' => ['bg-accent-soft text-accent', 'status'], 'error' => ['bg-late-soft text-late', 'alert']])->filter(fn ($v, $k) => session($k)))
+        @if ($flash->isNotEmpty())
+        <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4" x-data="flash" data-ms="{{ $flash->has('error') ? 0 : 6000 }}">
+            @foreach ($flash as $key => [$tone, $role])
+                <div x-show="shown" role="{{ $role }}" class="pointer-events-auto flex max-w-xl items-start gap-3 rounded-xl border border-line px-4 py-3 text-[13.5px] font-medium shadow-pop {{ $tone }}">
+                    <span class="flex-1">{{ session($key) }}</span>
+                    <button type="button" @click="hide" class="-me-1 grid size-6 place-items-center rounded-md opacity-70 hover:opacity-100" aria-label="Close this message"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </div>
+            @endforeach
+        </div>
+        @endif
+        <main class="sheet-glow flex min-h-dvh flex-1 flex-col md:min-h-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:shadow-pop">
             @yield('content')
         </main>
         {{-- Phone: the same six places as a bottom bar with big tap targets --}}

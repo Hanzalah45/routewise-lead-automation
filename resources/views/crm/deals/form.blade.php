@@ -17,8 +17,8 @@
     <x-ui.f-input name="expected_close_on" label="Expected close" type="date" :value="$deal->expected_close_on?->format('Y-m-d')"/>
     <x-ui.f-select name="stage_id" label="Stage">@foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected((string) old('stage_id', $deal->stage_id ?? $pipeline->stages->firstWhere('kind', 'open')?->id) === (string) $s->id)>{{ $s->name }}</option>@endforeach</x-ui.f-select>
     <x-ui.f-select name="owner_id" label="Owner"><option value="">Unassigned</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) old('owner_id', $deal->owner_id) === (string) $o->id)>{{ $o->name }}</option>@endforeach</x-ui.f-select>
-    <x-ui.f-select name="contact_id" label="Contact"><option value="">None</option>@foreach ($contacts as $c)<option value="{{ $c->id }}" @selected((string) old('contact_id', $deal->contact_id) === (string) $c->id)>{{ $c->fullName() }}{{ $c->email ? ' · '.$c->email : '' }}</option>@endforeach</x-ui.f-select>
-    <x-ui.f-select name="company_id" label="Company"><option value="">None</option>@foreach ($companies as $c)<option value="{{ $c->id }}" @selected((string) old('company_id', $deal->company_id) === (string) $c->id)>{{ $c->name }}</option>@endforeach</x-ui.f-select>
+    <x-ui.lookup name="contact_id" label="Contact" kind="contacts" :value="$deal->contact_id" :text="$deal->contact?->fullName()" placeholder="Search name, email or phone"/>
+    <x-ui.lookup name="company_id" label="Company" kind="companies" :value="$deal->company_id" :text="$deal->company?->name" placeholder="Search name or web domain"/>
     <x-ui.f-input name="lost_reason" label="Reason, if lost (optional)" :value="$deal->lost_reason" wide maxlength="190"/>
 </x-ui.form-page>
 @endsection

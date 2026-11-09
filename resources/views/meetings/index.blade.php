@@ -32,13 +32,7 @@
                 <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">{{ $tab === 'close' ? 'Every past meeting has an outcome.' : 'No meetings here.' }}</p></li>
             @endforelse
         </ul>
-        @if ($rows->hasPages())
-            <div class="flex items-center justify-between px-5 py-4 text-[13px] md:px-8">
-                @if ($rows->previousPageUrl())<a href="{{ $rows->previousPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Previous</a>@else<span></span>@endif
-                <span class="text-ink-3">Page {{ $rows->currentPage() }} of {{ $rows->lastPage() }}</span>
-                @if ($rows->nextPageUrl())<a href="{{ $rows->nextPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Next</a>@else<span></span>@endif
-            </div>
-        @endif
+        <x-ui.pager :page="$rows" noun="meetings"/>
         <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">A meeting past its end that still says Scheduled is listed under "Needs an outcome", so a held meeting or a no-show is never left unrecorded. Syncing with Google or Microsoft calendars is not built.</p>
     </div>
 </div>

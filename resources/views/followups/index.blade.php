@@ -48,13 +48,7 @@
                 @endforelse
             </ul>
         @endif
-        @if ($rows->hasPages())
-            <div class="flex items-center justify-between px-5 py-4 text-[13px] md:px-8">
-                @if ($rows->previousPageUrl())<a href="{{ $rows->previousPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Previous</a>@else<span></span>@endif
-                <span class="text-ink-3">Page {{ $rows->currentPage() }} of {{ $rows->lastPage() }}</span>
-                @if ($rows->nextPageUrl())<a href="{{ $rows->nextPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Next</a>@else<span></span>@endif
-            </div>
-        @endif
+        <x-ui.pager :page="$rows" noun="follow-ups"/>
         <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">The scheduler reminds the owner when a follow-up falls due and tells the manager if it is still open {{ $grace }} minutes later. Both are recorded in the outbox; nothing is emailed or posted to Slack yet.</p>
     </div>
 </div>

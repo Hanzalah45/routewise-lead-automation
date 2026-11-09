@@ -155,6 +155,79 @@ Alpine.data('filterBox', () => ({
     get buttonLabel() { return this.open ? 'Hide filters' : 'Filters'; },
 }));
 
+/** Search-as-you-type picker (see components/ui/lookup): 250 ms after typing stops it asks the server for at most 20 matches. */
+Alpine.data('lookup', () => ({
+    url: '', options: [], isOpen: false, message: '', announce: '', active: -1, timer: null, controller: null, hasValue: false, activeId: '',
+    init() {
+        this.url = this.$el.dataset.url;
+        const text = this.$el.dataset.text || '';
+        this.hasValue = !!this.$el.dataset.value;
+        if (this.hasValue) this.$refs.input.value = text;
+    },
+    get hasMessage() { return this.message !== ''; },
+    focused() { if (this.options.length) this.isOpen = true; },
+    blurred() { setTimeout(() => { this.isOpen = false; }, 120); },
+    typed() {
+        // Typing again means the old choice no longer applies.
+        this.$refs.field.value = '';
+        this.hasValue = false;
+        clearTimeout(this.timer);
+        const q = this.$refs.input.value.trim();
+        if (q.length < 2) { this.options = []; this.message = q.length ? 'Type at least 2 letters.' : ''; this.isOpen = q.length > 0; return; }
+        this.timer = setTimeout(() => this.search(q), 250);
+    },
+    async search(q) {
+        if (this.controller) this.controller.abort();
+        this.controller = new AbortController();
+        this.message = 'Searching…';
+        this.isOpen = true;
+        try {
+            const res = await fetch(this.url + '?q=' + encodeURIComponent(q), { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' }, credentials: 'same-origin', signal: this.controller.signal });
+            if (!res.ok) throw new Error('bad');
+            const data = await res.json();
+            this.options = data.options.map((o, i) => ({ ...o, domId: this.$refs.input.id + '-o' + i, selected: 'false', cls: 'cursor-pointer rounded-lg px-3 py-2 hover:bg-surface-3' }));
+            this.active = -1; this.activeId = '';
+            this.message = data.options.length ? (data.more ? 'More than 20 match. Type more to narrow them.' : '') : 'Nothing matches "' + q + '".';
+            this.announce = data.options.length ? data.options.length + (data.more ? '+' : '') + ' results' : 'No results';
+        } catch (e) {
+            if (e.name !== 'AbortError') { this.options = []; this.message = 'Could not search. Try again.'; this.announce = 'Could not search'; }
+        }
+    },
+    mark(i) {
+        this.active = i;
+        this.options = this.options.map((o, n) => ({ ...o, selected: n === i ? 'true' : 'false', cls: 'cursor-pointer rounded-lg px-3 py-2 ' + (n === i ? 'bg-surface-3' : 'hover:bg-surface-3') }));
+        this.activeId = i >= 0 ? this.options[i].domId : '';
+    },
+    choose(o) {
+        this.$refs.field.value = o.value;
+        this.$refs.input.value = o.label;
+        this.hasValue = true; this.isOpen = false; this.options = [];
+        this.announce = o.label + ' chosen';
+    },
+    pick(event) {
+        const v = event.currentTarget.dataset.value;
+        const o = this.options.find((x) => x.value === v);
+        if (o) this.choose(o);
+    },
+    clear() { this.$refs.field.value = ''; this.$refs.input.value = ''; this.hasValue = false; this.options = []; this.message = ''; this.isOpen = false; this.$refs.input.focus(); },
+    keys(e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (this.options.length) { this.isOpen = true; this.mark(Math.min(this.active + 1, this.options.length - 1)); } }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (this.options.length) this.mark(Math.max(this.active - 1, 0)); }
+        else if (e.key === 'Enter') { if (this.isOpen && this.active >= 0) { e.preventDefault(); this.choose(this.options[this.active]); } }
+        else if (e.key === 'Escape') { if (this.isOpen) { e.preventDefault(); this.isOpen = false; } }
+    },
+}));
+
+/** The message that says what just happened. Errors stay until closed; the rest leave after a few seconds. */
+Alpine.data('flash', () => ({
+    shown: true,
+    init() {
+        const ms = Number(this.$el.dataset.ms);
+        if (ms > 0) setTimeout(() => (this.shown = false), ms);
+    },
+    hide() { this.shown = false; },
+}));
+
 /** A filter dropdown in our own style (see components/ui/pick). Native popups cannot be styled, so the list is ours. */
 Alpine.data('pick', () => ({
     isOpen: false,

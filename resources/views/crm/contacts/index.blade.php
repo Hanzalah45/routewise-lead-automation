@@ -54,13 +54,7 @@
                 </li>
             @endforelse
         </ul>
-        @if ($contacts->hasPages())
-            <div class="flex items-center justify-between px-5 py-4 text-[13px] md:px-8">
-                @if ($contacts->previousPageUrl())<a href="{{ $contacts->previousPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Previous</a>@else<span></span>@endif
-                <span class="text-ink-3">Page {{ $contacts->currentPage() }} of {{ $contacts->lastPage() }}</span>
-                @if ($contacts->nextPageUrl())<a href="{{ $contacts->nextPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Next</a>@else<span></span>@endif
-            </div>
-        @endif
+        <x-ui.pager :page="$contacts" noun="contacts"/>
     </div>
 </div>
 @endsection

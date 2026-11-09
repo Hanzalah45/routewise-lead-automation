@@ -33,7 +33,7 @@ class MeetingController extends Controller
             default => $base()->where('status', 'scheduled')->where('ends_at', '>=', now())->orderBy('starts_at'),
         };
 
-        return view('meetings.index', ['tab' => $tab, 'tabs' => self::TABS, 'counts' => $counts, 'rows' => $rows->paginate(25)->withQueryString(), 'time' => $time]);
+        return view('meetings.index', ['tab' => $tab, 'tabs' => self::TABS, 'counts' => $counts, 'rows' => \App\Support\Paging::guard($rows->paginate(\App\Support\Paging::size())->withQueryString()), 'time' => $time]);
     }
 
     public function store(MeetingRequest $request, Lead $lead, ManageMeeting $manage): RedirectResponse

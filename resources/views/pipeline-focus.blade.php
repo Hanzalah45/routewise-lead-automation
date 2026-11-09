@@ -37,7 +37,7 @@
                     <div class="flex items-center gap-2">
                         <span class="size-2 rounded-full {{ $dot[$stage->kind] ?? 'bg-ink-3' }}"></span>
                         <h2 class="text-[14px] font-semibold">{{ $stage->name }}</h2>
-                        <span class="text-[13px] text-ink-3">{{ $col['count'] }}</span>
+                        <span class="text-[13px] text-ink-3">{{ number_format($col['count']) }}</span>
                     </div>
                     <p class="mt-1 text-[12.5px] text-ink-3">
                         {{ $col['totals'] ? $money($col['totals']) : 'No value yet' }}@if ($col['unvalued'] > 0 && $col['totals']) · {{ $col['unvalued'] }} unvalued @endif
@@ -69,6 +69,17 @@
                     @empty
                         <p class="px-2 py-6 text-center text-[13px] text-ink-3">No deals here.</p>
                     @endforelse
+                    @if ($col['count'] > $col['shown'])
+                        @php($next = min(\App\Queries\DealBoard::MAX, $col['limit'] + \App\Queries\DealBoard::PAGE))
+                        <div class="px-1 pb-1 pt-2 text-center text-[12.5px] text-ink-3">
+                            <p>Showing {{ number_format($col['shown']) }} of {{ number_format($col['count']) }} deals</p>
+                            @if ($col['limit'] < \App\Queries\DealBoard::MAX && ! $col['stage']->isClosed())
+                                <a href="{{ request()->fullUrlWithQuery(['show' => $shown + [$col['stage']->id => $next]]) }}" class="mt-1.5 inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 font-medium text-ink-2 transition hover:bg-surface-3">Show {{ $next - $col['limit'] }} more</a>
+                            @elseif (! $col['stage']->isClosed())
+                                <p class="mt-1">That is the most one column shows. Use the owner filter to narrow it.</p>
+                            @endif
+                        </div>
+                    @endif
                     @if ($stage->isClosed() && $col['count'] > $col['deals']->count())
                         <p class="px-2 pb-1 text-center text-[12px] text-ink-3">Latest {{ $col['deals']->count() }} of {{ $col['count'] }}.</p>
                     @endif

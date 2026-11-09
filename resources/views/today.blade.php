@@ -29,10 +29,10 @@
                 : (str_contains($s, 'mail') || str_contains($s, 'typeform') ? 'mail'
                 : (str_contains($s, 'phone') || str_contains($s, 'call') ? 'phone' : 'web'));
         })($r['lead']->source?->name ?? ''),
-        'events' => $r['lead']->events->sortByDesc('id')->take(3)->values()->map(fn ($e) => [
+        'events' => collect($r['events'])->map(fn ($e) => [
             'id' => $e->id,
             'text' => \Illuminate\Support\Str::limit(\App\Support\HumanEvent::text((string) $e->message), 70),
-            'when' => $e->created_at->diffForHumans(null, true, true),
+            'when' => \Illuminate\Support\Carbon::parse($e->created_at)->diffForHumans(null, true, true),
         ])->all(),
     ])->values();
     $icons = [
@@ -58,7 +58,7 @@
                     @elseif ($queue->isEmpty())
                         Everyone has been answered.
                     @else
-                        {{ $queue->count() }} {{ \Illuminate\Support\Str::plural('lead', $queue->count()) }} {{ $queue->count() === 1 ? 'needs' : 'need' }} a first reply
+                        {{ number_format($matchTotal) }} {{ \Illuminate\Support\Str::plural('lead', $matchTotal) }} {{ $matchTotal === 1 ? 'needs' : 'need' }} a first reply
                     @endif
                 </h1>
                 @if ($actionLine)<p class="mt-1.5 max-w-xl text-[14px] text-ink-2">{{ $actionLine }}</p>@endif
@@ -81,7 +81,7 @@
 
         <div x-show="hasNotice" x-cloak class="mx-5 mb-3 flex items-center gap-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="status"><span class="flex-1" x-text="notice"></span><button type="button" @click="dismissNotice" class="font-medium underline">Dismiss</button></div>
                 <div x-data="filterBox" data-open="{{ $filtering ? 1 : 0 }}">
-            <div class="px-5 pb-3 md:hidden"><button type="button" @click="toggle" class="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-[13.5px] font-medium text-ink-2" x-text="buttonLabel">Filters</button>@if ($filtering)<span class="ms-3 text-[13px] text-ink-3">Showing {{ $queue->count() }} of {{ $waitingTotal }}</span>@endif</div>
+            <div class="px-5 pb-3 md:hidden"><button type="button" @click="toggle" class="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-[13.5px] font-medium text-ink-2" x-text="buttonLabel">Filters</button>@if ($filtering)<span class="ms-3 text-[13px] text-ink-3">Showing {{ number_format($matchTotal) }} of {{ number_format($waitingTotal) }}</span>@endif</div>
         <form method="get" action="{{ route('today') }}" x-data="autoSubmit" class="flex-wrap items-center gap-2 px-5 pb-4 md:px-8" :class="boxClass" aria-label="Filter the waiting leads">
             <div class="relative min-w-[200px] flex-1 md:max-w-[260px]">
                 <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
@@ -93,14 +93,14 @@
             <button class="sr-only" type="submit">Apply filters</button>
             @if ($filtering)
                 <a href="{{ route('today') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>
-                <span class="hidden text-[13px] text-ink-3 md:inline">Showing {{ $queue->count() }} of {{ $waitingTotal }}</span>
+                <span class="hidden text-[13px] text-ink-3 md:inline">Showing {{ number_format($matchTotal) }} of {{ number_format($waitingTotal) }}</span>
             @endif
         </form>
         </div>
 
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
-            <div><span class="clock text-[22px] font-semibold">{{ $queue->count() }}</span> <span class="ms-1 text-[12px] text-ink-3">waiting for a first reply</span></div>
-            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ $overdue === 1 ? 'is' : 'are' }} past the deadline</span></div>
+            <div><span class="clock text-[22px] font-semibold">{{ number_format($matchTotal) }}</span> <span class="ms-1 text-[12px] text-ink-3">waiting for a first reply</span></div>
+            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ number_format($overdue) }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ $overdue === 1 ? 'is' : 'are' }} past the deadline</span></div>
             <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ \Illuminate\Support\Str::plural('first reply', $contactedToday) }} sent today</span></div>
             <div class="ms-auto hidden text-[12.5px] text-ink-3 md:block"><span x-show="failed" x-cloak class="text-warn">Could not update. Trying again. </span><span>Live · updated {{ now(app(\App\Support\WorkspaceTime::class)->zone())->format('g:i:s A') }}</span></div>
         </div>
@@ -164,7 +164,8 @@
                 </li>
                 @endforeach
             </ul>
-            <p class="px-8 pt-6 text-[12.5px] text-ink-3">That is everyone waiting for a first reply ({{ $queue->count() }}). New leads appear here as soon as they arrive.</p>
+            <x-ui.pager :page="$page" noun="waiting leads"/>
+            @unless ($page->hasMorePages())<p class="px-8 pb-2 text-[12.5px] text-ink-3">That is everyone waiting for a first reply. New leads appear here as soon as they arrive.</p>@endunless
             @endif
         </div>
     </div>

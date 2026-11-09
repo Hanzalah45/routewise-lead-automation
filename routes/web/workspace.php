@@ -87,6 +87,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
     Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
     Route::get('/deals', [DealController::class, 'index'])->name('deals.index');
+    Route::get('/lookup/{kind}', \App\Http\Controllers\LookupController::class)->middleware(['can:act', 'throttle:240,1'])->where('kind', 'contacts|companies|leads')->name('lookup');
     Route::middleware('can:act')->group(function () {
         Route::get('/contacts/import', [ContactTransferController::class, 'form'])->name('contacts.import');
         Route::post('/contacts/import', [ContactTransferController::class, 'import'])->middleware('throttle:10,1')->name('contacts.import.store');

@@ -68,13 +68,7 @@
                 </li>
             @endforelse
         </ul>
-        @if ($leads->hasPages())
-            <div class="flex items-center justify-between px-5 py-4 text-[13px] md:px-8">
-                @if ($leads->previousPageUrl())<a href="{{ $leads->previousPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Newer</a>@else<span></span>@endif
-                <span class="text-ink-3">Page {{ $leads->currentPage() }} of {{ $leads->lastPage() }}</span>
-                @if ($leads->nextPageUrl())<a href="{{ $leads->nextPageUrl() }}" class="font-medium text-ink-2 hover:text-ink">Older</a>@else<span></span>@endif
-            </div>
-        @endif
+        <x-ui.pager :page="$leads" noun="leads"/>
     </div>
 </div>
 @endsection
