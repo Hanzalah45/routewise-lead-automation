@@ -1,64 +1,76 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Billing')
 
-@section('content')
-<x-page-head title="Billing" sub="Your plan, what it allows, and how much of it you have used."/>
+@php
+    $state = $workspace->isReadOnly() ? ['Read-only', 'bg-late-soft text-late'] : ($workspace->isTrialing() ? ['Trial', 'bg-warn-soft text-warn'] : ['Active', 'bg-ok-soft text-ok']);
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $limitLabels = config('plans.limit_labels');
+@endphp
 
-<div class="row g-3">
-    <div class="col-xl-5">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Current plan</h2></div>
-            <div class="panel-body">
-                <div class="d-flex align-items-baseline gap-2 mb-2"><span class="fs-4 fw-semibold">{{ $plan['name'] }}</span>
-                    @if($workspace->isReadOnly())<span class="tag bad">Read-only</span>@elseif($workspace->isTrialing())<span class="tag warn">Trial</span>@else<span class="tag ok">Active</span>@endif</div>
-                @if($workspace->isTrialing())
-                    <p class="mb-2">@if($workspace->trialExpired())The trial ended {{ $workspace->trial_ends_at->diffForHumans() }}.@else{{ $workspace->trialDaysLeft() }} day{{ $workspace->trialDaysLeft() === 1 ? '' : 's' }} left; it ends {{ $workspace->trial_ends_at->format('j M Y') }}.@endif No card is on file and nothing will be charged.</p>
-                @elseif($workspace->subscription)
-                    <p class="mb-2">Paid period {{ $workspace->subscription->status === 'active' ? 'ends' : 'ended' }} {{ $workspace->subscription->current_period_ends_at?->format('j M Y') ?? 'with no end date' }}.</p>
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Billing</h1>
+        <p class="mt-1 text-[14px] text-ink-2">Your plan, what it allows, and how much of it you have used.</p>
+    </header>
+
+    <div class="flex min-h-0 flex-col border-t border-line lg:flex-row">
+        <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="Current plan">
+            <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Current plan</h2>
+            <div class="mt-3 flex items-center gap-3"><span class="text-[24px] font-semibold tracking-tight">{{ $plan['name'] }}</span><span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $state[1] }}">{{ $state[0] }}</span></div>
+            <div class="mt-3 grid max-w-xl gap-2.5 text-[14px] text-ink-2">
+                @if ($workspace->isTrialing())
+                    <p>@if ($workspace->trialExpired())The trial ended {{ $workspace->trial_ends_at->diffForHumans() }}.@else{{ $workspace->trialDaysLeft() }} {{ $workspace->trialDaysLeft() === 1 ? 'day' : 'days' }} left; it ends {{ $workspace->trial_ends_at->format('j M Y') }}.@endif No card is on file and nothing will be charged.</p>
+                @elseif ($workspace->subscription)
+                    <p>Paid period {{ $workspace->subscription->status === 'active' ? 'ends' : 'ended' }} {{ $workspace->subscription->current_period_ends_at?->format('j M Y') ?? 'with no end date' }}.</p>
                 @endif
-                @if($workspace->subscription?->status === 'past_due')<div class="notice mb-2" role="alert"><b>The last payment did not go through.</b> Your plan stays on until the paid period ends. Use "Manage billing" to update the card.</div>@endif
-                @if($workspace->subscription?->canceled_at && $workspace->subscription->status !== 'expired')<p class="mb-2">Renewal is switched off. The plan ends {{ $workspace->subscription->current_period_ends_at?->format('j M Y') ?? 'at the end of the period' }}.</p>@endif
-                @if($canManage)<form method="post" action="{{ route('billing.portal') }}" class="mb-2">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Manage billing</button><span class="fs-sm text-muted-2 ms-2">Card, invoices and cancelling are on {{ ucfirst($providerName) }}'s own page.</span></form>@endif
-                <p class="fs-sm text-muted-2 mb-0">@if($canCheckout)You can change plan below. Card details are typed on {{ ucfirst($providerName) }}'s page and never reach Routewise.@else Online payment is not available yet. To move to a paid plan, <a href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">contact us</a>; the plan is switched on for you once arranged. Nothing is ever charged without your explicit agreement.@endif</p>
+                @if ($workspace->subscription?->status === 'past_due')<p class="rounded-xl bg-late-soft px-4 py-3 text-late" role="alert"><b>The last payment did not go through.</b> Your plan stays on until the paid period ends. Use "Manage billing" to update the card.</p>@endif
+                @if ($workspace->subscription?->canceled_at && $workspace->subscription->status !== 'expired')<p>Renewal is switched off. The plan ends {{ $workspace->subscription->current_period_ends_at?->format('j M Y') ?? 'at the end of the period' }}.</p>@endif
+                @if ($canManage)
+                    <form method="post" action="{{ route('billing.portal') }}" class="flex flex-wrap items-center gap-3">@csrf<button type="submit" class="{{ $btn }}">Manage billing</button><span class="text-[12.5px] text-ink-3">Card, invoices and cancelling are on {{ ucfirst($providerName) }}'s own page.</span></form>
+                @endif
+                <p class="text-[12.5px] text-ink-3">@if ($canCheckout)You can change plan below. Card details are typed on {{ ucfirst($providerName) }}'s page and never reach Routewise.@else Online payment is not available yet. To move to a paid plan, <a href="{{ route('site.contact', ['interest' => 'paid_plans']) }}" class="text-accent hover:underline">contact us</a>; the plan is switched on for you once arranged. Nothing is ever charged without your explicit agreement.@endif</p>
             </div>
         </section>
-    </div>
-    <div class="col-xl-7">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Usage</h2><span class="sub">Limits are enforced by the system, not just shown here.</span></div>
-            <div class="panel-body d-grid gap-3">
-                @foreach($usage as $row)
+
+        <section class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[420px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Usage">
+            <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Usage</h2>
+            <p class="mt-1 text-[12.5px] text-ink-3">Limits are enforced by the system, not just shown here.</p>
+            <div class="mt-4 grid gap-4">
+                @foreach ($usage as $row)
+                    @php($pct = (int) ($row['percent'] ?? 0))
                     <div>
-                        <div class="d-flex justify-content-between fs-sm mb-1"><span>{{ $row['label'] }}</span><span class="num">{{ number_format($row['usage']) }} / {{ $row['limit'] === null ? 'no limit' : number_format($row['limit']) }}</span></div>
-                        <div class="cap {{ ($row['percent'] ?? 0) >= 100 ? 'full' : '' }}" role="progressbar" aria-label="{{ $row['label'] }}" aria-valuenow="{{ $row['percent'] ?? 0 }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ $row['percent'] ?? 0 }}%"></i></div>
+                        <div class="flex justify-between text-[13px]"><span>{{ $row['label'] }}</span><span class="clock text-ink-2">{{ number_format($row['usage']) }} / {{ $row['limit'] === null ? 'no limit' : number_format($row['limit']) }}</span></div>
+                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label="{{ $row['label'] }}" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100"><div class="h-full rounded-full {{ $pct >= 100 ? 'bg-late' : ($pct >= 80 ? 'bg-warn' : 'bg-accent') }}" style="width: {{ min(100, $pct) }}%"></div></div>
                     </div>
                 @endforeach
             </div>
         </section>
     </div>
-</div>
 
-<section class="panel panel-flush">
-    <div class="panel-head"><h2>Plans</h2><span class="sub">Starter and Growth are drafts for planning. {{ $canCheckout ? 'A plan with the Buy button can be bought online.' : 'They cannot be bought online yet and have no published price.' }}</span></div>
-    <div class="table-scroll">
-        <table class="table table-clean align-middle">
-            <thead><tr><th>Plan</th>@foreach(config('plans.limit_labels') as $label)<th class="text-end">{{ \Illuminate\Support\Str::before($label, ' (') }}</th>@endforeach<th></th></tr></thead>
-            <tbody>
-            @foreach($plans as $key => $p)
-                <tr class="{{ $workspace->plan === $key ? 'table-active' : '' }}">
-                    <td><b>{{ $p['name'] }}</b> @if($p['draft'])<span class="tag">draft</span>@endif @if($workspace->plan === $key)<span class="tag ok">your plan</span>@endif</td>
-                    @foreach(array_keys(config('plans.limit_labels')) as $limitKey)<td class="text-end num">{{ ($p['limits'][$limitKey] ?? null) === null ? 'No limit' : number_format($p['limits'][$limitKey]) }}</td>@endforeach
-                    <td class="text-end">
-                        @if($key !== 'trial' && ($canBuy[$key] ?? false))
-                            <form method="post" action="{{ route('billing.checkout', $key) }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Choose</button></form>
-                        @elseif($key !== 'trial')
-                            <a class="btn btn-outline-secondary btn-sm" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">Ask about this plan</a>
-                        @endif
-                    </td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-</section>
+    <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Plans">
+        <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Plans</h2>
+        <p class="mt-1 text-[12.5px] text-ink-3">Starter and Growth are drafts for planning. {{ $canCheckout ? 'A plan with the Choose button can be bought online.' : 'They cannot be bought online yet and have no published price.' }}</p>
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-line">
+            <table class="w-full min-w-[640px] text-[13.5px]">
+                <thead><tr class="border-b border-line bg-surface-2 text-start text-[12px] uppercase tracking-wide text-ink-3"><th class="px-4 py-2.5 text-start font-medium">Plan</th>@foreach ($limitLabels as $label)<th class="px-4 py-2.5 text-end font-medium">{{ \Illuminate\Support\Str::before($label, ' (') }}</th>@endforeach<th class="px-4 py-2.5"></th></tr></thead>
+                <tbody>
+                @foreach ($plans as $key => $p)
+                    <tr class="border-b border-line last:border-0 {{ $workspace->plan === $key ? 'bg-accent-soft/40' : '' }}">
+                        <td class="px-4 py-3"><span class="font-semibold">{{ $p['name'] }}</span> @if ($p['draft'])<span class="ms-1 rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] text-ink-2">draft</span>@endif @if ($workspace->plan === $key)<span class="ms-1 rounded-md bg-ok-soft px-1.5 py-0.5 text-[12px] font-medium text-ok">Your plan</span>@endif</td>
+                        @foreach (array_keys($limitLabels) as $limitKey)<td class="clock px-4 py-3 text-end">{{ ($p['limits'][$limitKey] ?? null) === null ? 'No limit' : number_format($p['limits'][$limitKey]) }}</td>@endforeach
+                        <td class="px-4 py-3 text-end">
+                            @if ($key !== 'trial' && ($canBuy[$key] ?? false))
+                                <form method="post" action="{{ route('billing.checkout', $key) }}">@csrf<button type="submit" class="{{ $btn }}">Choose</button></form>
+                            @elseif ($key !== 'trial')
+                                <a class="{{ $btn }}" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">Ask about this plan</a>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
 @endsection

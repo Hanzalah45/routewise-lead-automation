@@ -237,7 +237,13 @@ Alpine.data('pick', () => ({
     close() { this.isOpen = false; },
     focusSelected() {
         const items = [...this.$refs.list.querySelectorAll('[role=option]')];
+        if (this.$refs.find) { this.$refs.find.value = ''; this.find(); this.$refs.find.focus(); return; }
         (items.find((li) => li.getAttribute('aria-selected') === 'true') || items[0])?.focus();
+    },
+    // A long list (many owners) can be narrowed by typing.
+    find() {
+        const q = this.$refs.find.value.trim().toLowerCase();
+        this.$refs.list.querySelectorAll('[role=option]').forEach((li) => { li.hidden = q !== '' && !li.textContent.toLowerCase().includes(q); });
     },
     choose(event) {
         const li = event.currentTarget;
@@ -247,7 +253,7 @@ Alpine.data('pick', () => ({
         this.$refs.field.closest('form').submit();
     },
     keys(event) {
-        const items = [...this.$refs.list.querySelectorAll('[role=option]')];
+        const items = [...this.$refs.list.querySelectorAll('[role=option]')].filter((li) => !li.hidden);
         const i = items.indexOf(document.activeElement);
         if (event.key === 'Escape' && this.isOpen) { event.preventDefault(); this.close(); this.$refs.button.focus(); return; }
         if (!this.isOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp') && document.activeElement === this.$refs.button) { event.preventDefault(); this.toggle(); return; }

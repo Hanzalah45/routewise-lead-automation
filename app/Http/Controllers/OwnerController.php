@@ -34,6 +34,22 @@ class OwnerController extends Controller
         return back()->with('status', "{$moved} lead(s) moved from {$owner->name} to ".($to?->name ?? 'nobody').'.');
     }
 
+    public function create(): View
+    {
+        return view('owners.form', ['owner' => new Owner(['capacity_per_day' => 20, 'active' => true]), 'members' => $this->members()]);
+    }
+
+    public function edit(Owner $owner): View
+    {
+        return view('owners.form', ['owner' => $owner, 'members' => $this->members()]);
+    }
+
+    /** The active logins of this workspace an owner profile can be linked to. */
+    private function members(): \Illuminate\Support\Collection
+    {
+        return app(\App\Support\CurrentWorkspace::class)->require()->memberships()->where('status', 'active')->with('user')->get()->pluck('user')->filter()->sortBy('name')->values();
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $owner = Owner::create($this->validated($request) + ['active' => true]);
