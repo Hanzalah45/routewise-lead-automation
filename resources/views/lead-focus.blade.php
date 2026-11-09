@@ -68,14 +68,23 @@
     {{-- Activity first, the facts beside it --}}
     <div class="flex min-h-0 flex-1 flex-col border-t border-line lg:flex-row">
         <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="Activity">
-            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Activity</h2>
+            @can('act')
+            <form method="post" action="{{ route('leads.note', $lead->uuid) }}" class="max-w-2xl rounded-2xl border border-line bg-surface p-3 focus-within:border-accent">
+                @csrf
+                <label for="note-body" class="sr-only">Write a note</label>
+                <textarea id="note-body" name="body" rows="2" maxlength="1000" required placeholder="Write a note about this lead…" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>
+                @error('body')<p class="px-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
+                <div class="flex justify-end pt-1"><button type="submit" class="h-9 rounded-lg bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90">Save note</button></div>
+            </form>
+            @endcan
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Activity</h2>
             @if ($feed->isEmpty())
                 <p class="mt-4 text-[14px] text-ink-3">Nothing has happened yet. The first call or message will appear here.</p>
             @else
             <ol class="mt-5 grid max-w-2xl gap-6">
                 @foreach ($feed as $item)
                     @php
-                        $tone = ['alert' => ['bg-late-soft', 'text-late', 'alert'], 'in' => ['bg-accent-soft', 'text-accent', 'chat'], 'out' => ['bg-ok-soft', 'text-ok', 'chat'], 'event' => ['bg-surface-3', 'text-ink-3', 'inbound']][$item['kind']];
+                        $tone = ['alert' => ['bg-late-soft', 'text-late', 'alert'], 'in' => ['bg-accent-soft', 'text-accent', 'chat'], 'out' => ['bg-ok-soft', 'text-ok', 'chat'], 'note' => ['bg-warn-soft', 'text-warn', 'chat'], 'event' => ['bg-surface-3', 'text-ink-3', 'inbound']][$item['kind']];
                     @endphp
                     <li class="rise flex gap-4" style="--i: {{ min($loop->index, 8) }}">
                         <span class="grid size-8 shrink-0 place-items-center rounded-full {{ $tone[0] }} {{ $tone[1] }}">
@@ -92,7 +101,49 @@
         </section>
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this lead">
-            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
+            @can('act')
+            @if ($waiting)
+            <details class="mb-8 rounded-2xl border border-line bg-surface">
+                <summary class="flex h-11 cursor-pointer list-none items-center px-4 text-[14px] font-medium">I already contacted them</summary>
+                <form method="post" action="{{ route('leads.contacted', $lead->uuid) }}" class="grid gap-3 border-t border-line p-4">
+                    @csrf
+                    <label class="text-[13px] text-ink-2" for="contact-channel">How</label>
+                    <select id="contact-channel" name="channel" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
+                    <input name="note" maxlength="200" placeholder="Optional note" aria-label="Note" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
+                    <button type="submit" class="h-10 rounded-lg bg-accent text-[14px] font-medium text-accent-ink transition hover:opacity-90">Stop the clock</button>
+                </form>
+            </details>
+            @endif
+
+            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Next steps</h2>
+            @if ($followUps->isNotEmpty())
+            <ul class="mt-3 grid gap-2.5 text-[13.5px]">
+                @foreach ($followUps as $f)
+                    <li class="flex items-start gap-3">
+                        <form method="post" action="{{ route('followups.complete', $f->uuid) }}">@csrf<button type="submit" class="mt-0.5 grid size-5 place-items-center rounded-full border border-line-strong text-transparent transition hover:border-ok hover:text-ok" aria-label="Mark done"><svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic['check'] }}"/></svg></button></form>
+                        <div class="min-w-0 flex-1">
+                            <div class="{{ $f->due_at->isPast() ? 'text-late' : 'text-ink' }}">{{ \App\Models\FollowUp::KINDS[$f->kind] ?? ucfirst($f->kind) }} · {{ $f->due_at->copy()->setTimezone($timeZone)->format('j M, H:i') }}</div>
+                            @if ($f->note)<div class="truncate text-[12.5px] text-ink-3">{{ $f->note }}</div>@endif
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+            @else
+            <p class="mt-3 text-[13.5px] text-ink-3">Nothing planned yet.</p>
+            @endif
+            <form method="post" action="{{ route('leads.followups.store', $lead->uuid) }}" class="mt-4 grid gap-2.5">
+                @csrf
+                <div class="grid gap-2.5">
+                    <select name="kind" aria-label="What to do" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]">@foreach (\App\Models\FollowUp::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
+                    <input type="datetime-local" name="due_at" required aria-label="When" value="{{ old('due_at', now()->setTimezone($timeZone)->addDay()->setTime(9, 0)->format('Y-m-d\TH:i')) }}" class="h-10 min-w-0 rounded-lg border border-line bg-surface px-2 text-[13.5px]">
+                </div>
+                @error('due_at')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror
+                <input name="note" maxlength="300" placeholder="Optional note" aria-label="Note" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
+                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Plan a follow-up</button>
+            </form>
+            @endcan
+
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
             <dl class="mt-4 grid gap-4 text-[13.5px]">
                 @foreach ([['phone', 'Phone', $lead->phone, true], ['mail', 'Email', $lead->email, false], ['building', 'Company', $lead->company, false], ['pin', 'Country', $lead->country ? \App\Support\Countries::all()[strtoupper($lead->country)] ?? $lead->country : null, false], ['clock', 'Received', $lead->received_at?->format('j M Y, H:i'), false], ['user', 'Owner', $lead->owner?->name, false]] as [$icon, $label, $value, $mono])
                     <div class="flex items-start gap-3">

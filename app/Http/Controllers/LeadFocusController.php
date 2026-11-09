@@ -21,7 +21,12 @@ class LeadFocusController extends Controller
         $due = $lead->first_response_due_at ?? ($lead->first_response_at === null && (int) $lead->escalation_level >= 2 ? ($lead->escalated_at ?? $lead->received_at) : null);
         $waiting = $lead->first_response_at === null && $due !== null;
 
-        $feed = collect($lead->events)->map(fn ($e) => [
+        $feed = collect($lead->events)->map(fn ($e) => $e->type === 'note' ? [
+            'kind' => 'note',
+            'text' => (string) $e->message,
+            'at' => $e->created_at,
+            'meta' => 'Note by '.($e->meta['by'] ?? 'a teammate'),
+        ] : [
             'kind' => preg_match('/escalat|sla|deadline|first contact/i', (string) $e->message) ? 'alert' : 'event',
             'text' => \App\Support\HumanEvent::text((string) $e->message),
             'at' => $e->created_at,
@@ -32,6 +37,7 @@ class LeadFocusController extends Controller
             'meta' => ucfirst((string) $m->channel),
         ]))->sortByDesc('at')->values();
 
+        $followUps = $lead->followUps()->where('status', 'open')->orderBy('due_at')->limit(5)->get();
         $zone = TodayController::ZONES[strtoupper((string) $lead->country)] ?? null;
         $digits = preg_replace('/\D+/', '', (string) ($lead->phone_e164 ?: $lead->phone));
 
@@ -42,6 +48,8 @@ class LeadFocusController extends Controller
             'dueMs' => $waiting ? $due->getTimestampMs() : null,
             'line' => ActionLine::for($lead, $due, $now),
             'feed' => $feed,
+            'followUps' => $followUps,
+            'timeZone' => app(\App\Support\WorkspaceTime::class)->zone(),
             'action' => $lead->phone ? 'Call' : 'Email',
             'href' => $lead->phone ? 'tel:'.$lead->phone : 'mailto:'.$lead->email,
             'waLink' => $digits !== '' ? 'https://wa.me/'.$digits : null,

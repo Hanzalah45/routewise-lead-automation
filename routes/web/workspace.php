@@ -74,6 +74,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/meetings', [\App\Http\Controllers\MeetingController::class, 'store'])->middleware('throttle:30,1')->name('meetings.store');
         Route::post('/draft', [LeadController::class, 'draft'])->middleware('throttle:20,1')->name('draft');
         Route::post('/handled', [LeadController::class, 'handled'])->name('handled');
+        Route::post('/note', [LeadController::class, 'note'])->middleware('throttle:60,1')->name('note');
         Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
         Route::post('/temperature', [LeadController::class, 'temperature'])->name('temperature');
         Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');

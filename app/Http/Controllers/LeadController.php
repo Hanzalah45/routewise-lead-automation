@@ -126,6 +126,15 @@ class LeadController extends Controller
         return back()->with('status', 'Marked as handled.');
     }
 
+    /** A plain note on the lead's history, written by a person. */
+    public function note(Request $request, Lead $lead): RedirectResponse
+    {
+        $body = $request->validate(['body' => ['required', 'string', 'max:1000']])['body'];
+        $lead->record('note', trim($body), ['by' => $request->user()->name]);
+
+        return back()->with('status', 'Note saved.');
+    }
+
     public function retry(Request $request, Lead $lead, CrmSyncService $sync): RedirectResponse
     {
         if (! $lead->canRetry()) {
