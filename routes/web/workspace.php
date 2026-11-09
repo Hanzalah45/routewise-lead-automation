@@ -46,6 +46,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/meetings/{meeting}/ics', [\App\Http\Controllers\MeetingController::class, 'ics'])->name('meetings.ics');
     Route::get('/inbox', [\App\Http\Controllers\InboxController::class, 'index'])->name('inbox.index');
     Route::get('/inbox/conversations', \App\Http\Controllers\InboxFocusController::class)->name('inbox.focus');
+    Route::get('/deals/board', \App\Http\Controllers\PipelineFocusController::class)->name('deals.focus');
     Route::get('/leads/export', [LeadExportController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('leads.export');
     Route::middleware('can:act')->group(function () {
         Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');

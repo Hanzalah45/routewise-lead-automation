@@ -1,0 +1,85 @@
+@extends('layouts.shell')
+@section('title', 'Pipeline')
+
+@php
+    $hue = fn ($name) => crc32((string) $name) % 6;
+    $money = fn (array $totals) => collect($totals)->map(fn ($cents, $cur) => \App\Support\Money::format($cents, $cur))->implode(' · ');
+    $dot = ['open' => 'bg-accent', 'won' => 'bg-ok', 'lost' => 'bg-ink-3'];
+@endphp
+
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col">
+    <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-5 md:px-8">
+        <div class="min-w-0">
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Pipeline</h1>
+            <p class="mt-1 text-[14px] text-ink-2">
+                {{ $pipeline->name }}.
+                @if ($openTotals) {{ $money($openTotals) }} still open. @else Nothing valued yet. @endif
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <form method="get" x-data="autoSubmit">
+                <label class="sr-only" for="owner">Owner</label>
+                <select id="owner" name="owner" @change="submit" class="h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent">
+                    <option value="">Everyone's deals</option>
+                    <option value="none" @selected(request('owner') === 'none')>Unassigned</option>
+                    @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach
+                </select>
+            </form>
+            @if ($canAct)
+                <a href="{{ route('deals.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90 active:scale-[.98]">
+                    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New deal
+                </a>
+            @endif
+        </div>
+    </header>
+
+    <div class="flex min-h-0 flex-1 snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto md:snap-none border-t border-line px-5 py-5 md:px-8" role="list">
+        @foreach ($columns as $col)
+            @php($stage = $col['stage'])
+            <section role="listitem" aria-label="{{ $stage->name }}" class="flex min-h-0 w-[86vw] shrink-0 snap-start flex-col md:w-[280px]">
+                <header class="px-1 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="size-2 rounded-full {{ $dot[$stage->kind] ?? 'bg-ink-3' }}"></span>
+                        <h2 class="text-[14px] font-semibold">{{ $stage->name }}</h2>
+                        <span class="text-[13px] text-ink-3">{{ $col['count'] }}</span>
+                    </div>
+                    <p class="mt-1 text-[12.5px] text-ink-3">
+                        {{ $col['totals'] ? $money($col['totals']) : 'No value yet' }}@if ($col['unvalued'] > 0 && $col['totals']) · {{ $col['unvalued'] }} unvalued @endif
+                    </p>
+                </header>
+                <div class="min-h-0 flex-1 space-y-2.5 overflow-y-auto rounded-2xl bg-surface-2 p-2.5">
+                    @forelse ($col['deals'] as $deal)
+                        <article class="rise rounded-xl border border-line bg-surface p-3.5 transition hover:border-line-strong" style="--i: {{ min($loop->index, 8) }}">
+                            <a href="{{ route('deals.show', $deal) }}" class="block text-[14px] font-semibold leading-snug hover:text-accent">{{ $deal->name }}</a>
+                            <p class="mt-1 text-[14px] font-medium">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}@if ($deal->amount_cents !== null) <span class="text-[12px] font-normal text-ink-3">{{ strtolower($deal->amountLabel()) }}</span>@endif</p>
+                            <p class="mt-1 truncate text-[12.5px] text-ink-3">{{ $deal->contact?->fullName() ?? 'No contact' }}@if ($deal->company) · {{ $deal->company->name }}@endif</p>
+                            <div class="mt-3 flex items-center justify-between gap-2">
+                                @if ($deal->owner)
+                                    <span class="flex min-w-0 items-center gap-2 text-[12.5px] text-ink-2"><span class="av av-{{ $hue($deal->owner->name) }} grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold">{{ strtoupper(mb_substr($deal->owner->name, 0, 1)) }}</span><span class="truncate">{{ $deal->owner->name }}</span></span>
+                                @else
+                                    <span class="text-[12.5px] text-late">No owner</span>
+                                @endif
+                                @if ($canAct)
+                                    <form method="post" action="{{ route('deals.move', $deal) }}" x-data="autoSubmit" class="shrink-0">
+                                        @csrf
+                                        <label class="sr-only" for="mv-{{ $deal->id }}">Move {{ $deal->name }} to</label>
+                                        <select id="mv-{{ $deal->id }}" name="stage_id" @change="submit" class="h-7 max-w-[112px] rounded-lg border border-transparent bg-transparent px-1.5 text-[12px] text-ink-3 outline-none transition hover:border-line hover:text-ink focus:border-accent">
+                                            @foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected($s->id === $deal->stage_id)>{{ $s->id === $deal->stage_id ? $s->name : 'Move to '.$s->name }}</option>@endforeach
+                                        </select>
+                                    </form>
+                                @endif
+                            </div>
+                        </article>
+                    @empty
+                        <p class="px-2 py-6 text-center text-[13px] text-ink-3">No deals here.</p>
+                    @endforelse
+                    @if ($stage->isClosed() && $col['count'] > $col['deals']->count())
+                        <p class="px-2 pb-1 text-center text-[12px] text-ink-3">Latest {{ $col['deals']->count() }} of {{ $col['count'] }}.</p>
+                    @endif
+                </div>
+            </section>
+        @endforeach
+    </div>
+</div>
+@endsection

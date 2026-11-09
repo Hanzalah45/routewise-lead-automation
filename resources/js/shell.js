@@ -58,6 +58,11 @@ Alpine.data('today', () => ({
     get curHasPhone() { return !!(this.cur && this.cur.phone); },
 }));
 
+/** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
+Alpine.data('autoSubmit', () => ({
+    submit(event) { event.target.form.submit(); },
+}));
+
 /** The big clock on the lead page: the deadline is a data attribute, the browser only counts. */
 Alpine.data('focusClock', () => ({
     due: 0,
