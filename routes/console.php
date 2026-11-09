@@ -24,6 +24,10 @@ Schedule::command('zoom:sync')->hourly()->withoutOverlapping();
 // Paid periods that ran out make the workspace read-only.
 Schedule::command('billing:expire')->hourly()->withoutOverlapping();
 
+// Encrypted backup every night and a restore drill every week, only once an operator has set a backup passphrase.
+Schedule::command('routewise:backup')->dailyAt('02:30')->withoutOverlapping()->when(fn () => strlen((string) config('routewise.backup.passphrase')) >= 16);
+Schedule::command('routewise:backup-verify')->weeklyOn(0, '04:00')->withoutOverlapping()->when(fn () => strlen((string) config('routewise.backup.passphrase')) >= 16);
+
 if (config('routewise.public_demo')) {
     Schedule::command('routewise:demo-reset')->dailyAt('03:00');
 }

@@ -25,6 +25,19 @@ return [
     'csp' => env('ROUTEWISE_CSP', 'enforce'),
     'meeting_reminder_minutes' => (int) env('ROUTEWISE_MEETING_REMINDER', 60),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Backups
+    |--------------------------------------------------------------------------
+    | `php artisan routewise:backup` writes an encrypted file here. The passphrase is separate from APP_KEY and must be kept elsewhere
+    | (a password manager): without it the file cannot be opened. Nothing is copied off the machine automatically.
+    */
+    'backup' => [
+        'passphrase' => env('ROUTEWISE_BACKUP_PASSPHRASE'),
+        'path' => storage_path('app/backups'),
+        'keep' => (int) env('ROUTEWISE_BACKUP_KEEP', 14),
+    ],
+
     'trial_days' => (int) env('ROUTEWISE_TRIAL_DAYS', 14),
     'demo_workspace_slug' => 'routewise-demo',
     'demo_login_email' => 'agent@routewise.test',
