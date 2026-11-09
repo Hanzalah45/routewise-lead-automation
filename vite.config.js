@@ -1,12 +1,14 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.scss', 'resources/css/site.scss', 'resources/js/app.js', 'resources/js/site.js'],
+            input: ['resources/css/app.scss', 'resources/css/site.scss', 'resources/js/app.js', 'resources/js/site.js', 'resources/css/shell.css', 'resources/js/shell.js'],
             refresh: true,
         }),
+        tailwindcss(),
     ],
     css: {
         preprocessorOptions: {

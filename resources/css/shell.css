@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Routewise design tokens. Components use semantic names only; light and dark are two value sets of the same names. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --canvas: #f4f2ee;        /* the frame around the page */
+    --surface: #ffffff;       /* the working panel */
+    --surface-2: #faf9f6;     /* quiet fills, hover */
+    --surface-3: #f1efea;     /* pressed, chips */
+    --line: #ece9e2;
+    --line-strong: #d9d5cb;
+    --ink: #1d1c1a;
+    --ink-2: #5d5a53;
+    --ink-3: #8e8a80;
+    --accent: #4b3fd8;
+    --accent-ink: #ffffff;
+    --accent-soft: #eeecfd;
+    --ok: #1f8a5b;
+    --ok-soft: #e6f4ed;
+    --warn: #b7791f;
+    --warn-soft: #fbf1dc;
+    --late: #c7382f;
+    --late-soft: #fbe9e7;
+    --shadow-pop: 0 1px 2px rgb(29 28 26 / .06), 0 8px 24px -8px rgb(29 28 26 / .12);
+}
+
+.dark {
+    --canvas: #0e0e10;
+    --surface: #161618;
+    --surface-2: #1b1b1e;
+    --surface-3: #232327;
+    --line: #26262a;
+    --line-strong: #34343a;
+    --ink: #f2f0ec;
+    --ink-2: #b0ada5;
+    --ink-3: #7e7b74;
+    --accent: #9a90ff;
+    --accent-ink: #14122e;
+    --accent-soft: #232042;
+    --ok: #4cc38a;
+    --ok-soft: #14291f;
+    --warn: #e0a64a;
+    --warn-soft: #2e2412;
+    --late: #ff7b72;
+    --late-soft: #321a19;
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -8px rgb(0 0 0 / .6);
+}
+
+@theme inline {
+    --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+    --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-surface-3: var(--surface-3);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-ink-3: var(--ink-3);
+    --color-accent: var(--accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-accent-soft: var(--accent-soft);
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-late: var(--late);
+    --color-late-soft: var(--late-soft);
+    --shadow-pop: var(--shadow-pop);
+}
+
+[x-cloak] { display: none !important; }
+
+/* Atmosphere: the frame around the working panel carries a faint brand glow, like the best product shells (Attio, Front, Superhuman). */
+body { background:
+    radial-gradient(900px 520px at 12% -8%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(700px 480px at 100% 0%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%),
+    var(--canvas); background-attachment: fixed; }
+/* A faint corner light inside the working sheet, the way the best product shells carry a little atmosphere. */
+.sheet-glow { background: radial-gradient(620px 300px at 100% 0%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%), var(--surface); }
+.glass { background: color-mix(in oklab, var(--surface) 82%, transparent); backdrop-filter: blur(14px) saturate(1.2); }
+
+@layer base {
+    html { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+    body { font-size: 14px; line-height: 1.45; letter-spacing: -0.006em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+}
+
+/* Avatars: one hue per person, picked from their name, same lightness so none shouts. */
+.av { background: oklch(0.945 0.028 var(--h)); color: oklch(0.45 0.09 var(--h)); }
+.dark .av { background: oklch(0.29 0.04 var(--h)); color: oklch(0.8 0.08 var(--h)); }
+.av-0 { --h: 25; } .av-1 { --h: 85; } .av-2 { --h: 150; } .av-3 { --h: 200; } .av-4 { --h: 265; } .av-5 { --h: 330; }
+
+/* Motion: rows settle in one after another; the live dot breathes. All of it stops for people who ask for less motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+.rise { animation: rise .38s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.live-dot { animation: breathe 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rise, .live-dot { animation: none; } }
+
+@layer components {
+    /* Numbers that change (clocks, counts, phone numbers) use the same Geist as everything else, with equal-width digits so nothing jumps.
+       No separate monospace face: it spaced the digits and colons apart and read like a terminal. */
+    .clock { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11"; letter-spacing: -0.02em; direction: ltr; unicode-bidi: isolate; }
+}

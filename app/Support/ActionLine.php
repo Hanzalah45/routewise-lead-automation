@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Lead;
+use Carbon\CarbonInterface;
+
+/**
+ * The one plain sentence that tells a person what to do about a lead: who is waiting, how long, who owns it, what to do now.
+ * Used on Today and on the lead page so the product speaks the same way in both places.
+ */
+class ActionLine
+{
+    public static function for(Lead $lead, ?CarbonInterface $due, ?CarbonInterface $now = null): string
+    {
+        $now ??= now();
+        $first = trim((string) $lead->first_name) !== '' ? trim((string) $lead->first_name) : $lead->fullName();
+        $owner = $lead->owner?->name;
+        $action = $lead->phone ? 'Call' : 'Email';
+        $ownership = $owner ? "{$owner} owns this lead." : 'Nobody owns this lead yet.';
+
+        if ($lead->first_response_at !== null) {
+            return "{$first} was answered ".$lead->first_response_at->diffForHumans($now).'.';
+        }
+        if ($due === null) {
+            return "{$first} is waiting for a first reply. {$ownership} {$action} now.";
+        }
+        $span = $due->diffForHumans($now, CarbonInterface::DIFF_ABSOLUTE);
+
+        return $due->lt($now)
+            ? "{$first} is {$span} overdue. {$ownership} {$action} now."
+            : "{$first} should hear back within {$span}. {$ownership} {$action} now.";
+    }
+}

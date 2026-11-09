@@ -1,0 +1,179 @@
+@extends('layouts.shell')
+@section('title', 'Today')
+
+@php
+    $rows = $queue->map(fn ($r) => [
+        'id' => $r['lead']->uuid,
+        'name' => $r['lead']->fullName(),
+        'initials' => strtoupper(mb_substr($r['lead']->first_name ?: $r['lead']->email, 0, 1).mb_substr($r['lead']->last_name ?? '', 0, 1)),
+        'want' => \Illuminate\Support\Str::limit(trim((string) $r['lead']->message) ?: 'No message', 90),
+        'company' => $r['lead']->company,
+        'source' => $r['lead']->source?->name ?? 'Direct',
+        'country' => strtoupper((string) $r['lead']->country),
+        'owner' => $r['lead']->owner?->name,
+        'due' => $r['due_ms'],
+        'zone' => $r['zone'],
+        'action' => $r['action'],
+        'href' => $r['action'] === 'Call' ? 'tel:'.$r['lead']->phone : 'mailto:'.$r['lead']->email,
+        'phone' => $r['lead']->phone,
+        'email' => $r['lead']->email,
+        'person' => $r['needs_person'],
+        'url' => route('leads.focus', $r['lead']->uuid),
+        'hue' => crc32($r['lead']->fullName()) % 6,
+        'kind' => (function ($s) {
+            $s = strtolower($s);
+            return str_contains($s, 'meta') || str_contains($s, 'facebook') || str_contains($s, 'ad') ? 'ad'
+                : (str_contains($s, 'mail') || str_contains($s, 'typeform') ? 'mail'
+                : (str_contains($s, 'phone') || str_contains($s, 'call') ? 'phone' : 'web'));
+        })($r['lead']->source?->name ?? ''),
+        'events' => $r['lead']->events->sortByDesc('id')->take(3)->values()->map(fn ($e) => [
+            'id' => $e->id,
+            'text' => \Illuminate\Support\Str::limit(\App\Support\HumanEvent::text((string) $e->message), 70),
+            'when' => $e->created_at->diffForHumans(null, true, true),
+        ])->all(),
+    ])->values();
+    $icons = [
+        'web' => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z',
+        'ad' => 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1ZM15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12',
+        'mail' => 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM3 7l9 6 9-6',
+        'phone' => 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z',
+    ];
+    $hour = now()->hour;
+    $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
+@endphp
+
+@section('content')
+<div x-data="today" data-rows='@json($rows)' class="flex min-h-0 flex-1">
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-5 md:px-8">
+            <div class="min-w-0">
+                <p class="text-[13px] text-ink-3">{{ $greeting }}, {{ $firstName }}</p>
+                <h1 class="mt-0.5 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">
+                    @if ($queue->isEmpty())
+                        Everyone has been answered.
+                    @else
+                        {{ $queue->count() }} {{ \Illuminate\Support\Str::plural('lead', $queue->count()) }} waiting for a reply
+                    @endif
+                </h1>
+                @if ($actionLine)<p class="mt-1.5 max-w-xl text-[14px] text-ink-2">{{ $actionLine }}</p>@endif
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <form action="{{ route('leads.index') }}" method="get" role="search" class="relative hidden 2xl:block">
+                    <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" name="q" placeholder="Search leads" aria-label="Search leads" class="h-10 w-56 rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:w-72 focus:border-accent focus:bg-surface">
+                </form>
+                <div class="text-end leading-tight" x-data="workspaceClock">
+                    <div class="clock text-[15px] font-medium" x-text="text"></div>
+                    <div class="text-[11.5px] text-ink-3">Workspace time</div>
+                </div>
+                <a href="{{ route('leads.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90 active:scale-[.98]">
+                    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    Add lead
+                </a>
+            </div>
+        </header>
+
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
+            <div><span class="clock text-[22px] font-semibold">{{ $queue->count() }}</span> <span class="ms-1 text-[12px] text-ink-3">need a reply</span></div>
+            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ $overdue }}</span> <span class="ms-1 text-[12px] text-ink-3">overdue</span></div>
+            <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">answered today</span></div>
+            @unless ($queue->isEmpty())<div class="ms-auto hidden text-[13px] text-ink-3 md:block">Start with the first lead.</div>@endunless
+        </div>
+
+        <div class="min-h-0 flex-1 overflow-y-auto pb-6">
+            @if ($queue->isEmpty())
+                <div class="mx-auto grid max-w-sm place-items-center gap-3 px-6 py-24 text-center">
+                    <span class="grid size-12 place-items-center rounded-2xl bg-ok-soft text-ok"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+                    <p class="text-[15px] font-medium">Nothing is waiting.</p>
+                    <p class="text-[13px] text-ink-3">New leads appear here the moment they arrive, with a clock already running.</p>
+                </div>
+            @else
+            <ul role="list">
+                @foreach ($rows as $r)
+                <li class="rise" style="--i: {{ $loop->index }}">
+                    <div x-data="leadRow" data-id="{{ $r['id'] }}" data-due="{{ $r['due'] }}" data-zone="{{ $r['zone'] }}" @click="pick" @keydown.enter="pick" tabindex="0" role="button"
+                         :class="rowClass"
+                         class="group relative flex min-h-[60px] cursor-pointer items-center gap-3 border-b border-line px-5 py-2.5 transition-colors md:gap-4 md:px-8">
+                        <span :class="railClass"></span>
+                        <div class="w-[104px] shrink-0">
+                            <div :class="clockClass" x-text="clock"></div>
+                            <div :class="captionClass" x-text="clockCaption"></div>
+                        </div>
+                        <span class="av av-{{ $r['hue'] }} hidden size-9 shrink-0 place-items-center rounded-full text-[12px] font-semibold sm:grid">{{ $r['initials'] }}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="truncate text-[15px] font-semibold">{{ $r['name'] }}</span>
+                                @if ($r['person'])<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">Needs a person</span>@endif
+                            </div>
+                            <div class="truncate text-[13.5px] text-ink-2">{{ $r['want'] }}</div>
+                        </div>
+                        <div class="hidden min-w-[120px] shrink-0 items-center gap-2 text-[12.5px] text-ink-3 lg:flex">
+                            <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['kind']] }}"/></svg>
+                            <div class="min-w-0">
+                                <div class="truncate">{{ $r['source'] }}</div>
+                                <div class="truncate text-[11.5px]">{{ $r['company'] ?: '—' }}</div>
+                            </div>
+                        </div>
+                        @if ($r['zone'])
+                        <div class="hidden min-w-[88px] shrink-0 text-[12.5px] sm:block">
+                            <div class="flex items-center gap-1.5"><span :class="dotClass"></span><span class="clock" x-text="localText"></span></div>
+                            <div class="text-[11px] text-ink-3">{{ $r['country'] }} · estimated</div>
+                        </div>
+                        @endif
+                        <a href="{{ $r['href'] }}" @click.stop class="inline-flex h-11 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas focus-visible:border-ink focus-visible:bg-ink focus-visible:text-canvas active:scale-[.97]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['action'] === 'Call' ? 'phone' : 'mail'] }}"/></svg>{{ $r['action'] }}</a>
+                    </div>
+                </li>
+                @endforeach
+            </ul>
+            <p class="px-8 pt-6 text-[12.5px] text-ink-3">That is everyone waiting. New leads appear here the moment they arrive.</p>
+            @endif
+        </div>
+    </div>
+
+    @unless ($queue->isEmpty())
+    <aside class="glass m-3 ms-0 hidden w-[320px] shrink-0 flex-col rounded-2xl border border-line shadow-pop xl:flex" aria-label="Selected lead">
+        <template x-if="has">
+            <div class="flex h-full flex-col">
+                <div class="px-6 pt-7">
+                    <span :class="curAvatar" x-text="cur.initials"></span>
+                    <h2 class="mt-3 text-[18px] font-semibold tracking-tight" x-text="cur.name"></h2>
+                    <p class="text-[13px] text-ink-3" x-text="curSub"></p>
+                </div>
+                <div :class="curBox">
+                    <div :class="curBoxLabel" x-text="curClockLabel"></div>
+                    <div :class="curBoxClock" x-text="curClock"></div>
+                </div>
+                <div class="px-6 pt-4">
+                    <a :href="cur.href" class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]" x-text="curAction"></a>
+                </div>
+                <div class="px-6 pt-5">
+                    <div class="text-[11.5px] font-medium uppercase tracking-wide text-ink-3">They wrote</div>
+                    <p class="mt-1.5 text-[13.5px] leading-relaxed text-ink-2" x-text="cur.want"></p>
+                </div>
+                <dl class="mt-5 grid gap-3 px-6 text-[13px]">
+                    <div class="flex justify-between gap-4"><dt class="text-ink-3">Source</dt><dd class="min-w-0 truncate" x-text="cur.source"></dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-ink-3">Owner</dt><dd class="min-w-0 truncate" :class="curOwnerClass" x-text="curOwner"></dd></div>
+                    <div class="flex justify-between gap-4" x-show="curHasPhone"><dt class="text-ink-3">Phone</dt><dd class="clock min-w-0 truncate" x-text="cur.phone"></dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-ink-3">Email</dt><dd class="min-w-0 truncate" x-text="cur.email"></dd></div>
+                </dl>
+                <div class="mt-6 min-h-0 flex-1 overflow-y-auto px-6" x-show="curHasEvents">
+                    <div class="text-[11.5px] font-medium uppercase tracking-wide text-ink-3">Activity</div>
+                    <ol class="mt-3 grid gap-3 border-s border-line ps-4">
+                        <template x-for="e in cur.events" :key="e.id">
+                            <li class="relative text-[12.5px] leading-snug text-ink-2">
+                                <span class="absolute -start-[21px] top-1.5 size-2 rounded-full border-2 border-surface bg-line-strong"></span>
+                                <span x-text="e.text"></span>
+                                <span class="ms-1 text-ink-3" x-text="e.when"></span>
+                            </li>
+                        </template>
+                    </ol>
+                </div>
+                <div class="mt-auto p-6 pt-3">
+                    <a :href="cur.url" class="inline-flex h-10 w-full items-center justify-center rounded-xl text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Open this lead</a>
+                </div>
+            </div>
+        </template>
+    </aside>
+    @endunless
+</div>
+@endsection

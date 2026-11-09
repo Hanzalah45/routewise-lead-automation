@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>@yield('title', 'Today') · Routewise</title>
+    <script nonce="{{ $cspNonce ?? '' }}">
+        try { var t = localStorage.getItem('rw-theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}
+    </script>
+    @vite(['resources/css/shell.css', 'resources/js/shell.js'])
+</head>
+@php
+    $nav = [
+        ['Today', route('today'), 'today', 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
+        ['Leads', route('leads.index'), 'leads*', 'M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 19v-1a4 4 0 0 0-3-3.9M16 4.2a3.5 3.5 0 0 1 0 6.6'],
+        ['Pipeline', route('deals.index'), 'deals*', 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v5h-4z'],
+        ['Inbox', route('inbox.index'), 'inbox*', 'M21 12.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8M3 8l9 6 9-6'],
+        ['Calls', route('calls.index'), 'calls*', 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z'],
+        ['Settings', route('integrations.index'), 'settings*', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'],
+    ];
+    $user = auth()->user();
+@endphp
+<body class="min-h-dvh bg-canvas text-ink" x-data="shell">
+<div class="flex min-h-dvh">
+    {{-- Sidebar: six places, nothing else --}}
+    <aside class="hidden md:flex w-[220px] shrink-0 flex-col px-3 py-4" aria-label="Main">
+        <a href="{{ route('today') }}" class="flex items-center gap-2 px-2 pb-5">
+            <span class="grid size-7 place-items-center rounded-lg bg-ink text-canvas">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg>
+            </span>
+            <span class="text-[15px] font-semibold tracking-tight">Routewise</span>
+        </a>
+        <nav class="grid gap-0.5">
+            @foreach ($nav as [$label, $href, $match, $icon])
+                @php($on = request()->routeIs($match) || request()->is($match))
+                <a href="{{ $href }}" @if($on) aria-current="page" @endif
+                   class="group flex items-center gap-2.5 rounded-lg px-2.5 h-9 text-[13.5px] font-medium transition-colors {{ $on ? 'bg-surface text-ink shadow-[0_0_0_1px_var(--line)]' : 'text-ink-2 hover:bg-surface-3 hover:text-ink' }}">
+                    <svg viewBox="0 0 24 24" class="size-[17px] {{ $on ? 'text-accent' : 'text-ink-3 group-hover:text-ink-2' }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
+                    {{ $label }}
+                    @if ($label === 'Today' && ($overdue ?? 0) > 0)
+                        <span class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $overdue }}</span>
+                    @endif
+                </a>
+            @endforeach
+        </nav>
+        <div class="mt-auto grid gap-1">
+            <div class="flex items-center gap-1 px-1">
+                <button type="button" @click="toggleDark" class="h-8 flex-1 rounded-lg text-xs font-medium text-ink-2 hover:bg-surface-3" x-text="themeLabel">Dark mode</button>
+                <button type="button" @click="toggleRtl" class="h-8 rounded-lg px-2 text-xs font-medium text-ink-3 hover:bg-surface-3" title="Preview right-to-left">RTL</button>
+            </div>
+            <div class="flex items-center gap-2.5 rounded-lg px-2 py-2">
+                <span class="grid size-8 place-items-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                <span class="min-w-0 leading-tight">
+                    <span class="block truncate text-[13px] font-medium">{{ $user->name }}</span>
+                    <span class="block truncate text-[11.5px] text-ink-3">{{ $user->email }}</span>
+                </span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
+        <main class="sheet-glow flex min-h-dvh flex-1 flex-col md:min-h-0 md:rounded-2xl md:border md:border-line md:shadow-pop">
+            @yield('content')
+        </main>
+        {{-- Phone: the same six places as a bottom bar with big tap targets --}}
+        <nav class="sticky bottom-0 z-20 grid grid-cols-6 border-t border-line bg-surface/95 backdrop-blur md:hidden pb-[env(safe-area-inset-bottom)]" aria-label="Main">
+            @foreach ($nav as [$label, $href, $match, $icon])
+                @php($on = request()->routeIs($match) || request()->is($match))
+                <a href="{{ $href }}" class="flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium {{ $on ? 'text-accent' : 'text-ink-3' }}">
+                    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
+                    {{ $label }}
+                </a>
+            @endforeach
+        </nav>
+    </div>
+</div>
+</body>
+</html>

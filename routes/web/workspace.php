@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Route;
  */
 Route::middleware(['auth', 'verified', 'workspace.required'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/today', \App\Http\Controllers\TodayController::class)->name('today');
 
     // Leads: everyone reads, members and above work them.
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
@@ -58,6 +59,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/leads/import/{import}/problems', [LeadImportController::class, 'problems'])->name('leads.import.problems');
     });
     Route::get('/leads/{lead:uuid}', [LeadController::class, 'show'])->name('leads.show');
+    Route::get('/leads/{lead:uuid}/focus', \App\Http\Controllers\LeadFocusController::class)->name('leads.focus');
     Route::middleware('can:act')->prefix('/leads/{lead:uuid}')->name('leads.')->group(function () {
         Route::post('/retry', [LeadController::class, 'retry'])->middleware('throttle:30,1')->name('retry');
         Route::post('/assign', [LeadController::class, 'assign'])->name('assign');

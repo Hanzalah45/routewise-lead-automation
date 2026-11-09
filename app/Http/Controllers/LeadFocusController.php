@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Lead;
+use App\Support\ActionLine;
+use Illuminate\View\View;
+
+/**
+ * The lead, one screen: who they are, how long they have waited, what to do now, and what has happened so far.
+ * Everything else about a lead (meetings, follow-ups, temperature, CRM sync, owner changes) stays on the classic page, one link away.
+ */
+class LeadFocusController extends Controller
+{
+    public function __invoke(Lead $lead): View
+    {
+        $lead->load(['owner', 'source', 'events', 'messages']);
+        $now = now();
+
+        // SlaService clears the deadline after the second escalation; the lead is then the most overdue of all.
+        $due = $lead->first_response_due_at ?? ($lead->first_response_at === null && (int) $lead->escalation_level >= 2 ? ($lead->escalated_at ?? $lead->received_at) : null);
+        $waiting = $lead->first_response_at === null && $due !== null;
+
+        $feed = collect($lead->events)->map(fn ($e) => [
+            'kind' => preg_match('/escalat|sla|deadline|first contact/i', (string) $e->message) ? 'alert' : 'event',
+            'text' => \App\Support\HumanEvent::text((string) $e->message),
+            'at' => $e->created_at,
+        ])->concat($lead->messages->map(fn ($m) => [
+            'kind' => $m->direction === 'in' ? 'in' : 'out',
+            'text' => (string) $m->body,
+            'at' => $m->created_at,
+            'meta' => ucfirst((string) $m->channel),
+        ]))->sortByDesc('at')->values();
+
+        $zone = TodayController::ZONES[strtoupper((string) $lead->country)] ?? null;
+        $digits = preg_replace('/\D+/', '', (string) ($lead->phone_e164 ?: $lead->phone));
+
+        return view('lead-focus', [
+            'lead' => $lead,
+            'waiting' => $waiting,
+            'late' => $waiting && $due->lt($now),
+            'dueMs' => $waiting ? $due->getTimestampMs() : null,
+            'line' => ActionLine::for($lead, $due, $now),
+            'feed' => $feed,
+            'action' => $lead->phone ? 'Call' : 'Email',
+            'href' => $lead->phone ? 'tel:'.$lead->phone : 'mailto:'.$lead->email,
+            'waLink' => $digits !== '' ? 'https://wa.me/'.$digits : null,
+            'localTime' => $zone ? $now->copy()->setTimezone($zone)->format('g:i A') : null,
+            'reasons' => collect($lead->score_breakdown ?? [])->filter(fn ($l) => ($l['points'] ?? 0) > 0)->take(3)->values(),
+        ]);
+    }
+}
