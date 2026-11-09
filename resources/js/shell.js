@@ -155,6 +155,39 @@ Alpine.data('filterBox', () => ({
     get buttonLabel() { return this.open ? 'Hide filters' : 'Filters'; },
 }));
 
+/** A filter dropdown in our own style (see components/ui/pick). Native popups cannot be styled, so the list is ours. */
+Alpine.data('pick', () => ({
+    isOpen: false,
+    text: '',
+    init() { this.text = this.$refs.button.querySelector('span').textContent.trim(); },
+    toggle() { this.isOpen = !this.isOpen; if (this.isOpen) this.$nextTick(() => this.focusSelected()); },
+    close() { this.isOpen = false; },
+    focusSelected() {
+        const items = [...this.$refs.list.querySelectorAll('[role=option]')];
+        (items.find((li) => li.getAttribute('aria-selected') === 'true') || items[0])?.focus();
+    },
+    choose(event) {
+        const li = event.currentTarget;
+        this.$refs.field.value = li.dataset.value;
+        this.text = li.querySelector('span').textContent.trim();
+        this.isOpen = false;
+        this.$refs.field.closest('form').submit();
+    },
+    keys(event) {
+        const items = [...this.$refs.list.querySelectorAll('[role=option]')];
+        const i = items.indexOf(document.activeElement);
+        if (event.key === 'Escape' && this.isOpen) { event.preventDefault(); this.close(); this.$refs.button.focus(); return; }
+        if (!this.isOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp') && document.activeElement === this.$refs.button) { event.preventDefault(); this.toggle(); return; }
+        if (!this.isOpen) return;
+        if (event.key === 'ArrowDown') { event.preventDefault(); items[Math.min(i + 1, items.length - 1)]?.focus(); }
+        else if (event.key === 'ArrowUp') { event.preventDefault(); items[Math.max(i - 1, 0)]?.focus(); }
+        else if (event.key === 'Home') { event.preventDefault(); items[0]?.focus(); }
+        else if (event.key === 'End') { event.preventDefault(); items[items.length - 1]?.focus(); }
+        else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (document.activeElement.getAttribute('role') === 'option') document.activeElement.click(); }
+        else if (event.key === 'Tab') { this.close(); }
+    },
+}));
+
 /** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
 Alpine.data('autoSubmit', () => ({
     submit(event) { event.target.form.submit(); },

@@ -108,4 +108,19 @@ class TodayScreenTest extends TestCase
         $this->assertStringContainsString('text-late">2</span>', $html);
         $this->assertStringContainsString('Showing 1 of 2', $html);
     }
+    public function test_filters_are_our_own_dropdowns_and_the_active_one_is_marked(): void
+    {
+        $this->seedScoring();
+        $this->owner('Sam Ortega');
+        $this->webhook($this->source(), $this->goodLead(['name' => 'Late Lena', 'email' => 'late@lenaco.example', 'phone' => '+44 20 7946 0101']))->assertCreated();
+        Lead::query()->update(['first_response_due_at' => now()->subMinutes(10), 'first_response_at' => null]);
+        $this->actingAs($this->member($this->workspace));
+
+        $html = $this->get('/today?when=overdue')->assertOk()->getContent();
+
+        $this->assertStringContainsString('role="listbox"', $html);
+        $this->assertStringContainsString('Due within 5 minutes', $html);
+        $this->assertStringContainsString('border-accent bg-accent-soft text-accent', $html, 'the chosen filter is highlighted');
+        $this->assertStringNotContainsString('<select name="when"', $html);
+    }
 }

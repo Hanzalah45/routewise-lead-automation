@@ -15,8 +15,7 @@
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Leads</h1>
-            <p class="mt-1 text-[14px] text-ink-2">{{ number_format($total) }} in total
-            @if ($attention), <a href="{{ route('leads.list', ['status' => 'attention']) }}" class="font-medium text-warn hover:underline">{{ $attention }} need attention</a>@endif.</p>
+            <p class="mt-1 text-[14px] text-ink-2">{{ number_format($total) }} in total{!! $attention ? ', <a href="'.e(route('leads.list', ['status' => 'attention'])).'" class="font-medium text-warn hover:underline">'.e($attention).' need attention</a>' : '' !!}.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             @if ($canExport)<a href="{{ route('leads.export', request()->query()) }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Export</a>@endif
@@ -32,10 +31,10 @@
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name, email or company" aria-label="Search leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
-        <select name="tier" @change="submit" aria-label="Temperature" class="{{ $select }}"><option value="">Any temperature</option>@foreach (['hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold'] as $k => $l)<option value="{{ $k }}" @selected(request('tier') === $k)>{{ $l }}</option>@endforeach</select>
-        <select name="owner" @change="submit" aria-label="Owner" class="{{ $select }}"><option value="">Any owner</option><option value="none" @selected(request('owner') === 'none')>Unassigned</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select>
-        <select name="source" @change="submit" aria-label="Source" class="{{ $select }}"><option value="">Any source</option>@foreach ($sources as $s)<option value="{{ $s->id }}" @selected((string) request('source') === (string) $s->id)>{{ $s->name }}</option>@endforeach</select>
-        <select name="sla" @change="submit" aria-label="Reply" class="{{ $select }}"><option value="">Any reply status</option><option value="open" @selected(request('sla') === 'open')>Waiting for a reply</option><option value="breached" @selected(request('sla') === 'breached')>Missed the deadline</option></select>
+        <x-ui.pick name="tier" label="Temperature" :value="request('tier')" :options="['' => 'Any temperature', 'hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold']"/>
+        <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
+        <x-ui.pick name="source" label="Source" :value="request('source')" :options="collect(['' => 'Any source'])->union($sources->pluck('name', 'id')->all())->all()"/>
+        <x-ui.pick name="sla" label="Reply status" :value="request('sla')" :options="['' => 'Any reply status', 'open' => 'Waiting for a reply', 'breached' => 'Missed the deadline']"/>
         <button class="sr-only" type="submit">Apply</button>
         @if ($filtering)<a href="{{ route('leads.list') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>@endif
     </form>

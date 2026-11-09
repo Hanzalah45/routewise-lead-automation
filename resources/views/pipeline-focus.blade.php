@@ -19,12 +19,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <form method="get" x-data="autoSubmit">
-                <label class="sr-only" for="owner">Owner</label>
-                <select id="owner" name="owner" @change="submit" class="h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent">
-                    <option value="">Everyone's deals</option>
-                    <option value="none" @selected(request('owner') === 'none')>Unassigned</option>
-                    @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach
-                </select>
+                <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Everyone\'s deals', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
             </form>
             @if ($canAct)
                 <a href="{{ route('deals.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
