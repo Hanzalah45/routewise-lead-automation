@@ -7,6 +7,8 @@
         'name' => $r['lead']->fullName(),
         'initials' => strtoupper(mb_substr($r['lead']->first_name ?: $r['lead']->email, 0, 1).mb_substr($r['lead']->last_name ?? '', 0, 1)),
         'want' => \Illuminate\Support\Str::limit(trim((string) $r['lead']->message) ?: 'No message', 90),
+        'full' => \Illuminate\Support\Str::limit(trim((string) $r['lead']->message) ?: 'No message', 500),
+        'countryName' => \App\Support\Countries::all()[strtoupper((string) $r['lead']->country)] ?? strtoupper((string) $r['lead']->country),
         'company' => $r['lead']->company,
         'source' => $r['lead']->source?->name ?? 'Direct',
         'country' => strtoupper((string) $r['lead']->country),
@@ -59,7 +61,7 @@
                 </h1>
                 @if ($actionLine)<p class="mt-1.5 max-w-xl text-[14px] text-ink-2">{{ $actionLine }}</p>@endif
             </div>
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="ms-auto flex flex-wrap items-center gap-3">
                 <form action="{{ route('leads.index') }}" method="get" role="search" class="relative hidden 2xl:block">
                     <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
                     <input type="search" name="q" placeholder="Search leads" aria-label="Search leads" class="h-10 w-56 rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:w-72 focus:border-accent focus:bg-surface">
@@ -76,7 +78,9 @@
         </header>
 
         @php $sel = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent'; @endphp
-        <form method="get" action="{{ route('today') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8" aria-label="Filter the waiting leads">
+        <div x-data="filterBox" data-open="{{ $filtering ? 1 : 0 }}">
+            <div class="px-5 pb-3 md:hidden"><button type="button" @click="toggle" class="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-[13.5px] font-medium text-ink-2" x-text="buttonLabel">Filters</button>@if ($filtering)<span class="ms-3 text-[13px] text-ink-3">Showing {{ $queue->count() }} of {{ $waitingTotal }}</span>@endif</div>
+        <form method="get" action="{{ route('today') }}" x-data="autoSubmit" class="flex-wrap items-center gap-2 px-5 pb-4 md:px-8" :class="boxClass" aria-label="Filter the waiting leads">
             <div class="relative min-w-[200px] flex-1 md:max-w-[260px]">
                 <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
                 <input type="search" name="q" value="{{ request('q') }}" maxlength="80" placeholder="Name, email or company" aria-label="Search waiting leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
@@ -90,6 +94,7 @@
                 <span class="text-[13px] text-ink-3">Showing {{ $queue->count() }} of {{ $waitingTotal }}</span>
             @endif
         </form>
+        </div>
 
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
             <div><span class="clock text-[22px] font-semibold">{{ $queue->count() }}</span> <span class="ms-1 text-[12px] text-ink-3">waiting for a first reply</span></div>
@@ -101,7 +106,7 @@
         <div class="min-h-0 flex-1 overflow-y-auto pb-6">
             @if ($queue->isEmpty())
                 <div class="mx-auto grid max-w-sm place-items-center gap-3 px-6 py-24 text-center">
-                    <span class="grid size-12 place-items-center rounded-2xl bg-ok-soft text-ok"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+                    <span class="grid size-12 place-items-center rounded-2xl {{ $filtering ? 'bg-surface-3 text-ink-3' : 'bg-ok-soft text-ok' }}"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $filtering ? 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-3.5-3.5' : 'm5 12 5 5 9-10' }}"/></svg></span>
                     <p class="text-[15px] font-medium">{{ $filtering ? 'Nothing matches.' : 'Nothing is waiting.' }}</p>
                     <p class="text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters, or clear them to see everyone who is waiting.' : 'New leads appear here as soon as they arrive, with the reply timer already running.' }}</p>
                     @unless ($filtering)<a href="{{ route('leads.create') }}" class="mt-1 inline-flex h-10 items-center rounded-xl bg-ink px-4 text-[13.5px] font-medium text-canvas transition hover:opacity-90">Add a lead by hand</a>@endunless
@@ -134,6 +139,7 @@
                                 @if ($r['person'])<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">Needs a person</span>@endif
                             </div>
                             <div class="truncate text-[13.5px] text-ink-2">{{ $r['want'] }}</div>
+                            <div class="truncate text-[12px] xl:hidden {{ $r['owner'] ? 'text-ink-3' : 'font-medium text-late' }}">{{ $r['owner'] ? 'Owner: '.$r['owner'] : 'No owner' }}</div>
                         </div>
                         <div class="hidden w-[110px] shrink-0 truncate text-[12.5px] xl:block {{ $r['owner'] ? 'text-ink-2' : 'font-medium text-late' }}">{{ $r['owner'] ?: 'No owner' }}</div>
                         <div class="hidden min-w-[120px] shrink-0 items-center gap-2 text-[12.5px] text-ink-3 2xl:flex">
@@ -146,7 +152,7 @@
                         @if ($r['zone'])
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] sm:block">
                             <div class="flex items-center gap-1.5"><span :class="dotClass"></span><span class="clock" x-text="localText"></span></div>
-                            <div class="text-[11px] text-ink-3">{{ $r['country'] }} · estimated from country</div>
+                            <div class="max-w-[110px] truncate text-[11px] text-ink-3" title="{{ $r['countryName'] }}: time estimated from the country">{{ $r['countryName'] }} · estimated</div>
                         </div>
                         @else
                         <div class="hidden min-w-[88px] shrink-0 text-[12.5px] text-ink-3 sm:block">—</div>
@@ -179,7 +185,7 @@
                 </div>
                 <div class="px-6 pt-5">
                     <div class="text-[11.5px] font-medium uppercase tracking-wide text-ink-3">They wrote</div>
-                    <p class="mt-1.5 text-[13.5px] leading-relaxed text-ink-2" x-text="cur.want"></p>
+                    <p class="mt-1.5 text-[13.5px] leading-relaxed text-ink-2" x-text="cur.full"></p>
                 </div>
                 <dl class="mt-5 grid gap-3 px-6 text-[13px]">
                     <div class="flex justify-between gap-4"><dt class="text-ink-3">Source</dt><dd class="min-w-0 truncate" x-text="cur.source"></dd></div>

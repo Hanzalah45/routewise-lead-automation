@@ -64,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('review', fn (User $user) => \App\Support\Permissions::allows($user, 'review'));   // managers, admins and owners review calls and place unmatched ones
         Gate::define('export', fn (User $user) => \App\Support\Permissions::allows($user, 'export'));   // managers, admins and owners may take records out                // owners only
 
+        // The red number on "Today" in the new menu: leads still waiting for a first reply whose deadline has passed. Same on every page, never filtered.
+        View::composer('layouts.shell', fn ($view) => $view->with('navOverdue', auth()->check() ? Lead::visible()->whereNull('first_response_at')->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])
+            ->where(fn ($q) => $q->where('first_response_due_at', '<', now())->orWhere(fn ($x) => $x->whereNull('first_response_due_at')->where('escalation_level', '>=', 2)))->count() : 0));
         View::composer('layouts.app', fn ($view) => $view->with('navAttention', Lead::visible()->whereIn('status', [Lead::STATUS_DEAD, Lead::STATUS_RETRYING, Lead::STATUS_HELD])->count()));
 
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute((int) config('routewise.webhook_rate_limit_per_minute'))

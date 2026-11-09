@@ -42,8 +42,8 @@
                    class="group flex items-center gap-2.5 rounded-lg px-2.5 h-9 text-[13.5px] font-medium transition-colors {{ $on ? 'bg-surface text-ink shadow-[0_0_0_1px_var(--line)]' : 'text-ink-2 hover:bg-surface-3 hover:text-ink' }}">
                     <svg viewBox="0 0 24 24" class="size-[17px] {{ $on ? 'text-accent' : 'text-ink-3 group-hover:text-ink-2' }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
                     {{ $label }}
-                    @if ($label === 'Today' && ($overdue ?? 0) > 0)
-                        <span class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $overdue }}</span>
+                    @if ($label === 'Today' && ($navOverdue ?? 0) > 0)
+                        <span class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $navOverdue }}</span>
                     @endif
                 </a>
             @endforeach
@@ -78,7 +78,10 @@
             @foreach ($nav as [$label, $href, $match, $icon])
                 @php($on = request()->routeIs($match) || request()->is($match))
                 <a href="{{ $href }}" class="flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium {{ $on ? 'text-accent' : 'text-ink-3' }}">
-                    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
+                    <span class="relative">
+                        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
+                        @if ($label === 'Today' && ($navOverdue ?? 0) > 0)<span class="absolute -end-2.5 -top-1.5 rounded-full bg-late px-1 text-[10px] font-semibold leading-4 text-white">{{ $navOverdue }}</span>@endif
+                    </span>
                     {{ $label }}
                 </a>
             @endforeach

@@ -78,6 +78,15 @@ Alpine.data('loginFill', () => ({
     },
 }));
 
+/** The filter row folds away behind a button on phones; on wide screens it is always shown. */
+Alpine.data('filterBox', () => ({
+    open: false,
+    init() { this.open = this.$el.dataset.open === '1'; },
+    toggle() { this.open = !this.open; },
+    get boxClass() { return this.open ? 'flex' : 'hidden md:flex'; },
+    get buttonLabel() { return this.open ? 'Hide filters' : 'Filters'; },
+}));
+
 /** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
 Alpine.data('autoSubmit', () => ({
     submit(event) { event.target.form.submit(); },

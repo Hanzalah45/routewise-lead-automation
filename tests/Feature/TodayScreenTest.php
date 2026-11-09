@@ -94,4 +94,18 @@ class TodayScreenTest extends TestCase
         $this->get('/today?q=nobody-by-this-name')->assertOk()->assertSee('No lead matches these filters.')->assertSee('Clear');
         $this->get('/today?owner[]=1&when[]=x&q[]=y')->assertOk()->assertSee('Late Lena');
     }
+    public function test_the_menu_badge_counts_every_overdue_lead_even_when_the_list_is_filtered(): void
+    {
+        $this->seedScoring();
+        $this->owner('Sam Ortega');
+        $source = $this->source();
+        $this->webhook($source, $this->goodLead(['name' => 'Late Lena', 'email' => 'late@lenaco.example', 'phone' => '+44 20 7946 0101', 'company' => 'Lenaco Roofing']))->assertCreated();
+        $this->webhook($source, $this->goodLead(['name' => 'Late Sven', 'email' => 'sven@svenhvac.example', 'phone' => '+44 20 7946 0202', 'company' => 'Sven HVAC']))->assertCreated();
+        Lead::query()->update(['first_response_due_at' => now()->subMinutes(10), 'first_response_at' => null]);
+
+        $html = $this->actingAs($this->member($this->workspace))->get('/today?q=lena')->assertOk()->getContent();
+
+        $this->assertStringContainsString('text-late">2</span>', $html);
+        $this->assertStringContainsString('Showing 1 of 2', $html);
+    }
 }
