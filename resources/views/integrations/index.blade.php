@@ -1,124 +1,131 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Integrations')
 
+@php
+    $admin = auth()->user()->isAdmin();
+    $tone = ['working' => 'bg-ok-soft text-ok', 'connected' => 'bg-ok-soft text-ok', 'setup' => 'bg-warn-soft text-warn', 'built' => 'bg-accent-soft text-accent', 'notbuilt' => 'bg-surface-3 text-ink-2'];
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $main = 'h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]';
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $mono = 'break-all rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink';
+    $readonly = 'Only admins and owners connect integrations.';
+@endphp
+
 @section('content')
-@php($admin = auth()->user()->isAdmin())
-<x-page-head title="Integrations" sub="What each connection really is. A card says Connected only when credentials are stored, and it says whether the connection was ever proven against the provider."/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Integrations</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">What each connection really is. A card says Connected only when credentials are stored, and it says whether the connection was ever proven against the provider.</p>
+    </header>
 
-<div class="d-grid gap-3">
-@foreach($items as $i)
-    <section class="panel" id="{{ $i['key'] }}">
-        <div class="panel-head">
-            <h2>{{ $i['name'] }}</h2>
-            <span class="tag {{ ['working' => 'ok', 'connected' => 'ok', 'setup' => 'warn', 'built' => 'info', 'notbuilt' => ''][$i['state']] }}">{{ $labels[$i['state']] }}</span>
-        </div>
-        <div class="panel-body">
-            <p class="mb-3">{{ $i['summary'] }}</p>
-            @if($i['facts'])
-                <dl class="kv mb-3">@foreach($i['facts'] as $k => $v)<dt>{{ $k }}</dt><dd>{{ $v }}</dd>@endforeach</dl>
-            @endif
-            <details @if($i['key'] === 'whatsapp' && $errors->any()) open @endif>
-                <summary class="fs-sm fw-medium">What you need</summary>
-                <ul class="fs-sm mt-2 mb-0">@foreach($i['needs'] as $n)<li>{{ $n }}</li>@endforeach</ul>
-            </details>
-
-            @if($i['key'] === 'mailbox')
-                <div class="mt-3 pt-3 border-top">
-                    @if($admin)
-                        <form method="post" action="{{ route('integrations.inbound.connect') }}" class="row g-2" autocomplete="off" novalidate>
-                            @csrf
-                            <div class="col-md-8"><label class="form-label fs-sm" for="ib-secret">Signing secret (you choose it, at least 16 characters)</label><input class="form-control form-control-sm @error('secret') is-invalid @enderror" id="ib-secret" name="secret" type="password" autocomplete="new-password" required>@error('secret')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. Put the same value into your mail service or automation. Never shown again.</div></div>
-                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $inboundUrl ? 'Replace secret' : 'Save and show the address' }}</button></div>
-                        </form>
-                        @if($inboundUrl)
-                            <p class="fs-sm mt-3 mb-1">Post each customer email here as JSON (<span class="mono">from, subject, text, message_id</span>), signed with header <span class="mono">X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body</span>:</p>
-                            <p class="mono fs-sm mb-2" style="word-break:break-all" id="inbound-url">{{ $inboundUrl }}</p>
-                            <form method="post" action="{{ route('integrations.inbound.disconnect') }}" data-confirm="This address stops accepting mail." data-confirm-title="Remove the inbound address?" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Remove</button></form>
-                        @endif
-                    @else
-                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
-                    @endif
+    <div class="shrink-0 border-t border-line">
+        @foreach ($items as $i)
+            <section id="{{ $i['key'] }}" class="border-b border-line px-5 py-6 last:border-0 md:px-8" aria-label="{{ $i['name'] }}">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-[18px] font-semibold">{{ $i['name'] }}</h2>
+                    <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $tone[$i['state']] ?? 'bg-surface-3 text-ink-2' }}">{{ $labels[$i['state']] }}</span>
                 </div>
-            @endif
+                <p class="mt-2 max-w-3xl text-[14px] text-ink-2">{{ $i['summary'] }}</p>
+                @if ($i['facts'])
+                    <dl class="mt-3 grid max-w-3xl gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[180px_1fr]">@foreach ($i['facts'] as $k => $v)<dt class="text-ink-3">{{ $k }}</dt><dd class="min-w-0 break-words text-ink">{{ $v }}</dd>@endforeach</dl>
+                @endif
+                <details class="mt-3 max-w-3xl" @if ($i['key'] === 'whatsapp' && $errors->any()) open @endif>
+                    <summary class="cursor-pointer text-[13.5px] font-medium text-accent">What you need</summary>
+                    <ul class="mt-2 grid list-disc gap-1 ps-5 text-[13px] text-ink-2">@foreach ($i['needs'] as $n)<li>{{ $n }}</li>@endforeach</ul>
+                </details>
 
-            @if($i['key'] === 'slack')
-                <div class="mt-3 pt-3 border-top">
-                    @if($admin)
-                        <form method="post" action="{{ route('integrations.slack.connect') }}" class="row g-2" autocomplete="off" novalidate>
-                            @csrf
-                            <div class="col-md-9"><label class="form-label fs-sm" for="sl-url">Slack incoming webhook address</label><input class="form-control form-control-sm @error('webhook') is-invalid @enderror" id="sl-url" name="webhook" type="password" autocomplete="new-password" required>@error('webhook')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. The address is a secret and is never shown again.</div></div>
-                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $i['state'] === 'connected' ? 'Replace webhook' : 'Save webhook' }}</button></div>
-                        </form>
-                        @if($i['state'] === 'connected')
-                            <div class="d-flex flex-wrap gap-2 mt-2">
-                                <form method="post" action="{{ route('integrations.slack.test') }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Send a test message</button></form>
-                                <form method="post" action="{{ route('integrations.slack.disconnect') }}" data-confirm="Slack alerts will be marked skipped." data-confirm-title="Remove the Slack webhook?" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Remove</button></form>
-                            </div>
+                @if ($i['key'] === 'mailbox')
+                    <div class="mt-5 max-w-3xl border-t border-line pt-5">
+                        @if ($admin)
+                            <form method="post" action="{{ route('integrations.inbound.connect') }}" autocomplete="off" novalidate class="grid max-w-xl gap-4">@csrf
+                                <x-ui.f-input name="secret" id="ib-secret" label="Signing secret" type="password" required minlength="16" maxlength="200" autocomplete="new-password" hint="You choose it, at least 16 characters. Stored encrypted. Put the same value into your mail service or automation. Never shown again."/>
+                                <div><button type="submit" class="{{ $main }}">{{ $inboundUrl ? 'Replace secret' : 'Save and show the address' }}</button></div>
+                            </form>
+                            @if ($inboundUrl)
+                                <p class="mt-5 text-[13px] text-ink-2">Post each customer email here as JSON (<span class="clock">from, subject, text, message_id</span>), signed with the header <span class="clock">X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body</span>:</p>
+                                <p id="inbound-url" class="{{ $mono }} mt-2">{{ $inboundUrl }}</p>
+                                <div class="mt-2"><x-ui.confirm-delete :action="route('integrations.inbound.disconnect')" message="This address stops accepting mail." label="Remove" confirm="Yes, remove"/></div>
+                            @endif
+                        @else
+                            <p class="text-[13px] text-ink-3">{{ $readonly }}</p>
                         @endif
-                    @else
-                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
-                    @endif
-                </div>
-            @endif
+                    </div>
+                @endif
 
-            @if($i['key'] === 'zoom')
-                <div class="mt-3 pt-3 border-top">
-                    @if($admin)
-                        <form method="post" action="{{ route('integrations.zoom.connect') }}" class="row g-2" autocomplete="off" novalidate>
-                            @csrf
-                            <div class="col-md-6"><label class="form-label fs-sm" for="zm-secret">Secret Token from your Zoom app</label><input class="form-control form-control-sm @error('secret_token') is-invalid @enderror" id="zm-secret" name="secret_token" type="password" autocomplete="new-password" required>@error('secret_token')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. It is never shown again.</div></div>
-                            <div class="col-md-6"><label class="form-label fs-sm" for="zm-account">Zoom account ID (optional)</label><input class="form-control form-control-sm @error('account_id') is-invalid @enderror" id="zm-account" name="account_id" value="{{ old('account_id') }}">@error('account_id')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">If set, events from any other Zoom account are refused.</div></div>
-                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $i['state'] === 'connected' ? 'Replace secret' : 'Save and show the address' }}</button></div>
-                        </form>
-                        @if($zoomUrl)
-                            <p class="fs-sm mt-3 mb-1">Event notification endpoint URL for the Zoom app:</p>
-                            <p class="mono fs-sm mb-2" style="word-break:break-all">{{ $zoomUrl }}</p>
-                            <form method="post" action="{{ route('integrations.zoom.disconnect') }}" data-confirm="This address stops working and no more calls are recorded." data-confirm-title="Disconnect Zoom?" data-confirm-ok="Disconnect">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Disconnect</button></form>
+                @if ($i['key'] === 'slack')
+                    <div class="mt-5 max-w-3xl border-t border-line pt-5">
+                        @if ($admin)
+                            <form method="post" action="{{ route('integrations.slack.connect') }}" autocomplete="off" novalidate class="grid max-w-xl gap-4">@csrf
+                                <x-ui.f-input name="webhook" id="sl-url" label="Slack incoming webhook address" type="password" required maxlength="500" autocomplete="new-password" hint="Stored encrypted. The address is a secret and is never shown again."/>
+                                <div><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace webhook' : 'Save webhook' }}</button></div>
+                            </form>
+                            @if ($i['state'] === 'connected')
+                                <div class="mt-3 flex flex-wrap items-start gap-2">
+                                    <form method="post" action="{{ route('integrations.slack.test') }}">@csrf<button type="submit" class="{{ $btn }}">Send a test message</button></form>
+                                    <x-ui.confirm-delete :action="route('integrations.slack.disconnect')" message="Slack alerts will be marked skipped." label="Remove" confirm="Yes, remove"/>
+                                </div>
+                            @endif
+                        @else
+                            <p class="text-[13px] text-ink-3">{{ $readonly }}</p>
                         @endif
+                    </div>
+                @endif
 
-                        <hr>
-                        <h3 class="fs-6">Call history and recordings (Server-to-Server OAuth app)</h3>
-                        <p class="fs-sm text-muted-2">Optional. Lets Routewise read call history to fill in missed events and play recordings for managers. Create a Server-to-Server OAuth app in the Zoom App Marketplace and copy its three values.</p>
-                        <form method="post" action="{{ route('integrations.zoom.api') }}" class="row g-2" autocomplete="off" novalidate>
-                            @csrf
-                            <div class="col-md-4"><label class="form-label fs-sm" for="zm-acc">Account ID</label><input class="form-control form-control-sm @error('account_id') is-invalid @enderror" id="zm-acc" name="account_id" value="{{ old('account_id', \App\Services\Calls\ZoomConnection::accountId()) }}" required>@error('account_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                            <div class="col-md-4"><label class="form-label fs-sm" for="zm-cid">Client ID</label><input class="form-control form-control-sm @error('client_id') is-invalid @enderror" id="zm-cid" name="client_id" value="{{ old('client_id', \App\Services\Calls\ZoomConnection::clientId()) }}" required>@error('client_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                            <div class="col-md-4"><label class="form-label fs-sm" for="zm-cs">Client secret</label><input class="form-control form-control-sm @error('client_secret') is-invalid @enderror" id="zm-cs" name="client_secret" type="password" autocomplete="new-password" required>@error('client_secret')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. Never shown again.</div></div>
-                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ \App\Services\Calls\ZoomConnection::hasApi() ? 'Replace API credentials' : 'Save API credentials' }}</button></div>
-                        </form>
-                        @if(\App\Services\Calls\ZoomConnection::hasApi())
-                            <div class="d-flex flex-wrap gap-2 mt-2">
-                                <form method="post" action="{{ route('integrations.zoom.check') }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Check with Zoom</button></form>
-                                <form method="post" action="{{ route('integrations.zoom.sync') }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Read the last 7 days now</button></form>
-                                <form method="post" action="{{ route('integrations.zoom.api.remove') }}" data-confirm="History and recordings stop working. Webhook events keep working." data-confirm-title="Remove API credentials?" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Remove API credentials</button></form>
-                            </div>
+                @if ($i['key'] === 'zoom')
+                    <div class="mt-5 max-w-3xl border-t border-line pt-5">
+                        @if ($admin)
+                            <form method="post" action="{{ route('integrations.zoom.connect') }}" autocomplete="off" novalidate class="grid gap-4 sm:grid-cols-2">@csrf
+                                <x-ui.f-input name="secret_token" id="zm-secret" label="Secret Token from your Zoom app" type="password" required minlength="10" maxlength="200" autocomplete="new-password" hint="Stored encrypted. It is never shown again."/>
+                                <x-ui.f-input name="account_id" id="zm-account" label="Zoom account ID (optional)" maxlength="190" hint="If set, events from any other Zoom account are refused."/>
+                                <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace secret' : 'Save and show the address' }}</button></div>
+                            </form>
+                            @if ($zoomUrl)
+                                <p class="mt-5 text-[13px] text-ink-2">Event notification endpoint URL for the Zoom app:</p>
+                                <p class="{{ $mono }} mt-2">{{ $zoomUrl }}</p>
+                                <div class="mt-2"><x-ui.confirm-delete :action="route('integrations.zoom.disconnect')" message="This address stops working and no more calls are recorded." label="Disconnect" confirm="Yes, disconnect"/></div>
+                            @endif
+
+                            <h3 class="{{ $h }} mt-8">Call history and recordings (Server-to-Server OAuth app)</h3>
+                            <p class="mt-2 text-[13px] text-ink-2">Optional. Lets Routewise read call history to fill in missed events and play recordings for managers. Create a Server-to-Server OAuth app in the Zoom App Marketplace and copy its three values.</p>
+                            <form method="post" action="{{ route('integrations.zoom.api') }}" autocomplete="off" novalidate class="mt-4 grid gap-4 sm:grid-cols-3">@csrf
+                                <x-ui.f-input name="account_id" id="zm-acc" label="Account ID" required maxlength="190" :value="\App\Services\Calls\ZoomConnection::accountId()"/>
+                                <x-ui.f-input name="client_id" id="zm-cid" label="Client ID" required maxlength="190" :value="\App\Services\Calls\ZoomConnection::clientId()"/>
+                                <x-ui.f-input name="client_secret" id="zm-cs" label="Client secret" type="password" required minlength="10" maxlength="200" autocomplete="new-password" hint="Stored encrypted. Never shown again."/>
+                                <div class="sm:col-span-3"><button type="submit" class="{{ $main }}">{{ \App\Services\Calls\ZoomConnection::hasApi() ? 'Replace API credentials' : 'Save API credentials' }}</button></div>
+                            </form>
+                            @if (\App\Services\Calls\ZoomConnection::hasApi())
+                                <div class="mt-3 flex flex-wrap items-start gap-2">
+                                    <form method="post" action="{{ route('integrations.zoom.check') }}">@csrf<button type="submit" class="{{ $btn }}">Check with Zoom</button></form>
+                                    <form method="post" action="{{ route('integrations.zoom.sync') }}">@csrf<button type="submit" class="{{ $btn }}">Read the last 7 days now</button></form>
+                                    <x-ui.confirm-delete :action="route('integrations.zoom.api.remove')" message="History and recordings stop working. Webhook events keep working." label="Remove API credentials" confirm="Yes, remove"/>
+                                </div>
+                            @endif
+                        @else
+                            <p class="text-[13px] text-ink-3">{{ $readonly }}</p>
                         @endif
-                    @else
-                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
-                    @endif
-                </div>
-            @endif            @if($i['key'] === 'whatsapp')
-                <div class="mt-3 pt-3 border-top">
-                    @if($admin)
-                        <form method="post" action="{{ route('integrations.whatsapp.connect') }}" class="row g-2" autocomplete="off" novalidate>
-                            @csrf
-                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-id">Phone number ID</label><input class="form-control form-control-sm @error('phone_number_id') is-invalid @enderror" id="wa-id" name="phone_number_id" inputmode="numeric" value="{{ old('phone_number_id') }}" required>@error('phone_number_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-token">Access token</label><input class="form-control form-control-sm @error('token') is-invalid @enderror" id="wa-token" name="token" type="password" autocomplete="new-password" required>@error('token')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Stored encrypted. It is never shown again.</div></div>
-                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-template">First-message template name (optional)</label><input class="form-control form-control-sm @error('template') is-invalid @enderror" id="wa-template" name="template" value="{{ old('template') }}">@error('template')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                            <div class="col-md-6"><label class="form-label fs-sm" for="wa-lang">Template language</label><input class="form-control form-control-sm @error('language') is-invalid @enderror" id="wa-lang" name="language" placeholder="en" value="{{ old('language') }}">@error('language')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ $i['state'] === 'connected' ? 'Replace credentials' : 'Save credentials' }}</button></div>
-                        </form>
-                        @if($i['state'] === 'connected')
-                            <form method="post" action="{{ route('integrations.whatsapp.disconnect') }}" class="mt-2" data-confirm="Messages will only be recorded, not sent." data-confirm-title="Disconnect WhatsApp?" data-confirm-ok="Disconnect">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Disconnect</button></form>
+                    </div>
+                @endif
+
+                @if ($i['key'] === 'whatsapp')
+                    <div class="mt-5 max-w-3xl border-t border-line pt-5">
+                        @if ($admin)
+                            <form method="post" action="{{ route('integrations.whatsapp.connect') }}" autocomplete="off" novalidate class="grid gap-4 sm:grid-cols-2">@csrf
+                                <x-ui.f-input name="phone_number_id" id="wa-id" label="Phone number ID" required inputmode="numeric" maxlength="40" hint="Digits only, from Meta's WhatsApp setup page."/>
+                                <x-ui.f-input name="token" id="wa-token" label="Access token" type="password" required minlength="20" maxlength="700" autocomplete="new-password" hint="Stored encrypted. It is never shown again."/>
+                                <x-ui.f-input name="template" id="wa-template" label="First-message template name (optional)" maxlength="512" pattern="[a-z0-9_]+" hint="Lowercase letters, digits and underscores only."/>
+                                <x-ui.f-input name="language" id="wa-lang" label="Template language" maxlength="10" placeholder="en" hint="Language code of the template, like en or de."/>
+                                <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace credentials' : 'Save credentials' }}</button></div>
+                            </form>
+                            @if ($i['state'] === 'connected')<div class="mt-3"><x-ui.confirm-delete :action="route('integrations.whatsapp.disconnect')" message="Messages will only be recorded, not sent." label="Disconnect" confirm="Yes, disconnect"/></div>@endif
+                            <p class="mt-4 text-[13px] text-ink-3">Webhook address for Meta's app settings:</p>
+                            <p class="{{ $mono }} mt-1.5">{{ $webhookUrl }}</p>
+                        @else
+                            <p class="text-[13px] text-ink-3">{{ $readonly }}</p>
                         @endif
-                        <p class="fs-sm text-muted-2 mt-3 mb-0">Webhook address for Meta's app settings: <span class="mono">{{ $webhookUrl }}</span></p>
-                    @else
-                        <p class="fs-sm text-muted-2 mb-0">Only admins and owners connect integrations.</p>
-                    @endif
-                </div>
-            @endif
-        </div>
-    </section>
-@endforeach
+                    </div>
+                @endif
+            </section>
+        @endforeach
+    </div>
 </div>
 @endsection
