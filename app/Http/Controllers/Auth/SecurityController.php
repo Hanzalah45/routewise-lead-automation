@@ -78,6 +78,26 @@ class SecurityController extends Controller
         return redirect()->route('security.show')->with('status', 'Two-step sign-in is off.');
     }
 
+    /** A new sign-in email: needs the password, and the new address must be verified before the account can be used again. */
+    public function changeEmail(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $data = $request->validate([
+            'new_email' => ['required', 'email:rfc', 'max:190', \Illuminate\Validation\Rule::unique('users', 'email')->ignore($request->user()->id)],
+            'email_password' => ['required', 'string', 'max:200'],
+        ], ['new_email.unique' => 'There is already an account with this email.', 'new_email.required' => 'Enter the new email address.'], ['new_email' => 'new email', 'email_password' => 'password']);
+        $twoFactor->requirePassword($request->user(), $data['email_password'], 'email_password');
+
+        $new = mb_strtolower(trim($data['new_email']));
+        if ($new === mb_strtolower($request->user()->email)) {
+            return back()->withErrors(['new_email' => 'That is already your email address.']);
+        }
+        $request->user()->forceFill(['email' => $new, 'email_verified_at' => null])->save();
+        $request->user()->sendEmailVerificationNotification();
+        \App\Models\AuditLog::record('account.email_changed', $request->user(), null, ['to' => $new]);
+
+        return redirect()->route('verification.notice')->with('status', "We sent a link to {$new}. Open it to confirm the new address.");
+    }
+
     /** The name teammates see. (The sign-in email stays as it is: changing it needs a new verification.) */
     public function updateProfile(Request $request): RedirectResponse
     {

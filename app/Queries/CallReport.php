@@ -3,13 +3,15 @@
 namespace App\Queries;
 
 use App\Models\CallRecord;
-use App\Models\CallScore;
 use Illuminate\Support\Collection;
 
 /**
  * Call activity per lead owner over a period, for managers. Everything is counted from what the phone system reported and what people
  * recorded: "answered" is the provider's word, not proof of a conversation. The callback time of a missed incoming call is the gap to the next
  * outgoing call to the same lead; a missed call that was never called back is counted as waiting, not hidden.
+ *
+ * Calls are read one at a time (a cursor) with the owner, the next outgoing call and the score sums worked out by the database, so a long
+ * period with many calls needs the same memory as a short one.
  */
 class CallReport
 {
@@ -17,33 +19,58 @@ class CallReport
     public function forDays(int $days): array
     {
         $since = now()->subDays($days - 1)->startOfDay();
-        $calls = CallRecord::visible()->whereNotNull('lead_id')->where(fn ($q) => $q->where('started_at', '>=', $since)->orWhere(fn ($q) => $q->whereNull('started_at')->where('created_at', '>=', $since)))
-            ->whereIn('status', ['ended', 'missed', 'rejected', 'voicemail'])->with('lead.owner')->get();
-        $scores = CallScore::whereIn('call_record_id', $calls->pluck('id'))->get()->groupBy('call_record_id');
-        $outgoing = CallRecord::visible()->whereIn('lead_id', $calls->pluck('lead_id')->unique())->where('direction', 'outbound')->get(['lead_id', 'started_at', 'created_at'])->groupBy('lead_id');
+        $when = 'COALESCE(call_records.started_at, call_records.created_at)';
 
-        $rows = $calls->groupBy(fn (CallRecord $c) => $c->lead?->owner?->name ?? 'Unassigned')->map(function (Collection $set, string $owner) use ($scores, $outgoing) {
-            $inbound = $set->where('direction', 'inbound');
-            $missed = $inbound->where('status', 'missed');
-            $answered = $set->filter(fn (CallRecord $c) => $c->wasAnswered());
-            $talk = (int) $answered->sum('talk_seconds');
-            $back = $missed->map(function (CallRecord $c) use ($outgoing) {
-                $at = $c->started_at ?? $c->created_at;
-                $next = ($outgoing[$c->lead_id] ?? collect())->map(fn ($o) => $o->started_at ?? $o->created_at)->filter(fn ($t) => $t->gt($at))->min();
+        $calls = CallRecord::visible()->whereNotNull('call_records.lead_id')
+            ->where(fn ($q) => $q->where('call_records.started_at', '>=', $since)->orWhere(fn ($q) => $q->whereNull('call_records.started_at')->where('call_records.created_at', '>=', $since)))
+            ->whereIn('call_records.status', ['ended', 'missed', 'rejected', 'voicemail'])
+            ->toBase()
+            ->select('call_records.id', 'call_records.direction', 'call_records.status', 'call_records.answered_at', 'call_records.talk_seconds')
+            ->selectRaw("(SELECT owners.name FROM leads JOIN owners ON owners.id = leads.owner_id WHERE leads.id = call_records.lead_id) AS owner_name")
+            ->selectRaw("(SELECT COUNT(*) FROM call_scores WHERE call_scores.call_record_id = call_records.id) AS score_n")
+            ->selectRaw("(SELECT COALESCE(SUM(call_scores.percent), 0) FROM call_scores WHERE call_scores.call_record_id = call_records.id) AS score_sum")
+            ->selectRaw("CASE WHEN call_records.direction = 'inbound' AND call_records.status = 'missed' THEN (SELECT MIN(COALESCE(o.started_at, o.created_at)) FROM call_records o WHERE o.lead_id = call_records.lead_id AND o.direction = 'outbound' AND o.workspace_id = call_records.workspace_id AND COALESCE(o.started_at, o.created_at) > {$when}) END AS next_out")
+            ->selectRaw("{$when} AS at");
 
-                return $next ? (int) $at->diffInSeconds($next) : null;
-            });
-            $times = $back->filter(fn ($s) => $s !== null)->sort()->values();
-            $mine = $set->flatMap(fn (CallRecord $c) => $scores[$c->id] ?? collect());
+        $acc = [];
+        foreach ($calls->cursor() as $c) {
+            $owner = $c->owner_name ?? 'Unassigned';
+            $a = &$acc[$owner];
+            $a ??= ['calls' => 0, 'inbound' => 0, 'outbound' => 0, 'answered' => 0, 'inbound_answered' => 0, 'missed' => 0, 'talk' => 0, 'back' => [], 'waiting' => 0, 'score_n' => 0, 'score_sum' => 0];
+            $answered = $c->answered_at !== null || (int) ($c->talk_seconds ?? 0) > 0;
+
+            $a['calls']++;
+            $a['inbound'] += $c->direction === 'inbound' ? 1 : 0;
+            $a['outbound'] += $c->direction === 'outbound' ? 1 : 0;
+            if ($answered) {
+                $a['answered']++;
+                $a['talk'] += (int) $c->talk_seconds;
+                $a['inbound_answered'] += $c->direction === 'inbound' ? 1 : 0;
+            }
+            if ($c->direction === 'inbound' && $c->status === 'missed') {
+                $a['missed']++;
+                if ($c->next_out) {
+                    $a['back'][] = max(0, (int) (strtotime((string) $c->next_out) - strtotime((string) $c->at)));
+                } else {
+                    $a['waiting']++;
+                }
+            }
+            $a['score_n'] += (int) $c->score_n;
+            $a['score_sum'] += (float) $c->score_sum;
+            unset($a);
+        }
+
+        $rows = collect($acc)->map(function (array $a, string $owner) {
+            $times = collect($a['back'])->sort()->values();
 
             return [
-                'owner' => $owner, 'calls' => $set->count(), 'inbound' => $inbound->count(), 'outbound' => $set->where('direction', 'outbound')->count(),
-                'answered' => $answered->count(), 'missed' => $missed->count(),
-                'answer_rate' => $inbound->count() > 0 ? (int) round($inbound->filter(fn (CallRecord $c) => $c->wasAnswered())->count() / $inbound->count() * 100) : null,
-                'talk_seconds' => $talk, 'avg_talk' => $answered->count() > 0 ? intdiv($talk, $answered->count()) : null,
+                'owner' => $owner, 'calls' => $a['calls'], 'inbound' => $a['inbound'], 'outbound' => $a['outbound'],
+                'answered' => $a['answered'], 'missed' => $a['missed'],
+                'answer_rate' => $a['inbound'] > 0 ? (int) round($a['inbound_answered'] / $a['inbound'] * 100) : null,
+                'talk_seconds' => $a['talk'], 'avg_talk' => $a['answered'] > 0 ? intdiv($a['talk'], $a['answered']) : null,
                 'median_callback' => $times->isEmpty() ? null : $times[intdiv($times->count() - 1, 2)],
-                'waiting' => $back->filter(fn ($s) => $s === null)->count(),
-                'scored' => $mine->count(), 'avg_score' => $mine->isEmpty() ? null : (int) round($mine->avg('percent')),
+                'waiting' => $a['waiting'],
+                'scored' => $a['score_n'], 'avg_score' => $a['score_n'] === 0 ? null : (int) round($a['score_sum'] / $a['score_n']),
             ];
         })->sortByDesc('calls')->values();
 

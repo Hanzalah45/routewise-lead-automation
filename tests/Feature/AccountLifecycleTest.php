@@ -248,6 +248,23 @@ class AccountLifecycleTest extends TestCase
         $this->assertTrue(Hash::check('brand-new-pass-456', $user->fresh()->password));
     }
 
+    public function test_changing_the_sign_in_email_needs_the_password_and_a_new_verification(): void
+    {
+        Notification::fake();
+        $other = User::factory()->create(['email' => 'taken@customer.example']);
+        $user = User::factory()->create(['email' => 'old@customer.example', 'password' => 'right-password-1']);
+        $this->actingAs($user);
+
+        $this->put('/account/email', ['new_email' => 'new@customer.example', 'email_password' => 'wrong'])->assertSessionHasErrors('email_password');
+        $this->put('/account/email', ['new_email' => 'taken@customer.example', 'email_password' => 'right-password-1'])->assertSessionHasErrors('new_email');
+        $this->assertSame('old@customer.example', $user->fresh()->email);
+
+        $this->put('/account/email', ['new_email' => 'New@Customer.example', 'email_password' => 'right-password-1'])->assertRedirect(route('verification.notice'));
+        $this->assertSame('new@customer.example', $user->fresh()->email);
+        $this->assertNull($user->fresh()->email_verified_at, 'the new address must be confirmed first');
+        Notification::assertSentTo($user->fresh(), VerifyEmail::class);
+    }
+
     public function test_the_sign_out_address_typed_by_hand_leads_to_sign_in(): void
     {
         $this->get('/logout')->assertRedirect('/login');
