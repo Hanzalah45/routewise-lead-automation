@@ -40,7 +40,7 @@ class AttemptLogin
         if (! Auth::attempt(['email' => $email, 'password' => $password], $remember)) {
             RateLimiter::hit($key, 900);
 
-            throw RuleViolation::onField('email', 'These credentials do not match our records.');
+            throw RuleViolation::onField('email', 'That email and password do not match. Check both, or reset your password.');
         }
         RateLimiter::clear($key);
 

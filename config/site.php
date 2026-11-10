@@ -39,7 +39,7 @@ return [
             'key' => 'paid',
             'name' => 'Paid plans',
             'price' => null,   // set a string such as "$49 / month" when billing exists
-            'note' => 'Not open yet. Billing is not built, so nothing can be bought today.',
+            'note' => 'Not open yet. The paid plans are not final, so nothing can be bought today.',
             'available' => false,
             'cta' => 'Tell us what you need',
             'features' => [

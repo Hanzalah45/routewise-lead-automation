@@ -36,7 +36,7 @@
                 <input id="em-subject" class="{{ $in }} h-10 @error('subject') border-late @else border-line @enderror" name="subject" maxlength="150" placeholder="Subject (required, up to 150 characters)" value="{{ old('subject', $draft['subject'] ?? '') }}" required>@error('subject')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror
                 <label class="sr-only" for="em-body">Email text (required)</label>
                 <textarea id="em-body" class="{{ $in }} py-2 {{ old('_f') === 'email' && $errors->has('body') ? 'border-late' : 'border-line' }}" name="body" rows="5" maxlength="5000" placeholder="Write the email (required, up to 5,000 characters)" required>{{ old('_f') === 'email' ? old('body') : ($draft['body'] ?? '') }}</textarea>@if (old('_f') === 'email')@error('body')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror @endif
-                <div><button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Send email</button></div>
+                <div><button type="submit" class="h-10 rounded-xl border border-line-strong px-5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Send email</button></div>
             </form>
             <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2 flex flex-wrap items-center gap-2">@csrf<input type="hidden" name="channel" value="email"><button type="submit" class="{{ $btn }}">Suggest a draft</button><span class="text-[12.5px] text-ink-3">Nothing is sent until you press Send.</span></form>
         @else

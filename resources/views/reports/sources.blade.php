@@ -46,7 +46,7 @@
                     <td class="{{ $td }}">@if ($r['junk_pct'] === null)<span class="text-ink-3">No leads</span>@else<span class="{{ $pill($r['junk_pct'] >= 30 ? 'bg-late-soft text-late' : 'bg-surface-3 text-ink-2') }}">{{ $r['junk_pct'] }}%</span>@endif</td>
                     <td class="{{ $td }}">{{ $r['avg_score'] ?? '–' }}</td>
                     <td class="{{ $td }}">{{ \App\Services\Engage\SlaMetrics::human($r['median']) }}</td>
-                    <td class="{{ $td }} pe-5 md:pe-8">@if ($r['met_pct'] === null)<span class="text-ink-3">None finished</span>@else<span class="{{ $pill($r['met_pct'] >= 80 ? 'bg-ok-soft text-ok' : ($r['met_pct'] >= 50 ? 'bg-warn-soft text-warn' : 'bg-late-soft text-late')) }}">{{ $r['met_pct'] }}%</span>@endif</td>
+                    <td class="{{ $td }} pe-5 md:pe-8">@if ($r['met_pct'] === null)<span class="text-ink-3">No lead contacted yet</span>@else<span class="{{ $pill($r['met_pct'] >= 80 ? 'bg-ok-soft text-ok' : ($r['met_pct'] >= 50 ? 'bg-warn-soft text-warn' : 'bg-late-soft text-late')) }}">{{ $r['met_pct'] }}%</span>@endif</td>
                 </tr>
             @empty
                 <tr><td colspan="11" class="px-6 py-16 text-center text-[14px] text-ink-3">No sources yet.</td></tr>

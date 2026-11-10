@@ -38,7 +38,7 @@
     </ul>
     <div class="mt-3 grid gap-2 text-[12.5px] text-ink-3">
         @if ($lead->phone && \App\Support\CallSettings::embeddedDialer() && \App\Services\Calls\ZoomConnection::isConnected() && auth()->user()->canAct())
-            <div class="flex flex-wrap items-center gap-2"><button type="button" class="inline-flex h-9 items-center rounded-lg bg-accent px-3 text-[13px] font-medium text-accent-ink transition hover:opacity-90" data-dial-number="{{ $digits($lead->phone_e164 ?: $lead->phone) }}" data-dial-url="{{ route('leads.dial', $lead) }}">Call here</button><span>Opens the Zoom Phone dialer in this page and dials.</span></div>
+            <div class="flex flex-wrap items-center gap-2"><button type="button" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" data-dial-number="{{ $digits($lead->phone_e164 ?: $lead->phone) }}" data-dial-url="{{ route('leads.dial', $lead) }}">Call here</button><span>Opens the Zoom Phone dialer in this page and dials.</span></div>
         @endif
         @if ($lead->phone)
             <div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="tel:{{ $digits($lead->phone) }}">Call {{ $lead->phone }}</a><span>Opens your phone app. The call is added here when the phone system reports it.</span></div>

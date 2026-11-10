@@ -55,16 +55,16 @@
                     <tr><th scope="row">Length</th><td>14 days from workspace creation</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Card required</th><td>No</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">After the period ends</th><td>Workspace becomes read-only; nothing is deleted</td><td class="no">Not defined yet</td></tr>
-                    <tr><th scope="row">Signed intake, scoring, routing, response clock</th><td class="yes">Included</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Secure lead capture, scoring, routing, response clock</th><td class="yes">Included</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Roles, invitations, audit log</th><td class="yes">Included</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Workspaces per person</th><td>Up to 5</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Built-in CRM, pipeline, tasks, CSV, pipeline report</th><td class="yes">Included</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Rule-based automations</th><td>Up to {{ config('plans.plans.trial.limits.automations') }}</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Team members, including pending invitations</th><td>Up to {{ config('plans.plans.trial.limits.members') }}</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Leads received per month</th><td>Up to {{ number_format(config('plans.plans.trial.limits.leads_per_month')) }}</td><td class="no">Not defined yet</td></tr>
-                    <tr><th scope="row">Lead sources (webhook endpoints)</th><td>Up to {{ config('plans.plans.trial.limits.sources') }}</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Lead sources (places your leads arrive from)</th><td>Up to {{ config('plans.plans.trial.limits.sources') }}</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Contacts in the CRM</th><td>Up to {{ number_format(config('plans.plans.trial.limits.contacts')) }}</td><td class="no">Not defined yet</td></tr>
-                    <tr><th scope="row">Connecting your own WhatsApp number</th><td>Settings only; the connect screens are not built yet</td><td class="no">Not defined yet</td></tr>
+                    <tr><th scope="row">Connecting your own WhatsApp number</th><td>Connect it yourself under Integrations</td><td class="no">Not defined yet</td></tr>
                     <tr><th scope="row">Support</th><td>By email through the contact form, best effort</td><td class="no">Not defined yet</td></tr>
                 </tbody>
             </table>
@@ -79,7 +79,7 @@
         <ul class="ruled">
             <li><span>Do I need a card for the trial?</span><p>No. We do not ask for one and have no way to charge you.</p></li>
             <li><span>What happens after 14 days?</span><p>The workspace becomes read-only. You can still see your leads and manage your account. Nothing is deleted.</p></li>
-            <li><span>Can I get my data out?</span><p>Contacts export as a CSV file from the CRM. For everything else, such as leads, deals and activity, email us through the contact form and we will send it. A full self-service export does not exist yet.</p></li>
+            <li><span>Can I get my data out?</span><p>Leads and contacts export as CSV files from inside the app (managers and above can do it), and every person can download the data held about them from the Security page. For deals and activity history, email us through the contact form and we will send it.</p></li>
             <li><span>Is there a contract?</span><p>Nothing to sign, because no paid plan exists. Our <a href="{{ route('site.terms') }}">draft terms</a> cover the trial.</p></li>
         </ul>
     </div>

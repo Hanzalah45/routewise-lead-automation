@@ -9,7 +9,7 @@
     <x-ui.f-input name="regions" label="Regions" :value="$owner->regions" placeholder="US, CA" maxlength="120" hint="Two-letter country codes separated by commas. Empty means anywhere."/>
     <x-ui.f-input name="segments" label="Segments" :value="$owner->segments" placeholder="enterprise, smb" maxlength="60" hint="enterprise (hot leads and senior titles), smb, or both. Empty means any."/>
     <x-ui.f-input name="capacity_per_day" label="Leads per day" type="number" :value="$owner->capacity_per_day" required min="1" max="500" hint="How many new leads this person can take in a day (1 to 500)."/>
-    <x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it. Leave empty with the built-in CRM."/>
+    @if (config('routewise.crm.driver') !== 'native')<x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it. Leave empty with the built-in CRM."/>@endif
     <x-ui.f-select name="user_id" label="Linked login" wide hint="The sign-in this person uses, so they see their own leads."><option value="">Not linked</option>@foreach ($members as $m)<option value="{{ $m->id }}" @selected((string) old('user_id', $owner->user_id) === (string) $m->id) @disabled(($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id)>{{ $m->name }} ({{ $m->email }})@if (($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id) is linked to {{ $linked[$m->id] }}@endif</option>@endforeach</x-ui.f-select>
     @if ($owner->exists)
     <div class="sm:col-span-2">

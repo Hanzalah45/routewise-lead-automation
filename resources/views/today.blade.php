@@ -186,7 +186,7 @@
                 </div>
                 <div class="px-6 pt-4">
                     <a :href="cur.href" class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]" x-text="curAction"></a>
-                    <a :href="cur.url" class="mt-2 block text-center text-[12.5px] text-ink-3 underline-offset-2 hover:text-ink hover:underline">Already replied? Mark it done</a>
+                    <a :href="cur.url" class="mt-2 block text-center text-[12.5px] text-ink-3 underline-offset-2 hover:text-ink hover:underline">Already replied? Open the lead to record it</a>
                 </div>
                 <div class="px-6 pt-5">
                     <div class="text-[12px] font-medium uppercase tracking-wide text-ink-3">They wrote</div>

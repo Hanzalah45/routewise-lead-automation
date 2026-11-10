@@ -61,7 +61,7 @@
                                 <span class="truncate text-[14.5px] font-semibold">{{ $l->fullName() }}</span>
                                 @if (in_array($l->status, $needs, true))<span class="shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-[11px] font-medium text-warn">Needs attention</span>@endif
                                 @if ($l->handover_at)<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">Needs a person</span>@endif
-                                @if ($l->awaitingFirstResponse())<span class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium {{ $l->sla_status === 'breached' ? 'bg-late-soft text-late' : 'bg-warn-soft text-warn' }}">{{ $l->sla_status === 'breached' ? 'Missed deadline' : 'Reply due '.$l->first_response_due_at?->diffForHumans(null, true) }}</span>@endif
+                                @if ($l->awaitingFirstResponse())<span class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium {{ $l->sla_status === 'breached' ? 'bg-late-soft text-late' : 'bg-warn-soft text-warn' }}">{{ $l->sla_status === 'breached' ? 'Missed deadline' : 'Reply due in '.$l->first_response_due_at?->diffForHumans(null, true) }}</span>@endif
                                 @if ($l->fast_track)<span class="shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-[11px] font-medium text-warn">Fast track</span>@endif
                             </span>
                             <span class="block truncate text-[13px] text-ink-3">{{ collect([$l->company, \Illuminate\Support\Str::limit(trim((string) $l->message), 70)])->filter()->implode(' · ') ?: 'No message' }}</span>

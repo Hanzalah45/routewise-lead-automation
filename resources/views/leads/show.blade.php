@@ -220,12 +220,12 @@
                         <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2" x-data="busyForm" @submit="start" data-busy="Sending…">@csrf<input type="hidden" name="_f" value="wa">
                             <label class="sr-only" for="wa-body">Message (required)</label>
                             <input id="wa-body" name="body" class="{{ $in }} h-10" maxlength="1000" required value="{{ old('_f') === 'wa' ? old('body') : ($waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact.">
-                            <button type="submit" class="h-10 shrink-0 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Send</button>
+                            <button type="submit" class="h-10 shrink-0 rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Send</button>
                         </form>
                         @if ($canAct)
                             <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2 flex flex-wrap items-center gap-2">@csrf<input type="hidden" name="channel" value="whatsapp"><button type="submit" class="{{ $btn }}">Suggest a draft</button><span class="text-[12.5px] text-ink-3">Nothing is sent until you press Send.</span></form>
                         @endif
-                        @if ($channel->isSimulated())
+                        @if ($channel->isSimulated() && (config('routewise.public_demo') || app()->isLocal()))
                             <form method="post" action="{{ route('leads.simulate-reply', $lead) }}" class="mt-3 flex gap-2">@csrf
                                 <label class="sr-only" for="wa-sim">Simulated customer reply (required)</label>
                                 <input id="wa-sim" name="body" class="{{ $in }}" maxlength="1000" required placeholder="Demo: reply as the customer, e.g. We are 25 people and want to start next month">

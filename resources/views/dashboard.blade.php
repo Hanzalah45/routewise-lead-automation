@@ -33,8 +33,8 @@
             <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['sla' => 'open']) }}" class="{{ $link }}">Waiting for contact</a><a href="{{ route('engage.settings') }}" class="{{ $link }}">Response time settings</a></div>
         </div>
         <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <x-ui.stat label="Median first contact">{{ $sla['median_seconds'] === null ? 'None finished' : \App\Services\Engage\SlaMetrics::human($sla['median_seconds']) }}</x-ui.stat>
-            <x-ui.stat label="Within deadline">{{ $sla['met_pct'] === null ? 'None finished' : $sla['met_pct'].'%' }}</x-ui.stat>
+            <x-ui.stat label="Median first contact">{{ $sla['median_seconds'] === null ? 'No lead contacted yet' : \App\Services\Engage\SlaMetrics::human($sla['median_seconds']) }}</x-ui.stat>
+            <x-ui.stat label="Within deadline">{{ $sla['met_pct'] === null ? 'No lead contacted yet' : $sla['met_pct'].'%' }}</x-ui.stat>
             <x-ui.stat label="Overdue now" :alert="$sla['open_breached'] > 0">{{ number_format($sla['open_breached']) }}</x-ui.stat>
             <x-ui.stat label="Escalated, 14 days">{{ number_format($sla['escalated']) }}</x-ui.stat>
         </div>

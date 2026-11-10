@@ -33,7 +33,7 @@
             @endforelse
         </ul>
         <x-ui.pager :page="$rows" noun="meetings"/>
-        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">A meeting past its end that still says Scheduled is listed under "Needs an outcome", so a held meeting or a no-show is never left unrecorded. Syncing with Google or Microsoft calendars is not built.</p>
+        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">A meeting past its end that still says Scheduled is listed under "Needs an outcome", so a held meeting or a no-show is never left unrecorded. Meetings are not synced with Google or Outlook calendars; use "Add to calendar" on a row.</p>
     </div>
 </div>
 @endsection

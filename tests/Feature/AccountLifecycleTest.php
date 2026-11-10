@@ -203,8 +203,8 @@ class AccountLifecycleTest extends TestCase
 
         $wrongPassword = $this->post('/login', ['email' => 'known@customer.example', 'password' => 'nope']);
         $unknownUser = $this->post('/login', ['email' => 'nobody@customer.example', 'password' => 'nope']);
-        $wrongPassword->assertSessionHasErrors(['email' => 'These credentials do not match our records.']);
-        $unknownUser->assertSessionHasErrors(['email' => 'These credentials do not match our records.']);
+        $wrongPassword->assertSessionHasErrors(['email' => 'That email and password do not match. Check both, or reset your password.']);
+        $unknownUser->assertSessionHasErrors(['email' => 'That email and password do not match. Check both, or reset your password.']);
         $this->assertGuest();
 
         $this->post('/login', ['email' => 'KNOWN@customer.example', 'password' => 'right-password-1'])->assertRedirect();

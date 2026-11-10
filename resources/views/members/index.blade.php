@@ -4,7 +4,7 @@
 @php
     $me = auth()->user();
     $field = 'h-9 rounded-lg border border-line bg-surface px-2.5 text-[13.5px] outline-none transition focus:border-accent';
-    $roles = ['owner' => 'Everything, including other owners. A workspace always keeps one.', 'admin' => 'Settings, owners, rules, sources and team.', 'manager' => 'Works leads and sees reports.', 'member' => 'Works leads: contact, reassign, retry.', 'viewer' => 'Read-only.'];
+    $roles = ['owner' => 'Everything, including other owners. A workspace always keeps one.', 'admin' => 'Settings, owners, rules, sources and team.', 'manager' => 'Everything a member can do, and also exports records and reviews calls.', 'member' => 'Handles leads: records contact, adds notes, retries a failed save.', 'viewer' => 'Can see everything but cannot change anything.'];
 @endphp
 
 @section('content')
