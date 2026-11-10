@@ -41,7 +41,10 @@
                     @php($pct = (int) ($row['percent'] ?? 0))
                     <div>
                         <div class="flex justify-between text-[13px]"><span>{{ $row['label'] }}</span><span class="clock text-ink-2">{{ number_format($row['usage']) }} / {{ $row['limit'] === null ? 'no limit' : number_format($row['limit']) }}</span></div>
-                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label="{{ $row['label'] }}" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100"><div class="h-full rounded-full {{ $pct >= 100 ? 'bg-late' : ($pct >= 80 ? 'bg-warn' : 'bg-accent') }}" style="width: {{ min(100, $pct) }}%"></div></div>
+                        {{-- A bar only makes sense against a limit; with no limit the figure above says everything. --}}
+                        @if ($row['limit'] !== null)
+                            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label="{{ $row['label'] }}" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100"><div class="h-full rounded-full {{ $pct >= 100 ? 'bg-late' : ($pct >= 80 ? 'bg-warn' : 'bg-accent') }}" style="width: {{ min(100, $pct) }}%"></div></div>
+                        @endif
                     </div>
                 @endforeach
             </div>
@@ -50,7 +53,7 @@
 
     <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Plans">
         <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Plans</h2>
-        <p class="mt-1 text-[12.5px] text-ink-3">Starter and Growth are drafts for planning. {{ $canCheckout ? 'A plan with the Choose button can be bought online.' : 'They cannot be bought online yet and have no published price.' }}</p>
+        <p class="mt-1 text-[12.5px] text-ink-3">{{ $canCheckout ? 'A plan with the Choose button can be bought online.' : 'Starter and Growth have no price yet and cannot be bought online. Contact us to arrange a plan.' }}</p>
         <div class="mt-4 overflow-x-auto rounded-2xl border border-line">
             <table class="w-full min-w-[640px] text-[13.5px]">
                 <thead><tr class="border-b border-line bg-surface-2 text-start text-[12px] uppercase tracking-wide text-ink-3"><th class="px-4 py-2.5 text-start font-medium">Plan</th>@foreach ($limitLabels as $label)<th class="px-4 py-2.5 text-end font-medium">{{ \Illuminate\Support\Str::before($label, ' (') }}</th>@endforeach<th class="px-4 py-2.5"></th></tr></thead>

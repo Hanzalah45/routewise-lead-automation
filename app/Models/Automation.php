@@ -22,7 +22,7 @@ class Automation extends Model
 
     /** trigger => [field => label]; leads and deals expose different facts */
     public const FIELDS = [
-        'lead' => ['tier' => 'Lead tier (hot, warm, cold)', 'score' => 'Lead score', 'country' => 'Country (two letters)', 'source' => 'Source slug'],
+        'lead' => ['tier' => 'Lead tier (hot, warm, cold)', 'score' => 'Lead score', 'country' => 'Country (two letters)', 'source' => 'Lead source (its short name)'],
         'deal' => ['stage_kind' => 'Stage type (open, won, lost)', 'stage_name' => 'Stage name', 'amount' => 'Amount (whole units)', 'currency' => 'Currency'],
     ];
 

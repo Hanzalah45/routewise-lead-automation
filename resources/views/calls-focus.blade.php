@@ -27,7 +27,7 @@
     </header>
 
     @unless ($connected)
-        <p class="mx-5 mb-2 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-ink md:mx-8">No phone system is connected, so no calls arrive here. <a class="font-medium underline" href="{{ route('integrations.index') }}#zoom">Connect one in Settings</a>.</p>
+        <p class="mx-5 mb-2 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-ink md:mx-8">No phone system is connected, so no new calls arrive here. <a class="font-medium underline" href="{{ route('integrations.index') }}#zoom">Connect one in Settings</a>.</p>
     @endunless
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
@@ -70,8 +70,8 @@
                             <form method="post" action="{{ route('calls.review', $c) }}">@csrf<button class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink">Mark as reviewed</button></form>
                         @elseif ($review && ! $c->lead_id)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="flex gap-2">@csrf
-                                <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="Which lead was this call with?" kind="leads" compact placeholder="Search the lead"/>
-                                <button class="h-8 rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Attach this call to the chosen lead">Attach</button>
+                                <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="Which lead was this call with?" kind="leads" compact required placeholder="Search the lead"/>
+                                <button class="h-8 rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Attach this call to the chosen lead">Link to lead</button>
                             </form>
                         @endif
                     </div>
@@ -90,7 +90,7 @@
             @endforelse
         </ul>
         <x-ui.pager :page="$rows" noun="calls"/>
-        @if ($review)<p class="px-5 pb-6 text-[13px] text-ink-3 md:px-8"><a href="{{ route('calls.index') }}" class="underline hover:text-ink">Call settings, scorecards and recordings</a> are on the classic calls page.</p>@endif
+        @if ($review)<p class="px-5 pb-6 text-[13px] text-ink-3 md:px-8"><a href="{{ route('calls.index') }}" class="underline hover:text-ink">Call settings, scorecards and recordings</a> are on their own page.</p>@endif
     </div>
 </div>
 @endsection

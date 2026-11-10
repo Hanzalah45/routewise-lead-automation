@@ -17,7 +17,7 @@
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Calls your phone system reported. A call joins a lead only when exactly one lead has that number. The everyday call screen is <a href="{{ route('calls.focus') }}" class="text-accent hover:underline">Calls</a>.</p>
     </header>
     @if (! \App\Services\Calls\ZoomConnection::isConnected())
-        <p class="mx-5 mb-3 shrink-0 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">No phone system is connected, so no calls arrive here. <a href="{{ route('integrations.index') }}#zoom" class="font-medium underline">See Integrations</a>.</p>
+        <p class="mx-5 mb-3 shrink-0 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">No phone system is connected, so no new calls arrive here. <a href="{{ route('integrations.index') }}#zoom" class="font-medium underline">See Integrations</a>.</p>
     @endif
 
     <nav class="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-5 py-3 md:px-8" aria-label="Which calls">
