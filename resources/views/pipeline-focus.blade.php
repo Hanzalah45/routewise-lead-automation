@@ -40,7 +40,7 @@
                         <span class="text-[13px] text-ink-3">{{ number_format($col['count']) }}</span>
                     </div>
                     <p class="mt-1 text-[12.5px] text-ink-3">
-                        {{ $col['totals'] ? $money($col['totals']) : 'No value yet' }}@if ($col['unvalued'] > 0 && $col['totals']) · {{ $col['unvalued'] }} unvalued @endif
+                        {{ $col['totals'] ? $money($col['totals']) : ($col['unvalued'] > 0 ? '' : 'No value yet') }}@if ($col['unvalued'] > 0){{ $col['totals'] ? ' · ' : '' }}{{ $col['unvalued'] }} not set @endif
                     </p>
                 </header>
                 <div class="min-h-0 flex-1 space-y-2.5 overflow-y-auto rounded-2xl bg-surface-2 p-2.5">

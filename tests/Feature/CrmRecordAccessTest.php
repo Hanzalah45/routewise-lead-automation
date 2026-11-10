@@ -67,9 +67,9 @@ class CrmRecordAccessTest extends TestCase
     {
         $this->actingAs($this->ana)->get('/contacts')->assertOk()->assertSee('Anaperson')->assertDontSee('Hiddenson');
         $this->actingAs($this->ana)->get('/companies')->assertOk()->assertSee('Anaco Ltd')->assertDontSee('Hiddenson Holdings');
-        $this->actingAs($this->ana)->get('/deals')->assertOk()->assertSee('Anadeal')->assertDontSee('Secret Deal Zed');
+        $this->actingAs($this->ana)->get('/deals/board')->assertOk()->assertSee('Anadeal')->assertDontSee('Secret Deal Zed');
         $this->actingAs($this->ana)->get('/contacts?q=zelda')->assertOk()->assertDontSee('Hiddenson');
-        $this->actingAs($this->ana)->get('/deals?owner='.$this->ownerBen->id)->assertOk()->assertDontSee('Secret Deal Zed');
+        $this->actingAs($this->ana)->get('/deals/board?owner='.$this->ownerBen->id)->assertOk()->assertDontSee('Secret Deal Zed');
     }
 
     public function test_someone_elses_record_cannot_be_reached_or_changed_by_changing_the_url(): void
@@ -123,11 +123,11 @@ class CrmRecordAccessTest extends TestCase
     {
         $report = $this->actingAs($this->ana)->get('/reports/pipeline')->assertOk();
         $report->assertSee('USD 1,000')->assertDontSee('7,770')->assertDontSee('Secret Deal Zed');
-        $this->actingAs($this->ana)->get('/deals')->assertDontSee('USD 7,770');
+        $this->actingAs($this->ana)->get('/deals/board')->assertDontSee('USD 7,770');
 
         $manager = User::factory()->manager()->create();
         $this->actingAs($manager)->get('/reports/pipeline')->assertOk()->assertSee('USD 8,770');
-        $this->actingAs($manager)->get('/deals')->assertSee('Secret Deal Zed');
+        $this->actingAs($manager)->get('/deals/board')->assertSee('Secret Deal Zed');
     }
 
     public function test_the_contact_export_contains_only_readable_contacts(): void

@@ -41,7 +41,7 @@
         ]],
     ];
     $more = [
-        ['Contacts', route('contacts.index'), true], ['Companies', route('companies.index'), true], ['Deals (classic board)', route('deals.index'), true],
+        ['Contacts', route('contacts.index'), true], ['Companies', route('companies.index'), true],
         ['Meetings', route('meetings.index'), true], ['Follow-ups', route('followups.index'), true], ['Coaching', route('coaching.index'), true],
         ['Automations', route('automations.index'), true], ['Pipeline report', route('reports.pipeline'), true], ['Source report', route('reports.sources'), true],
         ['Call report', route('reports.calls'), $review], ['Call settings and scorecards', route('calls.index'), true], ['Mock CRM', route('mock-crm.index'), true],

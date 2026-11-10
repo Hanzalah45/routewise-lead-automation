@@ -1,68 +1,71 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Pipeline settings')
 
-@section('content')
-<a class="fs-sm text-muted-2" href="{{ route('deals.index') }}"><i class="bi bi-arrow-left"></i> Deals</a>
-<x-page-head title="Pipeline settings" :sub="$pipeline->name.'. Stage names and win probabilities drive the board and the weighted totals.'"/>
+@php
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $icon = 'grid size-9 place-items-center rounded-lg border border-line-strong text-ink-2 transition hover:bg-surface-3';
+    $field = 'h-10 w-full rounded-lg border bg-surface px-3 text-[14px] outline-none transition focus:border-accent';
+@endphp
 
-<div class="row g-3">
-    <div class="col-xl-8">
-        <section class="panel panel-flush">
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <a href="{{ route('deals.focus') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Pipeline</a>
+        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Pipeline settings</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $pipeline->name }}. Stage names and win probabilities drive the board and the weighted totals.</p>
+    </header>
+
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <section class="min-w-0 flex-1" aria-label="Stages">
             <form method="post" action="{{ route('pipeline.update') }}" novalidate>
                 @csrf @method('PUT')
-                <table class="table table-clean align-middle mb-0">
-                    <thead><tr><th>Stage</th><th style="width:9rem">Win probability</th><th>Deals</th><th class="text-end">Order</th></tr></thead>
-                    <tbody>
-                    @foreach($pipeline->stages as $s)
-                        <tr>
-                            <td>
-                                <label class="visually-hidden" for="n-{{ $s->id }}">Name of stage {{ $loop->iteration }}</label>
-                                <input class="form-control form-control-sm @error('stages.'.$s->id.'.name') is-invalid @enderror" id="n-{{ $s->id }}" name="stages[{{ $s->id }}][name]" value="{{ old('stages.'.$s->id.'.name', $s->name) }}" maxlength="60" required>
-                                @if($s->kind !== 'open')<span class="tag {{ $s->kind === 'won' ? 'ok' : 'bad' }} mt-1">{{ ucfirst($s->kind) }} stage</span>@endif
-                            </td>
-                            <td>
-                                @if($s->kind === 'open')
-                                    <label class="visually-hidden" for="p-{{ $s->id }}">Win probability of {{ $s->name }}</label>
-                                    <div class="input-group input-group-sm"><input class="form-control" id="p-{{ $s->id }}" type="number" min="0" max="100" name="stages[{{ $s->id }}][probability]" value="{{ old('stages.'.$s->id.'.probability', $s->probability) }}"><span class="input-group-text">%</span></div>
+                <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">Stages · {{ $pipeline->stages->count() }}</h2>
+                <ul role="list">
+                    @foreach ($pipeline->stages as $s)
+                        <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3 md:px-8">
+                            <span class="min-w-0 flex-1 basis-48">
+                                <label class="sr-only" for="n-{{ $s->id }}">Name of stage {{ $loop->iteration }} (required)</label>
+                                <input class="{{ $field }} @error('stages.'.$s->id.'.name') border-late @else border-line @enderror" id="n-{{ $s->id }}" name="stages[{{ $s->id }}][name]" value="{{ old('stages.'.$s->id.'.name', $s->name) }}" maxlength="60" required aria-required="true">
+                                @if ($s->kind !== 'open')<span class="mt-1 inline-block rounded-full px-2 py-0.5 text-[12px] font-medium {{ $s->kind === 'won' ? 'bg-ok-soft text-ok' : 'bg-late-soft text-late' }}">{{ ucfirst($s->kind) }} stage</span>@endif
+                            </span>
+                            <span class="w-36 shrink-0">
+                                @if ($s->kind === 'open')
+                                    <label class="sr-only" for="p-{{ $s->id }}">Win probability of {{ $s->name }}, percent</label>
+                                    <span class="flex items-center gap-2"><input class="{{ $field }} clock w-20 border-line text-end" id="p-{{ $s->id }}" type="number" inputmode="numeric" step="1" min="0" max="100" name="stages[{{ $s->id }}][probability]" value="{{ old('stages.'.$s->id.'.probability', $s->probability) }}"><span class="text-[13px] text-ink-3">% chance</span></span>
                                 @else
-                                    <span class="text-muted-2">{{ $s->probability }}% (fixed)</span>
+                                    <span class="text-[13px] text-ink-3">{{ $s->probability }}% chance (fixed)</span>
                                 @endif
-                            </td>
-                            <td class="num">{{ $s->deals_count }}</td>
-                            <td class="text-end">
-                                @if($s->kind === 'open')
-                                    <button class="btn btn-outline-secondary btn-sm" type="submit" form="move-up-{{ $s->id }}" aria-label="Move {{ $s->name }} up"><i class="bi bi-arrow-up"></i></button>
-                                    <button class="btn btn-outline-secondary btn-sm" type="submit" form="move-down-{{ $s->id }}" aria-label="Move {{ $s->name }} down"><i class="bi bi-arrow-down"></i></button>
-                                    <button class="btn btn-outline-secondary btn-sm" type="submit" form="del-{{ $s->id }}" aria-label="Delete {{ $s->name }}"><i class="bi bi-trash"></i></button>
+                            </span>
+                            <span class="w-20 shrink-0 text-[13px] text-ink-3"><span class="clock text-ink-2">{{ number_format($s->deals_count) }}</span> {{ $s->deals_count === 1 ? 'deal' : 'deals' }}</span>
+                            <span class="flex w-[120px] shrink-0 justify-end gap-1.5">
+                                @if ($s->kind === 'open')
+                                    <button type="submit" form="move-up-{{ $s->id }}" class="{{ $icon }}" aria-label="Move {{ $s->name }} up" title="Move up"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+                                    <button type="submit" form="move-down-{{ $s->id }}" class="{{ $icon }}" aria-label="Move {{ $s->name }} down" title="Move down"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+                                    @if ($s->deals_count === 0)<button type="submit" form="del-{{ $s->id }}" class="{{ $icon }} hover:text-late" aria-label="Delete {{ $s->name }}" title="Delete this stage"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg></button>@endif
                                 @endif
-                            </td>
-                        </tr>
+                            </span>
+                        </li>
                     @endforeach
-                    </tbody>
-                </table>
-                @if($errors->any())<div class="p-3 text-danger fs-sm">{{ $errors->first() }}</div>@endif
-                <div class="panel-body border-top"><button class="btn btn-primary btn-sm" type="submit">Save stages</button></div>
+                </ul>
+                @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">Not saved. {{ $errors->first() }}</p>@endif
+                <div class="flex items-center gap-4 border-t border-line px-5 py-5 md:px-8"><button type="submit" class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save stages</button><p class="text-[12.5px] text-ink-3">A stage with deals cannot be deleted, so its delete button is hidden.</p></div>
             </form>
-            @foreach($pipeline->stages->where('kind', 'open') as $s)
+            @foreach ($pipeline->stages->where('kind', 'open') as $s)
                 <form id="move-up-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.move', $s) }}">@csrf <input type="hidden" name="direction" value="up"></form>
                 <form id="move-down-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.move', $s) }}">@csrf <input type="hidden" name="direction" value="down"></form>
-                <form id="del-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.destroy', $s) }}" data-confirm="{{ $s->deals_count ? 'This stage still has deals, so it cannot be deleted.' : 'The stage will be removed.' }}" data-confirm-title="Delete {{ $s->name }}?" data-confirm-ok="Delete">@csrf @method('DELETE')</form>
+                @if ($s->deals_count === 0)<form id="del-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.destroy', $s) }}" x-data="busyForm" x-on:submit="start">@csrf @method('DELETE')</form>@endif
             @endforeach
         </section>
-    </div>
-    <div class="col-xl-4">
-        <section class="panel">
-            <div class="panel-head"><h2>Add a stage</h2></div>
-            <form method="post" action="{{ route('pipeline.stages.store') }}" class="panel-body" novalidate>
-                @csrf
-                <label class="form-label" for="new-name">Name</label>
-                <input class="form-control mb-3" id="new-name" name="name" maxlength="60" required>
-                <label class="form-label" for="new-prob">Win probability (%)</label>
-                <input class="form-control mb-3" id="new-prob" type="number" min="0" max="100" name="probability" value="40" required>
-                <button class="btn btn-primary btn-sm" type="submit">Add stage</button>
-                <p class="fs-xs text-muted-2 mt-3 mb-0">New stages are open and appear after the last open stage, before Won and Lost. Won and Lost cannot be removed. A stage with deals cannot be deleted.</p>
+
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[360px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Add a stage">
+            <h2 class="{{ $h }}">Add a stage</h2>
+            <form method="post" action="{{ route('pipeline.stages.store') }}" novalidate class="mt-4 grid gap-4">@csrf
+                <x-ui.f-input name="name" id="new-name" label="Name" required maxlength="60" hint="Up to 60 characters."/>
+                <x-ui.f-input name="probability" id="new-prob" label="Win probability (%)" type="number" required min="0" max="100" step="1" inputmode="numeric" value="40" hint="0 to 100. Your own estimate of how often a deal in this stage is won."/>
+                <button type="submit" class="h-11 rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Add stage</button>
             </form>
-        </section>
+            <p class="mt-4 text-[12.5px] text-ink-3">New stages are open and appear after the last open stage, before Won and Lost. Won and Lost cannot be removed.</p>
+        </aside>
     </div>
 </div>
 @endsection

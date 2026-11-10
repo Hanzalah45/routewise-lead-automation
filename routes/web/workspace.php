@@ -86,7 +86,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     // CRM: everyone reads; members and above create, edit, move and delete.
     Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
     Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
-    Route::get('/deals', [DealController::class, 'index'])->name('deals.index');
+    Route::get('/deals', \App\Http\Controllers\DealsRedirectController::class)->name('deals.index');   // the classic board was replaced by Pipeline
     Route::get('/lookup/{kind}', \App\Http\Controllers\LookupController::class)->middleware(['can:act', 'throttle:240,1'])->where('kind', 'contacts|companies|leads')->name('lookup');
     Route::middleware('can:act')->group(function () {
         Route::get('/contacts/import', [ContactTransferController::class, 'form'])->name('contacts.import');

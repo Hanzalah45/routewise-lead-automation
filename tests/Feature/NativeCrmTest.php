@@ -215,7 +215,7 @@ class NativeCrmTest extends TestCase
         $this->assertSame(['USD' => 75000, 'EUR' => 10000], $columns['Proposal']['weighted'], 'Proposal is weighted at 50%');
         $this->assertSame([], $columns['Won']['weighted'], 'Closed stages are not weighted');
 
-        $this->actingAs($this->member)->get('/deals')->assertOk()->assertSee('Proposal')->assertSee('USD 1,500');
+        $this->actingAs($this->member)->get('/deals/board')->assertOk()->assertSee('Proposal')->assertSee('USD 1,500');
     }
 
     // ------------------------------------------------------------------ activities
@@ -249,7 +249,7 @@ class NativeCrmTest extends TestCase
         $contact = Contact::create(['last_name' => 'Buyer', 'email' => 'b@x.example']);
 
         $this->actingAs($viewer);
-        foreach (['/contacts', '/companies', '/deals', "/contacts/{$contact->uuid}"] as $path) {
+        foreach (['/contacts', '/companies', '/deals/board', "/contacts/{$contact->uuid}"] as $path) {
             $this->get($path)->assertOk();
         }
         $this->get('/contacts/new')->assertForbidden();

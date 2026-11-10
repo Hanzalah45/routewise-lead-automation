@@ -23,17 +23,6 @@ class DealController extends Controller
 {
     public function __construct(private readonly PipelineProvisioner $pipelines) {}
 
-    public function index(Request $request, DealBoard $board): View
-    {
-        $pipeline = $this->pipelines->ensureDefault();
-
-        return view('crm.deals.index', [
-            'pipeline' => $pipeline,
-            'columns' => $board->columns($pipeline, $request->query('owner')),
-            'owners' => Owner::orderBy('name')->get(),
-        ]);
-    }
-
     public function show(Deal $deal): View
     {
         $deal->load(['pipeline.stages', 'stage', 'contact' => fn ($q) => $q->visible(), 'company' => fn ($q) => $q->visible(), 'owner', 'activities.user']);

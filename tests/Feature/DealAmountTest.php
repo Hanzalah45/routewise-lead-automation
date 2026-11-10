@@ -239,7 +239,7 @@ class DealAmountTest extends TestCase
         $this->make('Proposal', null);
 
         $this->actingAs($this->member)->get('/reports/pipeline')->assertOk()->assertSee('Confirmed')->assertSee('Estimated')->assertSee('1 deal not set')->assertSee('Won revenue');
-        $this->actingAs($this->member)->get('/deals')->assertOk()->assertSee('1 not set')->assertSee('confirmed')->assertSee('estimated');
+        $this->actingAs($this->member)->get('/deals/board')->assertOk()->assertSee('1 not set')->assertSee('confirmed')->assertSee('estimated');
     }
 
     public function test_currencies_are_never_combined(): void
