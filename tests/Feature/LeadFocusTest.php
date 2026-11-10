@@ -102,7 +102,7 @@ class LeadFocusTest extends TestCase
         $html = $this->get("/leads/{$lead->uuid}/focus")->assertOk()->getContent();
 
         $this->assertStringContainsString('Prefers calls after lunch.', $html);
-        $this->assertStringContainsString('Note by '.$user->name, $html);
+        $this->assertStringContainsString('Note by '.e($user->name), $html);
     }
 
     public function test_an_empty_note_is_refused(): void
