@@ -3,7 +3,7 @@
 namespace App\Services\Engage;
 
 use App\Models\Lead;
-use Illuminate\Support\Collection;
+use App\Support\SqlDialect;
 
 /** Speed-to-lead numbers, computed from stored leads only. */
 class SlaMetrics
@@ -13,32 +13,50 @@ class SlaMetrics
      */
     public function summary(int $days = 14, ?int $sourceId = null): array
     {
-        $leads = Lead::visible()->where('received_at', '>=', now()->subDays($days - 1)->startOfDay())
-            ->when($sourceId, fn ($q) => $q->where('lead_source_id', $sourceId))
-            ->whereIn('sla_status', ['pending', 'met', 'breached'])
-            ->get(['received_at', 'first_response_at', 'sla_status', 'escalation_level']);
-
-        return $this->summarise($leads);
+        return $this->summarise(Lead::visible()->where('received_at', '>=', now()->subDays($days - 1)->startOfDay())
+            ->when($sourceId, fn ($q) => $q->where('lead_source_id', $sourceId)));
     }
 
-    /** @param  Collection<int,Lead>  $leads */
-    public function summarise(Collection $leads): array
+    /**
+     * The same numbers for any set of leads, worked out inside the database: a few counts and one row for the middle value,
+     * so a workspace with hundreds of thousands of leads costs the same memory as one with ten.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<Lead>  $leads
+     */
+    public function summarise($leads): array
     {
-        $met = $leads->where('sla_status', 'met')->count();
-        $breached = $leads->where('sla_status', 'breached')->count();
-        $times = $leads->filter(fn ($l) => $l->first_response_at !== null)
-            ->map(fn ($l) => (int) $l->received_at->diffInSeconds($l->first_response_at, true))->sort()->values();
+        $tracked = (clone $leads)->whereIn('sla_status', ['pending', 'met', 'breached']);
+
+        $row = (clone $tracked)->toBase()->selectRaw(implode(', ', [
+            'COUNT(*) as tracked',
+            SqlDialect::countIf('first_response_at IS NOT NULL').' as contacted',
+            SqlDialect::countIf("sla_status = 'met'").' as met',
+            SqlDialect::countIf("sla_status = 'breached'").' as breached',
+            SqlDialect::countIf("sla_status = 'breached' AND first_response_at IS NULL").' as open_breached',
+            SqlDialect::countIf("sla_status = 'pending' AND first_response_at IS NULL").' as pending',
+            SqlDialect::countIf('escalation_level >= 1').' as escalated',
+        ]))->first();
+
+        $contacted = (int) $row->contacted;
+        $median = null;
+        if ($contacted > 0) {
+            $secs = SqlDialect::seconds('received_at', 'first_response_at');
+            $median = (int) (clone $tracked)->whereNotNull('first_response_at')->orderByRaw("ABS({$secs})")
+                ->offset((int) floor(($contacted - 1) / 2))->limit(1)->selectRaw("ABS({$secs}) as secs")->value('secs');
+        }
+        $met = (int) $row->met;
+        $breached = (int) $row->breached;
 
         return [
-            'tracked' => $leads->count(),
-            'contacted' => $times->count(),
-            'median_seconds' => $times->isEmpty() ? null : $times[(int) floor(($times->count() - 1) / 2)],
+            'tracked' => (int) $row->tracked,
+            'contacted' => $contacted,
+            'median_seconds' => $median,
             'met' => $met,
             'breached' => $breached,
             'met_pct' => $met + $breached > 0 ? (int) round($met / ($met + $breached) * 100) : null,
-            'open_breached' => $leads->where('sla_status', 'breached')->whereNull('first_response_at')->count(),
-            'pending' => $leads->where('sla_status', 'pending')->whereNull('first_response_at')->count(),
-            'escalated' => $leads->where('escalation_level', '>=', 1)->count(),
+            'open_breached' => (int) $row->open_breached,
+            'pending' => (int) $row->pending,
+            'escalated' => (int) $row->escalated,
         ];
     }
 

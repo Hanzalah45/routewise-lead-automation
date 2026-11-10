@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CrmSyncAttempt;
 use App\Models\Lead;
 use App\Models\LeadSource;
+use App\Support\SqlDialect;
 use Illuminate\Support\Carbon;
 
 /** Numbers for the dashboard. Everything is computed from stored leads, nothing is estimated. */
@@ -18,19 +19,21 @@ class DashboardMetrics
         $since = now()->subDays(self::DAYS - 1)->startOfDay();
         $recent = Lead::visible()->where('received_at', '>=', $since);
 
-        $received = (clone $recent)->count();
-        $qualified = (clone $recent)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])->count();
-        $routed = (clone $recent)->whereNotNull('owner_id')->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])->count();
-        $synced = (clone $recent)->where('status', Lead::STATUS_SYNCED)->count();
-        $hot = (clone $recent)->where('tier', 'hot')->count();
-
-        $attempted = (clone $recent)->whereIn('status', [Lead::STATUS_SYNCED, Lead::STATUS_RETRYING, Lead::STATUS_DEAD])->count();
+        // All the headline counts in one pass over the window.
+        $skip = "'".implode("','", [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])."'";
+        $c = (clone $recent)->toBase()->selectRaw(implode(', ', [
+            'COUNT(*) as received',
+            SqlDialect::countIf("status NOT IN ({$skip})").' as qualified',
+            SqlDialect::countIf("owner_id IS NOT NULL AND status NOT IN ({$skip})").' as routed',
+            SqlDialect::countIf("status = '".Lead::STATUS_SYNCED."'").' as synced',
+            SqlDialect::countIf("tier = 'hot'").' as hot',
+            SqlDialect::countIf("status IN ('".Lead::STATUS_SYNCED."','".Lead::STATUS_RETRYING."','".Lead::STATUS_DEAD."')").' as attempted',
+        ]))->first();
+        [$received, $qualified, $routed, $synced, $hot, $attempted] = [(int) $c->received, (int) $c->qualified, (int) $c->routed, (int) $c->synced, (int) $c->hot, (int) $c->attempted];
 
         // The middle value is found in the database (count, then the one row in the middle), never by loading every synced lead.
         $syncedQuery = (clone $recent)->where('status', Lead::STATUS_SYNCED)->whereNotNull('synced_at');
-        $seconds = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite'
-            ? "(strftime('%s', synced_at) - strftime('%s', received_at))"
-            : 'TIMESTAMPDIFF(SECOND, received_at, synced_at)';
+        $seconds = SqlDialect::seconds('received_at', 'synced_at');
         $n = (clone $syncedQuery)->count();
         $mid = $n === 0 ? null : (clone $syncedQuery)->orderByRaw("ABS($seconds)")->offset((int) floor(($n - 1) / 2))->limit(1)->selectRaw("ABS($seconds) as secs")->value('secs');
         $median = $mid === null ? null : (int) $mid;
@@ -44,7 +47,7 @@ class DashboardMetrics
                 'sync_rate' => $attempted > 0 ? round($synced / $attempted * 100, 1) : null,
                 'synced' => $synced,
                 'median_seconds' => $median,
-                'attention' => $this->attention()->count(),
+                'attention' => $this->attention()->toBase()->reorder()->count(),
             ],
             'series' => $series = $this->series($since),
             'spark' => [
@@ -64,26 +67,32 @@ class DashboardMetrics
                 ['label' => 'Saved in the CRM', 'value' => $synced],
             ],
             'sla' => app(\App\Services\Engage\SlaMetrics::class)->summary(self::DAYS),
-            'tiers' => $this->tiers($since),
+            'tiers' => $this->tiers($series),
             'sources' => $this->sources($since),
             'attempts' => $this->attempts(),
-            'attention' => $this->attention()->take(6),
+            'attention' => $this->attention()->limit(6)->get(),
         ];
     }
 
     /** @return list<array{date:Carbon,hot:int,warm:int,cold:int,other:int,total:int}> */
     private function series(Carbon $since): array
     {
-        $rows = Lead::visible()->where('received_at', '>=', $since)->get(['received_at', 'tier']);
+        // Per-day counts come from the database (one grouped query), never from loading every lead of the window.
+        $day = SqlDialect::day('received_at');
+        $rows = Lead::visible()->where('received_at', '>=', $since)->toBase()->groupBy(\Illuminate\Support\Facades\DB::raw($day))->selectRaw(implode(', ', [
+            "{$day} as d", 'COUNT(*) as total',
+            SqlDialect::countIf("tier = 'hot'").' as hot', SqlDialect::countIf("tier = 'warm'").' as warm',
+            SqlDialect::countIf("tier = 'cold'").' as cold', SqlDialect::countIf("tier = 'spam'").' as other',
+        ]))->get()->keyBy('d');
+
         $days = [];
         for ($i = 0; $i < self::DAYS; $i++) {
-            $day = $since->copy()->addDays($i);
-            $of = $rows->filter(fn ($l) => $l->received_at->isSameDay($day));
+            $date = $since->copy()->addDays($i);
+            $r = $rows->get($date->format('Y-m-d'));
             $days[] = [
-                'date' => $day,
-                'hot' => $of->where('tier', 'hot')->count(), 'warm' => $of->where('tier', 'warm')->count(),
-                'cold' => $of->where('tier', 'cold')->count(), 'other' => $of->where('tier', 'spam')->count(),
-                'total' => $of->count(),
+                'date' => $date,
+                'hot' => (int) ($r->hot ?? 0), 'warm' => (int) ($r->warm ?? 0), 'cold' => (int) ($r->cold ?? 0), 'other' => (int) ($r->other ?? 0),
+                'total' => (int) ($r->total ?? 0),
             ];
         }
 
@@ -93,26 +102,32 @@ class DashboardMetrics
     /** @return list<int> leads saved to the CRM per day, oldest first */
     private function syncedPerDay(Carbon $since): array
     {
-        $rows = Lead::visible()->whereNotNull('synced_at')->where('synced_at', '>=', $since)->get(['synced_at']);
+        $day = SqlDialect::day('synced_at');
+        $rows = Lead::visible()->whereNotNull('synced_at')->where('synced_at', '>=', $since)->toBase()->groupBy(\Illuminate\Support\Facades\DB::raw($day))
+            ->selectRaw("{$day} as d, COUNT(*) as c")->pluck('c', 'd');
 
-        return collect(range(0, self::DAYS - 1))->map(fn ($i) => $rows->filter(fn ($l) => $l->synced_at->isSameDay($since->copy()->addDays($i)))->count())->all();
+        return collect(range(0, self::DAYS - 1))->map(fn ($i) => (int) ($rows[$since->copy()->addDays($i)->format('Y-m-d')] ?? 0))->all();
     }
 
     /** @return array<string,int> */
-    private function tiers(Carbon $since): array
+    private function tiers(array $series): array
     {
-        $counts = Lead::visible()->where('received_at', '>=', $since)->selectRaw('tier, count(*) c')->groupBy('tier')->pluck('c', 'tier');
+        // The per-day series already counted every tier of this same window; adding it up saves another pass over the leads.
+        $days = collect($series);
 
-        return ['hot' => (int) ($counts['hot'] ?? 0), 'warm' => (int) ($counts['warm'] ?? 0), 'cold' => (int) ($counts['cold'] ?? 0), 'spam' => (int) ($counts['spam'] ?? 0)];
+        return ['hot' => (int) $days->sum('hot'), 'warm' => (int) $days->sum('warm'), 'cold' => (int) $days->sum('cold'), 'spam' => (int) $days->sum('other')];
     }
 
     /** @return list<array{name:string,count:int,hot:int}> */
     private function sources(Carbon $since): array
     {
+        $totals = Lead::visible()->where('received_at', '>=', $since)->toBase()->groupBy('lead_source_id')
+            ->selectRaw('lead_source_id, COUNT(*) as c, '.SqlDialect::countIf("tier = 'hot'").' as hot')->get()->keyBy('lead_source_id');
+
         return LeadSource::orderBy('name')->get()->map(fn ($s) => [
             'name' => $s->name,
-            'count' => $s->leads()->where('received_at', '>=', $since)->count(),
-            'hot' => $s->leads()->where('received_at', '>=', $since)->where('tier', 'hot')->count(),
+            'count' => (int) ($totals->get($s->id)->c ?? 0),
+            'hot' => (int) ($totals->get($s->id)->hot ?? 0),
         ])->sortByDesc('count')->values()->all();
     }
 
@@ -124,13 +139,13 @@ class DashboardMetrics
         return ['success' => (int) ($rows['success'] ?? 0), 'retry' => (int) ($rows['retry'] ?? 0), 'failed' => (int) ($rows['permanent_failure'] ?? 0)];
     }
 
-    /** Leads that need a person: dead CRM syncs, retries waiting, no owner, no consent. */
+    /** Leads that need a person: dead CRM syncs, retries waiting, no owner, no consent. A query, so callers count or take a few without loading all. */
     public function attention()
     {
         return Lead::visible()->with('owner')
             ->where(fn ($q) => $q->whereIn('status', [Lead::STATUS_DEAD, Lead::STATUS_RETRYING, Lead::STATUS_HELD])
                 ->orWhere(fn ($w) => $w->whereNull('owner_id')->whereIn('status', [Lead::STATUS_ROUTED, Lead::STATUS_SYNCED])))
             ->orderByRaw("case status when 'dead' then 0 when 'retrying' then 1 when 'held' then 2 else 3 end")
-            ->orderByDesc('received_at')->get();
+            ->orderByDesc('received_at');
     }
 }
