@@ -6,11 +6,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateStagesRequest extends FormRequest
 {
+    public function messages(): array
+    {
+        return ['stages.*.name.distinct' => 'Two stages have the same name. Give each stage its own name.', 'stages.*.name.required' => 'Every stage needs a name.', 'stages.*.probability.integer' => 'A win probability is a whole number from 0 to 100.', 'stages.*.probability.between' => 'A win probability is a whole number from 0 to 100.', 'stages.max' => 'A pipeline can have at most 20 stages.'];
+    }
+
     public function rules(): array
     {
         return [
             'stages' => ['required', 'array', 'min:1', 'max:20'],
-            'stages.*.name' => ['required', 'string', 'min:1', 'max:60'],
+            'stages.*.name' => ['required', 'string', 'min:1', 'max:60', 'distinct:ignore_case'],
             'stages.*.probability' => ['nullable', 'integer', 'between:0,100'],
         ];
     }

@@ -369,6 +369,29 @@ Alpine.data('simulator', () => ({
     get panelClass() { return 'transition-opacity ' + (this.busy ? 'opacity-60' : 'opacity-100'); },
 }));
 
+/** A form that asks "are you sure?" first; the question is in data-confirm. */
+Alpine.data('confirmForm', () => ({
+    ask(event) {
+        if (!window.confirm(this.$el.dataset.confirm || 'Are you sure?')) event.preventDefault();
+    },
+}));
+
+/** Moving a deal from the board: a deal that is closed (won or lost) is confirmed first, and a double change sends only once. */
+Alpine.data('stageMove', () => ({
+    move(event) {
+        const select = event.target;
+        const chosen = select.selectedOptions[0];
+        const kind = chosen ? chosen.dataset.kind : '';
+        if ((kind === 'won' || kind === 'lost') && !window.confirm('Move this deal to "' + chosen.dataset.name + '"? This closes the deal.')) {
+            select.value = select.dataset.current;
+            return;
+        }
+        if (this.$el.dataset.sent) return;
+        this.$el.dataset.sent = '1';
+        select.form.submit();
+    },
+}));
+
 /** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
 Alpine.data('autoSubmit', () => ({
     submit(event) { event.target.form.submit(); },

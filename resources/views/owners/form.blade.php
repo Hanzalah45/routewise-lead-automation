@@ -4,13 +4,13 @@
 @section('content')
 <x-ui.form-page :title="$owner->exists ? 'Edit '.$owner->name : 'Add owner'" sub="An owner is a person leads can be routed to. The router picks by region, then segment, then the lightest load today."
     :action="$owner->exists ? route('owners.update', $owner) : route('owners.store')" :method="$owner->exists ? 'put' : 'post'" :back="route('owners.index')" submit="Save owner">
-    <x-ui.f-input name="name" label="Name" :value="$owner->name" required maxlength="120"/>
-    <x-ui.f-input name="email" label="Email" type="email" :value="$owner->email" required maxlength="190"/>
+    <x-ui.f-input name="name" label="Name" :value="$owner->name" required minlength="2" maxlength="120" autocomplete="off"/>
+    <x-ui.f-input name="email" label="Email" type="email" :value="$owner->email" required maxlength="190" autocomplete="off"/>
     <x-ui.f-input name="regions" label="Regions" :value="$owner->regions" placeholder="US, CA" maxlength="120" hint="Two-letter country codes separated by commas. Empty means anywhere."/>
     <x-ui.f-input name="segments" label="Segments" :value="$owner->segments" placeholder="enterprise, smb" maxlength="60" hint="enterprise (hot leads and senior titles), smb, or both. Empty means any."/>
     <x-ui.f-input name="capacity_per_day" label="Leads per day" type="number" :value="$owner->capacity_per_day" required min="1" max="500" hint="How many new leads this person can take in a day (1 to 500)."/>
-    <x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it."/>
-    <x-ui.f-select name="user_id" label="Linked login" wide hint="The sign-in this person uses, so they see their own leads."><option value="">Not linked</option>@foreach ($members as $m)<option value="{{ $m->id }}" @selected((string) old('user_id', $owner->user_id) === (string) $m->id)>{{ $m->name }} ({{ $m->email }})</option>@endforeach</x-ui.f-select>
+    <x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it. Leave empty with the built-in CRM."/>
+    <x-ui.f-select name="user_id" label="Linked login" wide hint="The sign-in this person uses, so they see their own leads."><option value="">Not linked</option>@foreach ($members as $m)<option value="{{ $m->id }}" @selected((string) old('user_id', $owner->user_id) === (string) $m->id) @disabled(($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id)>{{ $m->name }} ({{ $m->email }})@if (($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id) is linked to {{ $linked[$m->id] }}@endif</option>@endforeach</x-ui.f-select>
     @if ($owner->exists)
     <div class="sm:col-span-2">
         <label class="flex items-start gap-3 text-[14px]"><input type="hidden" name="active" value="0"><input type="checkbox" name="active" value="1" @checked(old('active', $owner->active)) class="mt-1 size-4 accent-[var(--color-accent)]"><span>Receives new leads<span class="mt-0.5 block text-[12.5px] text-ink-3">Turn this off to pause the person. Leads they already hold stay with them until you hand them over.</span></span></label>

@@ -188,6 +188,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/sources', [SourceController::class, 'store'])->name('sources.store');
         Route::post('/sources/{source}/rotate', [SourceController::class, 'rotate'])->name('sources.rotate');
         Route::post('/sources/{source}/toggle', [SourceController::class, 'toggle'])->name('sources.toggle');
+        Route::delete('/sources/{source}', [SourceController::class, 'destroy'])->whereNumber('source')->name('sources.destroy');
         Route::post('/sources/{source}/test', [SourceController::class, 'test'])->middleware('throttle:20,1')->name('sources.test');
 
         Route::get('/pipeline', [PipelineController::class, 'edit'])->name('pipeline.edit');

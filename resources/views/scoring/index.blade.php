@@ -28,7 +28,7 @@
                 </div>
                 @if ($admin)<button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[14px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save rules</button>@endif
             </div>
-            @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">{{ $errors->first() }}</p>@endif
+            @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert"><b>Not saved.</b> @foreach ($errors->all() as $message)<span class="block">{{ $message }}</span>@endforeach</p>@endif
 
             <ul role="list">
                 @forelse ($rules as $rule)
@@ -36,7 +36,7 @@
                         <span class="min-w-0 flex-1 basis-56"><span class="block text-[14.5px] font-medium">{{ $rule->label }}</span><span class="block text-[13px] text-ink-3">{{ $rule->description }}</span></span>
                         <span class="flex items-center gap-2">
                             <label class="sr-only" for="pts-{{ $rule->id }}">Points for {{ $rule->label }}</label>
-                            <input id="pts-{{ $rule->id }}" type="number" inputmode="numeric" step="1" min="-100" max="100" name="rules[{{ $rule->id }}][points]" value="{{ old('rules.'.$rule->id.'.points', $rule->points) }}" required @disabled(! $admin) class="clock h-10 w-20 rounded-lg border border-line bg-surface px-2 text-end text-[14px] outline-none focus:border-accent disabled:opacity-60">
+                            <input id="pts-{{ $rule->id }}" type="number" step="1" min="-100" max="100" name="rules[{{ $rule->id }}][points]" value="{{ old('rules.'.$rule->id.'.points', $rule->points) }}" required @disabled(! $admin) class="clock h-10 w-20 rounded-lg border border-line bg-surface px-2 text-end text-[14px] outline-none focus:border-accent disabled:opacity-60">
                             <span class="text-[12.5px] text-ink-3">points</span>
                         </span>
                         <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink-2">

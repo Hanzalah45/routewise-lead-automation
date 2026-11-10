@@ -143,7 +143,7 @@ class SmallGapsTest extends TestCase
         $this->assertSame(2, Lead::where('owner_id', $profile->id)->whereNotIn('status', ['spam', 'duplicate'])->count(), 'nothing moved by itself');
         $this->assertSame(2, AuditLog::where('action', 'owner.paused_on_removal')->firstOrFail()->meta['leads_waiting']);
 
-        $this->actingAs(User::factory()->manager()->create())->get('/owners')->assertSee('is paused and still holds')->assertSee('Hand over');
+        $this->actingAs(User::factory()->manager()->create())->get('/owners')->assertSee('is paused and still has')->assertSee('Hand over');
     }
 
     public function test_a_manager_hands_a_paused_owner_s_leads_over_with_history_and_the_rules_hold(): void
@@ -168,7 +168,7 @@ class SmallGapsTest extends TestCase
         $this->assertStringContainsString('Handover from Lena Leaver', $lead->events()->where('type', 'reassigned')->latest('id')->firstOrFail()->message);
         $this->assertSame(1, AuditLog::where('action', 'owner.handed_over')->count());
 
-        $this->actingAs($manager)->get('/owners')->assertDontSee('is paused and still holds');
+        $this->actingAs($manager)->get('/owners')->assertDontSee('is paused and still has');
     }
 
     public function test_handing_over_to_unassigned_is_allowed_and_to_the_same_owner_is_not(): void

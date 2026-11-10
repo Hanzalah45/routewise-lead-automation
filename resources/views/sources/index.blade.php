@@ -55,8 +55,9 @@
 
                     @if ($admin)
                         <div class="mt-4 flex flex-wrap items-start gap-2">
-                            <form method="post" action="{{ route('sources.test', $s) }}">@csrf<button type="submit" class="{{ $btn }}" @disabled(! $s->active) title="{{ $s->active ? 'Sends a signed test lead through the real address' : 'Resume this source first' }}">Send test lead</button></form>
-                            <form method="post" action="{{ route('sources.toggle', $s) }}">@csrf<button type="submit" class="{{ $btn }}">{{ $s->active ? 'Pause' : 'Resume' }}</button></form>
+                            <form method="post" action="{{ route('sources.test', $s) }}" x-data="busyForm" @submit="start" data-busy="Sending…">@csrf<button type="submit" class="{{ $btn }}" @disabled(! $s->active) title="{{ $s->active ? 'Adds a real lead called Test Lead: it is scored, given an owner and its reply timer starts, like any lead' : 'Resume this source first' }}">Send test lead</button></form>
+                            @if ($s->active)<x-ui.confirm-delete :action="route('sources.toggle', $s)" method="POST" :message="'Pause '.$s->name.'? Leads sent to it are refused until you resume it.'" label="Pause" confirm="Yes, pause it"/>@else<form method="post" action="{{ route('sources.toggle', $s) }}">@csrf<button type="submit" class="{{ $btn }}">Resume</button></form>@endif
+                            @if (($s->leads_count ?? 1) === 0)<x-ui.confirm-delete :action="route('sources.destroy', $s)" :message="'Delete '.$s->name.'? It has no leads yet. This cannot be undone.'" label="Delete"/>@endif
                             <x-ui.confirm-delete :action="route('sources.rotate', $s)" method="POST" message="A new secret is made and the current one stops working immediately. Update the sender straight after." label="Rotate secret" confirm="Yes, rotate secret"/>
                         </div>
                     @endif
@@ -70,7 +71,7 @@
             @if ($admin)
                 <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">New source</h2>
                 <form method="post" action="{{ route('sources.store') }}" novalidate class="mt-4 grid gap-4">@csrf
-                    <x-ui.f-input name="name" label="Name" required maxlength="80" placeholder="e.g. LinkedIn lead gen forms" hint="Makes an address and a secret. The secret is shown once."/>
+                    <x-ui.f-input name="name" minlength="2" label="Name" required maxlength="80" placeholder="e.g. LinkedIn lead gen forms" hint="Makes an address and a secret. The secret is shown once."/>
                     <button type="submit" class="h-11 rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Create source</button>
                 </form>
             @endif

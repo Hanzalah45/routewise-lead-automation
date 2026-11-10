@@ -48,7 +48,22 @@ class SourceController extends Controller
         abort_if(! $source->isWebhook(), 404);   // the Manual source has no endpoint to manage
         $source->update(['active' => ! $source->active]);
 
-        return redirect()->route('sources.index')->with('status', $source->active ? "{$source->name} is accepting leads." : "{$source->name} is paused. Requests are refused with 403.");
+        return redirect()->route('sources.index')->with('status', $source->active ? "{$source->name} is accepting leads." : "{$source->name} is paused. New leads sent to it are refused until you resume it.");
+    }
+
+    /** A source nobody has used can be removed (a typo, a trial run). One that has leads is paused instead, so no lead loses its origin. */
+    public function destroy(Request $request, LeadSource $source): RedirectResponse
+    {
+        abort_if(! $source->isWebhook(), 404);
+        $leads = $source->leads()->count();
+        if ($leads > 0) {
+            return redirect()->route('sources.index')->with('error', "{$source->name} has {$leads} ".\Illuminate\Support\Str::plural('lead', $leads).', so it cannot be deleted. Pause it instead.');
+        }
+        $name = $source->name;
+        $source->delete();
+        \App\Models\AuditLog::record('source.deleted', $request->user(), null, ['name' => $name]);
+
+        return redirect()->route('sources.index')->with('status', "Source \"{$name}\" deleted.");
     }
 
     /** Sends a real, correctly signed request through the public endpoint so the whole path is exercised. */

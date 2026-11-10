@@ -147,8 +147,8 @@ class AdminUiTest extends TestCase
         Lead::query()->update(['owner_id' => $paused->id]);
 
         // Rows are told apart by e-mail: names also appear in the "hand over to" list, which holds every active owner.
-        $this->get('/owners')->assertOk()->assertSee('o1@routewise.test')->assertDontSee('o26@routewise.test')->assertSee('is paused and still holds');
-        $this->get('/owners?page=2')->assertOk()->assertSee('o26@routewise.test')->assertDontSee('o1@routewise.test')->assertSee('is paused and still holds');
+        $this->get('/owners')->assertOk()->assertSee('o1@routewise.test')->assertDontSee('o26@routewise.test')->assertSee('is paused and still has');
+        $this->get('/owners?page=2')->assertOk()->assertSee('o26@routewise.test')->assertDontSee('o1@routewise.test')->assertSee('is paused and still has');
         $this->get('/owners?page=99')->assertRedirect();
     }
 
