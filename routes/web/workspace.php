@@ -91,7 +91,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::middleware('can:act')->group(function () {
         Route::get('/contacts/import', [ContactTransferController::class, 'form'])->name('contacts.import');
         Route::post('/contacts/import', [ContactTransferController::class, 'import'])->middleware('throttle:10,1')->name('contacts.import.store');
-        Route::get('/contacts/export', [ContactTransferController::class, 'export'])->middleware('throttle:10,1')->name('contacts.export');
+        Route::get('/contacts/export', [ContactTransferController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('contacts.export');
         Route::get('/contacts/new', [ContactController::class, 'create'])->name('contacts.create');
         Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
         Route::get('/contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
@@ -219,9 +219,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
         Route::get('/team', [MemberController::class, 'index'])->name('members.index');
         Route::post('/team/invitations', [MemberController::class, 'invite'])->middleware('throttle:20,1')->name('members.invite');
-        Route::delete('/team/invitations/{invitation}', [MemberController::class, 'revokeInvitation'])->name('invitations.revoke');
-        Route::put('/team/members/{member}', [MemberController::class, 'updateRole'])->name('members.role');
-        Route::delete('/team/members/{member}', [MemberController::class, 'remove'])->name('members.remove');
+        Route::delete('/team/invitations/{invitation}', [MemberController::class, 'revokeInvitation'])->whereNumber('invitation')->name('invitations.revoke');
+        Route::put('/team/members/{member}', [MemberController::class, 'updateRole'])->whereNumber('member')->name('members.role');
+        Route::delete('/team/members/{member}', [MemberController::class, 'remove'])->whereNumber('member')->name('members.remove');
 
         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
     });

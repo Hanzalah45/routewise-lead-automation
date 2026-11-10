@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RequireWorkspace
 {
     /** Routes that must keep working after the trial ends. */
-    private const ALWAYS_ALLOWED = ['logout', 'workspaces.switch', 'workspace.edit', 'workspace.update', 'members.leave', 'billing.checkout'];
+    private const ALWAYS_ALLOWED = ['logout', 'workspaces.switch', 'workspace.edit', 'workspace.update', 'members.leave', 'billing.checkout', 'billing.portal'];
 
     public function __construct(private readonly CurrentWorkspace $current) {}
 

@@ -16,10 +16,11 @@ class DealRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:160'],
-            'amount' => ['nullable', 'regex:/^\d{1,3}(,?\d{3})*(\.\d{1,2})?$|^\d+(\.\d{1,2})?$/', 'max:15'],
+            'amount' => ['nullable', 'regex:/^\d{1,3}(,?\d{3})*(\.\d{1,2})?$|^\d+(\.\d{1,2})?$/', 'max:20',
+                fn ($attribute, $value, $fail) => is_string($value) && strlen(explode('.', str_replace(',', '', (string) $value))[0]) > 12 ? $fail('The amount can have at most 12 digits before the decimal point.') : null],
             'amount_status' => ['nullable', Rule::in(['estimated', 'confirmed'])],
             'currency' => ['required', Rule::in(Deal::CURRENCIES)],
-            'expected_close_on' => ['nullable', 'date'],
+            'expected_close_on' => ['nullable', 'date_format:Y-m-d', 'after:2000-01-01', 'before:2100-01-01'],
             'stage_id' => ['nullable', $this->inWorkspace('pipeline_stages')],
             'contact_id' => ['nullable', $this->inWorkspace('contacts')],
             'company_id' => ['nullable', $this->inWorkspace('companies')],

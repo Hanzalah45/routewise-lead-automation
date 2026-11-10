@@ -54,7 +54,7 @@ class LeadController extends Controller
             'temperatureSetBy' => $lead->temperature_set_by ? User::find($lead->temperature_set_by)?->name : null,
             'canMessage' => $conversations->canMessage($lead),
             'channel' => $conversations->channel(),
-            'owners' => Owner::where('active', true)->orderBy('name')->get(),
+            'owners' => Owner::where(fn ($q) => $q->where('active', true)->orWhere('id', $lead->owner_id))->orderBy('name')->get(),
             'duplicates' => Lead::visible()->where('duplicate_of_id', $lead->id)->orderBy('id')->get(),
             // The ids the CRM answered with; in the native CRM they are the contact's and deal's public ids, so they can be linked.
             'crmContact' => $lead->crm_contact_id ? Contact::visible()->where('uuid', $lead->crm_contact_id)->first() : null,

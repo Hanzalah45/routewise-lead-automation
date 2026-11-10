@@ -63,7 +63,8 @@ class CrmTransferAndPipelineTest extends TestCase
         Contact::create(['first_name' => 'Plain', 'last_name' => 'Person', 'email' => 'p@x.example']);
         $this->inWorkspace($this->makeWorkspace('Other'), fn () => Contact::create(['last_name' => 'Foreign', 'email' => 'f@y.example']));
 
-        $response = $this->actingAs($this->member)->get('/contacts/export')->assertOk();
+        $this->actingAs($this->member)->get('/contacts/export')->assertForbidden();   // a member may not take records out
+        $response = $this->actingAs($this->admin)->get('/contacts/export')->assertOk();
         $body = $response->streamedContent();
 
         $this->assertStringContainsString('first_name,last_name,email', $body);

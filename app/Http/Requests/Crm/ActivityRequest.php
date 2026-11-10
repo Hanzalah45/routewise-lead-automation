@@ -13,7 +13,7 @@ class ActivityRequest extends FormRequest
         return [
             'kind' => ['required', Rule::in(array_keys(Activity::KINDS))],
             'body' => ['required', 'string', 'min:2', 'max:2000'],
-            'due_at' => ['nullable', 'date', 'required_if:kind,task'],
+            'due_at' => ['nullable', 'date', 'after:2000-01-01', 'before:2037-12-31', 'required_if:kind,task'],
         ];
     }
 

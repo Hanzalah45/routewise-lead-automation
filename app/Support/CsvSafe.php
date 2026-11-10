@@ -9,6 +9,11 @@ final class CsvSafe
     {
         $cell = (string) $value;
 
+        // A real number (a score of -5) is not a formula; only text that merely starts with one of the characters is neutralised.
+        if (is_int($value) || is_float($value)) {
+            return $cell;
+        }
+
         return $cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$cell : $cell;
     }
 

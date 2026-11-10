@@ -15,7 +15,7 @@ class ScheduleFollowUpRequest extends FormRequest
     {
         return [
             'kind' => [$this->route('followUp') ? 'prohibited' : 'required', Rule::in(array_keys(FollowUp::KINDS))],
-            'due_at' => ['required', 'date_format:Y-m-d\TH:i'],
+            'due_at' => ['required', 'date_format:Y-m-d\TH:i', 'before:2037-12-31'],
             'note' => ['nullable', 'string', 'max:300'],
             'reason' => ['nullable', 'string', 'max:300'],
         ];

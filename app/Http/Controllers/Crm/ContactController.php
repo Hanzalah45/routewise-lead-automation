@@ -67,6 +67,6 @@ class ContactController extends Controller
     /** @return array<string,mixed> */
     private function formData(Contact $contact): array
     {
-        return ['contact' => $contact, 'owners' => Owner::where('active', true)->orderBy('name')->get(), 'companies' => Company::visible()->orderBy('name')->limit(500)->pluck('name'), 'countries' => Countries::all()];
+        return ['contact' => $contact, 'owners' => Owner::where(fn ($q) => $q->where('active', true)->orWhere('id', $contact->owner_id))->orderBy('name')->get(), 'companies' => Company::visible()->orderBy('name')->limit(500)->pluck('name'), 'countries' => Countries::all()];
     }
 }

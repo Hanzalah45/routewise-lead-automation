@@ -62,6 +62,6 @@ class CompanyController extends Controller
     /** @return array<string,mixed> */
     private function formData(Company $company): array
     {
-        return ['company' => $company, 'owners' => Owner::where('active', true)->orderBy('name')->get(), 'countries' => Countries::all()];
+        return ['company' => $company, 'owners' => Owner::where(fn ($q) => $q->where('active', true)->orWhere('id', $company->owner_id))->orderBy('name')->get(), 'countries' => Countries::all()];
     }
 }

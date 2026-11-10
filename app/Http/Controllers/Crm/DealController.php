@@ -85,7 +85,7 @@ class DealController extends Controller
         $pipeline = $this->pipelines->ensureDefault();
 
         return [
-            'deal' => $deal, 'pipeline' => $pipeline, 'owners' => Owner::where('active', true)->orderBy('name')->get(),
+            'deal' => $deal, 'pipeline' => $pipeline, 'owners' => Owner::where(fn ($q) => $q->where('active', true)->orWhere('id', $deal->owner_id))->orderBy('name')->get(),
         ];
     }
 }

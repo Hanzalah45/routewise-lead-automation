@@ -21,7 +21,7 @@ class SaveDeal
         unset($data['stage_id'], $data['lost_reason']);
 
         $visibility = app(\App\Support\RecordVisibility::class);
-        $data['owner_id'] = $visibility->defaultOwnerId($data['owner_id'] ?? null);
+        $data['owner_id'] = $visibility->defaultOwnerId(array_key_exists('owner_id', $data) || ! $deal?->exists ? ($data['owner_id'] ?? null) : $deal->owner_id, null, $deal?->owner_id);
         // A deal may only point at a contact or company the person may read, so it cannot be used to reach someone else's records.
         foreach (['contact_id' => \App\Models\Contact::class, 'company_id' => \App\Models\Company::class] as $field => $model) {
             if (! empty($data[$field]) && $visibility->restricted() && ! $model::visible()->whereKey($data[$field])->exists()) {

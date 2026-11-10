@@ -22,8 +22,8 @@
                 <h2 class="{{ $h }}">Step 1 of 4 · Upload a file</h2>
                 <form method="post" action="{{ route('leads.import.store') }}" enctype="multipart/form-data" novalidate class="mt-4 grid max-w-xl gap-3">@csrf
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="file">CSV file <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                        <input id="file" type="file" name="file" accept=".csv,text/csv" required aria-required="true" class="block w-full rounded-xl border @error('file') border-late @else border-line @enderror bg-surface text-[14px] file:me-3 file:h-11 file:border-0 file:bg-surface-3 file:px-4 file:text-[13.5px] file:font-medium file:text-ink-2">
+                        <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="file">CSV or Excel file (up to 2 MB, 5,000 rows) <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                        <input id="file" type="file" name="file" accept=".csv,.txt,.xlsx,text/csv" required aria-required="true" class="block w-full rounded-xl border @error('file') border-late @else border-line @enderror bg-surface text-[14px] file:me-3 file:h-11 file:border-0 file:bg-surface-3 file:px-4 file:text-[13.5px] file:font-medium file:text-ink-2">
                         @error('file')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
                         <p class="mt-1.5 text-[12.5px] text-ink-3">Up to {{ number_format($maxRows) }} rows and 2 MB. The first row is the header. From Excel or Sheets, save the sheet as CSV. Nothing is saved until you have seen a preview and confirmed.</p>
                     </div>

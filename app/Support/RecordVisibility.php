@@ -114,11 +114,15 @@ class RecordVisibility
      * The owner a new or edited CRM record gets. A limited member's record belongs to them unless they may assign it to someone
      * else; a record handed to another owner would disappear from their own view, so that needs the reassign permission.
      */
-    public function defaultOwnerId(?int $requested, ?User $user = null): ?int
+    /** @param  ?int  $current  the owner the record already has when it is being edited; keeping it is never a reassignment */
+    public function defaultOwnerId(?int $requested, ?User $user = null, ?int $current = null): ?int
     {
         $user ??= auth()->user();
         if (! $this->restricted($user)) {
             return $requested;
+        }
+        if ($current !== null && $requested === $current) {
+            return $current;
         }
 
         $mine = $this->ownerId($user);

@@ -16,7 +16,8 @@ class SaveContact
     /** @param  array<string,mixed>  $data  validated form input; "company" is a name that is matched or created */
     public function handle(array $data, User $actor, ?Contact $contact = null): Contact
     {
-        $data['owner_id'] = app(RecordVisibility::class)->defaultOwnerId($data['owner_id'] ?? null);
+        // Editing keeps the owner unless the form changed it; saving a teammate's record must never take it over.
+        $data['owner_id'] = app(RecordVisibility::class)->defaultOwnerId(array_key_exists('owner_id', $data) || ! $contact?->exists ? ($data['owner_id'] ?? null) : $contact->owner_id, null, $contact?->owner_id);
         $company = $this->companies->handle($data['company'] ?? null, null, $data['owner_id']);
         unset($data['company']);
 

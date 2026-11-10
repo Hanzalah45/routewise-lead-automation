@@ -132,12 +132,13 @@ class CrmRecordAccessTest extends TestCase
 
     public function test_the_contact_export_contains_only_readable_contacts(): void
     {
-        $csv = $this->actingAs($this->ana)->get('/contacts/export')->assertOk()->streamedContent();
-        $this->assertStringContainsString('alma@anaco.example', $csv);
-        $this->assertStringNotContainsString('zelda@hiddenson.example', $csv);
+        // Taking records out follows the same "Export records" rule as leads: a member is refused, a manager gets everything they may read.
+        $this->actingAs($this->ana)->get('/contacts/export')->assertForbidden();
 
         $manager = User::factory()->manager()->create();
-        $this->assertStringContainsString('zelda@hiddenson.example', $this->actingAs($manager)->get('/contacts/export')->streamedContent());
+        $csv = $this->actingAs($manager)->get('/contacts/export')->assertOk()->streamedContent();
+        $this->assertStringContainsString('alma@anaco.example', $csv);
+        $this->assertStringContainsString('zelda@hiddenson.example', $csv);
     }
 
     public function test_an_import_cannot_overwrite_a_contact_the_member_may_not_read_and_new_rows_are_theirs(): void

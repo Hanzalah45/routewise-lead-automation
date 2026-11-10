@@ -46,6 +46,11 @@ class CrmSyncService
             return $this->scheduleRetry($lead, $attempt, $e, $this->elapsed($started));
         } catch (CrmPermanentException $e) {
             return $this->failPermanently($lead, $attempt, $e->status, $e->getMessage(), $this->elapsed($started));
+        } catch (\Illuminate\Database\QueryException $e) {
+            // The built-in CRM could not store a value (for example one that is too long): the lead goes to "Needs attention" with a reason instead of the request failing and the lead staying stuck.
+            report($e);
+
+            return $this->failPermanently($lead, $attempt, null, 'The CRM could not store this lead\'s details (a value may be too long or not allowed). Edit the lead and retry.', $this->elapsed($started));
         }
 
         $ms = $this->elapsed($started);

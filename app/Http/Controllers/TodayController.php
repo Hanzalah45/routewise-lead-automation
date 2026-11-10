@@ -45,8 +45,7 @@ class TodayController extends Controller
 
         $matching = (clone $waiting)
             ->when($term !== '', function ($w) use ($term) {
-                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
-                $w->where(fn ($x) => $x->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('company', 'like', $like));
+                \App\Support\Like::any($w, ['first_name', 'last_name', 'email', 'company'], $term);
             })
             ->when($owner === 'none', fn ($w) => $w->whereNull('owner_id'))
             ->when(ctype_digit($owner), fn ($w) => $w->where('owner_id', (int) $owner))

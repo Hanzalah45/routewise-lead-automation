@@ -13,8 +13,7 @@ class CompanyList
         $query = Company::visible()->with('owner')->withCount(['contacts' => fn ($q) => $q->visible(), 'deals' => fn ($q) => $q->visible()])->orderByRaw('lower(name) asc');
 
         if ($term = trim((string) ($filters['q'] ?? ''))) {
-            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
-            $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('domain', 'like', $like)->orWhere('industry', 'like', $like));
+            \App\Support\Like::any($query, ['name', 'domain', 'industry'], $term);
         }
 
         return \App\Support\Paging::guard($query->paginate($perPage ?? \App\Support\Paging::size())->withQueryString());

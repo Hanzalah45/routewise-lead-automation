@@ -70,9 +70,7 @@ class LeadListQuery
             };
         }
         if ($term = trim((string) ($f['q'] ?? ''))) {
-            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
-            $q->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
-                ->orWhere('email', 'like', $like)->orWhere('company', 'like', $like)->orWhere('uuid', 'like', $like));
+            \App\Support\Like::any($q, ['first_name', 'last_name', 'email', 'company', 'uuid'], $term);
         }
 
         return $q;

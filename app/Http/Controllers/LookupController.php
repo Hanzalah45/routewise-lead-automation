@@ -22,19 +22,16 @@ class LookupController extends Controller
         if (mb_strlen($term) < 2) {
             return response()->json(['options' => [], 'more' => false]);
         }
-        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
+        $in = fn ($query, array $columns) => \App\Support\Like::any($query, $columns, $term);
 
         $rows = match ($kind) {
-            'contacts' => Contact::visible()->with('company')
-                ->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('phone', 'like', $like))
+            'contacts' => $in(Contact::visible()->with('company'), ['first_name', 'last_name', 'email', 'phone'])
                 ->orderByRaw('lower(coalesce(last_name, first_name, email))')->limit(self::LIMIT + 1)->get()
                 ->map(fn (Contact $c) => ['value' => (string) $c->id, 'label' => $c->fullName(), 'sub' => collect([$c->email, $c->company?->name])->filter()->implode(' · ')]),
-            'companies' => Company::visible()
-                ->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('domain', 'like', $like))
+            'companies' => $in(Company::visible(), ['name', 'domain'])
                 ->orderBy('name')->limit(self::LIMIT + 1)->get()
                 ->map(fn (Company $c) => ['value' => (string) $c->id, 'label' => $c->name, 'sub' => (string) $c->domain]),
-            'leads' => Lead::visible()
-                ->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('company', 'like', $like)->orWhere('phone', 'like', $like))
+            'leads' => $in(Lead::visible(), ['first_name', 'last_name', 'email', 'company', 'phone'])
                 ->orderByDesc('id')->limit(self::LIMIT + 1)->get()
                 ->map(fn (Lead $l) => ['value' => $l->uuid, 'label' => $l->fullName(), 'sub' => collect([$l->company, $l->email])->filter()->implode(' · ')]),
             default => abort(404),

@@ -152,6 +152,25 @@ class AdminUiTest extends TestCase
         $this->get('/owners?page=99')->assertRedirect();
     }
 
+    public function test_search_treats_underscore_and_percent_as_plain_characters(): void
+    {
+        $this->actingAs($this->admin);
+        $this->lead(['name' => 'Under_score Person', 'email' => 'under@x.example', 'phone' => '+1 415 555 0171']);
+        $this->lead(['name' => 'UnderXscore Person', 'email' => 'plain@x.example', 'phone' => '+1 415 555 0172']);
+
+        $this->get('/leads/list?q=Under_score')->assertOk()->assertSee('Under_score')->assertDontSee('UnderXscore');
+        $this->get('/leads/list?q=100%25')->assertOk()->assertDontSee('Under_score');
+    }
+
+    public function test_odd_values_in_the_address_or_form_never_cause_a_server_error(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (['/leads/list?q[]=x', '/audit-log?area[]=x', '/deliveries?outcome[]=a&outcome[]=b', '/deals/new?contact[]=x', '/contacts?q[]=1', '/leads/list?page[]=2&per_page[]=5', '/leads/list?q='.str_repeat('a', 5000)] as $url) {
+            $this->assertLessThan(500, $this->get($url)->status(), $url);
+        }
+        $this->post('/settings/integrations/slack', ['webhook' => ['x']])->assertStatus(302);
+    }
+
     public function test_owner_input_is_validated(): void
     {
         $this->actingAs($this->admin);

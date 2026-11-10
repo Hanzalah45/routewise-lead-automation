@@ -17,7 +17,7 @@ class MeetingRequest extends FormRequest
 
         return [
             'title' => [$moving ? 'prohibited' : 'required', 'string', 'max:150'],
-            'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
+            'starts_at' => ['required', 'date_format:Y-m-d\TH:i', 'before:2037-12-31'],
             'minutes' => ['required', 'integer', Rule::in(Meeting::MINUTES)],
             'location' => [$moving ? 'prohibited' : 'nullable', 'string', 'max:190'],
             'notes' => [$moving ? 'prohibited' : 'nullable', 'string', 'max:500'],
