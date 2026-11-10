@@ -267,6 +267,77 @@ Alpine.data('pick', () => ({
     },
 }));
 
+/** Copy button: data-target is the id of the element whose text is copied. Falls back to selecting the text. */
+Alpine.data('copyBtn', () => ({
+    done: false,
+    failed: false,
+    async copy() {
+        const el = document.getElementById(this.$el.dataset.target);
+        if (!el) return;
+        try {
+            await navigator.clipboard.writeText(el.textContent.trim());
+            this.done = true;
+            setTimeout(() => (this.done = false), 1600);
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            this.failed = true;
+            setTimeout(() => (this.failed = false), 2600);
+        }
+    },
+    get label() { return this.done ? 'Copied' : (this.failed ? 'Press Ctrl+C' : 'Copy'); },
+}));
+
+/** "Try a lead" on the scoring page: sends the fields, shows the score and each rule that fired. Nothing is stored. */
+Alpine.data('simulator', () => ({
+    busy: false,
+    failed: false,
+    ready: false,
+    score: 0,
+    tier: '',
+    note: '',
+    lines: [],
+    timer: null,
+    seq: 0,
+    init() { this.run(); },
+    soon() { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 350); },
+    async run() {
+        const form = this.$refs.form;
+        const mine = ++this.seq;
+        this.busy = true;
+        try {
+            const res = await fetch(form.action, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': form.querySelector('input[name=_token]').value },
+                body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+            });
+            if (mine !== this.seq) return;   // a newer request is already on its way
+            if (!res.ok) throw new Error('bad response');
+            const d = await res.json();
+            this.score = d.score;
+            this.tier = d.tier;
+            this.note = d.spam ? 'Spam is never routed to anyone.' : 'Goes to the ' + d.segment + ' segment. ' + d.route_reason;
+            this.lines = d.breakdown.map((b) => ({ key: b.key, label: b.label, detail: b.detail, text: (b.points > 0 ? '+' : '') + b.points, cls: 'clock text-[14px] font-semibold ' + (b.points >= 0 ? 'text-ok' : 'text-late') }));
+            this.failed = false;
+            this.ready = true;
+        } catch {
+            if (mine === this.seq) this.failed = true;
+        }
+        if (mine === this.seq) this.busy = false;
+    },
+    get showResult() { return this.ready && !this.failed; },
+    get waiting() { return !this.ready && !this.failed; },
+    get empty() { return this.ready && !this.failed && this.lines.length === 0; },
+    get tierClass() {
+        const t = { hot: 'bg-late-soft text-late', warm: 'bg-warn-soft text-warn', spam: 'bg-surface-3 text-ink-2' };
+        return 'rounded-full px-2.5 py-1 text-[12.5px] font-medium capitalize ' + (t[this.tier] || 'bg-ok-soft text-ok');
+    },
+    get panelClass() { return 'transition-opacity ' + (this.busy ? 'opacity-60' : 'opacity-100'); },
+}));
+
 /** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
 Alpine.data('autoSubmit', () => ({
     submit(event) { event.target.form.submit(); },

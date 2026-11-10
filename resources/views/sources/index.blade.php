@@ -1,105 +1,108 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Sources & webhooks')
 
+@php
+    $admin = auth()->user()->isAdmin();
+    $revealed = session('revealed', []);
+    $first = $sources->first();
+    $slug = $first?->slug ?? 'website';
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50';
+    $copy = 'inline-flex h-8 shrink-0 items-center rounded-lg border border-line-strong px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $code = 'overflow-x-auto rounded-xl bg-surface-2 p-4 text-[12.5px] leading-5 text-ink-2';
+    $samples = [
+                ['curl', 'curl (command line)', "SECRET='whsec_your_secret'\nBODY='{\"name\":\"Ada Lovelace\",\"email\":\"ada@analytical.example\",\"company\":\"Analytical Engines\",\"message\":\"Pricing please\",\"consent\":true}'\nTS=\$(date +%s)\nSIG=\$(printf '%s.%s' \"\$TS\" \"\$BODY\" | openssl dgst -sha256 -hmac \"\$SECRET\" -hex | sed 's/^.* //')\n\ncurl -X POST {$base}/{$slug} \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-Routewise-Signature: t=\$TS,v1=\$SIG\" \\\n  -d \"\$BODY\""],
+                ['node', 'Node.js', "import { createHmac } from 'node:crypto';\n\nconst body = JSON.stringify({ name: 'Ada Lovelace', email: 'ada@analytical.example', message: 'Pricing please', consent: true });\nconst t = Math.floor(Date.now() / 1000);\nconst v1 = createHmac('sha256', process.env.ROUTEWISE_SECRET).update(`\${t}.\${body}`).digest('hex');\n\nconst res = await fetch('{$base}/{$slug}', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=\${t},v1=\${v1}` },\n  body, // send the exact string you signed\n});\nconsole.log(res.status, await res.json());"],
+                ['php', 'PHP', "\$body = json_encode(['name' => 'Ada Lovelace', 'email' => 'ada@analytical.example', 'message' => 'Pricing please', 'consent' => true]);\n\$t = time();\n\$v1 = hash_hmac('sha256', \$t.'.'.\$body, getenv('ROUTEWISE_SECRET'));\n\n\$ch = curl_init('{$base}/{$slug}');\ncurl_setopt_array(\$ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => \$body, CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => ['Content-Type: application/json', \"X-Routewise-Signature: t=\$t,v1=\$v1\"]]);\necho curl_exec(\$ch);"],
+            ];
+@endphp
+
 @section('content')
-@php($admin = auth()->user()->isAdmin())
-@php($revealed = session('revealed', []))
-@php($first = $sources->first())
-<x-page-head title="Sources & webhooks" sub="Each source has its own endpoint and signing secret. Requests are rejected unless they carry a valid, recent signature.">
-    @if($admin)<button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#sourceModal"><i class="bi bi-plus-lg me-1"></i>New source</button>@endif
-</x-page-head>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Sources & webhooks</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Each source is a place leads come from: your website form, an ad platform, a partner. It gets its own address and its own signing secret. A request is refused unless it carries a valid, recent signature.</p>
+    </header>
 
-@unless($admin)<div class="demo-banner sim-note" role="note"><i class="bi bi-lock"></i><div>Read-only. Only admins can create sources, rotate secrets or send test leads.</div></div>@endunless
+    @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can create sources, rotate secrets or send test leads.</p>@endunless
 
-<div class="row g-3 mb-3">
-    @foreach($sources as $s)
-        <div class="col-xl-6">
-            <section class="panel h-100">
-                <div class="panel-head">
-                    <div class="d-flex align-items-center gap-2"><h2>{{ $s->name }}</h2>@if($s->active)<span class="tag ok">Accepting</span>@else<span class="tag bad">Paused</span>@endif</div>
-                    <span class="sub">{{ $s->leads_count }} leads · {{ $s->last_used_at ? 'last used '.$s->last_used_at->diffForHumans() : 'never used' }}</span>
-                </div>
-                <div class="panel-body">
-                    <div class="eyebrow mb-1">Endpoint</div>
-                    <div class="d-flex gap-2 align-items-center mb-3"><code class="mono flex-grow-1 text-break" id="ep-{{ $s->id }}">POST {{ $base }}/{{ $s->slug }}</code><button class="btn btn-outline-secondary btn-sm" data-copy="#ep-{{ $s->id }}" type="button"><i class="bi bi-clipboard"></i></button></div>
-
-                    <div class="eyebrow mb-1">Signing secret</div>
-                    @if(isset($revealed[$s->id]))
-                        <div class="secret-box mb-1"><code id="sec-{{ $s->id }}">{{ $revealed[$s->id] }}</code><button class="btn btn-sm btn-outline-secondary" data-copy="#sec-{{ $s->id }}" type="button"><i class="bi bi-clipboard"></i> Copy</button></div>
-                        <div class="fs-xs mb-3" style="color:#6d4b06">Shown once. Store it in your sender now; after you leave this page only the last four characters are visible.</div>
-                    @else
-                        <div class="mono mb-3">{{ $s->maskedSecret() }}</div>
-                    @endif
-
-                    @if($admin)
-                    <div class="d-flex gap-2 flex-wrap">
-                        <form method="post" action="{{ route('sources.test', $s) }}" data-busy="Sending">@csrf<button class="btn btn-accent btn-sm" type="submit" @disabled(! $s->active)><i class="bi bi-send me-1"></i>Send test lead</button></form>
-                        <form method="post" action="{{ route('sources.toggle', $s) }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">{{ $s->active ? 'Pause' : 'Resume' }}</button></form>
-                        <form method="post" action="{{ route('sources.rotate', $s) }}" data-confirm="A new secret is generated and the current one stops working immediately. Update the sender straight after." data-confirm-title="Rotate the secret for {{ $s->name }}?" data-confirm-ok="Rotate secret">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Rotate secret</button></form>
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <div class="min-w-0 flex-1">
+            <h2 class="px-5 pt-5 pb-2 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3 md:px-8">Sources · {{ $sources->count() }}</h2>
+            @forelse ($sources as $s)
+                <section class="border-t border-line px-5 py-5 md:px-8" aria-label="{{ $s->name }}">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <h3 class="text-[16px] font-semibold">{{ $s->name }}</h3>
+                        @if ($s->active)<span class="rounded-full bg-ok-soft px-2.5 py-1 text-[12.5px] font-medium text-ok">Accepting leads</span>@else<span class="rounded-full bg-late-soft px-2.5 py-1 text-[12.5px] font-medium text-late">Paused: refusing leads</span>@endif
+                        <span class="text-[13px] text-ink-3">{{ number_format($s->leads_count) }} {{ $s->leads_count === 1 ? 'lead' : 'leads' }} · {{ $s->last_used_at ? 'last used '.$s->last_used_at->diffForHumans() : 'never used' }}</span>
                     </div>
+
+                    <p class="mt-4 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Address to send leads to</p>
+                    <div class="mt-1.5 flex items-center gap-2" x-data="copyBtn" data-target="ep-{{ $s->id }}">
+                        <code id="ep-{{ $s->id }}" class="min-w-0 flex-1 break-all rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink">POST {{ $base }}/{{ $s->slug }}</code>
+                        <button type="button" class="{{ $copy }}" x-on:click="copy" aria-label="Copy the address of {{ $s->name }}"><span x-text="label">Copy</span></button>
+                    </div>
+
+                    <p class="mt-4 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Signing secret</p>
+                    @if (isset($revealed[$s->id]))
+                        <div class="mt-1.5 flex items-center gap-2" x-data="copyBtn" data-target="sec-{{ $s->id }}">
+                            <code id="sec-{{ $s->id }}" class="min-w-0 flex-1 break-all rounded-lg bg-warn-soft px-3 py-2 text-[12.5px] text-ink">{{ $revealed[$s->id] }}</code>
+                            <button type="button" class="{{ $copy }}" x-on:click="copy" aria-label="Copy the secret of {{ $s->name }}"><span x-text="label">Copy</span></button>
+                        </div>
+                        <p class="mt-1.5 text-[12.5px] text-warn" role="alert">Shown once. Store it in your sender now. After you leave this page only the last four characters are visible.</p>
+                    @else
+                        <p class="mt-1.5 clock text-[13px] text-ink-2">{{ $s->maskedSecret() }}</p>
                     @endif
-                </div>
-            </section>
+
+                    @if ($admin)
+                        <div class="mt-4 flex flex-wrap items-start gap-2">
+                            <form method="post" action="{{ route('sources.test', $s) }}">@csrf<button type="submit" class="{{ $btn }}" @disabled(! $s->active) title="{{ $s->active ? 'Sends a signed test lead through the real address' : 'Resume this source first' }}">Send test lead</button></form>
+                            <form method="post" action="{{ route('sources.toggle', $s) }}">@csrf<button type="submit" class="{{ $btn }}">{{ $s->active ? 'Pause' : 'Resume' }}</button></form>
+                            <x-ui.confirm-delete :action="route('sources.rotate', $s)" method="POST" message="A new secret is made and the current one stops working immediately. Update the sender straight after." label="Rotate secret" confirm="Yes, rotate secret"/>
+                        </div>
+                    @endif
+                </section>
+            @empty
+                <div class="border-t border-line px-6 py-20 text-center"><p class="text-[15px] font-medium">No sources yet.</p><p class="mt-1 text-[13px] text-ink-3">{{ $admin ? 'Create one on the right to get an address and a secret.' : 'An admin has to create one.' }}</p></div>
+            @endforelse
         </div>
-    @endforeach
-</div>
 
-<section class="panel mb-3">
-    <div class="panel-head"><div><h2>How to sign a request</h2><div class="sub">Header <span class="mono">X-Routewise-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;</span> where v1 is HMAC-SHA256 of <span class="mono">"&lt;t&gt;.&lt;raw body&gt;"</span> with the source secret. Requests more than {{ $tolerance }} s away from server time are rejected.</div></div></div>
-    <div class="panel-body">
-        <ul class="nav nav-pills mb-3 gap-1" role="tablist">
-            <li class="nav-item"><button class="nav-link active btn-sm py-1" data-bs-toggle="pill" data-bs-target="#t-curl" type="button">curl</button></li>
-            <li class="nav-item"><button class="nav-link btn-sm py-1" data-bs-toggle="pill" data-bs-target="#t-node" type="button">Node.js</button></li>
-            <li class="nav-item"><button class="nav-link btn-sm py-1" data-bs-toggle="pill" data-bs-target="#t-php" type="button">PHP</button></li>
-        </ul>
-        <div class="tab-content">
-            <div class="tab-pane fade show active relative" id="t-curl"><button class="btn btn-sm btn-outline-secondary copy-btn" data-copy="#c-curl" type="button" style="background:#fff"><i class="bi bi-clipboard"></i></button><pre class="code" id="c-curl">SECRET='whsec_your_secret'
-BODY='{"name":"Ada Lovelace","email":"ada@analytical.example","company":"Analytical Engines","message":"Pricing please","consent":true}'
-TS=$(date +%s)
-SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" -hex | sed 's/^.* //')
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[360px] lg:border-s lg:border-t-0 lg:px-6" aria-label="New source and help">
+            @if ($admin)
+                <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">New source</h2>
+                <form method="post" action="{{ route('sources.store') }}" novalidate class="mt-4 grid gap-4">@csrf
+                    <x-ui.f-input name="name" label="Name" required maxlength="80" placeholder="e.g. LinkedIn lead gen forms" hint="Makes an address and a secret. The secret is shown once."/>
+                    <button type="submit" class="h-11 rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Create source</button>
+                </form>
+            @endif
 
-curl -X POST {{ $base }}/{{ $first?->slug ?? 'website' }} \
-  -H "Content-Type: application/json" \
-  -H "X-Routewise-Signature: t=$TS,v1=$SIG" \
-  -d "$BODY"</pre></div>
-            <div class="tab-pane fade relative" id="t-node"><button class="btn btn-sm btn-outline-secondary copy-btn" data-copy="#c-node" type="button" style="background:#fff"><i class="bi bi-clipboard"></i></button><pre class="code" id="c-node">import { createHmac } from 'node:crypto';
-
-const body = JSON.stringify({ name: 'Ada Lovelace', email: 'ada@analytical.example', message: 'Pricing please', consent: true });
-const t = Math.floor(Date.now() / 1000);
-const v1 = createHmac('sha256', process.env.ROUTEWISE_SECRET).update(`${t}.${body}`).digest('hex');
-
-const res = await fetch('{{ $base }}/{{ $first?->slug ?? 'website' }}', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=${t},v1=${v1}` },
-  body, // send the exact string you signed
-});
-console.log(res.status, await res.json());</pre></div>
-            <div class="tab-pane fade relative" id="t-php"><button class="btn btn-sm btn-outline-secondary copy-btn" data-copy="#c-php" type="button" style="background:#fff"><i class="bi bi-clipboard"></i></button><pre class="code" id="c-php">$body = json_encode(['name' => 'Ada Lovelace', 'email' => 'ada@analytical.example', 'message' => 'Pricing please', 'consent' => true]);
-$t = time();
-$v1 = hash_hmac('sha256', $t.'.'.$body, getenv('ROUTEWISE_SECRET'));
-
-$ch = curl_init('{{ $base }}/{{ $first?->slug ?? 'website' }}');
-curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json', "X-Routewise-Signature: t=$t,v1=$v1"]]);
-echo curl_exec($ch);</pre></div>
-        </div>
-        <hr>
-        <div class="row g-3 fs-sm">
-            <div class="col-md-4"><b>Responses</b><div class="text-muted-2">201 accepted, 200 replay of a known external id, 401 bad or expired signature, 403 source paused, 404 unknown source, 413 too large, 422 invalid, 429 rate limited.</div></div>
-            <div class="col-md-4"><b>Idempotency</b><div class="text-muted-2">Send <span class="mono">external_id</span> in the body or an <span class="mono">Idempotency-Key</span> header. The same value from the same source returns the original lead and creates nothing new.</div></div>
-            <div class="col-md-4"><b>Fields</b><div class="text-muted-2">email or phone (one is required), name or first_name and last_name, company, job_title, country, message, consent, external_id. Unknown fields are kept in the stored payload.</div></div>
-        </div>
+            <h2 class="{{ $admin ? 'mt-8 ' : '' }}text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Answers you will get back</h2>
+            <dl class="mt-3 grid gap-2 text-[13px]">
+                @foreach ([['201', 'Accepted. A lead was created.'], ['200', 'Already known: same external id, nothing new created.'], ['401', 'Signature wrong or too old.'], ['403', 'The source is paused.'], ['404', 'No such source.'], ['413', 'Request too large.'], ['422', 'Invalid fields.'], ['429', 'Too many requests. Try again shortly.']] as [$code200, $what])
+                    <div class="flex gap-3"><dt class="clock w-9 shrink-0 font-semibold">{{ $code200 }}</dt><dd class="text-ink-2">{{ $what }}</dd></div>
+                @endforeach
+            </dl>
+            <h2 class="mt-8 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Fields you can send</h2>
+            <p class="mt-2 text-[13px] text-ink-2">An email or a phone number (one is required), a name or first and last name, company, job title, country, message, consent, external id. Anything else is kept with the lead, not thrown away.</p>
+            <h2 class="mt-8 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Sending the same lead twice</h2>
+            <p class="mt-2 text-[13px] text-ink-2">Put <span class="clock">external_id</span> in the body, or an <span class="clock">Idempotency-Key</span> header. The same value from the same source returns the first lead and creates nothing new.</p>
+        </aside>
     </div>
-</section>
 
-@if($admin)
-<div class="modal fade" id="sourceModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" action="{{ route('sources.store') }}">
-        @csrf
-        <div class="modal-header border-0 pb-0"><h2 class="modal-title fs-6">New source</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
-        <div class="modal-body"><label class="form-label" for="src-name">Name</label><input class="form-control" id="src-name" name="name" required maxlength="80" placeholder="e.g. LinkedIn lead gen forms"><div class="form-text">Creates an endpoint and a secret. The secret is shown once.</div></div>
-        <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Create source</button></div>
-    </form></div>
+    <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="How to sign a request">
+        <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">How to sign a request</h2>
+        <p class="mt-2 max-w-3xl text-[13.5px] text-ink-2">Send the header <span class="clock text-ink">X-Routewise-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;</span>. <span class="clock text-ink">v1</span> is the HMAC-SHA256 of <span class="clock text-ink">"&lt;t&gt;.&lt;raw body&gt;"</span> made with the source's secret. A request whose time is more than {{ number_format($tolerance) }} seconds away from the server's clock is refused.</p>
+
+        <div class="mt-4 grid max-w-4xl gap-3">
+            @foreach ($samples as $i => [$id, $title, $snippet])
+                <details class="min-w-0 rounded-2xl border border-line" @if ($i === 0) open @endif>
+                    <summary class="flex h-11 cursor-pointer list-none items-center justify-between px-4 text-[14px] font-medium">{{ $title }}<span class="text-[12.5px] font-normal text-ink-3">Show / hide</span></summary>
+                    <div class="border-t border-line p-3" x-data="copyBtn" data-target="c-{{ $id }}">
+                        <div class="mb-2 flex justify-end"><button type="button" class="{{ $copy }}" x-on:click="copy" aria-label="Copy the {{ $title }} example"><span x-text="label">Copy</span></button></div>
+                        <pre id="c-{{ $id }}" class="{{ $code }}" tabindex="0">{{ $snippet }}</pre>
+                    </div>
+                </details>
+            @endforeach
+        </div>
+    </section>
 </div>
-@endif
 @endsection

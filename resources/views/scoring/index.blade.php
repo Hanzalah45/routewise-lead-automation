@@ -1,49 +1,86 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Scoring rules')
 
+@php
+    $admin = auth()->user()->isAdmin();
+    $field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:border-accent';
+    $label = 'mb-1 block text-[12.5px] font-medium text-ink-2';
+@endphp
+
 @section('content')
-@php($admin = auth()->user()->isAdmin())
-<x-page-head title="Scoring rules" sub="Each rule adds or removes points. A lead's score is the sum, clamped to 0 to 100. Change a value and try a lead on the right."/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-4 md:px-8">
+        <div class="min-w-0">
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Scoring rules</h1>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Each rule adds or removes points. A lead's score is the total, kept between 0 and 100. Change a value, then try a lead on the right.</p>
+        </div>
+    </header>
 
-<div class="row g-3">
-    <div class="col-xl-7">
-        <form method="post" action="{{ route('scoring.update') }}" class="panel panel-flush">
+    @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can edit rules.</p>@endunless
+
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <form method="post" action="{{ route('scoring.update') }}" novalidate class="min-w-0 flex-1">
             @csrf @method('PUT')
-            <div class="panel-head"><div><h2>Rules</h2><div class="sub">Hot from {{ $tiers['hot'] }} points, warm from {{ $tiers['warm'] }}. Spam signals override the tier.</div></div>
-                @if($admin)<button class="btn btn-primary btn-sm" type="submit">Save rules</button>@endif</div>
-            @unless($admin)<div class="px-3 pt-3"><div class="demo-banner sim-note mb-0" role="note"><i class="bi bi-lock"></i><div>Read-only. Only admins can edit rules.</div></div></div>@endunless
-            <div class="table-scroll"><table class="table table-clean align-middle">
-                <thead><tr><th>Rule</th><th style="width:110px">Points</th><th style="width:80px">On</th></tr></thead>
-                <tbody>
-                @foreach($rules as $rule)
-                    <tr>
-                        <td><span class="cell-main">{{ $rule->label }}</span><span class="cell-sub">{{ $rule->description }}</span></td>
-                        <td><input type="number" class="form-control form-control-sm num" name="rules[{{ $rule->id }}][points]" value="{{ $rule->points }}" min="-100" max="100" @disabled(! $admin) aria-label="Points for {{ $rule->label }}"></td>
-                        <td><div class="form-check form-switch"><input type="hidden" name="rules[{{ $rule->id }}][active]" value="0"><input class="form-check-input" type="checkbox" role="switch" name="rules[{{ $rule->id }}][active]" value="1" @checked($rule->active) @disabled(! $admin) aria-label="{{ $rule->label }} enabled"></div></td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table></div>
-        </form>
-    </div>
-
-    <div class="col-xl-5">
-        <section class="panel mb-3">
-            <div class="panel-head"><div><h2>Try a lead</h2><div class="sub">Scores a made-up lead. Nothing is stored.</div></div></div>
-            <form class="panel-body" id="simulator" action="{{ route('scoring.simulate') }}" method="post">
-                @csrf
-                <div class="row g-2">
-                    <div class="col-6"><label class="form-label" for="s-name">Name</label><input id="s-name" class="form-control form-control-sm" name="name" value="Elena Fischer"></div>
-                    <div class="col-6"><label class="form-label" for="s-email">Email</label><input id="s-email" class="form-control form-control-sm" name="email" value="elena@northbeam-logistics.example"></div>
-                    <div class="col-6"><label class="form-label" for="s-company">Company</label><input id="s-company" class="form-control form-control-sm" name="company" value="Northbeam Logistics"></div>
-                    <div class="col-6"><label class="form-label" for="s-title">Job title</label><input id="s-title" class="form-control form-control-sm" name="job_title" value="Head of Operations"></div>
-                    <div class="col-6"><label class="form-label" for="s-phone">Phone</label><input id="s-phone" class="form-control form-control-sm" name="phone" value="+49 30 5550 1187"></div>
-                    <div class="col-6"><label class="form-label" for="s-country">Country</label><input id="s-country" class="form-control form-control-sm" name="country" value="DE"></div>
-                    <div class="col-12"><label class="form-label" for="s-msg">Message</label><textarea id="s-msg" class="form-control form-control-sm" name="message" rows="3">We need pricing for about 40 seats and would like a demo this week.</textarea></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3 md:px-8">
+                <div>
+                    <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Rules · {{ $rules->count() }}</h2>
+                    <p class="mt-1 text-[12.5px] text-ink-3">Hot from {{ $tiers['hot'] }} points, warm from {{ $tiers['warm'] }}. Spam signals override the tier. Points go from −100 to 100.</p>
                 </div>
+                @if ($admin)<button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[14px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save rules</button>@endif
+            </div>
+            @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">{{ $errors->first() }}</p>@endif
+
+            <ul role="list">
+                @forelse ($rules as $rule)
+                    <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3.5 md:px-8">
+                        <span class="min-w-0 flex-1 basis-56"><span class="block text-[14.5px] font-medium">{{ $rule->label }}</span><span class="block text-[13px] text-ink-3">{{ $rule->description }}</span></span>
+                        <span class="flex items-center gap-2">
+                            <label class="sr-only" for="pts-{{ $rule->id }}">Points for {{ $rule->label }}</label>
+                            <input id="pts-{{ $rule->id }}" type="number" inputmode="numeric" step="1" min="-100" max="100" name="rules[{{ $rule->id }}][points]" value="{{ old('rules.'.$rule->id.'.points', $rule->points) }}" required @disabled(! $admin) class="clock h-10 w-20 rounded-lg border border-line bg-surface px-2 text-end text-[14px] outline-none focus:border-accent disabled:opacity-60">
+                            <span class="text-[12.5px] text-ink-3">points</span>
+                        </span>
+                        <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink-2">
+                            <input type="hidden" name="rules[{{ $rule->id }}][active]" value="0">
+                            <input type="checkbox" name="rules[{{ $rule->id }}][active]" value="1" @checked(old('rules.'.$rule->id.'.active', $rule->active)) @disabled(! $admin) class="size-4 accent-[var(--accent)]">
+                            Used
+                        </label>
+                    </li>
+                @empty
+                    <li class="border-t border-line px-6 py-16 text-center text-[14px] text-ink-3">No scoring rules exist for this workspace.</li>
+                @endforelse
+            </ul>
+        </form>
+
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[400px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Try a lead" x-data="simulator">
+            <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Try a lead</h2>
+            <p class="mt-1 text-[12.5px] text-ink-3">Scores a made-up lead with the values on the left. Nothing is saved. Unsaved changes are not used yet.</p>
+
+            <form x-ref="form" action="{{ route('scoring.simulate') }}" method="post" novalidate class="mt-4 grid grid-cols-2 gap-3" x-on:input="soon" x-on:submit.prevent="run">
+                @csrf
+                <div><label class="{{ $label }}" for="s-name">Name</label><input id="s-name" name="name" maxlength="160" value="Elena Fischer" class="{{ $field }}"></div>
+                <div><label class="{{ $label }}" for="s-email">Email</label><input id="s-email" name="email" maxlength="254" value="elena@northbeam-logistics.example" class="{{ $field }}"></div>
+                <div><label class="{{ $label }}" for="s-company">Company</label><input id="s-company" name="company" maxlength="160" value="Northbeam Logistics" class="{{ $field }}"></div>
+                <div><label class="{{ $label }}" for="s-title">Job title</label><input id="s-title" name="job_title" maxlength="160" value="Head of Operations" class="{{ $field }}"></div>
+                <div><label class="{{ $label }}" for="s-phone">Phone</label><input id="s-phone" name="phone" maxlength="40" value="+49 30 5550 1187" class="{{ $field }}"></div>
+                <div><label class="{{ $label }}" for="s-country">Country</label><input id="s-country" name="country" maxlength="60" value="DE" class="{{ $field }}"></div>
+                <div class="col-span-2"><label class="{{ $label }}" for="s-msg">Message</label><textarea id="s-msg" name="message" rows="3" maxlength="5000" class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[14px] outline-none focus:border-accent">We need pricing for about 40 seats and would like a demo this week.</textarea></div>
             </form>
-        </section>
-        <section class="panel"><div class="panel-body" id="simResult" style="transition: opacity .15s"><div class="text-muted-2">Scoring…</div></div></section>
+
+            <section class="mt-6 rounded-2xl border border-line p-4" aria-live="polite" aria-label="Score result" x-bind:class="panelClass">
+                <p class="text-[13px] text-late" x-show="failed" x-cloak>Could not score this lead. Check your connection and change a field to try again.</p>
+                <div x-show="showResult" x-cloak>
+                    <div class="flex items-center gap-3"><span class="clock text-[40px] font-medium leading-none" x-text="score">0</span><span class="text-[13px] text-ink-3">of 100</span><span x-bind:class="tierClass" x-text="tier"></span></div>
+                    <p class="mt-2 text-[13px] text-ink-2" x-text="note"></p>
+                    <ul class="mt-3 grid gap-2.5" role="list">
+                        <template x-for="line in lines" x-bind:key="line.key">
+                            <li class="flex items-start justify-between gap-3 border-t border-line pt-2.5"><span class="min-w-0"><span class="block text-[13.5px] font-medium" x-text="line.label"></span><span class="block text-[12.5px] text-ink-3" x-text="line.detail"></span></span><span x-bind:class="line.cls" x-text="line.text"></span></li>
+                        </template>
+                    </ul>
+                    <p class="mt-3 text-[13px] text-ink-3" x-show="empty" x-cloak>No rule matched this lead, so its score is 0.</p>
+                </div>
+                <p class="text-[13px] text-ink-3" x-show="waiting">Scoring…</p>
+            </section>
+        </aside>
     </div>
 </div>
 @endsection
