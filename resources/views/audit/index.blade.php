@@ -24,7 +24,7 @@
             <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
                 <span class="clock w-36 shrink-0 text-ink-3" title="{{ $e->created_at }}">{{ app(\App\Support\WorkspaceTime::class)->show($e->created_at, 'j M Y, H:i:s') }}</span>
                 <span class="w-44 shrink-0"><span class="block truncate font-medium">{{ $e->user?->name ?? 'System' }}</span><span class="clock block text-[12px] text-ink-3" title="Network address the action came from">{{ $e->ip }}</span></span>
-                <span class="clock w-52 shrink-0 break-all text-[13px]">{{ $e->action }}</span>
+                <span class="w-52 shrink-0 text-[13px]" title="{{ $e->action }}">{{ \App\Models\AuditLog::label($e->action) }}</span>
                 <span class="min-w-0 flex-1 basis-56 break-words text-[13px] text-ink-2">{{ collect($e->meta ?? [])->map(fn ($v, $k) => $k.': '.(is_array($v) ? json_encode($v) : $v))->implode(' · ') }}</span>
             </li>
         @empty

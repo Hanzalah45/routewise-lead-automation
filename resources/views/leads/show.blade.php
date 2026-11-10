@@ -127,7 +127,7 @@
                 <details>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3"><h2 class="{{ $h }}">Original submission <span class="normal-case tracking-normal">· exactly what the form or sender sent</span></h2><span class="{{ $btn }}">Show / hide</span></summary>
                     <div class="mt-3" x-data="copyBtn" data-target="payloadText">
-                        <div class="mb-2 flex justify-end"><button type="button" x-on:click="copy" class="{{ $btn }}" aria-label="Copy the original payload"><span x-text="label">Copy</span></button></div>
+                        <div class="mb-2 flex justify-end"><button type="button" x-on:click="copy" class="{{ $btn }}" aria-label="Copy the original submission"><span x-text="label">Copy</span></button></div>
                         <pre id="payloadText" class="max-h-96 overflow-auto rounded-xl bg-surface-2 p-4 text-[12.5px] leading-5 text-ink-2" tabindex="0">{{ json_encode($lead->raw_payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
                     </div>
                 </details>
@@ -191,7 +191,7 @@
                 <dl class="mt-4 grid gap-x-4 gap-y-2 text-[13.5px] sm:grid-cols-[90px_1fr]">
                     <dt class="text-ink-3">Contact</dt><dd class="min-w-0 break-words">@if ($crmContact)<a href="{{ route('contacts.show', $crmContact) }}" class="text-accent hover:underline">{{ $crmContact->fullName() }}</a> <span class="text-ink-3">in your CRM</span>@elseif ($lead->crm_contact_id)<span class="clock break-all">{{ $lead->crm_contact_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>
                     <dt class="text-ink-3">Deal</dt><dd class="min-w-0 break-words">@if ($crmDeal)<a href="{{ route('deals.show', $crmDeal) }}" class="text-accent hover:underline">{{ $crmDeal->name }}</a> <span class="text-ink-3">({{ $crmDeal->stage->name ?? '' }})</span>@elseif ($lead->crm_deal_id)<span class="clock break-all">{{ $lead->crm_deal_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>
-                    <dt class="text-ink-3">Attempts</dt><dd>{{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }}</dd>
+                    <dt class="text-ink-3">Save attempts</dt><dd>{{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }}</dd>
                     @if ($lead->synced_at)<dt class="text-ink-3">Saved</dt><dd>{{ app(\App\Support\WorkspaceTime::class)->show($lead->synced_at, 'j M, H:i:s') }}</dd>@endif
                 </dl>
             </section>
@@ -248,10 +248,10 @@
                 </ul>
             </section>
 
-            <section class="border-t border-line px-5 py-6 lg:px-6" aria-label="CRM attempts">
-                <h2 class="{{ $h }}">CRM attempts</h2>
+            <section class="border-t border-line px-5 py-6 lg:px-6" aria-label="CRM save attempts">
+                <h2 class="{{ $h }}">Saving to the CRM</h2>
                 @if ($lead->attempts->isEmpty())
-                    <p class="mt-3 text-[13.5px] text-ink-3">No CRM call has been made for this lead.</p>
+                    <p class="mt-3 text-[13.5px] text-ink-3">Routewise has not tried to save this lead to the CRM yet.</p>
                 @else
                     <ul class="mt-3" role="list">
                         @foreach ($lead->attempts as $a)
