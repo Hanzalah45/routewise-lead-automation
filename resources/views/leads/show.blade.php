@@ -96,7 +96,7 @@
             <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Temperature">
                 <h2 class="{{ $h }}">Temperature <span class="normal-case tracking-normal">· your judgement, kept apart from the score</span></h2>
                 <div class="mt-3 flex flex-wrap items-center gap-2 text-[13.5px]"><span class="text-ink-3">Calculated</span><x-ui.tier :tier="$lead->tier"/><span class="ms-2 text-ink-3">Set by hand</span>@if ($lead->temperature)<x-ui.tier :tier="$lead->temperature"/>@else<span>Not set</span>@endif</div>
-                @if ($lead->temperature)<p class="mt-2 text-[13px] text-ink-3">Set by {{ $temperatureSetBy ?? 'a person who has since been removed' }} on {{ $lead->temperature_set_at?->format('j M Y, H:i') }}.@if ($lead->temperature_reason) Reason: {{ $lead->temperature_reason }}@endif</p>@endif
+                @if ($lead->temperature)<p class="mt-2 text-[13px] text-ink-3">Set by {{ $temperatureSetBy ?? 'a person who has since been removed' }} on {{ app(\App\Support\WorkspaceTime::class)->show($lead->temperature_set_at, 'j M Y, H:i') }}.@if ($lead->temperature_reason) Reason: {{ $lead->temperature_reason }}@endif</p>@endif
                 @can('act')
                     <form method="post" action="{{ route('leads.temperature', $lead) }}" class="mt-3 grid max-w-md gap-2">
                         @csrf
@@ -143,7 +143,7 @@
                         <p class="text-[13px] text-ink-2">to first contact by {{ $lead->first_response_by }} ({{ $lead->first_response_channel }}), {{ $lead->sla_status === 'met' ? 'within the deadline' : 'after the deadline' }}</p>
                     @elseif ($due)
                         <p class="mt-3 text-[22px] font-semibold {{ $due->isPast() ? 'text-late' : 'text-ink' }}">{{ $due->isPast() ? 'Overdue by '.$due->diffForHumans(null, true) : 'Due in '.$due->diffForHumans(null, true) }}</p>
-                        <p class="text-[13px] text-ink-2">{{ $lead->owner?->name ?? 'The owner' }} should make first contact by {{ $due->format('j M, H:i') }}.</p>
+                        <p class="text-[13px] text-ink-2">{{ $lead->owner?->name ?? 'The owner' }} should make first contact by {{ app(\App\Support\WorkspaceTime::class)->show($due, 'j M, H:i') }}.</p>
                     @else
                         <p class="mt-3 text-[22px] font-semibold text-late">Missed both deadlines</p>
                         <p class="text-[13px] text-ink-2">The manager has been alerted. Contact the lead to close this.</p>
@@ -177,7 +177,7 @@
                     <dt class="text-ink-3">Contact</dt><dd class="min-w-0 break-words">@if ($crmContact)<a href="{{ route('contacts.show', $crmContact) }}" class="text-accent hover:underline">{{ $crmContact->fullName() }}</a> <span class="text-ink-3">in your CRM</span>@elseif ($lead->crm_contact_id)<span class="clock break-all">{{ $lead->crm_contact_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>
                     <dt class="text-ink-3">Deal</dt><dd class="min-w-0 break-words">@if ($crmDeal)<a href="{{ route('deals.show', $crmDeal) }}" class="text-accent hover:underline">{{ $crmDeal->name }}</a> <span class="text-ink-3">({{ $crmDeal->stage->name ?? '' }})</span>@elseif ($lead->crm_deal_id)<span class="clock break-all">{{ $lead->crm_deal_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>
                     <dt class="text-ink-3">Attempts</dt><dd>{{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }}</dd>
-                    @if ($lead->synced_at)<dt class="text-ink-3">Saved</dt><dd>{{ $lead->synced_at->format('j M, H:i:s') }}</dd>@endif
+                    @if ($lead->synced_at)<dt class="text-ink-3">Saved</dt><dd>{{ app(\App\Support\WorkspaceTime::class)->show($lead->synced_at, 'j M, H:i:s') }}</dd>@endif
                 </dl>
             </section>
 
@@ -194,7 +194,7 @@
                     @else
                         <ul class="mt-3 grid gap-2" role="list">
                             @foreach ($waMessages as $m)
-                                <li class="max-w-[88%] rounded-2xl px-3.5 py-2 text-[13.5px] {{ $m->direction === 'in' ? 'me-auto bg-surface-3' : 'ms-auto bg-accent-soft' }}"><span class="whitespace-pre-line break-words">{{ $m->body }}</span><span class="mt-0.5 block text-[11.5px] text-ink-3">{{ $m->sender }} · {{ $m->created_at->format('j M, H:i') }} · {{ $m->status === 'recorded' ? 'simulated' : $m->status }}@if ($m->error) · {{ $m->error }}@endif</span></li>
+                                <li class="max-w-[88%] rounded-2xl px-3.5 py-2 text-[13.5px] {{ $m->direction === 'in' ? 'me-auto bg-surface-3' : 'ms-auto bg-accent-soft' }}"><span class="whitespace-pre-line break-words">{{ $m->body }}</span><span class="mt-0.5 block text-[11.5px] text-ink-3">{{ $m->sender }} · {{ app(\App\Support\WorkspaceTime::class)->show($m->created_at, 'j M, H:i') }} · {{ $m->status === 'recorded' ? 'simulated' : $m->status }}@if ($m->error) · {{ $m->error }}@endif</span></li>
                             @endforeach
                         </ul>
                         @if ($messagesTotal > $lead->messages->count())<p class="mt-2 text-[12.5px] text-ink-3">Showing the newest {{ $lead->messages->count() }} of {{ number_format($messagesTotal) }} messages (all channels). <a href="{{ request()->fullUrlWithQuery(['history' => min(400, $historySize + 40)]) }}" class="font-medium text-accent hover:underline">Show 40 more</a></p>@endif
@@ -228,7 +228,7 @@
                 @if ($eventsTotal > $lead->events->count())<p class="mt-1 text-[12.5px] text-ink-3">Showing the newest {{ $lead->events->count() }} of {{ number_format($eventsTotal) }} events. <a href="{{ request()->fullUrlWithQuery(['history' => min(400, $historySize + 40)]) }}" class="font-medium text-accent hover:underline">Show 40 more</a></p>@endif
                 <ul class="mt-3 grid gap-2" role="list">
                     @foreach ($lead->events as $event)
-                        <li class="grid grid-cols-[96px_1fr] gap-3 text-[13px]"><span class="clock text-ink-3">{{ $event->created_at->format('j M, H:i:s') }}</span><span class="min-w-0 break-words">{{ $event->message }}</span></li>
+                        <li class="grid grid-cols-[96px_1fr] gap-3 text-[13px]"><span class="clock text-ink-3">{{ app(\App\Support\WorkspaceTime::class)->show($event->created_at, 'j M, H:i:s') }}</span><span class="min-w-0 break-words">{{ $event->message }}</span></li>
                     @endforeach
                 </ul>
             </section>

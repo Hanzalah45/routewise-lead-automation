@@ -59,11 +59,11 @@
                 @if ($deal->amount_cents !== null)
                     <div><dt class="text-[12px] text-ink-3">Amount entered</dt><dd class="text-ink-2">
                         @if ($deal->amount_source === 'unknown')Recorded before amounts were tracked, so who entered it is not known.
-                        @else Set by {{ $amountSetBy ?? 'someone who has since been removed' }}@if ($deal->amount_set_at) on {{ $deal->amount_set_at->format('j M Y, H:i') }}@endif.
+                        @else Set by {{ $amountSetBy ?? 'someone who has since been removed' }}@if ($deal->amount_set_at) on {{ app(\App\Support\WorkspaceTime::class)->show($deal->amount_set_at, 'j M Y, H:i') }}@endif.
                         @endif
                     </dd></div>
                 @endif
-                @if ($deal->closed_at)<div><dt class="text-[12px] text-ink-3">Closed</dt><dd>{{ $deal->closed_at->format('j M Y, H:i') }}</dd></div>@endif
+                @if ($deal->closed_at)<div><dt class="text-[12px] text-ink-3">Closed</dt><dd>{{ app(\App\Support\WorkspaceTime::class)->show($deal->closed_at, 'j M Y, H:i') }}</dd></div>@endif
                 @if ($deal->lost_reason)<div><dt class="text-[12px] text-ink-3">Lost because</dt><dd>{{ $deal->lost_reason }}</dd></div>@endif
             </dl>
 
@@ -71,7 +71,7 @@
             <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Amount history</h2>
             <ul class="mt-3 grid gap-3 text-[13px] text-ink-2">
                 @foreach ($changes as $c)
-                    <li>{{ $c->created_at->format('j M Y, H:i') }}: {{ $c->user?->name ?? 'System' }} changed the amount from
+                    <li>{{ app(\App\Support\WorkspaceTime::class)->show($c->created_at, 'j M Y, H:i') }}: {{ $c->user?->name ?? 'System' }} changed the amount from
                         <b class="font-medium text-ink">{{ \App\Support\Money::format($c->old_amount_cents, $c->old_currency ?? $deal->currency) }}@if ($c->old_status) ({{ $c->old_status }})@endif</b> to
                         <b class="font-medium text-ink">{{ \App\Support\Money::format($c->new_amount_cents, $c->new_currency ?? $deal->currency) }}@if ($c->new_status) ({{ $c->new_status }})@endif</b>.</li>
                 @endforeach

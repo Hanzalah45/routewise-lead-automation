@@ -45,11 +45,11 @@
 
     <section class="shrink-0 border-t border-line" aria-label="Recent runs">
         <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Runs · {{ number_format($runs->total()) }}</h2>
-        <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Newest first. A run is recorded once per automation and event. Times are in the server's time zone.</p>
+        <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Newest first. A run is recorded once per automation and event. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}.</p>
         <ul role="list">
             @forelse ($runs as $r)
                 <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-t border-line px-5 py-3 text-[13.5px] md:px-8">
-                    <span class="clock w-36 shrink-0 text-ink-3">{{ $r->created_at->format('j M, H:i:s') }}</span>
+                    <span class="clock w-36 shrink-0 text-ink-3">{{ app(\App\Support\WorkspaceTime::class)->show($r->created_at, 'j M, H:i:s') }}</span>
                     <span class="min-w-0 flex-1 basis-56"><span class="font-medium">{{ $r->automation?->name ?? 'Deleted automation' }}</span> <span class="clock text-[12.5px] text-ink-3">for {{ $r->subject }}</span><span class="block text-[13px] text-ink-2">{{ $r->message }}</span></span>
                     <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $tone[$r->status] ?? 'bg-surface-3 text-ink-2' }}">{{ ucfirst($r->status) }}</span>
                 </li>

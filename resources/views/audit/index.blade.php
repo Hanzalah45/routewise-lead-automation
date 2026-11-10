@@ -10,7 +10,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Audit log</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Who did what, and when. Entries cannot be edited or deleted here. Times are in the server's time zone.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Who did what, and when. Entries cannot be edited or deleted here. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}.</p>
     </header>
     <nav class="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-5 py-3 md:px-8" aria-label="Filter by area">
         @foreach ($areas as $k => $text)
@@ -22,7 +22,7 @@
     <ul role="list" class="shrink-0">
         @forelse ($entries as $e)
             <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
-                <span class="clock w-36 shrink-0 text-ink-3" title="{{ $e->created_at }}">{{ $e->created_at->format('j M Y, H:i:s') }}</span>
+                <span class="clock w-36 shrink-0 text-ink-3" title="{{ $e->created_at }}">{{ app(\App\Support\WorkspaceTime::class)->show($e->created_at, 'j M Y, H:i:s') }}</span>
                 <span class="w-44 shrink-0"><span class="block truncate font-medium">{{ $e->user?->name ?? 'System' }}</span><span class="clock block text-[12px] text-ink-3" title="Network address the action came from">{{ $e->ip }}</span></span>
                 <span class="clock w-52 shrink-0 break-all text-[13px]">{{ $e->action }}</span>
                 <span class="min-w-0 flex-1 basis-56 break-words text-[13px] text-ink-2">{{ collect($e->meta ?? [])->map(fn ($v, $k) => $k.': '.(is_array($v) ? json_encode($v) : $v))->implode(' · ') }}</span>

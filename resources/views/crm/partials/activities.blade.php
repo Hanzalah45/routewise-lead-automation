@@ -31,7 +31,7 @@
                     <span class="mt-0.5 shrink-0 rounded-md bg-surface-3 px-2 py-1 text-[11.5px] font-medium text-ink-2">{{ \App\Models\Activity::KINDS[$a->kind] ?? $a->kind }}</span>
                     <div class="min-w-0 flex-1">
                         <p class="text-[14.5px] leading-relaxed {{ $a->completed_at ? 'text-ink-3 line-through' : 'text-ink' }}">{{ $a->body }}</p>
-                        <p class="mt-0.5 text-[12.5px] text-ink-3">{{ $a->user?->name ?? 'System' }} · {{ $a->created_at->diffForHumans() }}@if ($a->isTask() && $a->due_at) · due {{ $a->due_at->format('j M, H:i') }}@if ($a->isOverdue()) <span class="font-medium text-late">overdue</span>@endif @endif</p>
+                        <p class="mt-0.5 text-[12.5px] text-ink-3">{{ $a->user?->name ?? 'System' }} · {{ $a->created_at->diffForHumans() }}@if ($a->isTask() && $a->due_at) · due {{ app(\App\Support\WorkspaceTime::class)->show($a->due_at, 'j M, H:i') }}@if ($a->isOverdue()) <span class="font-medium text-late">overdue</span>@endif @endif</p>
                     </div>
                     @if ($a->isTask() && $canAct)
                         <form method="post" action="{{ route('activities.toggle', $a) }}">@csrf<button type="submit" class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-2">{{ $a->completed_at ? 'Reopen' : 'Done' }}</button></form>

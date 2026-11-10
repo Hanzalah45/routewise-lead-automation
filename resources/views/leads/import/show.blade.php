@@ -8,7 +8,7 @@
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <a href="{{ route('leads.import') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Import or export</a>
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]"><span class="text-ink-3">4 of 4 ·</span> Import result</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $import->filename }} · started by {{ $import->user?->name ?? 'a removed user' }} · {{ $import->created_at->format('j M Y, H:i') }}</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $import->filename }} · started by {{ $import->user?->name ?? 'a removed user' }} · {{ app(\App\Support\WorkspaceTime::class)->show($import->created_at, 'j M Y, H:i') }}</p>
     </header>
 
     @if ($import->status === 'failed')

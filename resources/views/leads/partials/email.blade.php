@@ -19,7 +19,7 @@
             <li class="border-t border-line py-3 text-[13px] first:border-0">
                 <div class="flex items-start justify-between gap-2"><b class="min-w-0 break-words text-[14px]">{{ $m->subject }}</b>
                     <span class="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium {{ $tone[$m->status] ?? 'bg-surface-3 text-ink-2' }}">{{ $words[$m->status] ?? $m->status }}</span></div>
-                <p class="text-ink-3">{{ $m->sender }} · {{ $m->created_at->format('j M Y, H:i') }}</p>
+                <p class="text-ink-3">{{ $m->sender }} · {{ app(\App\Support\WorkspaceTime::class)->show($m->created_at, 'j M Y, H:i') }}</p>
                 <p class="mt-1 whitespace-pre-wrap break-words">{{ \Illuminate\Support\Str::limit($m->body, 400) }}</p>
                 @if ($m->error)<p class="mt-1 text-late">{{ $m->error }}</p>@endif
             </li>

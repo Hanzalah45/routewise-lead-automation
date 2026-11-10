@@ -24,7 +24,7 @@
     <ul role="list" class="shrink-0">
         @forelse ($deliveries as $d)
             <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
-                <span class="w-36 shrink-0"><span class="clock block" title="{{ $d->created_at }}">{{ $d->created_at->format('j M, H:i:s') }}</span><span class="block text-[12px] text-ink-3">{{ $d->created_at->diffForHumans() }}</span></span>
+                <span class="w-36 shrink-0"><span class="clock block" title="{{ $d->created_at }}">{{ app(\App\Support\WorkspaceTime::class)->show($d->created_at, 'j M, H:i:s') }}</span><span class="block text-[12px] text-ink-3">{{ $d->created_at->diffForHumans() }}</span></span>
                 <span class="w-36 shrink-0 truncate" title="{{ $d->source?->name ?? $d->source_slug }}">{{ $d->source?->name ?? $d->source_slug }}</span>
                 <span class="min-w-0 flex-1 basis-40"><span class="rounded-full px-2 py-0.5 text-[12px] font-medium {{ $tone[$d->outcome] ?? 'bg-surface-3 text-ink-2' }}">{{ ucfirst(str_replace('_', ' ', $d->outcome)) }}</span>@if ($d->error && $d->outcome !== 'accepted')<span class="mt-1 block break-words text-[12.5px] text-ink-3">{{ $d->error }}</span>@endif</span>
                 <span class="clock w-12 shrink-0" title="Answer code sent back">{{ $d->http_status }}</span>

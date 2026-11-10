@@ -84,12 +84,19 @@
 
     <details class="border-t border-line px-5 py-6 md:px-8">
         <summary class="cursor-pointer text-[13.5px] font-medium text-ink-2 hover:text-ink">More tools</summary>
-        <p class="mt-2 text-[13px] text-ink-3">The detailed screens from the first version. They still work; they are just out of the way.</p>
+        <p class="mt-2 text-[13px] text-ink-3">More screens: contacts, companies, reports and logs.</p>
         <ul class="mt-4 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3" role="list">
             @foreach (collect($more)->filter(fn ($m) => $m[2]) as [$name, $href])
                 <li><a href="{{ $href }}" class="block rounded-lg px-3 py-2 text-[13.5px] text-ink-2 transition hover:bg-surface-2 hover:text-ink">{{ $name }}</a></li>
             @endforeach
         </ul>
     </details>
+
+    <div class="border-t border-line px-5 py-6 md:px-8">
+        <p class="text-[13px] text-ink-3">Signed in as <b class="font-medium text-ink-2">{{ auth()->user()->email }}</b></p>
+        <form method="post" action="{{ route('logout') }}" class="mt-3">@csrf
+            <button type="submit" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Sign out</button>
+        </form>
+    </div>
 </div>
 @endsection
