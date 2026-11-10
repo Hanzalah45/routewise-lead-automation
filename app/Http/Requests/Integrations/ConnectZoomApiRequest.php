@@ -18,6 +18,6 @@ class ConnectZoomApiRequest extends FormRequest
     public function messages(): array
     {
         return ['account_id.regex' => 'The Zoom account ID is letters and digits only, as shown in the Zoom app.', 'client_id.regex' => 'The client ID is letters and digits only, as shown in the Zoom app.',
-            'client_secret.min' => 'That looks too short to be the client secret from your Zoom app.'];
+            'account_id.regex' => 'The Zoom account ID is 5 to 60 letters, digits, - or _, as shown in the Zoom app.', 'client_id.regex' => 'The client ID is 5 to 80 letters, digits, - or _, as shown in the Zoom app.', 'client_secret.min' => 'That looks too short to be the client secret from your Zoom app.'];
     }
 }

@@ -61,7 +61,7 @@
                 @else
                     <span class="rounded-full bg-surface-3 px-2.5 py-1 text-[12.5px] font-medium text-ink-2">{{ ucfirst($workspace->plan) }}</span>
                 @endif
-                <p class="mt-3 text-ink-3">See <a href="{{ route('billing.show') }}" class="text-accent hover:underline">Billing and usage</a> for limits and plans. Online payment is not available yet, and nothing is charged without your explicit agreement.</p>
+                <p class="mt-3 text-ink-3">See <a href="{{ route('billing.show') }}" class="text-accent hover:underline">Plan and usage</a> for limits and plans. Online payment is not available yet, and nothing is charged without your explicit agreement.</p>
             </div>
 
             @if ($hasSample)

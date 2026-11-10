@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Billing')
+@section('title', 'Plan and usage')
 
 @php
     $state = $workspace->isReadOnly() ? ['Read-only', 'bg-late-soft text-late'] : ($workspace->isTrialing() ? ['Trial', 'bg-warn-soft text-warn'] : ['Active', 'bg-ok-soft text-ok']);
@@ -10,7 +10,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Billing</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Plan and usage</h1>
         <p class="mt-1 text-[14px] text-ink-2">Your plan, what it allows, and how much of it you have used.</p>
     </header>
 

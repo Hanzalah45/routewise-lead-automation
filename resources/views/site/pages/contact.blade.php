@@ -27,13 +27,14 @@
                     <form method="post" action="{{ route('site.contact.send') }}" novalidate data-loading>
                         @csrf
                         <input type="hidden" name="rendered_at" value="{{ $renderedAt }}">
-                        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+                        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp_website" tabindex="-1" autocomplete="new-password"></label></div>
 
                         <div class="mb-3">
                             <label class="form-label" for="interest">What would you like? <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
                             <select class="form-select @error('interest') is-invalid @enderror" id="interest" name="interest" required @error('interest') aria-invalid="true" @enderror>
+                                @unless ($interest)<option value="" @selected(! old('interest'))>Choose…</option>@endunless
                                 @foreach(\App\Models\ContactRequest::INTERESTS as $key => $label)
-                                    <option value="{{ $key }}" @selected(old('interest', $interest ?: 'demo') === $key)>{{ $label }}</option>
+                                    <option value="{{ $key }}" @selected(old('interest', $interest) === $key)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -63,7 +64,7 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="message">How can we help? <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
+                            <label class="form-label" for="message">How can we help? <span class="muted">(at least 10 characters)</span> <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
                             <textarea class="form-control @error('message') is-invalid @enderror" id="message" name="message" rows="5" required maxlength="2000" @error('message') aria-invalid="true" aria-describedby="message-err" @enderror>{{ old('message') }}</textarea>
                             @error('message')<div class="invalid-feedback" id="message-err">{{ $message }}</div>@enderror
                         </div>

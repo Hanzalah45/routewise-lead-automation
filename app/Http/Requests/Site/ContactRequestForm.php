@@ -25,19 +25,32 @@ class ContactRequestForm extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return ['name' => 'your name', 'email' => 'email', 'interest' => 'topic', 'message' => 'message', 'team_size' => 'team size'];
+    }
+
     public function messages(): array
     {
-        return ['consent.accepted' => 'Please confirm we may use these details to reply to you.'];
+        return ['message.min' => 'Please write at least 10 characters so we can help.', 'interest.required' => 'Choose what you would like.', 'consent.accepted' => 'Please confirm we may use these details to reply to you.'];
+    }
+
+    /** A form rendered more than a day ago: a real person who left the tab open. */
+    public function isStale(): bool
+    {
+        $renderedAt = (int) $this->input('rendered_at');
+
+        return $renderedAt > 0 && (time() - $renderedAt) > 86400;
     }
 
     /** The hidden "website" field is a honeypot: people leave it empty, form-filling bots do not. A form submitted within three seconds of being rendered, or one that is a day old, is not a person at a keyboard. */
     public function looksAutomated(): bool
     {
-        if (filled($this->input('website'))) {
+        if (filled($this->input('hp_website'))) {
             return true;
         }
         $renderedAt = (int) $this->input('rendered_at');
 
-        return $renderedAt <= 0 || (time() - $renderedAt) < 3 || (time() - $renderedAt) > 86400;
+        return $renderedAt <= 0 || (time() - $renderedAt) < 3;
     }
 }

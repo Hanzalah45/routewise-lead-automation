@@ -31,7 +31,7 @@
                         <x-ui.f-input name="minutes_cold" label="Cold lead (minutes)" type="number" required min="1" max="10080" step="1" inputmode="numeric" :value="$minutes['cold']" hint="1 to 10,080 (one week)"/>
                         <x-ui.f-input name="fast_track_minutes" label="Fast track (minutes)" type="number" required min="1" max="240" step="1" inputmode="numeric" :value="$fast" hint="Buying intent with high urgency, whatever the tier. 1 to 240."/>
                         <x-ui.f-input name="second_level_minutes" label="Second window (minutes)" type="number" required min="1" max="1440" step="1" inputmode="numeric" :value="$second" hint="Given to the new owner after a reassignment. 1 to 1,440."/>
-                        <div class="sm:col-span-3"><x-ui.f-input name="manager_email" label="Manager email" type="email" required maxlength="190" :value="$manager" hint="Gets an alert when a deadline is missed. Alerts are recorded in the outbox; this app does not send email."/></div>
+                        <div class="sm:col-span-3"><x-ui.f-input name="manager_email" label="Manager email" type="email" required maxlength="190" :value="$manager" hint="Gets an alert when a deadline is missed, once email sending is set up (see Integrations). Every alert is also listed in the Outbox."/></div>
                     </div>
                 </section>
 
@@ -57,7 +57,7 @@
 
                 <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Instant reply">
                     <h2 class="{{ $h }}">Instant reply</h2>
-                    <p class="mt-1 text-[12.5px] text-ink-3">Sent within seconds to leads who gave consent and a valid phone number.</p>
+                    <p class="mt-1 text-[12.5px] text-ink-3">Sent within seconds to leads who gave consent and a valid phone number. @unless (\App\Services\Messaging\WhatsAppConnection::isConnected())WhatsApp is not connected, so for now this reply is only recorded on the lead, not sent. Connect WhatsApp under Integrations.@endunless</p>
                     <label class="{{ $box }} mt-4"><input type="checkbox" id="auto_reply" name="auto_reply" value="1" class="{{ $chk }}" @checked(session()->hasOldInput() ? old('auto_reply') : $autoReply)>Send an automatic first reply</label>
                     <div class="mt-4 max-w-md grid gap-5">
                         <x-ui.f-input name="brand" label="Name used in the message" required maxlength="60" :value="$brand" :hint="'Preview: “Hi Elena, thanks for contacting '.$brand.'! …” The automatic reply never counts as first contact. Only a person does.'"/>

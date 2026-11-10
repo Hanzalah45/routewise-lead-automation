@@ -25,7 +25,7 @@ class MarketingSiteTest extends TestCase
     {
         return $this->post('/contact', $override + [
             'interest' => 'demo', 'name' => 'Priya Shah', 'email' => 'Priya@Brightline.example', 'company' => 'Brightline', 'team_size' => '6-20',
-            'message' => 'We receive about 200 enquiries a month and would like to see routing.', 'consent' => '1', 'website' => '',
+            'message' => 'We receive about 200 enquiries a month and would like to see routing.', 'consent' => '1', 'hp_website' => '',
             'rendered_at' => time() - $renderedAgo,
         ]);
     }
@@ -282,9 +282,9 @@ class MarketingSiteTest extends TestCase
         Notification::fake();
         config(['site.contact_email' => 'team@routewise.example']);
 
-        $this->contact(['website' => 'http://spam.example'])->assertRedirect(route('site.contact'))->assertSessionHas('sent');   // honeypot
+        $this->contact(['hp_website' => 'http://spam.example'])->assertRedirect(route('site.contact'))->assertSessionHas('sent');   // honeypot
         $this->contact([], 0)->assertRedirect(route('site.contact'))->assertSessionHas('sent');                                  // submitted instantly
-        $this->contact([], 90000)->assertRedirect(route('site.contact'))->assertSessionHas('sent');                              // a day-old form
+        $this->contact([], 90000)->assertSessionHas('error');                                                                  // a day-old form asks the person to send again; the message is not thrown away silently
         $this->contact(['rendered_at' => null])->assertSessionHas('sent');                                                        // no timestamp
 
         $this->assertSame(0, ContactRequest::count());
@@ -316,7 +316,7 @@ class MarketingSiteTest extends TestCase
             $this->assertMatchesRegularExpression('/<label[^>]*for="'.$field.'"/', $html, "{$field} needs a visible label");
         }
         $this->assertMatchesRegularExpression('/<option value="paid_plans" selected>/', $html);
-        $this->assertStringContainsString('name="website"', $html);
+        $this->assertStringContainsString('name="hp_website"', $html);
         $this->assertStringContainsString('aria-hidden="true"', $html);
     }
 }

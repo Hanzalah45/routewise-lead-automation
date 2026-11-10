@@ -40,6 +40,10 @@ class MemberController extends Controller
     {
         $invite->handle($this->current->require(), $request->user(), $request->validated('email'), $request->validated('role'));
 
+        if ($link = session('invite_link')) {
+            return back()->with('status', "Email sending is not set up, so nothing was sent. Copy this link and send it to {$request->validated('email')} yourself (it works for ".Invitation::VALID_DAYS." days): {$link}");
+        }
+
         return back()->with('status', "Invitation sent to {$request->validated('email')}. The link works for ".Invitation::VALID_DAYS.' days.');
     }
 

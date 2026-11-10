@@ -33,8 +33,8 @@
         ['Your team and plan', [
             ['people', 'People and roles', 'Who can do what in this workspace.', route('members.index'), $manage],
             ['people', 'Teams', 'Group people and decide what each team sees.', route('teams.index'), $manage],
-            ['building', 'Workspace', 'Name, time zone, business hours and access.', route('workspace.edit'), $manage],
-            ['card', 'Plan and billing', 'Your plan, seats and invoices.', route('billing.show'), $manage],
+            ['building', 'Workspace', 'Name, country, time zone and who sees which leads.', route('workspace.edit'), $manage],
+            ['card', 'Plan and usage', 'Your plan, limits and usage.', route('billing.show'), $manage],
         ]],
         ['Your account', [
             ['lock', 'Security', 'Two-step sign-in, and a copy of your own data.', route('security.show'), true],
@@ -44,7 +44,7 @@
         ['Contacts', route('contacts.index'), true], ['Companies', route('companies.index'), true],
         ['Meetings', route('meetings.index'), true], ['Follow-ups', route('followups.index'), true], ['Coaching', route('coaching.index'), true],
         ['Automations', route('automations.index'), true], ['Pipeline report', route('reports.pipeline'), true], ['Source report', route('reports.sources'), true],
-        ['Call report', route('reports.calls'), $review], ['Call settings and scorecards', route('calls.index'), true], ['Mock CRM', route('mock-crm.index'), true],
+        ['Call report', route('reports.calls'), $review], ['Call settings and scorecards', route('calls.index'), true], ['Demo CRM sandbox', route('mock-crm.index'), config('routewise.crm.driver') === 'mock'],
         ['Audit log', route('audit.index'), $manage], ['Dashboard (14-day summary)', route('dashboard'), true],
     ];
 @endphp

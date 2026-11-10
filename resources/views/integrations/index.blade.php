@@ -76,7 +76,7 @@
                         @if ($admin)
                             <form method="post" action="{{ route('integrations.zoom.connect') }}" autocomplete="off" novalidate class="grid gap-4 sm:grid-cols-2">@csrf
                                 <x-ui.f-input name="secret_token" id="zm-secret" label="Secret Token from your Zoom app" type="password" required minlength="10" maxlength="200" autocomplete="new-password" hint="Stored encrypted. It is never shown again."/>
-                                <x-ui.f-input name="webhook_account_id" id="zm-account" label="Zoom account ID (optional)" maxlength="190" hint="If set, events from any other Zoom account are refused."/>
+                                <x-ui.f-input name="webhook_account_id" id="zm-account" label="Zoom account ID" minlength="5" maxlength="60" pattern="[A-Za-z0-9_\-]+" hint="If set, events from any other Zoom account are refused."/>
                                 <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace secret' : 'Save and show the address' }}</button></div>
                             </form>
                             @if ($zoomUrl)
@@ -88,8 +88,8 @@
                             <h3 class="{{ $h }} mt-8">Call history and recordings (Server-to-Server OAuth app)</h3>
                             <p class="mt-2 text-[13px] text-ink-2">Optional. Lets Routewise read call history to fill in missed events and play recordings for managers. Create a Server-to-Server OAuth app in the Zoom App Marketplace and copy its three values.</p>
                             <form method="post" action="{{ route('integrations.zoom.api') }}" autocomplete="off" novalidate class="mt-4 grid gap-4 sm:grid-cols-3">@csrf
-                                <x-ui.f-input name="account_id" id="zm-acc" label="Account ID" required maxlength="190" :value="\App\Services\Calls\ZoomConnection::accountId()"/>
-                                <x-ui.f-input name="client_id" id="zm-cid" label="Client ID" required maxlength="190" :value="\App\Services\Calls\ZoomConnection::clientId()"/>
+                                <x-ui.f-input name="account_id" id="zm-acc" label="Account ID" required minlength="5" maxlength="60" pattern="[A-Za-z0-9_\-]+" :value="\App\Services\Calls\ZoomConnection::accountId()"/>
+                                <x-ui.f-input name="client_id" id="zm-cid" label="Client ID" required minlength="5" maxlength="80" pattern="[A-Za-z0-9_\-]+" :value="\App\Services\Calls\ZoomConnection::clientId()"/>
                                 <x-ui.f-input name="client_secret" id="zm-cs" label="Client secret" type="password" required minlength="10" maxlength="200" autocomplete="new-password" hint="Stored encrypted. Never shown again."/>
                                 <div class="sm:col-span-3"><button type="submit" class="{{ $main }}">{{ \App\Services\Calls\ZoomConnection::hasApi() ? 'Replace API credentials' : 'Save API credentials' }}</button></div>
                             </form>
@@ -110,10 +110,10 @@
                     <div class="mt-5 max-w-3xl border-t border-line pt-5">
                         @if ($admin)
                             <form method="post" action="{{ route('integrations.whatsapp.connect') }}" autocomplete="off" novalidate class="grid gap-4 sm:grid-cols-2">@csrf
-                                <x-ui.f-input name="phone_number_id" id="wa-id" label="Phone number ID" required inputmode="numeric" maxlength="40" hint="Digits only, from Meta's WhatsApp setup page."/>
+                                <x-ui.f-input name="phone_number_id" id="wa-id" label="Phone number ID" required inputmode="numeric" minlength="5" maxlength="30" pattern="[0-9]+" hint="Digits only, from Meta's WhatsApp setup page."/>
                                 <x-ui.f-input name="token" id="wa-token" label="Access token" type="password" required minlength="20" maxlength="700" autocomplete="new-password" hint="Stored encrypted. It is never shown again."/>
-                                <x-ui.f-input name="template" id="wa-template" label="First-message template name (optional)" maxlength="512" pattern="[a-z0-9_]+" hint="Lowercase letters, digits and underscores only."/>
-                                <x-ui.f-input name="language" id="wa-lang" label="Template language" maxlength="10" placeholder="en" hint="Language code of the template, like en or de."/>
+                                <x-ui.f-input name="template" id="wa-template" label="First-message template name" maxlength="512" pattern="[a-z0-9_]+" hint="Lowercase letters, digits and underscores only."/>
+                                <x-ui.f-input name="language" id="wa-lang" label="Template language" maxlength="5" placeholder="en_US" hint="The code Meta shows for the template, like en or en_US."/>
                                 <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace credentials' : 'Save credentials' }}</button></div>
                             </form>
                             @if ($i['state'] === 'connected')<div class="mt-3"><x-ui.confirm-delete :action="route('integrations.whatsapp.disconnect')" message="Messages will only be recorded, not sent." label="Disconnect" confirm="Yes, disconnect"/></div>@endif

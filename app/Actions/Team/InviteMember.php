@@ -33,6 +33,10 @@ class InviteMember
 
         [$invitation, $token] = Invitation::issue($workspace, $email, $role, $inviter);
         Notification::route('mail', $email)->notify(new WorkspaceInvitation($workspace, $role, $token, $inviter->name));
+        // Where no mail is delivered, the person inviting is given the link to pass on themselves, instead of being told an email was sent.
+        if (! \App\Actions\Leads\SendLeadEmail::delivers()) {
+            session()->flash('invite_link', route('invitations.show', $token));
+        }
         AuditLog::record('member.invited', $inviter, $invitation, ['email' => $email, 'role' => $role]);
 
         return $invitation;
