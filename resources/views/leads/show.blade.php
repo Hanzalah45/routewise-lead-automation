@@ -98,7 +98,7 @@
             <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Temperature">
                 <h2 class="{{ $h }}">Temperature <span class="normal-case tracking-normal">· your judgement, kept apart from the score</span></h2>
                 <div class="mt-3 flex flex-wrap items-center gap-2 text-[13.5px]"><span class="text-ink-3">Calculated</span><x-ui.tier :tier="$lead->tier"/><span class="ms-2 text-ink-3">Set by hand</span>@if ($lead->temperature)<x-ui.tier :tier="$lead->temperature"/>@else<span>Not set</span>@endif</div>
-                @if ($lead->temperature)<p class="mt-2 text-[13px] text-ink-3">Set by {{ $temperatureSetBy ?? 'a person who has since been removed' }} on {{ app(\App\Support\WorkspaceTime::class)->show($lead->temperature_set_at, 'j M Y, H:i') }}.@if ($lead->temperature_reason) Reason: {{ $lead->temperature_reason }}@endif</p>@endif
+                @if ($lead->temperature)<p class="mt-2 text-[13px] text-ink-3">Set by {{ $temperatureSetBy ?? 'a former team member' }} on {{ app(\App\Support\WorkspaceTime::class)->show($lead->temperature_set_at, 'j M Y, H:i') }}.@if ($lead->temperature_reason) Reason: {{ $lead->temperature_reason }}@endif</p>@endif
                 @can('act')
                     <form method="post" action="{{ route('leads.temperature', $lead) }}" class="mt-3 grid max-w-md gap-2">
                         @csrf

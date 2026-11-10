@@ -59,7 +59,7 @@
                 @if ($deal->amount_cents !== null)
                     <div><dt class="text-[12px] text-ink-3">Amount entered</dt><dd class="text-ink-2">
                         @if ($deal->amount_source === 'unknown')Recorded before amounts were tracked, so who entered it is not known.
-                        @else Set by {{ $amountSetBy ?? 'someone who has since been removed' }}@if ($deal->amount_set_at) on {{ app(\App\Support\WorkspaceTime::class)->show($deal->amount_set_at, 'j M Y, H:i') }}@endif.
+                        @else Set by {{ $amountSetBy ?? 'a former team member' }}@if ($deal->amount_set_at) on {{ app(\App\Support\WorkspaceTime::class)->show($deal->amount_set_at, 'j M Y, H:i') }}@endif.
                         @endif
                     </dd></div>
                 @endif

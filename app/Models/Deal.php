@@ -12,7 +12,8 @@ class Deal extends Model
 {
     use BelongsToWorkspace, HasPublicUuid, \App\Models\Concerns\VisibleByOwner;
 
-    public const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'PKR', 'INR', 'CAD', 'AUD'];
+    /** Amounts are whole units and never converted, so any currency with a three-letter code is safe to offer. */
+    public const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'SAR', 'QAR', 'PKR', 'INR', 'BDT', 'CAD', 'AUD', 'NZD', 'SGD', 'MYR', 'IDR', 'PHP', 'JPY', 'CNY', 'CHF', 'SEK', 'NOK', 'DKK', 'TRY', 'ZAR', 'NGN', 'KES', 'EGP', 'BRL', 'MXN'];
 
     protected $guarded = ['id', 'uuid', 'workspace_id'];
 
