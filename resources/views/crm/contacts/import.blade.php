@@ -1,53 +1,60 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Import contacts')
 
-@section('content')
-@php($result = session('import_result'))
-<a class="fs-sm text-muted-2" href="{{ route('contacts.index') }}"><i class="bi bi-arrow-left"></i> All contacts</a>
-<x-page-head title="Import contacts" sub="Upload a CSV file. Contacts are matched by email: existing ones are updated, new ones are created."/>
+@php
+    $result = session('import_result');
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+@endphp
 
-@if($result)
-    @if($result['fatal'])
-        <div class="demo-banner" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><strong>Nothing was imported.</strong> {{ $result['fatal'] }}</div></div>
-    @else
-        <div class="demo-banner" role="status"><i class="bi bi-check-circle-fill"></i><div><strong>Import finished.</strong> {{ $result['created'] }} created, {{ $result['updated'] }} updated, {{ $result['skipped'] }} skipped.</div></div>
-        @if($result['errors'])
-            <section class="panel panel-flush mb-3">
-                <div class="panel-head"><h2>Skipped rows</h2><span class="sub">Fix these lines and import again. Rows that were fine are already saved.</span></div>
-                <table class="table table-clean"><thead><tr><th>Line</th><th>Reason</th></tr></thead><tbody>@foreach($result['errors'] as $e)<tr><td class="num">{{ $e['line'] }}</td><td>{{ $e['message'] }}</td></tr>@endforeach</tbody></table>
-            </section>
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <a href="{{ route('contacts.index') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← All contacts</a>
+        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Import contacts</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Upload a CSV file. Contacts are matched by email: existing ones are updated, new ones are created.</p>
+    </header>
+
+    @if ($result)
+        @if ($result['fatal'])
+            <p class="mx-5 mb-4 shrink-0 rounded-xl bg-late-soft px-4 py-3 text-[13.5px] text-late md:mx-8" role="alert"><b>Nothing was imported.</b> {{ $result['fatal'] }}</p>
+        @else
+            <p class="mx-5 mb-4 shrink-0 rounded-xl bg-ok-soft px-4 py-3 text-[13.5px] text-ok md:mx-8" role="status"><b>Import finished.</b> {{ number_format($result['created']) }} created, {{ number_format($result['updated']) }} updated, {{ number_format($result['skipped']) }} skipped.</p>
+            @if ($result['errors'])
+                <section class="shrink-0 border-t border-line" aria-label="Skipped rows">
+                    <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Skipped rows · {{ count($result['errors']) }}</h2>
+                    <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Fix these lines and import again. Rows that were fine are already saved.</p>
+                    <ul role="list">@foreach ($result['errors'] as $e)<li class="flex gap-4 border-t border-line px-5 py-2.5 text-[13.5px] md:px-8"><span class="clock w-20 shrink-0 text-ink-3">Line {{ $e['line'] }}</span><span>{{ $e['message'] }}</span></li>@endforeach</ul>
+                </section>
+            @endif
         @endif
     @endif
-@endif
 
-<div class="row g-3">
-    <div class="col-xl-6">
-        <section class="panel">
-            <div class="panel-head"><h2>Upload</h2></div>
-            <form method="post" action="{{ route('contacts.import.store') }}" enctype="multipart/form-data" class="panel-body" novalidate>
-                @csrf
-                <label class="form-label" for="file">CSV file</label>
-                <input class="form-control mb-3 @error('file') is-invalid @enderror" id="file" type="file" name="file" accept=".csv,text/csv" required>
-                @error('file')<div class="invalid-feedback d-block mb-3">{{ $message }}</div>@enderror
-                <button class="btn btn-primary btn-sm" type="submit">Import</button>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('contacts.export') }}">Export current contacts</a>
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="Upload">
+            <h2 class="{{ $h }}">Upload</h2>
+            <form method="post" action="{{ route('contacts.import.store') }}" enctype="multipart/form-data" novalidate class="mt-4 grid max-w-xl gap-3">@csrf
+                <div>
+                    <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="file">CSV file <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                    <input id="file" type="file" name="file" accept=".csv,text/csv" required aria-required="true" class="block w-full rounded-xl border @error('file') border-late @else border-line @enderror bg-surface text-[14px] file:me-3 file:h-11 file:border-0 file:bg-surface-3 file:px-4 file:text-[13.5px] file:font-medium file:text-ink-2">
+                    @error('file')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Import</button>
+                    <a href="{{ route('contacts.export') }}" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Export current contacts</a>
+                </div>
             </form>
         </section>
-    </div>
-    <div class="col-xl-6">
-        <section class="panel">
-            <div class="panel-head"><h2>File format</h2></div>
-            <div class="panel-body fs-sm">
-                <p>The first row is a header. <b>email</b> is required on every row. Other columns are optional:</p>
-                <p class="mono">{{ implode(', ', $columns) }}</p>
-                <ul class="mb-0">
-                    <li>Up to {{ $maxRows }} rows and 1 MB per file.</li>
-                    <li>A blank cell leaves an existing value unchanged.</li>
-                    <li>Country is a two-letter code such as US or DE.</li>
-                    <li>A company is matched by name or created.</li>
-                </ul>
-            </div>
-        </section>
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[420px] lg:border-s lg:border-t-0 lg:px-6" aria-label="File format">
+            <h2 class="{{ $h }}">File format</h2>
+            <p class="mt-3 text-[13.5px] text-ink-2">The first row is a header. <b class="text-ink">email</b> is required on every row. Other columns are optional:</p>
+            <p class="clock mt-2 break-words rounded-lg bg-surface-2 px-3 py-2 text-[12.5px]">{{ implode(', ', $columns) }}</p>
+            <ul class="mt-3 grid list-disc gap-1 ps-5 text-[13px] text-ink-2">
+                <li>Up to {{ number_format($maxRows) }} rows and 1 MB per file.</li>
+                <li>A blank cell leaves an existing value unchanged.</li>
+                <li>Country is a two-letter code such as US or DE.</li>
+                <li>A company is matched by name or created.</li>
+            </ul>
+        </aside>
     </div>
 </div>
 @endsection

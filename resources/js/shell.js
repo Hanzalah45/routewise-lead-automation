@@ -267,6 +267,18 @@ Alpine.data('pick', () => ({
     },
 }));
 
+/** A form that can only be sent once: the first submit turns its button into "Working…" so a double click cannot repeat it. */
+Alpine.data('busyForm', () => ({
+    start(event) {
+        const btn = this.$el.querySelector('button[type=submit]');
+        if (!btn) return;
+        if (btn.dataset.sent) { event.preventDefault(); return; }
+        btn.dataset.sent = '1';
+        btn.textContent = this.$el.dataset.busy || 'Working…';
+        btn.classList.add('opacity-60', 'cursor-wait');
+    },
+}));
+
 /** Copy button: data-target is the id of the element whose text is copied. Falls back to selecting the text. */
 Alpine.data('copyBtn', () => ({
     done: false,

@@ -1,57 +1,67 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Review import')
 
+@php
+    $a = $analysis;
+    $policy = $import->options['duplicates'] ?? 'skip';
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $th = 'px-3 py-2 text-start text-[12px] font-medium uppercase tracking-wide text-ink-3';
+    $blocked = $a['ready'] + ($policy === 'review' ? $a['existing_duplicates'] : 0) + ($policy === 'fill_blanks' ? $a['existing_duplicates'] : 0) === 0;
+@endphp
+
 @section('content')
-@php($a = $analysis)
-@php($policy = $import->options['duplicates'] ?? 'skip')
-<a class="fs-sm text-muted-2" href="{{ route('leads.import') }}"><i class="bi bi-arrow-left"></i> Import or export</a>
-<x-page-head title="3. Review before importing" :sub="$import->filename.'. Nothing has been saved yet.'"/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <a href="{{ route('leads.import') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Import or export</a>
+        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]"><span class="text-ink-3">3 of 4 ·</span> Review before importing</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $import->filename }}. Nothing has been saved yet.</p>
+    </header>
 
-<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
-    <div class="kpi"><div class="label">Rows in the file</div><div class="value">{{ $a['total'] }}</div></div>
-    <div class="kpi"><div class="label">Ready to import</div><div class="value">{{ $a['ready'] }}</div><div class="note">New people with valid details</div></div>
-    <div class="kpi"><div class="label">Already leads</div><div class="value">{{ $a['existing_duplicates'] }}</div><div class="note">{{ \App\Models\LeadImport::POLICIES[$policy] }}</div></div>
-    <div class="kpi"><div class="label">Repeated in the file</div><div class="value">{{ $a['in_file_duplicates'] }}</div><div class="note">Only the first one is used</div></div>
-    <div class="kpi"><div class="label">Will not import</div><div class="value">{{ $a['invalid'] }}</div><div class="note">Missing or invalid details</div></div>
-</div>
+    <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-5 md:px-8">
+        <x-ui.stat label="Rows in the file">{{ number_format($a['total']) }}</x-ui.stat>
+        <x-ui.stat label="Ready to import" note="New people with valid details">{{ number_format($a['ready']) }}</x-ui.stat>
+        <x-ui.stat label="Already leads" :note="\App\Models\LeadImport::POLICIES[$policy]">{{ number_format($a['existing_duplicates']) }}</x-ui.stat>
+        <x-ui.stat label="Repeated in the file" note="Only the first one is used">{{ number_format($a['in_file_duplicates']) }}</x-ui.stat>
+        <x-ui.stat label="Will not import" note="Missing or invalid details" :alert="$a['invalid'] > 0">{{ number_format($a['invalid']) }}</x-ui.stat>
+    </div>
 
-<div class="row g-3 mb-3">
-    <div class="col-xl-7">
-        <section class="panel panel-flush h-100">
-            <div class="panel-head"><h2>How the first rows will look</h2></div>
-            <div class="table-scroll"><table class="table table-clean align-middle">
-                <thead><tr><th>Line</th><th>Name</th><th>Email or phone</th><th>Owner</th><th>Temp.</th><th>Check</th></tr></thead>
-                <tbody>@foreach($a['sample'] as $r)
-                    <tr>
-                        <td class="num">{{ $r['line'] }}</td><td>{{ $r['name'] ?: '—' }}<span class="cell-sub">{{ $r['company'] }}</span></td><td>{{ $r['email'] ?: $r['phone'] ?: '—' }}</td>
-                        <td>{{ $r['owner'] ?? ($owner?->name ?? 'Routing') }}</td><td>{{ ucfirst($r['temperature'] ?? ($import->options['temperature'] ?? '')) ?: 'Not set' }}</td>
-                        <td>@if($r['problem'])<span class="text-danger fs-sm">{{ $r['problem'] }}</span>@else<span class="tag ok">Ready</span>@endif</td>
+    <div class="grid shrink-0 border-t border-line xl:grid-cols-[1.4fr_1fr]">
+        <section class="min-w-0 xl:border-e xl:border-line" aria-label="How the first rows will look">
+            <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">How the first rows will look</h2>
+            <div class="overflow-x-auto"><table class="w-full min-w-[560px] text-[13.5px]">
+                <thead><tr class="border-y border-line bg-surface-2"><th class="{{ $th }} ps-5 md:ps-8">Line</th><th class="{{ $th }}">Name</th><th class="{{ $th }}">Email or phone</th><th class="{{ $th }}">Owner</th><th class="{{ $th }}">Temperature</th><th class="{{ $th }} pe-5 md:pe-8">Check</th></tr></thead>
+                <tbody>@foreach ($a['sample'] as $r)
+                    <tr class="border-b border-line align-top">
+                        <td class="clock px-3 py-3 ps-5 text-ink-3 md:ps-8">{{ $r['line'] }}</td>
+                        <td class="px-3 py-3">{{ $r['name'] ?: 'No name' }}<span class="block text-[12px] text-ink-3">{{ $r['company'] }}</span></td>
+                        <td class="px-3 py-3 break-all">{{ $r['email'] ?: ($r['phone'] ?: 'None') }}</td>
+                        <td class="px-3 py-3">{{ $r['owner'] ?? ($owner?->name ?? 'By routing rules') }}</td>
+                        <td class="px-3 py-3">{{ ucfirst($r['temperature'] ?? ($import->options['temperature'] ?? '')) ?: 'Not set' }}</td>
+                        <td class="px-3 py-3 pe-5 md:pe-8">@if ($r['problem'])<span class="text-[13px] text-late">{{ $r['problem'] }}</span>@else<span class="rounded-full bg-ok-soft px-2 py-0.5 text-[12px] font-medium text-ok">Ready</span>@endif</td>
                     </tr>
                 @endforeach</tbody>
             </table></div>
         </section>
-    </div>
-    <div class="col-xl-5">
-        <section class="panel panel-flush h-100">
-            <div class="panel-head"><h2>What needs attention</h2><span class="sub">First {{ count($a['problems']) }}</span></div>
-            @forelse($a['problems'] as $p)
-                <div class="p-3 border-bottom fs-sm"><b>Line {{ $p['line'] }}</b> {{ $p['message'] }}</div>
-            @empty
-                <div class="empty"><i class="bi bi-check2-circle"></i>No problems found.</div>
-            @endforelse
+        <section class="min-w-0 border-t border-line xl:border-t-0" aria-label="What needs attention">
+            <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8 xl:px-6">What needs attention</h2>
+            <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8 xl:px-6">@if (count($a['problems']) < $a['invalid'] + $a['in_file_duplicates'])The first {{ count($a['problems']) }} are shown here. Every problem row is in the file you can download after the import.@else All problems are shown.@endif</p>
+            <ul role="list">
+                @forelse ($a['problems'] as $p)
+                    <li class="border-t border-line px-5 py-2.5 text-[13px] md:px-8 xl:px-6"><b>Line {{ $p['line'] }}</b> <span class="text-ink-2">{{ $p['message'] }}</span></li>
+                @empty
+                    <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No problems found.</li>
+                @endforelse
+            </ul>
         </section>
     </div>
+
+    <p class="max-w-4xl shrink-0 border-t border-line px-5 py-5 text-[12.5px] leading-5 text-ink-3 md:px-8">Rows that are skipped or fail are listed in a file you can download after the import, with the reason for each. Imported leads are scored and routed like any other lead, saved to the CRM, and no automatic message is sent to them. Plan limits still apply.@if ($import->total_rows > 500) This file is large, so it runs in the background and needs the queue worker to be running (<span class="clock">php artisan queue:work</span>).@endif</p>
+
+    <form method="post" action="{{ route('leads.import.confirm', $import) }}" x-data="busyForm" x-on:submit="start" data-busy="Importing…" class="flex shrink-0 items-center gap-3 border-t border-line px-5 py-5 md:px-8">
+        @csrf
+        <button type="submit" @disabled($blocked) class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50">Import {{ number_format($a['ready']) }} {{ $a['ready'] === 1 ? 'lead' : 'leads' }}</button>
+        <a href="{{ route('leads.import.map', $import) }}" class="inline-flex h-11 items-center rounded-xl border border-line-strong px-5 text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">Change the columns</a>
+        @if ($blocked)<span class="text-[12.5px] text-ink-3">Nothing here can be imported. Change the columns or the file.</span>@endif
+    </form>
 </div>
-
-<div class="panel"><div class="panel-body fs-sm">
-    Rows that are skipped or fail are listed in a file you can download after the import, with the reason for each. Imported leads are scored and routed like any other lead,
-    saved to the CRM, and no automatic message is sent to them. Plan limits still apply.
-    @if($import->total_rows > 500) This file is large, so it runs in the background and needs the queue worker to be running (<span class="mono">php artisan queue:work</span>). @endif
-</div></div>
-
-<form method="post" action="{{ route('leads.import.confirm', $import) }}" class="d-flex gap-2 mt-3" data-busy="Importing">
-    @csrf
-    <button class="btn btn-primary btn-sm" type="submit" @disabled($a['ready'] + ($policy === 'review' ? $a['existing_duplicates'] : 0) + ($policy === 'fill_blanks' ? $a['existing_duplicates'] : 0) === 0)>Import {{ $a['ready'] }} lead{{ $a['ready'] === 1 ? '' : 's' }}</button>
-    <a class="btn btn-outline-secondary btn-sm" href="{{ route('leads.import.map', $import) }}">Change the columns</a>
-</form>
 @endsection

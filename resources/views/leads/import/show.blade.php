@@ -1,29 +1,36 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Import result')
 
+@php $btn = 'inline-flex h-10 items-center rounded-xl border border-line-strong px-5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3'; @endphp
+
 @section('content')
-<a class="fs-sm text-muted-2" href="{{ route('leads.import') }}"><i class="bi bi-arrow-left"></i> Import or export</a>
-<x-page-head title="4. Import result" :sub="$import->filename.' · started by '.($import->user?->name ?? 'a removed user').' · '.$import->created_at->format('j M Y, H:i')"/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <a href="{{ route('leads.import') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Import or export</a>
+        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]"><span class="text-ink-3">4 of 4 ·</span> Import result</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $import->filename }} · started by {{ $import->user?->name ?? 'a removed user' }} · {{ $import->created_at->format('j M Y, H:i') }}</p>
+    </header>
 
-@if($import->status === 'failed')
-    <div class="demo-banner" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><strong>The import did not finish.</strong> {{ $import->fatal }} Leads saved before it stopped are kept. Run the file again: rows that were already saved are not created twice.</div></div>
-@elseif(in_array($import->status, ['queued', 'running'], true))
-    <div class="demo-banner" role="status"><i class="bi bi-hourglass-split"></i><div><strong>{{ $import->status === 'queued' ? 'Waiting for the queue worker.' : 'Importing.' }}</strong> {{ $import->processed_rows }} of {{ $import->total_rows }} rows done so far. Reload this page to see progress. If it stays queued, the queue worker is not running (<span class="mono">php artisan queue:work</span>).</div></div>
-@else
-    <div class="demo-banner" role="status"><i class="bi bi-check-circle-fill"></i><div><strong>Import finished.</strong> Every row is accounted for below.</div></div>
-@endif
+    @if ($import->status === 'failed')
+        <p class="mx-5 mb-4 shrink-0 rounded-xl bg-late-soft px-4 py-3 text-[13.5px] text-late md:mx-8" role="alert"><b>The import did not finish.</b> {{ $import->fatal }} Leads saved before it stopped are kept. Run the file again: rows that were already saved are not created twice.</p>
+    @elseif (in_array($import->status, ['queued', 'running'], true))
+        <p class="mx-5 mb-4 shrink-0 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn md:mx-8" role="status"><b>{{ $import->status === 'queued' ? 'Waiting for the queue worker.' : 'Importing.' }}</b> {{ number_format($import->processed_rows) }} of {{ number_format($import->total_rows) }} rows done so far. Reload this page to see progress. If it stays queued, the queue worker is not running (<span class="clock">php artisan queue:work</span>).</p>
+    @else
+        <p class="mx-5 mb-4 shrink-0 rounded-xl bg-ok-soft px-4 py-3 text-[13.5px] text-ok md:mx-8" role="status"><b>Import finished.</b> Every row is accounted for below.</p>
+    @endif
 
-<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-    <div class="kpi"><div class="label">Created</div><div class="value">{{ $import->created_count }}</div></div>
-    <div class="kpi"><div class="label">Updated</div><div class="value">{{ $import->updated_count }}</div></div>
-    <div class="kpi"><div class="label">Skipped</div><div class="value">{{ $import->skipped_count }}</div></div>
-    <div class="kpi"><div class="label">Failed</div><div class="value">{{ $import->failed_count }}</div></div>
-    <div class="kpi"><div class="label">Rows in the file</div><div class="value">{{ $import->total_rows }}</div></div>
-</div>
+    <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-5 md:px-8">
+        <x-ui.stat label="Created">{{ number_format($import->created_count) }}</x-ui.stat>
+        <x-ui.stat label="Updated">{{ number_format($import->updated_count) }}</x-ui.stat>
+        <x-ui.stat label="Skipped">{{ number_format($import->skipped_count) }}</x-ui.stat>
+        <x-ui.stat label="Failed" :alert="$import->failed_count > 0">{{ number_format($import->failed_count) }}</x-ui.stat>
+        <x-ui.stat label="Rows in the file">{{ number_format($import->total_rows) }}</x-ui.stat>
+    </div>
 
-<div class="d-flex gap-2 flex-wrap">
-    @if($import->errors_path)<a class="btn btn-primary btn-sm" href="{{ route('leads.import.problems', $import) }}">Download the skipped and failed rows</a>@endif
-    <a class="btn btn-outline-secondary btn-sm" href="{{ route('leads.index') }}">See the leads</a>
-    <a class="btn btn-outline-secondary btn-sm" href="{{ route('leads.import') }}">Import another file</a>
+    <div class="flex shrink-0 flex-wrap gap-2 border-t border-line px-5 py-5 md:px-8">
+        @if ($import->errors_path)<a href="{{ route('leads.import.problems', $import) }}" class="inline-flex h-10 items-center rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Download the skipped and failed rows</a>@endif
+        <a href="{{ route('leads.index') }}" class="{{ $btn }}">See the leads</a>
+        <a href="{{ route('leads.import') }}" class="{{ $btn }}">Import another file</a>
+    </div>
 </div>
 @endsection

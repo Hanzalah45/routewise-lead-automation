@@ -27,7 +27,7 @@ class LeadImportController extends Controller
     public function index(): View
     {
         return view('leads.import.index', [
-            'imports' => LeadImport::visible()->with('user')->latest('id')->limit(15)->get(),
+            'imports' => \App\Support\Paging::guard(LeadImport::visible()->with('user')->latest('id')->paginate(\App\Support\Paging::size())->withQueryString()),
             'owners' => Owner::orderBy('name')->get(),
             'sources' => LeadSource::where('kind', 'webhook')->orderBy('name')->get(),
             'maxRows' => LeadImportReader::MAX_ROWS,

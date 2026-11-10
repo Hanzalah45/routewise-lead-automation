@@ -1,62 +1,70 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Import or export leads')
 
+@php
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-[14px] outline-none transition focus:border-accent';
+    $label = 'mb-1 block text-[12.5px] font-medium text-ink-2';
+    $main = 'h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]';
+@endphp
+
 @section('content')
-<a class="fs-sm text-muted-2" href="{{ route('leads.index') }}"><i class="bi bi-arrow-left"></i> All leads</a>
-<x-page-head title="Import or export leads" sub="Bring leads in from a file, with a preview before anything is saved. Managers and admins can also take leads out."/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <a href="{{ route('leads.index') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← All leads</a>
+        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Import or export leads</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Bring leads in from a file, with a preview before anything is saved. Managers and admins can also take leads out.</p>
+    </header>
 
-<div class="row g-3">
-    <div class="col-xl-6">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>1. Upload a file</h2></div>
-            <form method="post" action="{{ route('leads.import.store') }}" enctype="multipart/form-data" class="panel-body" novalidate>
-                @csrf
-                <label class="form-label" for="file">CSV file</label>
-                <input class="form-control mb-2 @error('file') is-invalid @enderror" id="file" type="file" name="file" accept=".csv,text/csv" required>
-                @error('file')<div class="invalid-feedback d-block mb-2">{{ $message }}</div>@enderror
-                <div class="form-text mb-3">Up to {{ number_format($maxRows) }} rows and 2 MB. The first row is the header. From Excel or Sheets, save the sheet as CSV. Nothing is saved until you have seen a preview and confirmed.</div>
-                <button class="btn btn-primary btn-sm" type="submit">Upload and continue</button>
-            </form>
-        </section>
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <div class="min-w-0 flex-1">
+            <section class="px-5 py-6 md:px-8" aria-label="Upload a file">
+                <h2 class="{{ $h }}">Step 1 of 4 · Upload a file</h2>
+                <form method="post" action="{{ route('leads.import.store') }}" enctype="multipart/form-data" novalidate class="mt-4 grid max-w-xl gap-3">@csrf
+                    <div>
+                        <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="file">CSV file <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                        <input id="file" type="file" name="file" accept=".csv,text/csv" required aria-required="true" class="block w-full rounded-xl border @error('file') border-late @else border-line @enderror bg-surface text-[14px] file:me-3 file:h-11 file:border-0 file:bg-surface-3 file:px-4 file:text-[13.5px] file:font-medium file:text-ink-2">
+                        @error('file')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
+                        <p class="mt-1.5 text-[12.5px] text-ink-3">Up to {{ number_format($maxRows) }} rows and 2 MB. The first row is the header. From Excel or Sheets, save the sheet as CSV. Nothing is saved until you have seen a preview and confirmed.</p>
+                    </div>
+                    <div><button type="submit" class="{{ $main }}">Upload and continue</button></div>
+                </form>
+            </section>
 
-        <section class="panel panel-flush">
-            <div class="panel-head"><h2>Recent imports</h2></div>
-            @if($imports->isEmpty())
-                <div class="empty"><i class="bi bi-upload"></i>No imports yet.</div>
-            @else
-                <div class="table-scroll"><table class="table table-clean align-middle">
-                    <thead><tr><th>File</th><th>When</th><th>Result</th></tr></thead>
-                    <tbody>@foreach($imports as $i)
-                        <tr>
-                            <td><a href="{{ route('leads.import.show', $i) }}">{{ $i->filename }}</a><span class="cell-sub">{{ $i->user?->name ?? 'Removed user' }} · {{ $i->total_rows }} rows</span></td>
-                            <td class="text-nowrap">{{ $i->created_at->diffForHumans() }}</td>
-                            <td>@if($i->status === 'done'){{ $i->created_count }} created, {{ $i->updated_count }} updated, {{ $i->skipped_count }} skipped, {{ $i->failed_count }} failed
-                                @else<span class="tag {{ $i->status === 'failed' ? 'bad' : '' }}">{{ ucfirst($i->status) }}</span>@endif</td>
-                        </tr>
-                    @endforeach</tbody>
-                </table></div>
-            @endif
-        </section>
-    </div>
+            <section class="border-t border-line" aria-label="Recent imports">
+                <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">Recent imports · {{ number_format($imports->total()) }}</h2>
+                <ul role="list">
+                    @forelse ($imports as $i)
+                        <li class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-5 py-3 md:px-8">
+                            <span class="min-w-0 flex-1 basis-48"><a href="{{ route('leads.import.show', $i) }}" class="block truncate text-[14px] font-medium text-accent hover:underline">{{ $i->filename }}</a><span class="block text-[12.5px] text-ink-3">{{ $i->user?->name ?? 'Removed user' }} · {{ number_format($i->total_rows) }} rows · {{ $i->created_at->diffForHumans() }}</span></span>
+                            <span class="text-[13px] text-ink-2">@if ($i->status === 'done'){{ $i->created_count }} created, {{ $i->updated_count }} updated, {{ $i->skipped_count }} skipped, {{ $i->failed_count }} failed @else<span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $i->status === 'failed' ? 'bg-late-soft text-late' : 'bg-surface-3 text-ink-2' }}">{{ ucfirst($i->status) }}</span>@endif</span>
+                        </li>
+                    @empty
+                        <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No imports yet.</li>
+                    @endforelse
+                </ul>
+                <x-ui.pager :page="$imports" noun="imports"/>
+            </section>
+        </div>
 
-    <div class="col-xl-6">
-        <section class="panel">
-            <div class="panel-head"><h2>Export leads</h2><span class="sub">Managers, admins and owners</span></div>
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[400px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Export leads">
+            <h2 class="{{ $h }}">Export leads</h2>
+            <p class="mt-1 text-[12.5px] text-ink-3">Managers, admins and owners.</p>
             @can('export')
-                <form method="get" action="{{ route('leads.export') }}" class="panel-body row g-3" novalidate>
-                    <div class="col-md-6"><label class="form-label" for="x-status">Status</label><select class="form-select" id="x-status" name="status"><option value="">Any</option>@foreach(\App\Models\Lead::STATUSES as $s)<option value="{{ $s }}">{{ ucfirst($s) }}</option>@endforeach</select></div>
-                    <div class="col-md-6"><label class="form-label" for="x-source">Source</label><select class="form-select" id="x-source" name="source"><option value="">Any</option>@foreach($sources as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach</select></div>
-                    <div class="col-md-6"><label class="form-label" for="x-tier">Calculated tier</label><select class="form-select" id="x-tier" name="tier"><option value="">Any</option>@foreach(['hot', 'warm', 'cold', 'spam'] as $t)<option value="{{ $t }}">{{ ucfirst($t) }}</option>@endforeach</select></div>
-                    <div class="col-md-6"><label class="form-label" for="x-temp">Hand-set temperature</label><select class="form-select" id="x-temp" name="temperature"><option value="">Any</option>@foreach(['hot', 'warm', 'cold'] as $t)<option value="{{ $t }}">{{ ucfirst($t) }}</option>@endforeach</select></div>
-                    <div class="col-md-6"><label class="form-label" for="x-owner">Owner</label><select class="form-select" id="x-owner" name="owner"><option value="">Any</option><option value="none">Unassigned</option>@foreach($owners as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach</select></div>
-                    <div class="col-md-3"><label class="form-label" for="x-from">From</label><input class="form-control" id="x-from" type="date" name="from"></div>
-                    <div class="col-md-3"><label class="form-label" for="x-to">To</label><input class="form-control" id="x-to" type="date" name="to"></div>
-                    <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">Download CSV</button> <span class="fs-sm text-muted-2 ms-2">Only leads you may read. The customer's own message is left out.</span></div>
+                <form method="get" action="{{ route('leads.export') }}" novalidate class="mt-4 grid grid-cols-2 gap-3">
+                    <div><label class="{{ $label }}" for="x-status">Status</label><select class="{{ $field }}" id="x-status" name="status"><option value="">Any</option>@foreach (\App\Models\Lead::STATUSES as $s)<option value="{{ $s }}">{{ ucfirst($s) }}</option>@endforeach</select></div>
+                    <div><label class="{{ $label }}" for="x-source">Source</label><select class="{{ $field }}" id="x-source" name="source"><option value="">Any</option>@foreach ($sources as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach</select></div>
+                    <div><label class="{{ $label }}" for="x-tier">Calculated tier</label><select class="{{ $field }}" id="x-tier" name="tier"><option value="">Any</option>@foreach (['hot', 'warm', 'cold', 'spam'] as $t)<option value="{{ $t }}">{{ ucfirst($t) }}</option>@endforeach</select></div>
+                    <div><label class="{{ $label }}" for="x-temp">Hand-set temperature</label><select class="{{ $field }}" id="x-temp" name="temperature"><option value="">Any</option>@foreach (['hot', 'warm', 'cold'] as $t)<option value="{{ $t }}">{{ ucfirst($t) }}</option>@endforeach</select></div>
+                    <div class="col-span-2"><label class="{{ $label }}" for="x-owner">Owner</label><select class="{{ $field }}" id="x-owner" name="owner"><option value="">Any</option><option value="none">Unassigned</option>@foreach ($owners as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach</select></div>
+                    <div><label class="{{ $label }}" for="x-from">Received from</label><input class="{{ $field }}" id="x-from" type="date" name="from"></div>
+                    <div><label class="{{ $label }}" for="x-to">Received until</label><input class="{{ $field }}" id="x-to" type="date" name="to"></div>
+                    <div class="col-span-2"><button type="submit" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Download CSV</button><p class="mt-2 text-[12.5px] text-ink-3">Only leads you may read. The customer's own message is left out.</p></div>
                 </form>
             @else
-                <div class="panel-body fs-sm">Exporting is limited to managers, admins and owners. Ask one of them if you need a list.</div>
+                <p class="mt-4 text-[13.5px] text-ink-2">Exporting is limited to managers, admins and owners. Ask one of them if you need a list.</p>
             @endcan
-        </section>
+        </aside>
     </div>
 </div>
 @endsection
