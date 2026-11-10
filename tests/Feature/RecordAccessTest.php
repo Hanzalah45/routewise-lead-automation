@@ -64,8 +64,8 @@ class RecordAccessTest extends TestCase
 
     public function test_a_member_sees_only_the_leads_assigned_to_them(): void
     {
-        $this->actingAs($this->ana)->get('/leads')->assertOk()->assertSee('Anaslead')->assertDontSee('Benslead')->assertDontSee('Unowned');
-        $this->actingAs($this->ben)->get('/leads')->assertOk()->assertSee('Benslead')->assertDontSee('Anaslead');
+        $this->actingAs($this->ana)->get('/leads/list')->assertOk()->assertSee('Anaslead')->assertDontSee('Benslead')->assertDontSee('Unowned');
+        $this->actingAs($this->ben)->get('/leads/list')->assertOk()->assertSee('Benslead')->assertDontSee('Anaslead');
     }
 
     public function test_changing_the_url_or_the_request_cannot_reach_someone_elses_lead(): void
@@ -83,11 +83,11 @@ class RecordAccessTest extends TestCase
 
     public function test_the_list_filters_search_and_counts_cannot_widen_what_a_member_sees(): void
     {
-        $this->actingAs($this->ana)->get('/leads?owner='.$this->ownerBen->id)->assertOk()->assertDontSee('Zebulon');
-        $this->actingAs($this->ana)->get('/leads?q=Benslead')->assertOk()->assertDontSee('Zebulon');
-        $this->actingAs($this->ana)->get('/leads?status=dead')->assertOk()->assertDontSee('Zebulon');
-        $this->actingAs($this->ana)->get('/leads?owner=none')->assertOk()->assertDontSee('Quentin');
-        $this->actingAs($this->ana)->get('/leads?q='.$this->leadBen->uuid)->assertOk()->assertDontSee('Zebulon');
+        $this->actingAs($this->ana)->get('/leads/list?owner='.$this->ownerBen->id)->assertOk()->assertDontSee('Zebulon');
+        $this->actingAs($this->ana)->get('/leads/list?q=Benslead')->assertOk()->assertDontSee('Zebulon');
+        $this->actingAs($this->ana)->get('/leads/list?status=dead')->assertOk()->assertDontSee('Zebulon');
+        $this->actingAs($this->ana)->get('/leads/list?owner=none')->assertOk()->assertDontSee('Quentin');
+        $this->actingAs($this->ana)->get('/leads/list?q='.$this->leadBen->uuid)->assertOk()->assertDontSee('Zebulon');
     }
 
     public function test_no_authenticated_page_shows_another_members_lead(): void
@@ -118,7 +118,7 @@ class RecordAccessTest extends TestCase
     {
         $this->actingAs($this->ana)->get('/outbox')->assertForbidden();
         $this->actingAs($this->ana)->get('/deliveries')->assertForbidden();
-        $this->actingAs($this->ana)->get('/leads')->assertDontSee('href="'.route('outbox.index').'"', false);
+        $this->actingAs($this->ana)->get('/leads/list')->assertDontSee('href="'.route('outbox.index').'"', false);
     }
 
     public function test_dashboard_numbers_for_a_member_count_only_their_leads(): void
@@ -138,7 +138,7 @@ class RecordAccessTest extends TestCase
     {
         foreach (['manager', 'admin', 'owner', 'viewer'] as $role) {
             $user = User::factory()->{$role}()->create();
-            $this->actingAs($user)->get('/leads')->assertOk()->assertSee('Anaslead')->assertSee('Benslead')->assertSee('Unowned');
+            $this->actingAs($user)->get('/leads/list')->assertOk()->assertSee('Anaslead')->assertSee('Benslead')->assertSee('Unowned');
             $this->actingAs($user)->get("/leads/{$this->leadBen->uuid}")->assertOk();
         }
     }
@@ -146,21 +146,21 @@ class RecordAccessTest extends TestCase
     public function test_the_all_setting_and_a_workspace_that_never_saved_it_keep_the_old_behaviour(): void
     {
         $this->scope('all');
-        $this->actingAs($this->ana)->get('/leads')->assertSee('Anaslead')->assertSee('Benslead');
+        $this->actingAs($this->ana)->get('/leads/list')->assertSee('Anaslead')->assertSee('Benslead');
 
         Setting::put(RecordVisibility::SCOPE_KEY, '');
         app(RecordVisibility::class)->flush();
-        $this->actingAs($this->ana)->get('/leads')->assertSee('Benslead');
+        $this->actingAs($this->ana)->get('/leads/list')->assertSee('Benslead');
     }
 
     public function test_a_member_without_an_owner_profile_sees_only_what_they_entered(): void
     {
         $carl = User::factory()->agent()->create(['name' => 'Carl Unlinked']);
-        $this->actingAs($carl)->get('/leads')->assertOk()->assertDontSee('Anaslead')->assertDontSee('Benslead')->assertSee('not linked to an owner profile');
+        $this->actingAs($carl)->get('/leads/list')->assertOk()->assertDontSee('Anaslead')->assertDontSee('Benslead')->assertSee('not linked to an owner profile');
 
         $this->actingAs($carl)->post('/leads', ['name' => 'Mine Entered', 'email' => 'mine@entered.example', 'owner_id' => $this->ownerBen->id])->assertRedirect();
         $mine = Lead::where('email', 'mine@entered.example')->firstOrFail();
-        $this->actingAs($carl)->get('/leads')->assertSee('Entered');
+        $this->actingAs($carl)->get('/leads/list')->assertSee('Entered');
         $this->actingAs($carl)->get("/leads/{$mine->uuid}")->assertOk();
     }
 
@@ -246,6 +246,6 @@ class RecordAccessTest extends TestCase
         $other = $this->makeWorkspace('Other customer');
         $outsider = $this->inWorkspace($other, fn () => User::factory()->agent()->create());
         $this->actingAs($outsider)->get("/leads/{$this->leadAna->uuid}")->assertNotFound();
-        $this->actingAs($outsider)->get('/leads')->assertOk()->assertDontSee('Anaslead');
+        $this->actingAs($outsider)->get('/leads/list')->assertOk()->assertDontSee('Anaslead');
     }
 }

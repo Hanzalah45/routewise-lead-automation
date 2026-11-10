@@ -141,7 +141,7 @@ class BillingEntitlementsTest extends TestCase
         $this->customer->forceFill(['plan' => 'expired'])->save();
         $this->actingAs($this->owner);
 
-        $this->get('/leads')->assertOk();
+        $this->get('/leads/list')->assertOk();
         $this->get('/contacts')->assertOk();
         $this->post('/contacts', ['last_name' => 'Nope', 'email' => 'n@x.example'])->assertSessionHas('error');
         $this->assertSame(0, Contact::count());

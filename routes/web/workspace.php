@@ -39,13 +39,13 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/today', \App\Http\Controllers\TodayController::class)->name('today');
 
     // Leads: everyone reads, members and above work them.
-    Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('/leads', \App\Http\Controllers\ListRedirectController::class)->defaults('to', 'leads.list')->name('leads.index');   // the classic list was replaced by Leads
     Route::get('/leads/list', \App\Http\Controllers\LeadsListController::class)->name('leads.list');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
     Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
     Route::get('/meetings/{meeting}/ics', [\App\Http\Controllers\MeetingController::class, 'ics'])->name('meetings.ics');
-    Route::get('/inbox', [\App\Http\Controllers\InboxController::class, 'index'])->name('inbox.index');
+    Route::get('/inbox', \App\Http\Controllers\ListRedirectController::class)->defaults('to', 'inbox.focus')->name('inbox.index');   // the classic inbox was replaced by Inbox
     Route::get('/inbox/conversations', \App\Http\Controllers\InboxFocusController::class)->name('inbox.focus');
     Route::get('/deals/board', \App\Http\Controllers\PipelineFocusController::class)->name('deals.focus');
     Route::get('/calls/recent', \App\Http\Controllers\CallsFocusController::class)->name('calls.focus');
@@ -86,7 +86,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     // CRM: everyone reads; members and above create, edit, move and delete.
     Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
     Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
-    Route::get('/deals', \App\Http\Controllers\DealsRedirectController::class)->name('deals.index');   // the classic board was replaced by Pipeline
+    Route::get('/deals', \App\Http\Controllers\ListRedirectController::class)->defaults('to', 'deals.focus')->name('deals.index');   // the classic board was replaced by Pipeline
     Route::get('/lookup/{kind}', \App\Http\Controllers\LookupController::class)->middleware(['can:act', 'throttle:240,1'])->where('kind', 'contacts|companies|leads')->name('lookup');
     Route::middleware('can:act')->group(function () {
         Route::get('/contacts/import', [ContactTransferController::class, 'form'])->name('contacts.import');

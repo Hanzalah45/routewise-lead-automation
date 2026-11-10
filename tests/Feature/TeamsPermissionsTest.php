@@ -60,7 +60,7 @@ class TeamsPermissionsTest extends TestCase
         $this->lead('Nobody', null);
         $this->scope('team');
 
-        $page = $this->actingAs($this->ana)->get('/leads')->assertOk();
+        $page = $this->actingAs($this->ana)->get('/leads/list')->assertOk();
         $page->assertSee('Mine Lead')->assertSee('Mate Lead')->assertDontSee('Rival Lead')->assertDontSee('Nobody Lead');
         $rival = Lead::where('first_name', 'Rival')->first();
         $this->actingAs($this->ana)->get("/leads/{$rival->uuid}")->assertNotFound();
@@ -74,8 +74,8 @@ class TeamsPermissionsTest extends TestCase
         $this->lead('Mate', $this->ownerBen);
         $this->scope('team');
 
-        $this->actingAs($this->ana)->get('/leads')->assertSee('Mine Lead')->assertDontSee('Mate Lead');
-        $this->actingAs(User::factory()->manager()->create())->get('/leads')->assertSee('Mine Lead')->assertSee('Mate Lead');
+        $this->actingAs($this->ana)->get('/leads/list')->assertSee('Mine Lead')->assertDontSee('Mate Lead');
+        $this->actingAs(User::factory()->manager()->create())->get('/leads/list')->assertSee('Mine Lead')->assertSee('Mate Lead');
     }
 
     public function test_the_team_scope_also_covers_contacts_and_a_deleted_team_removes_the_extra_access(): void
@@ -85,11 +85,11 @@ class TeamsPermissionsTest extends TestCase
         $this->ownerBen->update(['team_id' => $team->id]);
         $this->lead('Mate', $this->ownerBen);
         $this->scope('team');
-        $this->actingAs($this->ana)->get('/leads')->assertSee('Mate Lead');
+        $this->actingAs($this->ana)->get('/leads/list')->assertSee('Mate Lead');
 
         $this->actingAs(User::factory()->admin()->create())->delete("/settings/teams/{$team->uuid}")->assertRedirect();
         app(RecordVisibility::class)->flush();
-        $this->actingAs($this->ana)->get('/leads')->assertDontSee('Mate Lead');
+        $this->actingAs($this->ana)->get('/leads/list')->assertDontSee('Mate Lead');
         $this->assertNull($this->ownerAna->refresh()->team_id);
     }
 

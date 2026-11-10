@@ -19,7 +19,10 @@ class LeadsListController extends Controller
 
         return view('leads-list', [
             'leads' => $list->page($request->validated()),
+            'counts' => $counts,
             'total' => $counts->sum(),
+            'accessRestricted' => app(\App\Support\RecordVisibility::class)->restricted(),
+            'unlinked' => app(\App\Support\RecordVisibility::class)->restricted() && ! app(\App\Support\RecordVisibility::class)->ownerId(),
             'attention' => $list->attention($counts),
             'sources' => LeadSource::orderBy('name')->get(),
             'owners' => Owner::orderBy('name')->get(),

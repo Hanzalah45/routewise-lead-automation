@@ -62,7 +62,7 @@ class AdminUiTest extends TestCase
         $this->lead(['email' => 'second@elsewhere.example', 'phone' => '+1 415 555 0111']);
         $this->crmMode('ok', 0);
 
-        foreach (['/dashboard', '/leads', '/leads?status=attention', '/owners', '/scoring', '/sources', '/deliveries', '/deliveries?outcome=rejected', '/outbox', '/outbox?channel=slack', '/mock-crm', "/leads/{$lead->uuid}"] as $url) {
+        foreach (['/dashboard', '/leads/list', '/leads/list?status=attention', '/owners', '/scoring', '/sources', '/deliveries', '/deliveries?outcome=rejected', '/outbox', '/outbox?channel=slack', '/mock-crm', "/leads/{$lead->uuid}"] as $url) {
             $this->actingAs($this->admin)->get($url)->assertOk();
         }
     }
@@ -341,21 +341,21 @@ class AdminUiTest extends TestCase
         $this->crmMode('ok', 0);
 
         $this->actingAs($this->agent);
-        $this->get('/leads?q=alpha')->assertSee('Alpha Person')->assertDontSee('Beta Person');
-        $this->get('/leads?status=dead')->assertSee('Gamma Person')->assertDontSee('Alpha Person');
-        $this->get('/leads?status=attention')->assertSee('Gamma Person')->assertDontSee('Beta Person');
-        $this->get('/leads?tier=cold')->assertSee('Beta Person')->assertDontSee('Alpha Person');
-        $this->get('/leads?source='.LeadSource::first()->id)->assertSee('Alpha Person');
-        $this->get('/leads?owner='.$sam->id)->assertSee('Alpha Person');
-        $this->get('/leads?owner=none')->assertDontSee('Alpha Person')->assertSee('No leads match');
+        $this->get('/leads/list?q=alpha')->assertSee('Alpha Person')->assertDontSee('Beta Person');
+        $this->get('/leads/list?status=dead')->assertSee('Gamma Person')->assertDontSee('Alpha Person');
+        $this->get('/leads/list?status=attention')->assertSee('Gamma Person')->assertDontSee('Beta Person');
+        $this->get('/leads/list?tier=cold')->assertSee('Beta Person')->assertDontSee('Alpha Person');
+        $this->get('/leads/list?source='.LeadSource::first()->id)->assertSee('Alpha Person');
+        $this->get('/leads/list?owner='.$sam->id)->assertSee('Alpha Person');
+        $this->get('/leads/list?owner=none')->assertDontSee('Alpha Person')->assertSee('No leads match');
     }
 
     public function test_search_treats_percent_and_underscore_literally(): void
     {
         $this->lead(['name' => 'Plain Person']);
 
-        $this->actingAs($this->agent)->get('/leads?q=%25')->assertDontSee('Plain Person');
-        $this->get('/leads?q=_____')->assertDontSee('Plain Person');
+        $this->actingAs($this->agent)->get('/leads/list?q=%25')->assertDontSee('Plain Person');
+        $this->get('/leads/list?q=_____')->assertDontSee('Plain Person');
     }
 
     // ------------------------------------------------------------------ mock CRM admin & dashboard

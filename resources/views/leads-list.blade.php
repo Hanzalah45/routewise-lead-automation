@@ -7,6 +7,8 @@
     $tierDot = ['hot' => 'bg-late', 'warm' => 'bg-warn', 'cold' => 'bg-ink-3'];
     $needs = [\App\Models\Lead::STATUS_DEAD, \App\Models\Lead::STATUS_RETRYING, \App\Models\Lead::STATUS_HELD];
     $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla']);
+    $statusOptions = ['' => 'Any status ('.number_format($total).')', 'attention' => 'Needs attention ('.number_format($attention).')'];
+    foreach (['synced' => 'In CRM', 'retrying' => 'Retrying', 'dead' => 'Dead', 'held' => 'Held: no consent', 'duplicate' => 'Duplicates', 'spam' => 'Spam'] as $k => $text) { $statusOptions[$k] = $text.' ('.number_format($counts[$k] ?? 0).')'; }
     $select = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent';
 @endphp
 
@@ -26,11 +28,14 @@
         </div>
     </header>
 
+    @if ($unlinked ?? false)<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Your login is not linked to an owner profile, so you only see leads you entered yourself. Ask an admin to link it under Owners.</p>@elseif ($accessRestricted ?? false)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">You see the leads assigned to you and the ones you entered. Managers and admins see all leads.</p>@endif
+
     <form method="get" action="{{ route('leads.list') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8">
         <div class="relative min-w-[220px] flex-1 md:max-w-xs">
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name, email or company" aria-label="Search leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
+        <x-ui.pick name="status" label="Status" :value="request('status')" :options="$statusOptions"/>
         <x-ui.pick name="tier" label="Temperature" :value="request('tier')" :options="['' => 'Any temperature', 'hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold']"/>
         <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
         <x-ui.pick name="source" label="Source" :value="request('source')" :options="collect(['' => 'Any source'])->union($sources->pluck('name', 'id')->all())->all()"/>
@@ -45,13 +50,17 @@
         </div>
         <ul role="list">
             @forelse ($leads as $l)
-                <li class="rise" style="--i: {{ min($loop->index, 8) }}">
-                    <a href="{{ route('leads.focus', $l->uuid) }}" class="group flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-3.5 transition-colors hover:bg-surface-2 md:px-8">
+                <li class="rise flex items-stretch border-b border-line transition-colors hover:bg-surface-2" style="--i: {{ min($loop->index, 8) }}">
+                    @if ($canExport)<label class="flex w-12 shrink-0 cursor-pointer items-center justify-center ps-5 md:ps-8"><input type="checkbox" name="ids[]" value="{{ $l->uuid }}" form="export-selected" class="size-4 accent-[var(--accent)]" aria-label="Select {{ $l->fullName() }} for export"></label>@endif
+                    <a href="{{ route('leads.focus', $l->uuid) }}" class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 py-3.5 pe-5 {{ $canExport ? 'ps-2' : 'ps-5 md:ps-8' }} md:pe-8">
                         <span class="av av-{{ $hue($l) }} grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold">{{ $initials($l) }}</span>
                         <span class="min-w-0 flex-1 basis-56">
                             <span class="flex items-center gap-2">
                                 <span class="truncate text-[14.5px] font-semibold">{{ $l->fullName() }}</span>
                                 @if (in_array($l->status, $needs, true))<span class="shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-[11px] font-medium text-warn">Needs attention</span>@endif
+                                @if ($l->handover_at)<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">Needs a person</span>@endif
+                                @if ($l->awaitingFirstResponse())<span class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium {{ $l->sla_status === 'breached' ? 'bg-late-soft text-late' : 'bg-warn-soft text-warn' }}">{{ $l->sla_status === 'breached' ? 'Missed deadline' : 'Reply due '.$l->first_response_due_at?->diffForHumans(null, true) }}</span>@endif
+                                @if ($l->fast_track)<span class="shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-[11px] font-medium text-warn">Fast track</span>@endif
                             </span>
                             <span class="block truncate text-[13px] text-ink-3">{{ collect([$l->company, \Illuminate\Support\Str::limit(trim((string) $l->message), 70)])->filter()->implode(' · ') ?: 'No message' }}</span>
                         </span>
@@ -63,11 +72,17 @@
                 </li>
             @empty
                 <li class="px-6 py-20 text-center">
-                    <p class="text-[15px] font-medium">{{ $filtering ? 'No lead matches these filters.' : 'No leads yet.' }}</p>
+                    <p class="text-[15px] font-medium">{{ $filtering ? 'No leads match these filters.' : 'No leads yet.' }}</p>
                     <p class="mt-1 text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters.' : 'New leads appear here the moment they arrive.' }}</p>
                 </li>
             @endforelse
         </ul>
+        @if ($canExport)
+            <form id="export-selected" method="get" action="{{ route('leads.export') }}" class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 md:px-8">
+                <button type="submit" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Export selected (CSV)</button>
+                <span class="text-[12.5px] text-ink-3">Tick leads on the left. Nothing is exported unless at least one is ticked. Up to 500 leads.</span>
+            </form>
+        @endif
         <x-ui.pager :page="$leads" noun="leads"/>
     </div>
 </div>

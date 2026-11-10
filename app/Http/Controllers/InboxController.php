@@ -19,32 +19,6 @@ class InboxController extends Controller
 {
     public const TABS = ['reply' => 'Needs a reply', 'all' => 'All conversations', 'unmatched' => 'Unmatched'];
 
-    public function index(Request $request): View
-    {
-        $review = $request->user()->can('review');
-        $tab = in_array($request->query('tab'), array_keys(self::TABS), true) ? $request->query('tab') : 'reply';
-        if ($tab === 'unmatched' && ! $review) {
-            $tab = 'reply';
-        }
-
-        $visible = Lead::visible()->select('id');
-        $latest = Message::whereIn('lead_id', $visible)->whereIn('channel', ['email', 'whatsapp'])->selectRaw('lead_id, max(id) as last_id')->groupBy('lead_id');
-        $threads = Message::query()->joinSub($latest, 'l', fn ($j) => $j->on('messages.id', '=', 'l.last_id'))->with('lead.owner')->select('messages.*')->orderByDesc('messages.id');
-        $counts = [
-            'reply' => (clone $threads)->where('direction', 'in')->count(),
-            'all' => (clone $threads)->count(),
-            'unmatched' => $review ? UnmatchedMessage::where('state', 'open')->count() : 0,
-        ];
-
-        $rows = match ($tab) {
-            'unmatched' => UnmatchedMessage::where('state', 'open')->orderByDesc('received_at')->paginate(20)->withQueryString(),
-            'reply' => (clone $threads)->where('direction', 'in')->paginate(20)->withQueryString(),
-            default => $threads->paginate(20)->withQueryString(),
-        };
-
-        return view('inbox.index', ['tab' => $tab, 'tabs' => self::TABS, 'rows' => $rows, 'counts' => $counts, 'review' => $review]);
-    }
-
     public function attach(Request $request, UnmatchedMessage $message, InboundMessages $inbound): RedirectResponse
     {
         $uuid = trim((string) $request->validate(['lead' => ['required', 'string', 'max:80']])['lead']);

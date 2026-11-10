@@ -174,11 +174,11 @@ class InboxNotificationsTest extends TestCase
         $this->inbound($this->mail());
         $member = User::factory()->agent()->create();
 
-        $this->actingAs($member)->get('/inbox')->assertOk()->assertSee('Priya Nair')->assertSee('They wrote by email');
+        $this->actingAs($member)->get('/inbox/conversations')->assertOk()->assertSee('Priya Nair')->assertSee('Waiting for your reply');
         Message::create(['lead_id' => $this->lead->id, 'direction' => 'out', 'channel' => 'email', 'kind' => 'manual', 'subject' => 'Re', 'body' => 'Thursday it is.', 'status' => 'sent', 'sender' => 'Mona']);
 
-        $this->actingAs($member)->get('/inbox')->assertDontSee('They wrote by email')->assertSee('No customer is waiting for a reply');
-        $this->actingAs($member)->get('/inbox?tab=all')->assertSee('You wrote by email')->assertSee('Thursday it is.');
+        $this->actingAs($member)->get('/inbox/conversations')->assertDontSee('Waiting for your reply')->assertSee('Nobody is waiting for a reply');
+        $this->actingAs($member)->get('/inbox/conversations?tab=all')->assertSee('Thursday it is.');
     }
 
     public function test_a_limited_member_sees_only_the_conversations_of_leads_they_may_read(): void
@@ -190,8 +190,8 @@ class InboxNotificationsTest extends TestCase
         Setting::put(RecordVisibility::SCOPE_KEY, 'own');
         app(RecordVisibility::class)->flush();
 
-        $this->actingAs($ana)->get('/inbox?tab=all')->assertOk()->assertDontSee('Hidden Person')->assertDontSee('secret hello');
-        $this->actingAs(User::factory()->manager()->create())->get('/inbox?tab=all')->assertSee('Hidden Person');
+        $this->actingAs($ana)->get('/inbox/conversations?tab=all')->assertOk()->assertDontSee('Hidden Person')->assertDontSee('secret hello');
+        $this->actingAs(User::factory()->manager()->create())->get('/inbox/conversations?tab=all')->assertSee('Hidden Person');
     }
 
     public function test_the_unmatched_tab_is_for_managers_who_attach_or_dismiss(): void
@@ -202,11 +202,11 @@ class InboxNotificationsTest extends TestCase
         $manager = User::factory()->manager()->create(['name' => 'Mia Manager']);
         $member = User::factory()->agent()->create();
 
-        $this->actingAs($member)->get('/inbox?tab=unmatched')->assertOk()->assertDontSee('Hello from a new address');
+        $this->actingAs($member)->get('/inbox/conversations?tab=unmatched')->assertOk()->assertDontSee('Hello from a new address');
         $this->actingAs($member)->post("/inbox/{$first->uuid}/attach", ['lead' => $this->lead->uuid])->assertForbidden();
         $this->actingAs($member)->post("/inbox/{$first->uuid}/dismiss")->assertForbidden();
 
-        $this->actingAs($manager)->get('/inbox?tab=unmatched')->assertSee('Hello from a new address')->assertSee('No lead has this address');
+        $this->actingAs($manager)->get('/inbox/conversations?tab=unmatched')->assertSee('Hello from a new address')->assertSee('No lead has this address');
         $this->actingAs($manager)->post("/inbox/{$first->uuid}/attach", ['lead' => 'no-such-lead'])->assertSessionHasErrors('lead');
         $this->actingAs($manager)->post("/inbox/{$first->uuid}/attach", ['lead' => 'https://app.example/leads/'.$this->lead->uuid])->assertRedirect();
         $this->assertSame(['attached', $this->lead->id], [$first->refresh()->state, $first->lead_id]);
@@ -223,7 +223,7 @@ class InboxNotificationsTest extends TestCase
     public function test_the_inbox_says_when_no_inbound_address_exists(): void
     {
         InboundEmailConnection::disconnect();
-        $this->actingAs(User::factory()->agent()->create())->get('/inbox')->assertOk()->assertSee('Customer emails are not arriving here yet');
+        $this->actingAs(User::factory()->agent()->create())->get('/inbox/conversations')->assertOk()->assertSee('Customer emails are not arriving here yet');
     }
 
     // ------------------------------------------------------------------ delivery

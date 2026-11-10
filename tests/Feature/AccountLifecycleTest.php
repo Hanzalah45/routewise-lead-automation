@@ -159,7 +159,7 @@ class AccountLifecycleTest extends TestCase
         $workspace = Workspace::firstOrFail();
         $workspace->forceFill(['trial_ends_at' => now()->subDay()])->save();
 
-        $this->get('/leads')->assertOk();
+        $this->get('/leads/list')->assertOk();
         $this->get('/dashboard')->assertSee('trial has ended');
         $this->post('/owners', ['name' => 'New', 'email' => 'n@x.example', 'capacity_per_day' => 5])->assertSessionHas('error');
         $this->assertSame(0, $this->inWorkspace($workspace, fn () => \App\Models\Owner::count()));

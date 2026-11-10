@@ -66,7 +66,7 @@ class LeadsListTest extends TestCase
     {
         $this->lead('Elena Fischer', 'elena@one.example', '+49 30 5550 1187', 'Northbeam Logistics');
 
-        $this->actingAs($this->member($this->workspace))->get('/leads/list?q=zzzz')->assertOk()->assertSee('No lead matches these filters.');
+        $this->actingAs($this->member($this->workspace))->get('/leads/list?q=zzzz')->assertOk()->assertSee('No leads match these filters.');
     }
 
     public function test_another_workspace_sees_no_leads(): void

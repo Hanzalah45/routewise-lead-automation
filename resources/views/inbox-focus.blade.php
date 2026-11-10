@@ -28,6 +28,10 @@
             </nav>
         </header>
 
+        @unless (\App\Services\Email\InboundEmailConnection::isConnected())
+            <p class="mx-5 mb-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] text-warn md:mx-6" role="note">Customer emails are not arriving here yet: no inbound email address is set up. WhatsApp replies arrive only when WhatsApp is connected. <a href="{{ route('integrations.index') }}#mailbox" class="font-medium underline">See Integrations</a>.</p>
+        @endunless
+
         <div class="min-h-0 flex-1 overflow-y-auto">
             @if ($tab === 'unmatched')
                 <p class="px-6 py-4 text-[13px] text-ink-3">Messages that could not be matched to one lead are shown on the right.</p>
@@ -41,7 +45,7 @@
                                 <span class="av av-{{ $hue($m->lead) }} grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold">{{ $initials($m->lead) }}</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-baseline justify-between gap-3">
-                                        <span class="truncate text-[14.5px] {{ $m->direction === 'in' ? 'font-semibold' : 'font-medium' }}">{{ $m->lead->fullName() }}</span>
+                                        <span class="flex min-w-0 items-center gap-1.5"><span class="truncate text-[14.5px] {{ $m->direction === 'in' ? 'font-semibold' : 'font-medium' }}">{{ $m->lead->fullName() }}</span>@if ($m->lead->handover_at)<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">Needs a person</span>@endif</span>
                                         <span class="shrink-0 text-[12px] text-ink-3">{{ $m->created_at->diffForHumans(null, true, true) }} ago</span>
                                     </span>
                                     <span class="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-2">

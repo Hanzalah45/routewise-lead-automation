@@ -120,8 +120,8 @@ class SmallGapsTest extends TestCase
     public function test_the_list_offers_checkboxes_to_people_who_may_export_and_not_to_others(): void
     {
         $this->lead('Alpha');
-        $this->actingAs(User::factory()->manager()->create())->get('/leads')->assertSee('name="ids[]"', false)->assertSee('Export selected');
-        $this->actingAs(User::factory()->agent()->create())->get('/leads')->assertDontSee('name="ids[]"', false)->assertDontSee('Export selected');
+        $this->actingAs(User::factory()->manager()->create())->get('/leads/list')->assertSee('name="ids[]"', false)->assertSee('Export selected');
+        $this->actingAs(User::factory()->agent()->create())->get('/leads/list')->assertDontSee('name="ids[]"', false)->assertDontSee('Export selected');
     }
 
     // ------------------------------------------------------------------ leaving

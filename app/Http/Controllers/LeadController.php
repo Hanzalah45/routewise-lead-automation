@@ -34,22 +34,6 @@ use Illuminate\View\View;
 /** HTTP only: read the request, call the service or action that holds the rule, answer with a redirect or a view. */
 class LeadController extends Controller
 {
-    public function index(LeadFilterRequest $request, LeadListQuery $list): View
-    {
-        $counts = $list->statusCounts();
-
-        return view('leads.index', [
-            'leads' => $list->page($request->validated()),
-            'counts' => $counts,
-            'attention' => $list->attention($counts),
-            'total' => $counts->sum(),
-            'accessRestricted' => app(\App\Support\RecordVisibility::class)->restricted(),
-            'unlinked' => app(\App\Support\RecordVisibility::class)->restricted() && ! app(\App\Support\RecordVisibility::class)->ownerId(),
-            'sources' => LeadSource::orderBy('name')->get(),
-            'owners' => Owner::orderBy('name')->get(),
-        ]);
-    }
-
     public function show(Lead $lead, ConversationService $conversations): View
     {
         $lead->load(['owner', 'source', 'attempts', 'duplicateOf']);

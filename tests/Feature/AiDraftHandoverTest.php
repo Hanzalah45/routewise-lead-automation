@@ -186,7 +186,7 @@ class AiDraftHandoverTest extends TestCase
 
         $page = $this->actingAs($this->member)->get("/leads/{$this->lead->uuid}")->assertOk();
         $page->assertSee('Needs a person.', false)->assertSee('Asked about price')->assertSee('does not reply to this on its own');
-        $this->actingAs($this->member)->get('/leads')->assertSee('Needs a person');
+        $this->actingAs($this->member)->get('/leads/list')->assertSee('Needs a person');
     }
 
     public function test_an_ordinary_reply_does_not_flag_the_lead(): void

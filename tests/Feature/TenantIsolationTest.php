@@ -84,9 +84,9 @@ class TenantIsolationTest extends TestCase
 
     public function test_the_lead_list_and_its_search_never_include_another_workspace(): void
     {
-        $this->actingAs($this->bAdmin)->get('/leads')->assertOk()->assertDontSee('Elena Fischer');
-        $this->get('/leads?q=Elena')->assertOk()->assertDontSee('Elena Fischer');
-        $this->get('/leads?owner='.$this->ownerA->id)->assertOk()->assertDontSee('Elena Fischer');
+        $this->actingAs($this->bAdmin)->get('/leads/list')->assertOk()->assertDontSee('Elena Fischer');
+        $this->get('/leads/list?q=Elena')->assertOk()->assertDontSee('Elena Fischer');
+        $this->get('/leads/list?owner='.$this->ownerA->id)->assertOk()->assertDontSee('Elena Fischer');
     }
 
     public function test_an_owner_from_another_workspace_cannot_be_assigned_to_a_lead(): void

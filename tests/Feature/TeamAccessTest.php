@@ -38,7 +38,7 @@ class TeamAccessTest extends TestCase
         $this->webhook($this->source(), $this->goodLead())->assertCreated();
         $lead = Lead::firstOrFail();
 
-        $this->actingAs($viewer)->get('/leads')->assertOk();
+        $this->actingAs($viewer)->get('/leads/list')->assertOk();
         $this->get("/leads/{$lead->uuid}")->assertOk();
         $this->post("/leads/{$lead->uuid}/spam")->assertForbidden();
         $this->post("/leads/{$lead->uuid}/assign", ['owner_id' => null])->assertForbidden();
@@ -117,7 +117,7 @@ class TeamAccessTest extends TestCase
 
         $this->actingAs($this->owner)->delete("/team/members/{$membership->id}")->assertSessionHas('status');
 
-        $this->actingAs($member->fresh())->get('/leads')->assertRedirect(route('onboarding.create'));
+        $this->actingAs($member->fresh())->get('/leads/list')->assertRedirect(route('onboarding.create'));
     }
 
     public function test_an_invitation_is_accepted_only_by_the_invited_verified_address(): void
