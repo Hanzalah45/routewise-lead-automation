@@ -110,7 +110,7 @@
                 <div class="mx-auto grid max-w-sm place-items-center gap-3 px-6 py-24 text-center">
                     <span class="grid size-12 place-items-center rounded-2xl {{ $filtering ? 'bg-surface-3 text-ink-3' : 'bg-ok-soft text-ok' }}"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $filtering ? 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-3.5-3.5' : 'm5 12 5 5 9-10' }}"/></svg></span>
                     <p class="text-[15px] font-medium">{{ $filtering ? 'Nothing matches.' : 'Nothing is waiting.' }}</p>
-                    <p class="text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters, or clear them to see everyone who is waiting.' : 'New leads appear here as soon as they arrive, with the reply timer already running.' }}</p>
+                    <p class="text-[13px] text-ink-3">{{ $filtering ? 'Try fewer filters, or clear them to see everyone who is waiting.' : 'New leads appear here within about 20 seconds, with the reply timer already running.' }}</p>
                     @unless ($filtering)<a href="{{ route('leads.create') }}" class="mt-1 inline-flex h-10 items-center rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Add a lead by hand</a>@endunless
                 </div>
             @else
@@ -165,7 +165,7 @@
                 @endforeach
             </ul>
             <x-ui.pager :page="$page" noun="waiting leads"/>
-            @unless ($page->hasMorePages())<p class="px-8 pb-2 text-[12.5px] text-ink-3">That is everyone waiting for a first reply. New leads appear here as soon as they arrive.</p>@endunless
+            @unless ($page->hasMorePages())<p class="px-8 pb-2 text-[12.5px] text-ink-3">That is everyone waiting for a first reply. New leads appear here within about 20 seconds.</p>@endunless
             @endif
         </div>
     </div>
