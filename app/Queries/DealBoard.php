@@ -37,7 +37,8 @@ class DealBoard
             $totals = (clone $base)->whereNotNull('amount_cents')->selectRaw('currency, sum(amount_cents) as total')->groupBy('currency')->orderByDesc('total')
                 ->pluck('total', 'currency')->map(fn ($t) => (int) $t)->all();
 
-            $limit = $stage->isClosed() ? self::CLOSED_LIMIT : max(self::PAGE, min(self::MAX, (int) ($limits[$stage->id] ?? self::PAGE)));
+            $first = $stage->isClosed() ? self::CLOSED_LIMIT : self::PAGE;   // won and lost columns open on the latest few, and can be widened like any other
+            $limit = max($first, min(self::MAX, (int) ($limits[$stage->id] ?? $first)));
             $deals = (clone $base)->with(['contact', 'company', 'owner'])->orderByDesc($stage->isClosed() ? 'closed_at' : 'updated_at')->orderByDesc('id')->limit($limit)->get();
 
             return [

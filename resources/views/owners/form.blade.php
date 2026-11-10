@@ -7,7 +7,17 @@
     <x-ui.f-input name="name" label="Name" :value="$owner->name" required minlength="2" maxlength="120" autocomplete="off"/>
     <x-ui.f-input name="email" label="Email" type="email" :value="$owner->email" required maxlength="190" autocomplete="off"/>
     <x-ui.f-input name="regions" label="Regions" :value="$owner->regions" placeholder="US, CA" maxlength="120" hint="Two-letter country codes separated by commas. Empty means anywhere."/>
-    <x-ui.f-input name="segments" label="Segments" :value="$owner->segments" placeholder="enterprise, smb" maxlength="60" hint="enterprise (hot leads and senior titles), smb, or both. Empty means any."/>
+    <fieldset class="min-w-0 border-0 p-0">
+        <legend class="mb-1.5 text-[13px] font-medium text-ink-2">Segments</legend>
+        <input type="hidden" name="segments_form" value="1">
+        @php($mine = array_filter(array_map('trim', explode(',', (string) old('segments', $owner->segments)))))
+        <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-[14px]">
+            <label class="flex items-center gap-2"><input type="checkbox" name="segments_list[]" value="enterprise" class="size-4 accent-[var(--accent)]" @checked(in_array('enterprise', $mine, true) || in_array('enterprise', (array) old('segments_list', []), true))>Large accounts (hot leads, senior titles)</label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="segments_list[]" value="smb" class="size-4 accent-[var(--accent)]" @checked(in_array('smb', $mine, true) || in_array('smb', (array) old('segments_list', []), true))>Small businesses</label>
+        </div>
+        <p class="mt-1.5 text-[12.5px] text-ink-3">Tick none to take any kind of lead.</p>
+        @error('segments')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
+    </fieldset>
     <x-ui.f-input name="capacity_per_day" label="Leads per day" type="number" :value="$owner->capacity_per_day" required min="1" max="500" hint="How many new leads this person can take in a day (1 to 500)."/>
     @if (config('routewise.crm.driver') !== 'native')<x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it. Leave empty with the built-in CRM."/>@endif
     <x-ui.f-select name="user_id" label="Linked login" wide hint="The sign-in this person uses, so they see their own leads."><option value="">Not linked</option>@foreach ($members as $m)<option value="{{ $m->id }}" @selected((string) old('user_id', $owner->user_id) === (string) $m->id) @disabled(($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id)>{{ $m->name }} ({{ $m->email }})@if (($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id) is linked to {{ $linked[$m->id] }}@endif</option>@endforeach</x-ui.f-select>

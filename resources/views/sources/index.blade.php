@@ -5,7 +5,7 @@
     $admin = auth()->user()->isAdmin();
     $revealed = session('revealed', []);
     $first = $sources->first();
-    $slug = $first?->slug ?? 'website';
+    $slug = $sources->firstWhere('slug', request('example'))?->slug ?? $first?->slug ?? 'website';
     $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50';
     $copy = 'inline-flex h-8 shrink-0 items-center rounded-lg border border-line-strong px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3';
     $code = 'overflow-x-auto rounded-xl bg-surface-2 p-4 text-[12.5px] leading-5 text-ink-2';
@@ -93,10 +93,17 @@
         <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">How to sign a request</h2>
         <p class="mt-2 max-w-3xl text-[13.5px] text-ink-2">Send the header <span class="clock text-ink">X-Routewise-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;</span>. <span class="clock text-ink">v1</span> is the HMAC-SHA256 of <span class="clock text-ink">"&lt;t&gt;.&lt;raw body&gt;"</span> made with the source's secret. A request whose time is more than {{ number_format($tolerance) }} seconds away from the server's clock is refused.</p>
 
+        @if ($sources->count() > 1)
+            <form method="get" action="{{ route('sources.index') }}" class="mt-3 flex flex-wrap items-center gap-2" x-data="autoSubmit">
+                <label class="text-[13px] font-medium text-ink-2" for="example-source">Show the examples for</label>
+                <select id="example-source" name="example" @change="submit" class="h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none focus:border-accent">@foreach ($sources as $s)<option value="{{ $s->slug }}" @selected($slug === $s->slug)>{{ $s->name }}</option>@endforeach</select>
+                <button type="submit" class="sr-only">Show</button>
+            </form>
+        @endif
         <div class="mt-4 grid max-w-4xl gap-3">
             @foreach ($samples as $i => [$id, $title, $snippet])
                 <details class="min-w-0 rounded-2xl border border-line" @if ($i === 0) open @endif>
-                    <summary class="flex h-11 cursor-pointer list-none items-center justify-between px-4 text-[14px] font-medium">{{ $title }}<span class="text-[12.5px] font-normal text-ink-3">Show / hide</span></summary>
+                    <summary class="flex h-11 cursor-pointer list-none items-center justify-between px-4 text-[14px] font-medium">{{ $title }}<span class="text-[12.5px] font-normal text-ink-3">Open to copy</span></summary>
                     <div class="border-t border-line p-3" x-data="copyBtn" data-target="c-{{ $id }}">
                         <div class="mb-2 flex justify-end"><button type="button" class="{{ $copy }}" x-on:click="copy" aria-label="Copy the {{ $title }} example"><span x-text="label">Copy</span></button></div>
                         <pre id="c-{{ $id }}" class="{{ $code }}" tabindex="0">{{ $snippet }}</pre>

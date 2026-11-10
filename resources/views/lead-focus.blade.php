@@ -138,12 +138,16 @@
             <form method="post" action="{{ route('leads.followups.store', $lead->uuid) }}" class="mt-4 grid gap-2.5">
                 @csrf
                 <div class="grid gap-2.5">
-                    <select name="kind" required aria-label="What to do (required)" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>What to do? *</option>@foreach (\App\Models\FollowUp::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
-                    <input type="datetime-local" name="due_at" required aria-label="When" value="{{ old('due_at', now()->setTimezone($timeZone)->addDay()->setTime(9, 0)->format('Y-m-d\TH:i')) }}" class="h-10 min-w-0 rounded-lg border border-line bg-surface px-2 text-[13.5px]">
+                    <label class="text-[12.5px] font-medium text-ink-2" for="fk-kind">What to do <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                    <select id="fk-kind" name="kind" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Models\FollowUp::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
+                    <label class="text-[12.5px] font-medium text-ink-2" for="fk-due">When ({{ $timeZone }}) <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                    <input id="fk-due" type="datetime-local" name="due_at" required value="{{ old('due_at', now()->setTimezone($timeZone)->addDay()->setTime(9, 0)->format('Y-m-d\TH:i')) }}" class="h-10 min-w-0 rounded-lg border border-line bg-surface px-2 text-[13.5px]">
                 </div>
                 @error('due_at')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror
-                <input name="note" maxlength="300" placeholder="Optional note" aria-label="Note" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
-                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Plan a follow-up</button>
+                <label class="text-[12.5px] font-medium text-ink-2" for="fk-note">Note (optional)</label>
+                <input id="fk-note" name="note" maxlength="300" placeholder="Up to 300 characters" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
+                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Add follow-up</button>
+                <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
             </form>
             @endcan
 

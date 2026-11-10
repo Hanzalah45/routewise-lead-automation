@@ -13,10 +13,18 @@ class DashboardMetrics
 {
     public const DAYS = 14;
 
+    private Carbon $localStart;
+
+    private int $offset = 0;
+
     /** @return array<string,mixed> */
     public function build(): array
     {
-        $since = now()->subDays(self::DAYS - 1)->startOfDay();
+        // Days and "today" are the workspace's days, not the server's: a lead at 02:00 in Karachi belongs to that Karachi day.
+        $zone = app(\App\Support\WorkspaceTime::class)->zone();
+        $this->localStart = now($zone)->subDays(self::DAYS - 1)->startOfDay();
+        $this->offset = $this->localStart->offset;
+        $since = $this->localStart->copy()->utc();
         $recent = Lead::visible()->where('received_at', '>=', $since);
 
         // All the headline counts in one pass over the window.
@@ -27,7 +35,7 @@ class DashboardMetrics
             SqlDialect::countIf("owner_id IS NOT NULL AND status NOT IN ({$skip})").' as routed',
             SqlDialect::countIf("status = '".Lead::STATUS_SYNCED."'").' as synced',
             SqlDialect::countIf("tier = 'hot' AND status NOT IN ({$skip})").' as hot',
-            SqlDialect::countIf("received_at >= '".now()->startOfDay()->toDateTimeString()."'").' as today',
+            SqlDialect::countIf("received_at >= '".now($zone)->startOfDay()->utc()->toDateTimeString()."'").' as today',
             SqlDialect::countIf("status IN ('".Lead::STATUS_SYNCED."','".Lead::STATUS_RETRYING."','".Lead::STATUS_DEAD."')").' as attempted',
         ]))->first();
         [$received, $qualified, $routed, $synced, $hot, $attempted] = [(int) $c->received, (int) $c->qualified, (int) $c->routed, (int) $c->synced, (int) $c->hot, (int) $c->attempted];
@@ -85,7 +93,7 @@ class DashboardMetrics
     private function series(Carbon $since): array
     {
         // Per-day counts come from the database (one grouped query), never from loading every lead of the window.
-        $day = SqlDialect::day('received_at');
+        $day = SqlDialect::day('received_at', $this->offset);
         $rows = Lead::visible()->where('received_at', '>=', $since)->toBase()->groupBy(\Illuminate\Support\Facades\DB::raw($day))->selectRaw(implode(', ', [
             "{$day} as d", 'COUNT(*) as total',
             SqlDialect::countIf("tier = 'hot'").' as hot', SqlDialect::countIf("tier = 'warm'").' as warm',
@@ -94,7 +102,7 @@ class DashboardMetrics
 
         $days = [];
         for ($i = 0; $i < self::DAYS; $i++) {
-            $date = $since->copy()->addDays($i);
+            $date = $this->localStart->copy()->addDays($i);
             $r = $rows->get($date->format('Y-m-d'));
             $days[] = [
                 'date' => $date,
@@ -109,11 +117,11 @@ class DashboardMetrics
     /** @return list<int> leads saved to the CRM per day, oldest first */
     private function syncedPerDay(Carbon $since): array
     {
-        $day = SqlDialect::day('synced_at');
+        $day = SqlDialect::day('synced_at', $this->offset);
         $rows = Lead::visible()->whereNotNull('synced_at')->where('synced_at', '>=', $since)->toBase()->groupBy(\Illuminate\Support\Facades\DB::raw($day))
             ->selectRaw("{$day} as d, COUNT(*) as c")->pluck('c', 'd');
 
-        return collect(range(0, self::DAYS - 1))->map(fn ($i) => (int) ($rows[$since->copy()->addDays($i)->format('Y-m-d')] ?? 0))->all();
+        return collect(range(0, self::DAYS - 1))->map(fn ($i) => (int) ($rows[$this->localStart->copy()->addDays($i)->format('Y-m-d')] ?? 0))->all();
     }
 
     /** @return array<string,int> */

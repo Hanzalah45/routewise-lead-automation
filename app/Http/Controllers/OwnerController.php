@@ -82,6 +82,10 @@ class OwnerController extends Controller
     /** @return array<string,mixed> */
     private function validated(Request $request, ?Owner $owner = null): array
     {
+        // The form offers the two segments as tick boxes; they are stored as the same comma list the router already reads.
+        if ($request->has('segments_form')) {
+            $request->merge(['segments' => implode(',', array_values(array_intersect(['enterprise', 'smb'], (array) $request->input('segments_list', []))))]);
+        }
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('owners', 'email')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->ignore($owner?->id)],

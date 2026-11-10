@@ -11,7 +11,9 @@ class ContactList
     /** @param  array{q?:?string,owner?:?string}  $filters */
     public function page(array $filters, ?int $perPage = null): LengthAwarePaginator
     {
-        $query = Contact::visible()->with(['company', 'owner'])->orderByRaw('lower(coalesce(last_name, first_name, email)) asc')->orderBy('id');
+        $query = Contact::visible()->with(['company', 'owner']);
+        // Name order by default; "Newest first" is what someone who has just imported a file wants to see.
+        ($filters['sort'] ?? '') === 'newest' ? $query->orderByDesc('id') : $query->orderByRaw('lower(coalesce(last_name, first_name, email)) asc')->orderBy('id');
 
         if ($term = trim((string) ($filters['q'] ?? ''))) {
             $query->where(function ($w) use ($term) {

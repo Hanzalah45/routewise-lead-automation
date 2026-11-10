@@ -16,9 +16,13 @@ class SqlDialect
     }
 
     /** The calendar day of a timestamp column, as 'YYYY-MM-DD'. */
-    public static function day(string $column): string
+    public static function day(string $column, int $offsetSeconds = 0): string
     {
-        return DB::connection()->getDriverName() === 'sqlite' ? "strftime('%Y-%m-%d', {$column})" : "DATE_FORMAT({$column}, '%Y-%m-%d')";
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            return $offsetSeconds === 0 ? "strftime('%Y-%m-%d', {$column})" : sprintf("strftime('%%Y-%%m-%%d', {$column}, '%+d seconds')", $offsetSeconds);
+        }
+
+        return $offsetSeconds === 0 ? "DATE_FORMAT({$column}, '%Y-%m-%d')" : "DATE_FORMAT(DATE_ADD({$column}, INTERVAL {$offsetSeconds} SECOND), '%Y-%m-%d')";
     }
 
     /** A text value inside a JSON column, unquoted. */

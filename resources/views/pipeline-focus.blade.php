@@ -73,15 +73,12 @@
                         @php($next = min(\App\Queries\DealBoard::MAX, $col['limit'] + \App\Queries\DealBoard::PAGE))
                         <div class="px-1 pb-1 pt-2 text-center text-[12.5px] text-ink-3">
                             <p>Showing {{ number_format($col['shown']) }} of {{ number_format($col['count']) }} deals</p>
-                            @if ($col['limit'] < \App\Queries\DealBoard::MAX && ! $col['stage']->isClosed())
+                            @if ($col['limit'] < \App\Queries\DealBoard::MAX)
                                 <a href="{{ request()->fullUrlWithQuery(['show' => $shown + [$col['stage']->id => $next]]) }}" class="mt-1.5 inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 font-medium text-ink-2 transition hover:bg-surface-3">Show {{ $next - $col['limit'] }} more</a>
-                            @elseif (! $col['stage']->isClosed())
+                            @else
                                 <p class="mt-1">That is the most one column shows. Use the owner filter to narrow it.</p>
                             @endif
                         </div>
-                    @endif
-                    @if ($stage->isClosed() && $col['count'] > $col['deals']->count())
-                        <p class="px-2 pb-1 text-center text-[12px] text-ink-3">Latest {{ $col['deals']->count() }} of {{ $col['count'] }}.</p>
                     @endif
                 </div>
             </section>

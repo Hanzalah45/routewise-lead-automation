@@ -26,7 +26,21 @@
                     </span>
                     <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $m->owner?->name ?? 'Unassigned' }}</span>
                     <span class="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium {{ $tone }}">{{ \App\Models\Meeting::STATUSES[$m->status] }}</span>
-                    <a href="{{ route('meetings.ics', $m) }}" class="shrink-0 text-[13px] font-medium text-ink-3 hover:text-ink">.ics</a>
+                    @can('act')
+                        @if ($m->isOpen())
+                            @if ($m->starts_at->isPast())
+                                <form method="post" action="{{ route('meetings.close', $m) }}" class="flex w-full flex-wrap items-center gap-2 md:w-auto" x-data="busyForm" @submit="start" data-busy="Saving…">@csrf
+                                    <label class="sr-only" for="mo-{{ $m->id }}">What happened (optional)</label>
+                                    <input id="mo-{{ $m->id }}" name="outcome" maxlength="300" placeholder="What happened (optional)" class="h-9 w-44 rounded-lg border border-line bg-surface-2 px-3 text-[13px] outline-none focus:border-accent">
+                                    <button type="submit" name="result" value="held" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">It was held</button>
+                                    <button type="submit" name="result" value="no_show" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">No-show</button>
+                                </form>
+                            @else
+                                <x-ui.confirm-delete :action="route('meetings.cancel', $m)" method="POST" message="This meeting will be cancelled. Nobody is notified." label="Cancel meeting" confirm="Yes, cancel it"/>
+                            @endif
+                        @endif
+                    @endcan
+                    <a href="{{ route('meetings.ics', $m) }}" class="shrink-0 text-[13px] font-medium text-ink-3 hover:text-ink">Add to calendar</a>
                 </li>
             @empty
                 <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">{{ $tab === 'close' ? 'Every past meeting has an outcome.' : 'No meetings here.' }}</p></li>

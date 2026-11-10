@@ -130,7 +130,7 @@ class LeadFocusTest extends TestCase
         $html = $this->get("/leads/{$lead->uuid}/focus")->assertOk()->getContent();
 
         $this->assertStringContainsString('Send the quote first', $html);
-        $this->assertStringContainsString('Plan a follow-up', $html);
+        $this->assertStringContainsString('Add follow-up', $html);
     }
 
     public function test_an_overdue_lead_offers_to_stop_the_clock(): void

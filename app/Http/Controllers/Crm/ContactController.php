@@ -20,7 +20,7 @@ class ContactController extends Controller
     public function index(Request $request, ContactList $list): View
     {
         return view('crm.contacts.index', [
-            'contacts' => $list->page($request->only(['q', 'owner'])),
+            'contacts' => $list->page($request->only(['q', 'owner', 'sort'])),
             'owners' => Owner::orderBy('name')->get(),
             'total' => Contact::visible()->count(),
         ]);

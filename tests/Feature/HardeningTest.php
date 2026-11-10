@@ -45,6 +45,40 @@ class HardeningTest extends TestCase
         $this->assertSame($first->fresh()->trial_ends_at->timestamp, $second->fresh()->trial_ends_at->timestamp);
     }
 
+    public function test_owner_segments_come_from_tick_boxes_and_contacts_can_be_listed_newest_first(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        $this->post('/owners', ['name' => 'Tick Owner', 'email' => 'tick@x.example', 'capacity_per_day' => 5, 'segments_form' => '1', 'segments_list' => ['smb', 'enterprise', 'bogus']])->assertSessionHasNoErrors();
+        $this->assertSame('enterprise,smb', \App\Models\Owner::firstWhere('email', 'tick@x.example')->segments);
+        $this->post('/owners', ['name' => 'Any Owner', 'email' => 'any@x.example', 'capacity_per_day' => 5, 'segments_form' => '1'])->assertSessionHasNoErrors();
+        $this->assertNull(\App\Models\Owner::firstWhere('email', 'any@x.example')->segments);
+
+        \App\Models\Contact::create(['last_name' => 'Zed', 'email' => 'zed@x.example']);
+        \App\Models\Contact::create(['last_name' => 'Abe', 'email' => 'abe@x.example']);
+        $this->get('/contacts')->assertOk()->assertSeeInOrder(['Abe', 'Zed']);
+        $this->get('/contacts?sort=newest')->assertOk()->assertSeeInOrder(['Abe', 'Zed'], false);
+        $newest = $this->get('/contacts?sort=newest')->getContent();
+        $this->assertLessThan(strpos($newest, 'Zed'), strpos($newest, 'Abe'), 'the contact added last (Abe) comes first');
+    }
+
+    public function test_the_dashboard_counts_days_in_the_workspace_time_zone(): void
+    {
+        $this->seedScoring();
+        app(\App\Support\CurrentWorkspace::class)->get()->forceFill(['timezone' => 'Asia/Karachi'])->save();
+        \Illuminate\Support\Carbon::setTestNow('2026-11-10 22:00:00');   // 03:00 on the 11th in Karachi
+        $this->webhook($this->source(), $this->goodLead())->assertCreated();
+        \App\Models\Lead::query()->update(['received_at' => '2026-11-10 21:00:00']);   // 02:00 on the 11th in Karachi
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get('/dashboard')->assertOk();
+        $series = collect($response->viewData('series'));
+        $this->assertSame(1, $series->last()['total'], 'the lead belongs to the 11th in the workspace zone');
+        $this->assertSame('2026-11-11', $series->last()['date']->format('Y-m-d'));
+        $this->assertSame(1, $response->viewData('kpis')['received_today']);
+        \Illuminate\Support\Carbon::setTestNow();
+    }
+
     public function test_paid_ai_calls_have_a_daily_ceiling_per_workspace(): void
     {
         foreach (range(1, \App\Support\AiBudget::DAILY) as $i) {
