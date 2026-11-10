@@ -11,6 +11,6 @@
         <p class="mb-4 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="alert">Verify your email address first, then open this link again.</p>
         <a class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90" href="{{ route('verification.notice') }}">Verify email</a>
     @else
-        <form method="post" action="{{ route('invitations.accept', $token) }}">@csrf<button class="h-11 w-full rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]" type="submit">Accept and join</button></form>
+        <form method="post" action="{{ route('invitations.accept', $token) }}" x-data="busyForm" @submit="start" data-busy="Joining…">@csrf<button class="h-11 w-full rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]" type="submit">Accept and join</button></form>
     @endif
 @endsection

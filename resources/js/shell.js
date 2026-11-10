@@ -139,6 +139,7 @@ Alpine.data('today', () => ({
 
 /** The local demo account buttons on the sign-in page fill the form; the password is the seeded demo one. */
 Alpine.data('loginFill', () => ({
+    lock() { const b = this.$el.querySelector('button[type=submit]'); if (b) b.textContent = 'Signing in…'; },
     fill(event) {
         document.getElementById('email').value = event.currentTarget.dataset.fill;
         document.getElementById('password').value = 'password';

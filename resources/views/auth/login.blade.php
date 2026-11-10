@@ -17,7 +17,7 @@
     @else
         <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Sign in</h1>
         <p class="mt-1 mb-6 text-[14px] text-ink-2">Use your workspace account to continue.</p>
-        <form method="post" action="{{ route('login.attempt') }}" novalidate class="grid gap-4" x-data="loginFill">
+        <form method="post" action="{{ route('login.attempt') }}" novalidate class="grid gap-4" x-data="loginFill" @submit="lock">
             @csrf
             <x-ui.field name="email" label="Email" type="email" :value="old('email')" autocomplete="username" :autofocus="true"/>
             <x-ui.field name="password" label="Password" type="password" autocomplete="current-password"/>

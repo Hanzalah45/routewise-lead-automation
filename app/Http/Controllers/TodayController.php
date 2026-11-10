@@ -81,7 +81,7 @@ class TodayController extends Controller
             'sources' => LeadSource::orderBy('name')->get(),
             'actionLine' => $top && $page->currentPage() === 1 ? $this->headline($top) : null,
             'overdue' => (clone $matching)->where($overdueSql)->count(),
-            'contactedToday' => (clone $base)->where('first_response_at', '>=', $now->copy()->startOfDay())->count(),
+            'contactedToday' => (clone $base)->where('first_response_at', '>=', $now->copy()->setTimezone(app(\App\Support\WorkspaceTime::class)->zone())->startOfDay()->utc())->count(),
             'firstName' => explode(' ', trim((string) $user->name))[0] ?: 'there',
         ]);
     }

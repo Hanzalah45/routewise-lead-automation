@@ -32,7 +32,7 @@
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
         <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="Upload">
             <h2 class="{{ $h }}">Upload</h2>
-            <form method="post" action="{{ route('contacts.import.store') }}" enctype="multipart/form-data" novalidate class="mt-4 grid max-w-xl gap-3">@csrf
+            <form method="post" action="{{ route('contacts.import.store') }}" enctype="multipart/form-data" novalidate class="mt-4 grid max-w-xl gap-3" x-data="busyForm" @submit="start" data-busy="Importing…">@csrf
                 <div>
                     <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="file">CSV file <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
                     <input id="file" type="file" name="file" accept=".csv,text/csv" required aria-required="true" class="block w-full rounded-xl border @error('file') border-late @else border-line @enderror bg-surface text-[14px] file:me-3 file:h-11 file:border-0 file:bg-surface-3 file:px-4 file:text-[13.5px] file:font-medium file:text-ink-2">

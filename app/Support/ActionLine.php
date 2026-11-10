@@ -23,7 +23,7 @@ class ActionLine
             return "{$first} was answered ".$lead->first_response_at->diffForHumans($now).'.';
         }
         if ($due === null) {
-            return "{$first} is waiting for a first reply. {$ownership} {$action} now.";
+            return "{$first} has not been contacted yet. {$ownership} {$action} when you can.";
         }
         $span = $due->diffForHumans($now, CarbonInterface::DIFF_ABSOLUTE);
 

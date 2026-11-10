@@ -5,7 +5,7 @@
 @endphp
 <section aria-label="Activity" class="min-w-0">
     @if ($canAct)
-        <form method="post" action="{{ $action }}" novalidate class="rounded-2xl border border-line bg-surface p-3 focus-within:border-accent">
+        <form method="post" action="{{ $action }}" novalidate class="rounded-2xl border border-line bg-surface p-3 focus-within:border-accent" x-data="busyForm" @submit="start" data-busy="Adding…">
             @csrf
             <label for="body" class="sr-only">Details</label>
             <textarea id="body" name="body" rows="2" maxlength="2000" required placeholder="Write a note, log a call or plan a task…" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>

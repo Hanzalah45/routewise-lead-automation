@@ -6,7 +6,7 @@
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ $title }}</h1>
         @if ($sub)<p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $sub }}</p>@endif
     </header>
-    <form method="post" action="{{ $action }}" novalidate class="border-t border-line px-5 py-7 md:px-10">
+    <form method="post" action="{{ $action }}" novalidate class="border-t border-line px-5 py-7 md:px-10" x-data="busyForm" @submit="start" data-busy="Saving…">
         @csrf
         @if ($method !== 'post') @method($method) @endif
         <div class="grid max-w-3xl gap-5 sm:grid-cols-2">{{ $slot }}</div>

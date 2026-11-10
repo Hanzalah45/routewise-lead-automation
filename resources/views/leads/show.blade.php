@@ -63,10 +63,10 @@
                     <dt class="text-ink-3">Phone</dt><dd>{{ $lead->phone ?? 'None' }} @if ($lead->phone_e164)<span class="clock ms-1 text-[12.5px] text-ink-3">{{ $lead->phone_e164 }}</span>@elseif ($lead->phone)<span class="{{ $chip }} ms-1 bg-warn-soft text-warn">could not be read as a phone number</span>@endif</dd>
                     <dt class="text-ink-3">Company</dt><dd>{!! $lead->company ? e($lead->company) : $none !!}</dd>
                     <dt class="text-ink-3">Job title</dt><dd>{!! $lead->job_title ? e($lead->job_title) : $none !!}</dd>
-                    <dt class="text-ink-3">Country</dt><dd>{!! $lead->country ? e($lead->country) : $none !!}</dd>
+                    <dt class="text-ink-3">Country</dt><dd>{!! $lead->country ? e(\App\Support\Countries::all()[strtoupper($lead->country)] ?? $lead->country) : $none !!}</dd>
                     <dt class="text-ink-3">Consent</dt><dd>@if ($lead->consent === true)<span class="{{ $chip }} bg-ok-soft text-ok">Given</span>@elseif ($lead->consent === false)<span class="{{ $chip }} bg-late-soft text-late">Refused</span>@else<span class="{{ $chip }} bg-surface-3 text-ink-2">Not stated</span>@endif</dd>
                     <dt class="text-ink-3">Source</dt><dd>{{ $lead->source?->name }} @if ($lead->external_id)<span class="clock ms-1 break-all text-[12.5px] text-ink-3">{{ $lead->external_id }}</span>@endif</dd>
-                    <dt class="text-ink-3">Received</dt><dd>{{ $lead->received_at->format('D j M Y, H:i:s') }} <span class="text-ink-3">({{ $lead->received_at->diffForHumans() }})</span></dd>
+                    <dt class="text-ink-3">Received</dt><dd>{{ app(\App\Support\WorkspaceTime::class)->show($lead->received_at, 'D j M Y, H:i:s') }} <span class="text-ink-3">({{ $lead->received_at->diffForHumans() }})</span></dd>
                 </dl>
                 @if ($lead->message)
                     <h3 class="{{ $h }} mt-5">Message</h3>
@@ -154,15 +154,28 @@
                     @unless ($lead->first_response_at)
                         <form method="post" action="{{ route('leads.contacted', $lead) }}" class="mt-3 grid gap-2 sm:grid-cols-[110px_1fr]">@csrf
                             <label class="sr-only" for="ct-channel">How you made contact</label>
-                            <select id="ct-channel" name="channel" class="{{ $in }}"><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
+                            <select id="ct-channel" name="channel" required class="{{ $in }}"><option value="" selected disabled>How did you make contact? *</option><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
                             <label class="sr-only" for="ct-note">Note (optional)</label>
                             <input id="ct-note" name="note" class="{{ $in }}" maxlength="200" placeholder="Note (optional)">
-                            <div class="sm:col-span-2"><button type="submit" class="h-9 rounded-lg bg-accent px-4 text-[13px] font-medium text-accent-ink transition hover:opacity-90">Mark contacted</button></div>
+                            <div class="sm:col-span-2"><button type="submit" class="{{ $btn }}">Mark contacted</button></div>
                         </form>
                     @endunless
                 </section>
             @endif
 
+            @if ($lead->sla_status === 'none' && ! $lead->first_response_at && $canAct)
+                <section class="px-5 py-6 lg:px-6" aria-label="Contacted">
+                    <h2 class="{{ $h }}">First contact</h2>
+                    <p class="mt-1 text-[13px] text-ink-2">{{ $lead->first_name ?: 'This lead' }} has not been contacted yet. If you already did, record it here.</p>
+                    <form method="post" action="{{ route('leads.contacted', $lead) }}" class="mt-3 grid gap-2 sm:grid-cols-[170px_1fr]">@csrf
+                        <label class="sr-only" for="ct2-channel">How you made contact (required)</label>
+                        <select id="ct2-channel" name="channel" required class="{{ $in }}"><option value="" selected disabled>How? *</option><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
+                        <label class="sr-only" for="ct2-note">Note (optional)</label>
+                        <input id="ct2-note" name="note" class="{{ $in }}" maxlength="200" placeholder="Note (optional)">
+                        <div class="sm:col-span-2"><button type="submit" class="{{ $btn }}">Mark contacted</button></div>
+                    </form>
+                </section>
+            @endif
             <section class="{{ $lead->sla_status !== 'none' ? 'border-t border-line ' : '' }}px-5 py-6 lg:px-6" aria-label="Owner and CRM">
                 <h2 class="{{ $h }}">Owner and CRM</h2>
                 @if ($canAct && app(\App\Support\RecordVisibility::class)->canReassign())
@@ -204,7 +217,7 @@
                     @if ($canMessage)
                         @php($waDraft = session('draft.channel') === 'whatsapp' ? session('draft') : null)
                         @if ($waDraft)<div class="mt-3">@include('leads.partials.draft-notice', ['draft' => $waDraft])</div>@endif
-                        <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2">@csrf<input type="hidden" name="_f" value="wa">
+                        <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2" x-data="busyForm" @submit="start" data-busy="Sending…">@csrf<input type="hidden" name="_f" value="wa">
                             <label class="sr-only" for="wa-body">Message (required)</label>
                             <input id="wa-body" name="body" class="{{ $in }} h-10" maxlength="1000" required value="{{ old('_f') === 'wa' ? old('body') : ($waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact.">
                             <button type="submit" class="h-10 shrink-0 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Send</button>

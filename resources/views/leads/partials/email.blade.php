@@ -29,7 +29,7 @@
         @if ($canEmail)
             @php($draft = session('draft.channel') === 'email' ? session('draft') : null)
             <div class="mt-2">@include('leads.partials.draft-notice', ['draft' => $draft])</div>
-            <form method="post" action="{{ route('leads.email', $lead) }}" class="mt-2 grid gap-2" novalidate>
+            <form method="post" action="{{ route('leads.email', $lead) }}" class="mt-2 grid gap-2" novalidate x-data="busyForm" @submit="start" data-busy="Sending…">
                 @csrf<input type="hidden" name="_f" value="email">
                 <p class="text-[13px] text-ink-3">To {{ $lead->email }}</p>
                 <label class="sr-only" for="em-subject">Subject (required)</label>

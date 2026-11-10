@@ -26,19 +26,23 @@ class InboxFocusController extends Controller
         $latest = Message::whereIn('lead_id', $visible)->whereIn('channel', ['email', 'whatsapp'])->selectRaw('lead_id, max(id) as last_id')->groupBy('lead_id');
         $threads = Message::query()->joinSub($latest, 'l', fn ($j) => $j->on('messages.id', '=', 'l.last_id'))->with('lead.owner')->select('messages.*')->orderByDesc('messages.id');
 
+        // "To reply" ignores outgoing messages that never left (recorded only, or failed): the person is still waiting for an answer.
+        $effective = Message::whereIn('lead_id', $visible)->whereIn('channel', ['email', 'whatsapp'])->where(fn ($m) => $m->where('direction', 'in')->orWhereNotIn('status', ['failed', 'recorded']))->selectRaw('lead_id, max(id) as last_id')->groupBy('lead_id');
+        $replyThreads = Message::query()->joinSub($effective, 'e', fn ($j) => $j->on('messages.id', '=', 'e.last_id'))->with('lead.owner')->select('messages.*')->where('direction', 'in')->orderByDesc('messages.id');
+
         $counts = [
-            'reply' => (clone $threads)->where('direction', 'in')->count(),
+            'reply' => (clone $replyThreads)->count(),
             'all' => (clone $threads)->count(),
             'unmatched' => $review ? UnmatchedMessage::where('state', 'open')->count() : 0,
         ];
 
         if ($tab === 'unmatched') {
-            return view('inbox-focus', ['tab' => $tab, 'tabs' => InboxController::TABS, 'counts' => $counts, 'review' => $review, 'list' => collect(), 'lead' => null, 'thread' => collect(), 'threadTotal' => 0, 'threadSize' => 50, 'chosen' => true, 'unmatched' => UnmatchedMessage::where('state', 'open')->orderByDesc('received_at')->limit(50)->get()]);
+            return view('inbox-focus', ['tab' => $tab, 'tabs' => InboxController::TABS, 'counts' => $counts, 'review' => $review, 'list' => collect(), 'lead' => null, 'thread' => collect(), 'threadTotal' => 0, 'threadSize' => 50, 'chosen' => true, 'unmatched' => \App\Support\Paging::guard(UnmatchedMessage::where('state', 'open')->orderByDesc('received_at')->paginate(25)->withQueryString())]);
         }
 
         $chosen = $request->filled('lead');
         // 30 conversations a page, most recent first. The page may be past the end after replies were answered: then the last real page.
-        $list = \App\Support\Paging::guard(($tab === 'reply' ? (clone $threads)->where('direction', 'in') : $threads)->paginate(30)->withQueryString());
+        $list = \App\Support\Paging::guard(($tab === 'reply' ? (clone $replyThreads) : $threads)->paginate(30)->withQueryString());
         $wanted = (string) $request->query('lead', '');
         // The chosen conversation is looked up by itself, so it opens even when it is not on this page of the list.
         $lead = $wanted !== '' ? Lead::visible()->with('owner')->where('uuid', $wanted)->first() : null;
