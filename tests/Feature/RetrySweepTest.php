@@ -106,7 +106,7 @@ class RetrySweepTest extends TestCase
         $this->assertNotNull(SchedulerHealth::lastRun());
         $this->assertFalse(SchedulerHealth::isStale());
         Cache::flush();
-        $this->actingAs(User::factory()->agent()->create())->get('/dashboard')->assertSee('Retry checker')->assertSee('ran');
+        $this->actingAs(User::factory()->agent()->create())->get('/dashboard')->assertSee('Automatic retries')->assertSee('ran');
 
         Carbon::setTestNow(now()->addMinutes(10));
         $this->assertTrue(SchedulerHealth::isStale());

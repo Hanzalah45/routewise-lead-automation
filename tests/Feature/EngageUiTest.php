@@ -51,7 +51,7 @@ class EngageUiTest extends TestCase
 
         $this->actingAs($this->agent)->get("/leads/{$lead->uuid}")->assertOk()
             ->assertSee('Speed to lead')->assertSee('Fast track')->assertSee('Due in 5 minutes')->assertSee('Mark contacted')
-            ->assertSee('Qualification')->assertSee('Rule-based (not AI)')->assertSee('keyword rules, not a model')->assertSee('shows buying interest')
+            ->assertSee('Qualification')->assertSee('Rule-based (not AI)')->assertSee('simple keyword check, not AI')->assertSee('shows buying interest')
             ->assertSee('Suggested next step')->assertSee('Call now and offer a demo slot')
             ->assertSee('Conversation')->assertSee('WhatsApp (simulated)')->assertSee('nothing is actually sent')->assertSee('Hi Elena, thanks for contacting');
     }

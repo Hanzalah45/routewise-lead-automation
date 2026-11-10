@@ -55,7 +55,7 @@
                         <span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span class="block h-full rounded-full {{ $t >= $o->capacity_per_day ? 'bg-late' : 'bg-accent' }}" style="width: {{ min(100, $t / max(1, $o->capacity_per_day) * 100) }}%"></span></span>
                     </span>
                     <span class="w-28 shrink-0 text-end text-[13px] text-ink-2">{{ $week[$o->id] ?? 0 }} <span class="text-ink-3">({{ $hot[$o->id] ?? 0 }} hot)</span></span>
-                    @if ($admin)<a href="{{ route('owners.edit', $o) }}" class="{{ $btn }} w-16 shrink-0 justify-center">Edit</a>@endif
+                    @if ($admin)<a href="{{ route('owners.edit', $o) }}" class="{{ $btn }} w-16 shrink-0 justify-center" aria-label="Edit {{ $o->name }}">Edit</a>@endif
                 </li>
             @empty
                 <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">No owners yet.</p><p class="mt-1 text-[13px] text-ink-3">Add the people leads can be routed to.</p></li>

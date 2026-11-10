@@ -109,9 +109,9 @@
                 <div class="flex justify-between"><dt>Rejected</dt><dd class="clock font-semibold {{ $attempts['failed'] > 0 ? 'text-late' : '' }}">{{ number_format($attempts['failed']) }}</dd></div>
             </dl>
             <div class="mt-4 border-t border-line pt-3 text-[12.5px]">
-                <div class="flex items-center justify-between gap-2"><span class="font-medium">Retry checker</span>
+                <div class="flex items-center justify-between gap-2"><span class="font-medium">Automatic retries</span>
                     @if ($age === null)<span class="rounded-full bg-warn-soft px-2 py-0.5 text-[12px] font-medium text-warn">never ran</span>@elseif (\App\Services\SchedulerHealth::isStale())<span class="rounded-full bg-warn-soft px-2 py-0.5 text-[12px] font-medium text-warn">idle {{ (int) round($age / 60) }} min</span>@else<span class="rounded-full bg-ok-soft px-2 py-0.5 text-[12px] font-medium text-ok">ran {{ $age }} s ago</span>@endif</div>
-                <p class="mt-2 text-ink-3">Backoff is 30 s, 2 min, 10 min, 30 min; after five tries a lead needs attention. Retries run from the scheduler (<span class="clock">schedule:work</span>) or the worker (<span class="clock">leads:sync-pending --loop</span>), and also after page visits and incoming leads.</p>
+                <p class="mt-2 text-ink-3">A lead that could not be saved to the CRM is tried again after 30 seconds, 2 minutes, 10 minutes and 30 minutes. After five tries it moves to Needs attention. Retries also run whenever someone uses the app or a new lead arrives.</p>
             </div>
         </section>
     </div>

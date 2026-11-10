@@ -42,7 +42,7 @@
         @endif
         @if ($lead->phone)
             <div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="tel:{{ $digits($lead->phone) }}">Call {{ $lead->phone }}</a><span>Opens your phone app. The call is added here when the phone system reports it.</span></div>
-            @if (\App\Services\Calls\ZoomConnection::isConnected())<div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="zoomphonecall://{{ $digits($lead->phone) }}">Call in Zoom Phone</a><span>Needs the Zoom desktop app. Not confirmed against a live Zoom install.</span></div>@endif
+            @if (\App\Services\Calls\ZoomConnection::isConnected())<div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="zoomphonecall://{{ $digits($lead->phone) }}">Call in Zoom Phone</a><span>Needs the Zoom desktop app.</span></div>@endif
         @endif
     </div>
 </section>

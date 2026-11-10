@@ -55,7 +55,7 @@
         {{-- Left: who this is, what they asked, how they scored --}}
         <div class="min-w-0 flex-1">
             <section class="px-5 py-6 md:px-8" aria-label="Contact">
-                <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="{{ $h }}">Contact</h2><span class="clock text-[12px] text-ink-3" title="The lead's public id">{{ $lead->uuid }}</span></div>
+                <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="{{ $h }}">Contact</h2><span class="clock text-[12px] text-ink-3" title="Lead ID: quote it in support requests">{{ $lead->uuid }}</span></div>
                 <dl class="mt-3 grid gap-x-6 gap-y-2 text-[14px] sm:grid-cols-[110px_1fr]">
                     <dt class="text-ink-3">Email</dt><dd class="min-w-0 break-all">{{ $lead->email ?? 'None' }} @if ($lead->is_free_email)<span class="{{ $chip }} ms-1 bg-surface-3 text-ink-2">personal email</span>@endif @if ($lead->company_domain)<span class="{{ $chip }} ms-1 bg-ok-soft text-ok">company domain</span>@endif</dd>
                     <dt class="text-ink-3">Phone</dt><dd>{{ $lead->phone ?? 'None' }} @if ($lead->phone_e164)<span class="clock ms-1 text-[12.5px] text-ink-3">{{ $lead->phone_e164 }}</span>@elseif ($lead->phone)<span class="{{ $chip }} ms-1 bg-warn-soft text-warn">could not be read as a phone number</span>@endif</dd>
@@ -76,7 +76,7 @@
                 @php($ai = $lead->ai)
                 <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Qualification">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div><h2 class="{{ $h }}">Qualification</h2><p class="mt-1 text-[12.5px] text-ink-3">{{ $lead->ai_provider }}@unless ($ai['is_ai'] ?? false) · keyword rules, not a model @endunless</p></div>
+                        <div><h2 class="{{ $h }}">Qualification</h2><p class="mt-1 text-[12.5px] text-ink-3">{{ $lead->ai_provider }}@unless ($ai['is_ai'] ?? false) · simple keyword check, not AI @endunless</p></div>
                         <form method="post" action="{{ route('leads.requalify', $lead) }}" x-data="busyForm" x-on:submit="start" data-busy="Reading…">@csrf<button type="submit" class="{{ $btn }}">Read again</button></form>
                     </div>
                     <p class="mt-3 max-w-3xl text-[14.5px] font-medium">{{ $ai['summary'] }}</p>

@@ -142,7 +142,7 @@ class ZoomDialerTest extends TestCase
         $this->actingAs($manager)->put('/call-settings', ['embedded_dialer' => '1', 'callback_minutes' => 30, 'rubric' => 'Be kind | 10'])->assertSessionHas('status');
         Setting::flush();
         $this->assertTrue(CallSettings::embeddedDialer());
-        $this->actingAs($manager)->get('/calls')->assertSee('Show the Zoom Phone dialer inside Routewise')->assertSee('Not yet confirmed against a live Zoom account', false);
+        $this->actingAs($manager)->get('/calls')->assertSee('Show the Zoom Phone dialer inside Routewise');
 
         $this->actingAs($manager)->put('/call-settings', ['callback_minutes' => 30, 'rubric' => 'Be kind | 10'])->assertSessionHas('status');
         Setting::flush();

@@ -12,7 +12,7 @@
     <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Email</h2>
     <p class="mt-1 text-[12.5px] text-ink-3">Customer replies appear here only when forwarded to the inbound address. Routewise does not read mailboxes.</p>
     @unless ($delivers)
-        <p class="mt-3 rounded-xl bg-warn-soft px-3 py-2 text-[13px] text-warn">The mail service is set to "{{ config('mail.default') }}", which sends nothing. An email written here is recorded on the lead and marked not delivered.</p>
+        <p class="mt-3 rounded-xl bg-warn-soft px-3 py-2 text-[13px] text-warn">Email sending is switched off for this workspace, so an email written here is saved on the lead and marked not delivered. Ask your admin to turn email sending on.</p>
     @endunless
     <ul role="list" class="mt-3">
         @foreach ($emails as $m)

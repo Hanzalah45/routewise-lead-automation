@@ -88,7 +88,7 @@ class LeadEmailTest extends TestCase
             $this->assertNull($lead->refresh()->first_response_at, 'nothing reached the customer, so the clock keeps running');
             $this->assertContains('email_recorded', $lead->events->pluck('type')->all());
         }
-        $this->actingAs($this->member)->get("/leads/{$this->lead->uuid}")->assertSee('which sends nothing');
+        $this->actingAs($this->member)->get("/leads/{$this->lead->uuid}")->assertSee('Email sending is switched off');
     }
 
     public function test_a_failure_from_the_mail_service_is_shown_and_never_counts_as_contact(): void

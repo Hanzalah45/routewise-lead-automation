@@ -53,7 +53,7 @@
                             <span class="min-w-0 flex-1 truncate text-[14px] font-medium">{{ $o->name }}</span>
                             <label class="sr-only" for="team-{{ $o->id }}">Team of {{ $o->name }}</label>
                             <select id="team-{{ $o->id }}" name="team" class="h-9 w-40 rounded-lg border border-line bg-surface px-2 text-[13px] outline-none focus:border-accent"><option value="">No team</option>@foreach ($teams as $t)<option value="{{ $t->uuid }}" @selected($o->team_id === $t->id)>{{ $t->name }}</option>@endforeach</select>
-                            <button type="submit" class="{{ $btn }}">Save</button>
+                            <button type="submit" class="{{ $btn }}" aria-label="Save team of {{ $o->name }}">Save</button>
                         </form>
                     </li>
                 @endforeach

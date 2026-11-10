@@ -29,7 +29,7 @@
                             <form method="post" action="{{ route('members.role', $m->id) }}" class="flex items-center gap-2">@csrf @method('PUT')
                                 <label class="sr-only" for="role-{{ $m->id }}">Role of {{ $m->user->name }}</label>
                                 <select id="role-{{ $m->id }}" name="role" class="{{ $field }}">@foreach ($assignable as $role)<option value="{{ $role }}" @selected($m->role === $role)>{{ ucfirst($role) }}</option>@endforeach</select>
-                                <button type="submit" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Save</button>
+                                <button type="submit" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Save role of {{ $m->user->name }}">Save</button>
                             </form>
                         @else
                             <span class="rounded-full bg-surface-3 px-2.5 py-1 text-[12.5px] font-medium text-ink-2">{{ ucfirst($m->role) }}</span>

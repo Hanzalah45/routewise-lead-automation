@@ -32,8 +32,8 @@
                         <span class="mt-0.5 block text-[13px] text-ink-3">{{ $a->summary() }}</span>
                     </span>
                     @if ($admin)
-                        <form method="post" action="{{ route('automations.toggle', $a) }}">@csrf<button type="submit" class="{{ $btn }}">{{ $a->enabled ? 'Turn off' : 'Turn on' }}</button></form>
-                        <a href="{{ route('automations.edit', $a) }}" class="{{ $btn }}">Edit</a>
+                        <form method="post" action="{{ route('automations.toggle', $a) }}">@csrf<button type="submit" class="{{ $btn }}" aria-label="{{ $a->enabled ? 'Turn off' : 'Turn on' }} {{ $a->name }}">{{ $a->enabled ? 'Turn off' : 'Turn on' }}</button></form>
+                        <a href="{{ route('automations.edit', $a) }}" class="{{ $btn }}" aria-label="Edit {{ $a->name }}">Edit</a>
                         <x-ui.confirm-delete :action="route('automations.destroy', $a)" message="Its run history is deleted with it." label="Delete" confirm="Yes, delete"/>
                     @endif
                 </li>

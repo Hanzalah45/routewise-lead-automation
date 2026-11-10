@@ -14,7 +14,7 @@
     @if ($import->status === 'failed')
         <p class="mx-5 mb-4 shrink-0 rounded-xl bg-late-soft px-4 py-3 text-[13.5px] text-late md:mx-8" role="alert"><b>The import did not finish.</b> {{ $import->fatal }} Leads saved before it stopped are kept. Run the file again: rows that were already saved are not created twice.</p>
     @elseif (in_array($import->status, ['queued', 'running'], true))
-        <p class="mx-5 mb-4 shrink-0 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn md:mx-8" role="status"><b>{{ $import->status === 'queued' ? 'Waiting for the queue worker.' : 'Importing.' }}</b> {{ number_format($import->processed_rows) }} of {{ number_format($import->total_rows) }} rows done so far. Reload this page to see progress. If it stays queued, the queue worker is not running (<span class="clock">php artisan queue:work</span>).</p>
+        <p class="mx-5 mb-4 shrink-0 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn md:mx-8" role="status"><b>{{ $import->status === 'queued' ? 'Waiting to start.' : 'Importing.' }}</b> {{ number_format($import->processed_rows) }} of {{ number_format($import->total_rows) }} rows done so far. Reload this page to see progress. If the number does not move after a few minutes, ask your admin to check that background jobs are running.</p>
     @else
         <p class="mx-5 mb-4 shrink-0 rounded-xl bg-ok-soft px-4 py-3 text-[13.5px] text-ok md:mx-8" role="status"><b>Import finished.</b> Every row is accounted for below.</p>
     @endif

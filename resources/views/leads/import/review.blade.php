@@ -55,7 +55,7 @@
         </section>
     </div>
 
-    <p class="max-w-4xl shrink-0 border-t border-line px-5 py-5 text-[12.5px] leading-5 text-ink-3 md:px-8">Rows that are skipped or fail are listed in a file you can download after the import, with the reason for each. Imported leads are scored and routed like any other lead, saved to the CRM, and no automatic message is sent to them. Plan limits still apply.@if ($import->total_rows > 500) This file is large, so it runs in the background and needs the queue worker to be running (<span class="clock">php artisan queue:work</span>).@endif</p>
+    <p class="max-w-4xl shrink-0 border-t border-line px-5 py-5 text-[12.5px] leading-5 text-ink-3 md:px-8">Rows that are skipped or fail are listed in a file you can download after the import, with the reason for each. Imported leads are scored and routed like any other lead, saved to the CRM, and no automatic message is sent to them. Plan limits still apply.@if ($import->total_rows > 500) This file is large, so it imports in the background. You can leave this page and come back to see progress.@endif</p>
 
     <form method="post" action="{{ route('leads.import.confirm', $import) }}" x-data="busyForm" x-on:submit="start" data-busy="Importing…" class="flex shrink-0 items-center gap-3 border-t border-line px-5 py-5 md:px-8">
         @csrf

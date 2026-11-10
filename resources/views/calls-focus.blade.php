@@ -71,7 +71,7 @@
                         @elseif ($review && ! $c->lead_id)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="flex gap-2">@csrf
                                 <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="Which lead was this call with?" kind="leads" compact placeholder="Search the lead"/>
-                                <button class="h-8 rounded-lg bg-accent px-3 text-[12.5px] font-medium text-accent-ink">Attach</button>
+                                <button class="h-8 rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Attach this call to the chosen lead">Attach</button>
                             </form>
                         @endif
                     </div>

@@ -94,7 +94,7 @@
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <form method="post" action="{{ route('inbox.attach', $u) }}" class="flex gap-2">@csrf
                                     <input name="lead" placeholder="Lead ID from the lead's address" aria-label="Lead ID" class="h-9 w-64 rounded-lg border border-line bg-surface-2 px-3 text-[13px] outline-none focus:border-accent">
-                                    <button class="h-9 rounded-lg bg-accent px-3 text-[13px] font-medium text-accent-ink">Attach</button>
+                                    <button class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Attach this message to the chosen lead">Attach</button>
                                 </form>
                                 <form method="post" action="{{ route('inbox.dismiss', $u) }}">@csrf<button class="h-9 rounded-lg px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-3">Dismiss</button></form>
                             </div>
