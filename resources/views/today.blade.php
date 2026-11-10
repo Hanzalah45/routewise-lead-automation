@@ -88,7 +88,7 @@
                 <input type="search" name="q" value="{{ request('q') }}" maxlength="80" placeholder="Name, email or company" aria-label="Search waiting leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
             </div>
             <x-ui.pick name="when" label="Deadline" :value="request('when')" :options="['' => 'Any deadline', 'overdue' => 'Overdue', 'soon' => 'Due within 5 minutes', 'later' => 'Due later']"/>
-            <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'No owner'])->union($owners->pluck('name', 'id')->all())->all()"/>
+            <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
             <x-ui.pick name="source" label="Source" :value="request('source')" :options="collect(['' => 'Any source'])->union($sources->pluck('name', 'id')->all())->all()"/>
             <button class="sr-only" type="submit">Apply filters</button>
             @if ($filtering)
@@ -115,7 +115,7 @@
                 </div>
             @else
             <div class="hidden items-center gap-3 border-b border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 sm:flex md:gap-4 md:px-8" aria-hidden="true">
-                <span class="w-[104px] shrink-0">Time to reply</span>
+                <span class="w-[104px] shrink-0">Reply timer</span>
                 <span class="size-9 shrink-0"></span>
                 <span class="min-w-0 flex-1">Lead and message</span>
                 <span class="hidden w-[120px] shrink-0 xl:block">Owner</span>
@@ -141,9 +141,9 @@
                                 @if ($r['person'])<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[12px] font-medium text-late">Needs a person</span>@endif
                             </div>
                             <div class="truncate text-[13.5px] text-ink-2">{{ $r['want'] }}</div>
-                            <div class="truncate text-[12px] xl:hidden {{ $r['owner'] ? 'text-ink-3' : 'font-medium text-late' }}">{{ $r['owner'] ? 'Owner: '.$r['owner'] : 'No owner' }}</div>
+                            <div class="truncate text-[12px] xl:hidden {{ $r['owner'] ? 'text-ink-3' : 'font-medium text-late' }}">{{ $r['owner'] ? 'Owner: '.$r['owner'] : 'Unassigned' }}</div>
                         </div>
-                        <div class="hidden w-[120px] shrink-0 truncate text-[12.5px] xl:block {{ $r['owner'] ? 'text-ink-2' : 'font-medium text-late' }}">{{ $r['owner'] ?: 'No owner' }}</div>
+                        <div class="hidden w-[120px] shrink-0 truncate text-[12.5px] xl:block {{ $r['owner'] ? 'text-ink-2' : 'font-medium text-late' }}">{{ $r['owner'] ?: 'Unassigned' }}</div>
                         <div class="hidden w-[150px] shrink-0 items-center gap-2 text-[12.5px] text-ink-3 2xl:flex">
                             <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$r['kind']] }}"/></svg>
                             <div class="min-w-0">

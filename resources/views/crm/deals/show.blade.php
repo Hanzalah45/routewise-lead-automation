@@ -45,8 +45,8 @@
                 <label for="stage_id" class="sr-only">Stage</label>
                 <select id="stage_id" name="stage_id" class="{{ $field }}">@foreach ($deal->pipeline->stages as $s)<option value="{{ $s->id }}" @selected($s->id === $deal->stage_id)>{{ $s->name }}</option>@endforeach</select>
                 <label for="lost_reason" class="sr-only">Reason, if lost</label>
-                <input id="lost_reason" name="lost_reason" maxlength="190" placeholder="Reason, if lost (optional)" class="{{ $field }} placeholder:text-ink-3">
-                <button type="submit" class="h-10 rounded-lg bg-accent text-[14px] font-medium text-accent-ink transition hover:opacity-90">Move</button>
+                <input id="lost_reason" name="lost_reason" maxlength="190" value="{{ old('lost_reason', $deal->lost_reason) }}" placeholder="Reason, if lost (optional)" class="{{ $field }} placeholder:text-ink-3">
+                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">Move</button>
             </form>
             @endif
 
@@ -55,7 +55,7 @@
                 <div><dt class="text-[12px] text-ink-3">Expected close</dt><dd>{{ $deal->expected_close_on?->format('j M Y') ?? 'Not set' }}</dd></div>
                 <div><dt class="text-[12px] text-ink-3">Contact</dt><dd>@if ($deal->contact)<a href="{{ route('contacts.show', $deal->contact) }}" class="text-accent hover:underline">{{ $deal->contact->fullName() }}</a>@else<span class="text-ink-3">Not on file</span>@endif</dd></div>
                 <div><dt class="text-[12px] text-ink-3">Company</dt><dd>@if ($deal->company)<a href="{{ route('companies.show', $deal->company) }}" class="text-accent hover:underline">{{ $deal->company->name }}</a>@else<span class="text-ink-3">Not on file</span>@endif</dd></div>
-                <div><dt class="text-[12px] text-ink-3">Owner</dt><dd class="{{ $deal->owner ? '' : 'text-ink-3' }}">{{ $deal->owner?->name ?? 'Not assigned' }}</dd></div>
+                <div><dt class="text-[12px] text-ink-3">Owner</dt><dd class="{{ $deal->owner ? '' : 'text-ink-3' }}">{{ $deal->owner?->name ?? 'Unassigned' }}</dd></div>
                 @if ($deal->amount_cents !== null)
                     <div><dt class="text-[12px] text-ink-3">Amount entered</dt><dd class="text-ink-2">
                         @if ($deal->amount_source === 'unknown')Recorded before amounts were tracked, so who entered it is not known.

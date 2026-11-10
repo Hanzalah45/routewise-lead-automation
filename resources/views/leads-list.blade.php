@@ -67,7 +67,7 @@
                             <span class="block truncate text-[13px] text-ink-3">{{ collect([$l->company, \Illuminate\Support\Str::limit(trim((string) $l->message), 70)])->filter()->implode(' · ') ?: 'No message' }}</span>
                         </span>
                         <span class="hidden w-40 shrink-0 truncate text-[13px] text-ink-2 lg:block">{{ $l->source?->name ?? 'Direct' }}</span>
-                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $l->owner?->name ?? 'Not assigned' }}</span>
+                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $l->owner?->name ?? 'Unassigned' }}</span>
                         <span class="flex w-24 shrink-0 items-center gap-2 text-[13px] text-ink-2"><span class="size-2 rounded-full {{ $tierDot[$l->tier] ?? 'bg-ink-3' }}"></span>{{ ucfirst((string) $l->tier) }}</span>
                         <span class="w-20 shrink-0 text-end text-[12.5px] text-ink-3">{{ $l->received_at?->diffForHumans(null, true, true) }} ago</span>
                     </a>

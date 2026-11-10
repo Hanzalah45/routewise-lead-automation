@@ -2,7 +2,7 @@
 @section('title', 'Choose a new password')
 
 @section('content')
-    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Choose a new password</h2>
+    <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Choose a new password</h1>
     <p class="mt-1 mb-6 text-[14px] text-ink-2">10 to 72 characters, with at least one letter and one number.</p>
     <form method="post" action="{{ route('password.update') }}" novalidate class="grid gap-4" x-data="busyForm" @submit="start" data-busy="Changing…">
         @csrf

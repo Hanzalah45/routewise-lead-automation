@@ -32,7 +32,7 @@
         <section class="min-w-0 xl:border-e xl:border-line" aria-label="Open pipeline by stage">
             <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">Open pipeline by stage</h2>
             <div class="overflow-x-auto"><table class="w-full min-w-[420px] text-[13.5px]">
-                <thead><tr class="border-y border-line bg-surface-2"><th class="{{ $thl }} ps-5 md:ps-8">Stage</th><th class="{{ $th }}">Deals</th><th class="{{ $th }}" title="Chance a deal in this stage is won, set in Pipeline settings">Probability</th><th class="{{ $th }} pe-5 md:pe-8">Value</th></tr></thead>
+                <thead><tr class="border-y border-line bg-surface-2"><th class="{{ $thl }} ps-5 md:ps-8">Stage</th><th class="{{ $th }}">Deals</th><th class="{{ $th }}" title="Chance a deal in this stage is won, set in Pipeline stages">Probability</th><th class="{{ $th }} pe-5 md:pe-8">Value</th></tr></thead>
                 <tbody>@forelse ($r['open']['stages'] as $s)<tr class="border-b border-line"><td class="{{ $tdl }} ps-5 md:ps-8">{{ $s['name'] }}</td><td class="{{ $td }}">{{ number_format($s['count']) }}</td><td class="{{ $td }}">{{ $s['probability'] }}%</td><td class="px-3 py-3 pe-5 text-end align-top md:pe-8">@include('crm.partials.money-split', ['value' => $s['value']])</td></tr>
                 @empty{!! $none(4, 'No open deals.') !!}@endforelse</tbody>
             </table></div>
@@ -81,7 +81,7 @@
 
     <div class="max-w-4xl shrink-0 space-y-3 border-t border-line px-5 py-5 text-[12.5px] leading-5 text-ink-3 md:px-8">
         <p><b class="text-ink-2">Confirmed</b> means a person marked the amount as confirmed. <b class="text-ink-2">Estimated</b> is any other amount, including amounts saved before this was tracked. <b class="text-ink-2">Not set</b> means nobody entered an amount: those deals are counted but never added up, and never read as zero. Totals are per currency and nothing is converted.</p>
-        <p><b class="text-ink-2">Weighted</b> is each open deal's amount times its stage's win probability (set in Pipeline settings), added up exactly and rounded once to the cent. Those probabilities are your own estimates, so it shows the shape of the pipeline, not what will close. <b class="text-ink-2">Won revenue</b> is separate: it adds up only deals that were actually moved to a won stage in the period. With only a few deals these figures are not statistically meaningful.</p>
+        <p><b class="text-ink-2">Weighted</b> is each open deal's amount times its stage's win probability (set in Pipeline stages), added up exactly and rounded once to the cent. Those probabilities are your own estimates, so it shows the shape of the pipeline, not what will close. <b class="text-ink-2">Won revenue</b> is separate: it adds up only deals that were actually moved to a won stage in the period. With only a few deals these figures are not statistically meaningful.</p>
     </div>
 </div>
 @endsection

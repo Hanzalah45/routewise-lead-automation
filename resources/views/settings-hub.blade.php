@@ -45,7 +45,7 @@
         ['Meetings', route('meetings.index'), true], ['Follow-ups', route('followups.index'), true], ['Coaching', route('coaching.index'), true],
         ['Automations', route('automations.index'), true], ['Pipeline report', route('reports.pipeline'), true], ['Source report', route('reports.sources'), true],
         ['Call report', route('reports.calls'), $review], ['Call settings and scorecards', route('calls.index'), true], ['Mock CRM', route('mock-crm.index'), true],
-        ['Audit log', route('audit.index'), $manage], ['Classic dashboard', route('dashboard'), true],
+        ['Audit log', route('audit.index'), $manage], ['Dashboard (14-day summary)', route('dashboard'), true],
     ];
 @endphp
 

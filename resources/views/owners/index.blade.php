@@ -27,7 +27,7 @@
                     <p class="min-w-0 flex-1"><b>{{ $po->name }}</b> is paused and still holds <b>{{ $held[$po->id] }}</b> {{ $held[$po->id] === 1 ? 'lead' : 'leads' }}. Nobody is answering them.</p>
                     <form method="post" action="{{ route('owners.handover', $po) }}" class="flex items-center gap-2">@csrf
                         <label class="sr-only" for="to-{{ $po->id }}">Hand over to</label>
-                        <select id="to-{{ $po->id }}" name="to" class="h-9 rounded-lg border border-line bg-surface px-2 text-[13px] text-ink"><option value="none">Unassigned</option>@foreach ($assignable as $ao)<option value="{{ $ao->id }}">{{ $ao->name }}</option>@endforeach</select>
+                        <select id="to-{{ $po->id }}" name="to" required class="h-9 rounded-lg border border-line bg-surface px-2 text-[13px] text-ink"><option value="" selected>Choose who takes them…</option><option value="none">Nobody (unassigned)</option>@foreach ($assignable as $ao)<option value="{{ $ao->id }}">{{ $ao->name }}</option>@endforeach</select>
                         <button type="submit" class="h-9 rounded-lg bg-accent px-3 text-[13px] font-medium text-accent-ink hover:opacity-90">Hand over</button>
                     </form>
                 </div>

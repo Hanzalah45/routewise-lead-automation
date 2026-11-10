@@ -41,7 +41,7 @@
                 <div class="mt-4 flex flex-wrap items-center gap-2 text-[12.5px]">
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ ucfirst((string) $lead->tier) }} · score {{ $lead->score }}</span>
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $lead->source?->name ?? 'Direct' }}</span>
-                    <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $lead->owner?->name ?? 'Not assigned' }}</span>
+                    <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $lead->owner?->name ?? 'Unassigned' }}</span>
                     @if ($localTime)<span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $localTime }} there · estimated</span>@endif
                 </div>
             </div>

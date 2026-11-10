@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Pipeline settings for admins and owners (route-level "manage" gate). */
+/** Pipeline stages for admins and owners (route-level "manage" gate). */
 class PipelineController extends Controller
 {
     public function __construct(private readonly PipelineProvisioner $pipelines) {}

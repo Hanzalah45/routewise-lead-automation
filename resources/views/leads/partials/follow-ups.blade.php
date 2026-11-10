@@ -13,7 +13,7 @@
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-[14px] font-medium">{{ \App\Models\FollowUp::KINDS[$f->kind] }}</span>
                     @if ($f->isOverdue())<span class="rounded-full bg-late-soft px-2 py-0.5 text-[12px] font-medium text-late">Overdue</span>@else<span class="rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">Planned</span>@endif
                     @if ($f->reschedules)<span class="text-[12px] text-ink-3">moved {{ $f->reschedules }} {{ $f->reschedules === 1 ? 'time' : 'times' }}</span>@endif</div>
-                <p class="text-[13px] text-ink-2">{{ $time->show($f->due_at) }} · {{ $f->owner?->name ?? 'No owner' }}</p>
+                <p class="text-[13px] text-ink-2">{{ $time->show($f->due_at) }} · {{ $f->owner?->name ?? 'Unassigned' }}</p>
                 @if ($f->note)<p class="text-[13px] text-ink-3">{{ $f->note }}</p>@endif
                 @if ($canAct)
                     <div class="mt-2 flex flex-wrap items-start gap-2">

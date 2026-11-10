@@ -44,7 +44,7 @@ class OwnerController extends Controller
         }
         $moved = $handover->handle($owner, $to, $request->user());
 
-        return back()->with('status', "{$moved} lead(s) moved from {$owner->name} to ".($to?->name ?? 'nobody').'.');
+        return back()->with('status', "{$moved} leads moved from {$owner->name} to ".($to?->name ?? 'nobody').'.');
     }
 
     public function create(): View

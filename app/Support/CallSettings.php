@@ -51,7 +51,7 @@ class CallSettings
     }
 
     /** One criterion per line, "text | weight". Weights are whole numbers from 1 to 100. Returns the problem, or null when saved. */
-    public static function saveRubric(string $text): ?string
+    public static function saveRubric(string $text, bool $checkOnly = false): ?string
     {
         $criteria = [];
         foreach (preg_split('/\R/', trim($text)) as $i => $line) {
@@ -67,7 +67,9 @@ class CallSettings
         if ($criteria === [] || count($criteria) > self::MAX_CRITERIA) {
             return 'Give between 1 and '.self::MAX_CRITERIA.' criteria, one per line.';
         }
-        Setting::put('calls.rubric', json_encode($criteria));
+        if (! $checkOnly) {
+            Setting::put('calls.rubric', json_encode($criteria));
+        }
 
         return null;
     }

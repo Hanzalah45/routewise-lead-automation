@@ -30,12 +30,12 @@
             @php($draft = session('draft.channel') === 'email' ? session('draft') : null)
             <div class="mt-2">@include('leads.partials.draft-notice', ['draft' => $draft])</div>
             <form method="post" action="{{ route('leads.email', $lead) }}" class="mt-2 grid gap-2" novalidate>
-                @csrf
+                @csrf<input type="hidden" name="_f" value="email">
                 <p class="text-[13px] text-ink-3">To {{ $lead->email }}</p>
                 <label class="sr-only" for="em-subject">Subject (required)</label>
                 <input id="em-subject" class="{{ $in }} h-10 @error('subject') border-late @else border-line @enderror" name="subject" maxlength="150" placeholder="Subject (required, up to 150 characters)" value="{{ old('subject', $draft['subject'] ?? '') }}" required>@error('subject')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror
                 <label class="sr-only" for="em-body">Email text (required)</label>
-                <textarea id="em-body" class="{{ $in }} py-2 @error('body') border-late @else border-line @enderror" name="body" rows="5" maxlength="5000" placeholder="Write the email (required, up to 5,000 characters)" required>{{ old('body', $draft['body'] ?? '') }}</textarea>@error('body')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror
+                <textarea id="em-body" class="{{ $in }} py-2 {{ old('_f') === 'email' && $errors->has('body') ? 'border-late' : 'border-line' }}" name="body" rows="5" maxlength="5000" placeholder="Write the email (required, up to 5,000 characters)" required>{{ old('_f') === 'email' ? old('body') : ($draft['body'] ?? '') }}</textarea>@if (old('_f') === 'email')@error('body')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror @endif
                 <div><button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Send email</button></div>
             </form>
             <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2 flex flex-wrap items-center gap-2">@csrf<input type="hidden" name="channel" value="email"><button type="submit" class="{{ $btn }}">Suggest a draft</button><span class="text-[12.5px] text-ink-3">Nothing is sent until you press Send.</span></form>

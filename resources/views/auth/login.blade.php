@@ -3,7 +3,7 @@
 
 @section('content')
     @if (config('routewise.public_demo'))
-        <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Try the demo</h2>
+        <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Try the demo</h1>
         <p class="mt-1 mb-6 text-[14px] text-ink-2">Opens an agent session in a sample workspace. No sign-up, nothing to type.</p>
         <form method="post" action="{{ route('demo.login') }}">
             @csrf
@@ -15,7 +15,7 @@
             <li>Data resets daily. The first load after a quiet spell can take about a minute.</li>
         </ul>
     @else
-        <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Sign in</h2>
+        <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Sign in</h1>
         <p class="mt-1 mb-6 text-[14px] text-ink-2">Use your workspace account to continue.</p>
         <form method="post" action="{{ route('login.attempt') }}" novalidate class="grid gap-4" x-data="loginFill">
             @csrf

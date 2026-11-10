@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Pipeline settings')
+@section('title', 'Pipeline stages')
 
 @php
     $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
@@ -11,7 +11,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <a href="{{ route('deals.focus') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Pipeline</a>
-        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Pipeline settings</h1>
+        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Pipeline stages</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $pipeline->name }}. Stage names and win probabilities drive the board and the weighted totals.</p>
     </header>
 

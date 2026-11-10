@@ -18,6 +18,12 @@ class MoveDeal
             throw ValidationException::withMessages(['stage_id' => 'That stage belongs to a different pipeline.']);
         }
         if ($stage->id === $deal->stage_id) {
+            // Already there. On a lost deal a new reason is still worth keeping: it replaces the old one and says so in the history.
+            if ($stage->kind === 'lost' && $lostReason !== null && $lostReason !== '' && $lostReason !== $deal->lost_reason) {
+                $deal->update(['lost_reason' => $lostReason]);
+                Activity::create(['deal_id' => $deal->id, 'contact_id' => $deal->contact_id, 'user_id' => $actor?->id, 'kind' => 'note', 'body' => "Reason for losing changed to: {$lostReason}"]);
+            }
+
             return $deal;
         }
 

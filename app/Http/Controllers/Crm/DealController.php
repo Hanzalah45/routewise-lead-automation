@@ -67,7 +67,13 @@ class DealController extends Controller
     public function move(MoveDealRequest $request, Deal $deal, MoveDeal $move): RedirectResponse
     {
         $stage = PipelineStage::findOrFail($request->validated('stage_id'));
+        $already = $deal->stage_id === $stage->id;
+        $reasonBefore = $deal->lost_reason;
         $move->handle($deal, $stage, $request->user(), $request->validated('lost_reason'));
+
+        if ($already) {
+            return back()->with('status', $deal->fresh()->lost_reason !== $reasonBefore ? 'Reason for losing updated.' : "Already in {$stage->name}.");
+        }
 
         return back()->with('status', "Moved to {$stage->name}.");
     }

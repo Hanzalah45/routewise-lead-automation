@@ -466,7 +466,7 @@ class CallIntelligenceTest extends TestCase
         $this->assertSame(['refund', 'cancel'], CallSettings::watchWords());
 
         foreach (["Missing weight | abc", "Too heavy | 500", " | 10", str_repeat("x | 5\n", 11)] as $bad) {
-            $this->actingAs($manager)->put('/call-settings', ['callback_minutes' => 20, 'rubric' => $bad])->assertSessionHasErrors('settings');
+            $this->actingAs($manager)->put('/call-settings', ['callback_minutes' => 20, 'rubric' => $bad])->assertSessionHasErrors('rubric');
         }
         $this->assertSame('Asked questions', CallSettings::rubric()[0]['label']);
 

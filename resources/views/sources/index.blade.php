@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Sources & webhooks')
+@section('title', 'Lead sources')
 
 @php
     $admin = auth()->user()->isAdmin();
@@ -19,7 +19,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Sources & webhooks</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Lead sources</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Each source is a place leads come from: your website form, an ad platform, a partner. It gets its own address and its own signing secret. A request is refused unless it carries a valid, recent signature.</p>
     </header>
 

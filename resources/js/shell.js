@@ -170,6 +170,7 @@ Alpine.data('lookup', () => ({
     typed() {
         // Typing again means the old choice no longer applies.
         this.$refs.field.value = '';
+        if (this.$refs.label) this.$refs.label.value = '';
         this.hasValue = false;
         clearTimeout(this.timer);
         const q = this.$refs.input.value.trim();
@@ -200,6 +201,7 @@ Alpine.data('lookup', () => ({
     },
     choose(o) {
         this.$refs.field.value = o.value;
+        if (this.$refs.label) this.$refs.label.value = o.label;
         this.$refs.input.value = o.label;
         this.hasValue = true; this.isOpen = false; this.options = [];
         this.announce = o.label + ' chosen';
@@ -209,7 +211,7 @@ Alpine.data('lookup', () => ({
         const o = this.options.find((x) => x.value === v);
         if (o) this.choose(o);
     },
-    clear() { this.$refs.field.value = ''; this.$refs.input.value = ''; this.hasValue = false; this.options = []; this.message = ''; this.isOpen = false; this.$refs.input.focus(); },
+    clear() { this.$refs.field.value = ''; if (this.$refs.label) this.$refs.label.value = ''; this.$refs.input.value = ''; this.hasValue = false; this.options = []; this.message = ''; this.isOpen = false; this.$refs.input.focus(); },
     keys(e) {
         if (e.key === 'ArrowDown') { e.preventDefault(); if (this.options.length) { this.isOpen = true; this.mark(Math.min(this.active + 1, this.options.length - 1)); } }
         else if (e.key === 'ArrowUp') { e.preventDefault(); if (this.options.length) this.mark(Math.max(this.active - 1, 0)); }

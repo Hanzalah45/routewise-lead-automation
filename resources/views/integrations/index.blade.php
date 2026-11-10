@@ -76,7 +76,7 @@
                         @if ($admin)
                             <form method="post" action="{{ route('integrations.zoom.connect') }}" autocomplete="off" novalidate class="grid gap-4 sm:grid-cols-2">@csrf
                                 <x-ui.f-input name="secret_token" id="zm-secret" label="Secret Token from your Zoom app" type="password" required minlength="10" maxlength="200" autocomplete="new-password" hint="Stored encrypted. It is never shown again."/>
-                                <x-ui.f-input name="account_id" id="zm-account" label="Zoom account ID (optional)" maxlength="190" hint="If set, events from any other Zoom account are refused."/>
+                                <x-ui.f-input name="webhook_account_id" id="zm-account" label="Zoom account ID (optional)" maxlength="190" hint="If set, events from any other Zoom account are refused."/>
                                 <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace secret' : 'Save and show the address' }}</button></div>
                             </form>
                             @if ($zoomUrl)

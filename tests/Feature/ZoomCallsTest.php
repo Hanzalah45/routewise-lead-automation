@@ -357,8 +357,8 @@ class ZoomCallsTest extends TestCase
 
         $this->actingAs($member)->post('/settings/integrations/zoom', ['secret_token' => $secret])->assertForbidden();
         $this->actingAs($admin)->post('/settings/integrations/zoom', ['secret_token' => 'short'])->assertSessionHasErrors('secret_token');
-        $this->actingAs($admin)->post('/settings/integrations/zoom', ['secret_token' => $secret, 'account_id' => 'bad id!'])->assertSessionHasErrors('account_id');
-        $this->actingAs($admin)->post('/settings/integrations/zoom', ['secret_token' => $secret, 'account_id' => 'ACC_9'])->assertRedirect();
+        $this->actingAs($admin)->post('/settings/integrations/zoom', ['secret_token' => $secret, 'webhook_account_id' => 'bad id!'])->assertSessionHasErrors('webhook_account_id');
+        $this->actingAs($admin)->post('/settings/integrations/zoom', ['secret_token' => $secret, 'webhook_account_id' => 'ACC_9'])->assertRedirect();
 
         $this->assertTrue(ZoomConnection::isConnected());
         $this->assertSame($secret, ZoomConnection::secret());

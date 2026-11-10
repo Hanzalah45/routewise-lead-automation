@@ -2,7 +2,7 @@
 @section('title', 'Verify your email')
 
 @section('content')
-    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Check your email</h2>
+    <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Check your email</h1>
     <p class="mt-1 mb-6 text-[14px] text-ink-2">We sent a verification link to <b class="font-medium text-ink">{{ auth()->user()->email }}</b>. Open it to continue. The link is valid for {{ (int) config('auth.verification.expire', 60) }} minutes. If it has expired, ask for a new one below.</p>
     <form method="post" action="{{ route('verification.send') }}" x-data="busyForm" @submit="start" data-busy="Sending…">@csrf
         <x-ui.button>Send the link again</x-ui.button>

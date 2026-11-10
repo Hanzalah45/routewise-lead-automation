@@ -21,7 +21,7 @@
                 @forelse ($rows as $lead)
                     <li><a href="{{ route('leads.focus', $lead->uuid) }}" class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-5 py-3.5 transition-colors hover:bg-surface-2 md:px-8">
                         <span class="min-w-0 flex-1 basis-56"><span class="block truncate text-[14.5px] font-semibold">{{ $lead->fullName() }}</span><span class="block truncate text-[13px] text-ink-3">{{ $lead->company ?: 'No company' }}</span></span>
-                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $lead->owner?->name ?? 'Not assigned' }}</span>
+                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $lead->owner?->name ?? 'Unassigned' }}</span>
                         <span class="w-44 shrink-0 text-[13px] text-ink-3">Contacted {{ $time->show($lead->first_response_at) }}</span>
                         <span class="shrink-0 text-[13px] font-medium text-accent">Plan the next step</span>
                     </a></li>
@@ -37,7 +37,7 @@
                             <span class="block truncate text-[14.5px] font-semibold">{{ $f->lead->fullName() }}</span>
                             <span class="block truncate text-[13px] text-ink-3">{{ \App\Models\FollowUp::KINDS[$f->kind] }}@if ($f->reschedules) · moved {{ $f->reschedules }}×@endif @if ($tab === 'done' ? $f->outcome : $f->note) · {{ $tab === 'done' ? $f->outcome : $f->note }}@endif</span>
                         </span>
-                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $f->owner?->name ?? 'No owner' }}</span>
+                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $f->owner?->name ?? 'Unassigned' }}</span>
                         <span class="w-44 shrink-0 text-[13px] {{ $tab === 'overdue' ? 'text-late' : 'text-ink-2' }}">
                             {{ $tab === 'done' ? $time->show($f->completed_at) : $time->show($f->due_at) }}
                             @if ($tab === 'overdue')<span class="block text-[12px]">{{ $f->due_at->diffForHumans() }}@if ($f->escalated_at) · manager told @endif</span>@endif

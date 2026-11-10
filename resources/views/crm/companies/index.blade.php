@@ -37,7 +37,7 @@
                         <span class="hidden w-44 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $c->industry ?? '—' }}</span>
                         <span class="w-28 shrink-0 text-[13px] text-ink-2">{{ $c->contacts_count }} {{ $c->contacts_count === 1 ? 'contact' : 'contacts' }}</span>
                         <span class="hidden w-24 shrink-0 text-[13px] text-ink-2 sm:block">{{ $c->deals_count }} {{ $c->deals_count === 1 ? 'deal' : 'deals' }}</span>
-                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 lg:block">{{ $c->owner?->name ?? 'Not assigned' }}</span>
+                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 lg:block">{{ $c->owner?->name ?? 'Unassigned' }}</span>
                     </a>
                 </li>
             @empty

@@ -17,7 +17,7 @@
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Dashboard</h1>
             <p class="mt-1 max-w-2xl text-[14px] text-ink-2">What came in over the last 14 days, where it went, and what needs a person. For the day's work, open <a href="{{ route('today') }}" class="text-accent hover:underline">Today</a>.</p>
         </div>
-        <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="{{ $link }}">Needs attention</a><a href="{{ route('reports.sources') }}" class="{{ $link }}">Source report</a><a href="{{ route('sources.index') }}" class="{{ $link }}">Webhook sources</a></div>
+        <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="{{ $link }}">Needs attention</a><a href="{{ route('reports.sources') }}" class="{{ $link }}">Source report</a><a href="{{ route('sources.index') }}" class="{{ $link }}">Lead sources</a></div>
     </header>
 
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">
@@ -30,7 +30,7 @@
     <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="Speed to lead">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0"><h2 class="{{ $h }}">Speed to lead</h2><p class="mt-1 max-w-3xl text-[12.5px] text-ink-3">How fast new leads get a first human contact. A missed deadline reassigns the lead and alerts the manager, by email or Slack when those are connected, otherwise only in the Outbox.</p></div>
-            <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['sla' => 'open']) }}" class="{{ $link }}">Waiting for contact</a><a href="{{ route('engage.settings') }}" class="{{ $link }}">Response SLA settings</a></div>
+            <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['sla' => 'open']) }}" class="{{ $link }}">Waiting for contact</a><a href="{{ route('engage.settings') }}" class="{{ $link }}">Response time settings</a></div>
         </div>
         <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.stat label="Median first contact">{{ $sla['median_seconds'] === null ? 'None finished' : \App\Services\Engage\SlaMetrics::human($sla['median_seconds']) }}</x-ui.stat>
@@ -84,7 +84,7 @@
             <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-2 md:px-8"><div><h2 class="{{ $h }}">Needs attention</h2><p class="mt-1 text-[12.5px] text-ink-3">A person has to look at these</p></div><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="text-[13px] font-medium text-accent hover:underline">View all</a></div>
             <ul role="list">
                 @forelse ($attention as $lead)
-                    <li class="border-t border-line"><a href="{{ route('leads.show', $lead) }}" class="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-surface-2 md:px-8"><span class="min-w-0"><span class="block truncate text-[14px] font-medium">{{ $lead->fullName() }}</span><span class="block truncate text-[12.5px] text-ink-3">{{ $lead->status === 'held' ? 'No consent to contact' : (\Illuminate\Support\Str::limit($lead->last_error, 70) ?: 'No owner available') }}</span></span><x-ui.status :status="$lead->status"/></a></li>
+                    <li class="border-t border-line"><a href="{{ route('leads.show', $lead) }}" class="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-surface-2 md:px-8"><span class="min-w-0"><span class="block truncate text-[14px] font-medium">{{ $lead->fullName() }}</span><span class="block truncate text-[12.5px] text-ink-3">{{ $lead->status === 'held' ? 'No consent to contact' : (\Illuminate\Support\Str::limit($lead->last_error, 70) ?: 'Unassigned available') }}</span></span><x-ui.status :status="$lead->status"/></a></li>
                 @empty
                     <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">Nothing needs attention.</li>
                 @endforelse
@@ -101,8 +101,8 @@
                 @endforelse
             </ul>
         </section>
-        <section class="min-w-0 border-t border-line px-5 py-5 md:px-8 xl:border-t-0 xl:px-6" aria-label="CRM calls">
-            <h2 class="{{ $h }}">CRM calls</h2><p class="mt-1 text-[12.5px] text-ink-3">Last 24 hours</p>
+        <section class="min-w-0 border-t border-line px-5 py-5 md:px-8 xl:border-t-0 xl:px-6" aria-label="CRM sync attempts">
+            <h2 class="{{ $h }}">CRM sync attempts</h2><p class="mt-1 text-[12.5px] text-ink-3">Last 24 hours</p>
             <dl class="mt-4 grid gap-2 text-[13.5px]">
                 <div class="flex justify-between"><dt>Succeeded</dt><dd class="clock font-semibold text-ok">{{ number_format($attempts['success']) }}</dd></div>
                 <div class="flex justify-between"><dt>Failed, will retry</dt><dd class="clock font-semibold text-warn">{{ number_format($attempts['retry']) }}</dd></div>

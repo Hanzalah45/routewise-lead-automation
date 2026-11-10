@@ -18,7 +18,7 @@
         <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="Failure simulator">
             <div class="flex flex-wrap items-center gap-3"><h2 class="{{ $h }}">Failure simulator</h2>
                 @if ($mode === 'ok')<span class="rounded-full bg-ok-soft px-2.5 py-1 text-[12.5px] font-medium text-ok">Healthy</span>@else<span class="rounded-full bg-late-soft px-2.5 py-1 text-[12.5px] font-medium text-late">Failing: {{ str_replace('_', ' ', $mode) }} · {{ $remaining < 0 ? 'until reset' : $remaining.' left' }}</span>@endif</div>
-            <p class="mt-1 text-[12.5px] text-ink-3">Make the CRM misbehave to watch retries, backoff and the dead-letter state.</p>
+            <p class="mt-1 text-[12.5px] text-ink-3">Make the CRM misbehave to watch retries, backoff and the Needs attention state.</p>
             <form method="post" action="{{ route('mock-crm.update') }}" novalidate class="mt-4 grid max-w-md gap-4">
                 @csrf @method('PUT')
                 <div><label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="mode">Answer with</label>
@@ -66,7 +66,7 @@ POST /deals      Idempotency-Key required  201 | 200 | 422</pre>
             <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8 xl:px-6">Contacts</h2>
             <ul role="list">
                 @forelse ($contacts as $c)
-                    <li class="flex items-start justify-between gap-3 border-t border-line px-5 py-2.5 text-[13px] md:px-8 xl:px-6"><span class="min-w-0"><span class="block truncate font-medium">{{ trim($c->first_name.' '.$c->last_name) ?: $c->email }}</span><span class="block break-all text-[12px] text-ink-3">{{ $c->email }} · <span class="clock">{{ $c->external_id }}</span></span></span><span class="clock shrink-0 text-ink-3" title="Owner id in the mock CRM">{{ $c->owner_id ?? 'No owner' }}</span></li>
+                    <li class="flex items-start justify-between gap-3 border-t border-line px-5 py-2.5 text-[13px] md:px-8 xl:px-6"><span class="min-w-0"><span class="block truncate font-medium">{{ trim($c->first_name.' '.$c->last_name) ?: $c->email }}</span><span class="block break-all text-[12px] text-ink-3">{{ $c->email }} · <span class="clock">{{ $c->external_id }}</span></span></span><span class="clock shrink-0 text-ink-3" title="Owner id in the mock CRM">{{ $c->owner_id ?? 'Unassigned' }}</span></li>
                 @empty
                     <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No contacts yet.</li>
                 @endforelse

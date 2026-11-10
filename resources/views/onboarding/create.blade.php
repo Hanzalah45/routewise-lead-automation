@@ -2,7 +2,7 @@
 @section('title', $first ? 'Set up your workspace' : 'New workspace')
 
 @section('form')
-    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">{{ $first ? 'Set up your workspace' : 'Create another workspace' }}</h2>
+    <h1 class="text-[22px] font-semibold tracking-[-0.02em]">{{ $first ? 'Set up your workspace' : 'Create another workspace' }}</h1>
     <p class="mt-1 mb-6 text-[14px] text-ink-2">A workspace holds your leads, owners, rules and connections. Your {{ $trialDays }}-day free trial starts now; no card is asked for.</p>
     <form method="post" action="{{ route('onboarding.store') }}" novalidate class="grid gap-4">
         @csrf

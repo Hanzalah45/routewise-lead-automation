@@ -93,7 +93,8 @@
                 <div>
                     <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="cs-rubric">Scorecard criteria <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
                     <textarea id="cs-rubric" name="rubric" rows="8" maxlength="2500" required aria-required="true" class="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[14px] outline-none transition focus:border-accent">{{ old('rubric', collect(\App\Support\CallSettings::rubric())->map(fn ($r) => $r['label'].' | '.$r['weight'])->implode("\n")) }}</textarea>
-                    <p class="mt-1.5 text-[12.5px] text-ink-3">One per line: description | weight (1 to 100). Old scores keep the criteria they were given.</p>
+                    @error('rubric')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
+                    <p class="mt-1.5 text-[12.5px] text-ink-3">One per line: description | weight (1 to 100), up to {{ \App\Support\CallSettings::MAX_CRITERIA }} lines, for example <span class="clock">Asked what the lead needs | 30</span>. Old scores keep the criteria they were given.</p>
                 </div>
                 <div class="flex items-center gap-4 lg:col-span-2"><button type="submit" class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save call settings</button><p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p></div>
             </form>

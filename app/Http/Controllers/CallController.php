@@ -148,6 +148,10 @@ class CallController extends Controller
     public function settings(Request $request): RedirectResponse
     {
         $data = $request->validate(['callback_minutes' => ['required', 'integer', 'between:5,1440'], 'watch_words' => ['nullable', 'string', 'max:1200'], 'rubric' => ['required', 'string', 'max:2500']]);
+        // Check the scorecard first, so a bad line saves nothing at all (not "everything except the scorecard").
+        if ($bad = CallSettings::saveRubric($data['rubric'], checkOnly: true)) {
+            return back()->withInput()->withErrors(['rubric' => $bad]);
+        }
         $problem = CallSettings::save($request->boolean('auto_callback'), (int) $data['callback_minutes'], (string) ($data['watch_words'] ?? ''), $request->boolean('embedded_dialer'))
             ?? CallSettings::saveRubric($data['rubric']);
         if ($problem) {

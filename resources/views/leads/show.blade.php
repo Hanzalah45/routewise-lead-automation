@@ -57,7 +57,7 @@
             <section class="px-5 py-6 md:px-8" aria-label="Contact">
                 <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="{{ $h }}">Contact</h2><span class="clock text-[12px] text-ink-3" title="The lead's public id">{{ $lead->uuid }}</span></div>
                 <dl class="mt-3 grid gap-x-6 gap-y-2 text-[14px] sm:grid-cols-[110px_1fr]">
-                    <dt class="text-ink-3">Email</dt><dd class="min-w-0 break-all">{{ $lead->email ?? 'None' }} @if ($lead->is_free_email)<span class="{{ $chip }} ms-1 bg-surface-3 text-ink-2">personal provider</span>@endif @if ($lead->company_domain)<span class="{{ $chip }} ms-1 bg-ok-soft text-ok">company domain</span>@endif</dd>
+                    <dt class="text-ink-3">Email</dt><dd class="min-w-0 break-all">{{ $lead->email ?? 'None' }} @if ($lead->is_free_email)<span class="{{ $chip }} ms-1 bg-surface-3 text-ink-2">personal email</span>@endif @if ($lead->company_domain)<span class="{{ $chip }} ms-1 bg-ok-soft text-ok">company domain</span>@endif</dd>
                     <dt class="text-ink-3">Phone</dt><dd>{{ $lead->phone ?? 'None' }} @if ($lead->phone_e164)<span class="clock ms-1 text-[12.5px] text-ink-3">{{ $lead->phone_e164 }}</span>@elseif ($lead->phone)<span class="{{ $chip }} ms-1 bg-warn-soft text-warn">could not be read as a phone number</span>@endif</dd>
                     <dt class="text-ink-3">Company</dt><dd>{!! $lead->company ? e($lead->company) : $none !!}</dd>
                     <dt class="text-ink-3">Job title</dt><dd>{!! $lead->job_title ? e($lead->job_title) : $none !!}</dd>
@@ -121,9 +121,9 @@
                 </ul>
             </section>
 
-            <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Original payload">
+            <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Original submission">
                 <details>
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3"><h2 class="{{ $h }}">Original payload <span class="normal-case tracking-normal">· exactly what the sender posted</span></h2><span class="{{ $btn }}">Show / hide</span></summary>
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3"><h2 class="{{ $h }}">Original submission <span class="normal-case tracking-normal">· exactly what the form or sender sent</span></h2><span class="{{ $btn }}">Show / hide</span></summary>
                     <div class="mt-3" x-data="copyBtn" data-target="payloadText">
                         <div class="mb-2 flex justify-end"><button type="button" x-on:click="copy" class="{{ $btn }}" aria-label="Copy the original payload"><span x-text="label">Copy</span></button></div>
                         <pre id="payloadText" class="max-h-96 overflow-auto rounded-xl bg-surface-2 p-4 text-[12.5px] leading-5 text-ink-2" tabindex="0">{{ json_encode($lead->raw_payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
@@ -145,7 +145,7 @@
                         <p class="mt-3 text-[22px] font-semibold {{ $due->isPast() ? 'text-late' : 'text-ink' }}">{{ $due->isPast() ? 'Overdue by '.$due->diffForHumans(null, true) : 'Due in '.$due->diffForHumans(null, true) }}</p>
                         <p class="text-[13px] text-ink-2">{{ $lead->owner?->name ?? 'The owner' }} should make first contact by {{ $due->format('j M, H:i') }}.</p>
                     @else
-                        <p class="mt-3 text-[22px] font-semibold text-late">Missed twice</p>
+                        <p class="mt-3 text-[22px] font-semibold text-late">Missed both deadlines</p>
                         <p class="text-[13px] text-ink-2">The manager has been alerted. Contact the lead to close this.</p>
                     @endif
                     @if ($lead->escalation_level >= 1)<p class="mt-2 text-[12.5px] text-ink-3">Escalated {{ $lead->escalated_at?->diffForHumans() }} (level {{ $lead->escalation_level }}).</p>@endif
@@ -202,9 +202,9 @@
                     @if ($canMessage)
                         @php($waDraft = session('draft.channel') === 'whatsapp' ? session('draft') : null)
                         @if ($waDraft)<div class="mt-3">@include('leads.partials.draft-notice', ['draft' => $waDraft])</div>@endif
-                        <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2">@csrf
+                        <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2">@csrf<input type="hidden" name="_f" value="wa">
                             <label class="sr-only" for="wa-body">Message (required)</label>
-                            <input id="wa-body" name="body" class="{{ $in }} h-10" maxlength="1000" required value="{{ old('body', $waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact.">
+                            <input id="wa-body" name="body" class="{{ $in }} h-10" maxlength="1000" required value="{{ old('_f') === 'wa' ? old('body') : ($waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact.">
                             <button type="submit" class="h-10 shrink-0 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Send</button>
                         </form>
                         @if ($canAct)

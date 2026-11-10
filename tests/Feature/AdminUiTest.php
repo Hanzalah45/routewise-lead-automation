@@ -171,6 +171,19 @@ class AdminUiTest extends TestCase
         $this->post('/settings/integrations/slack', ['webhook' => ['x']])->assertStatus(302);
     }
 
+    public function test_a_failed_form_is_never_silent_and_a_paused_owners_leads_are_not_handed_over_by_accident(): void
+    {
+        $this->actingAs($this->admin);
+        $lead = $this->lead();
+        // A form whose page shows no message next to the field still says that nothing was saved.
+        $this->followingRedirects()->from("/leads/{$lead->uuid}")->post("/leads/{$lead->uuid}/message", ['body' => ''])->assertSee('Not saved.');
+
+        $paused = Owner::create(['name' => 'Paused Pat', 'email' => 'pat@routewise.test', 'capacity_per_day' => 5, 'active' => false]);
+        Lead::query()->update(['owner_id' => $paused->id]);
+        $this->post("/owners/{$paused->id}/handover", ['to' => ''])->assertSessionHas('error');
+        $this->assertSame($paused->id, Lead::first()->owner_id, 'nothing moved when no one was chosen');
+    }
+
     public function test_owner_input_is_validated(): void
     {
         $this->actingAs($this->admin);

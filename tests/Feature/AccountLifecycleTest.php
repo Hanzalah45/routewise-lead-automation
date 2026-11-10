@@ -220,6 +220,26 @@ class AccountLifecycleTest extends TestCase
         $this->post('/login', ['email' => 'x@customer.example', 'password' => 'nope'])->assertStatus(429);
     }
 
+    public function test_a_signed_in_person_can_change_their_password_with_the_current_one(): void
+    {
+        $user = User::factory()->create(['password' => 'old-password-123']);
+        $this->actingAs($user);
+
+        $this->put('/account/security/password', ['current_password' => 'wrong', 'new_password' => 'brand-new-pass-456', 'new_password_confirmation' => 'brand-new-pass-456'])->assertSessionHasErrors('current_password');
+        $this->put('/account/security/password', ['current_password' => 'old-password-123', 'new_password' => 'short1', 'new_password_confirmation' => 'short1'])->assertSessionHasErrors('new_password');
+        $this->put('/account/security/password', ['current_password' => 'old-password-123', 'new_password' => 'old-password-123', 'new_password_confirmation' => 'old-password-123'])->assertSessionHasErrors('new_password');
+        $this->put('/account/security/password', ['current_password' => 'old-password-123', 'new_password' => 'brand-new-pass-456', 'new_password_confirmation' => 'different-456789'])->assertSessionHasErrors('new_password');
+        $this->assertTrue(Hash::check('old-password-123', $user->fresh()->password), 'nothing changed after the refusals');
+
+        $this->put('/account/security/password', ['current_password' => 'old-password-123', 'new_password' => 'brand-new-pass-456', 'new_password_confirmation' => 'brand-new-pass-456'])->assertRedirect(route('security.show'))->assertSessionHas('status');
+        $this->assertTrue(Hash::check('brand-new-pass-456', $user->fresh()->password));
+    }
+
+    public function test_the_sign_out_address_typed_by_hand_leads_to_sign_in(): void
+    {
+        $this->get('/logout')->assertRedirect('/login');
+    }
+
     public function test_responses_carry_security_headers(): void
     {
         $this->get('/login')->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options');

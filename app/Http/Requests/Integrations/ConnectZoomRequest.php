@@ -10,12 +10,12 @@ class ConnectZoomRequest extends FormRequest
     {
         return [
             'secret_token' => ['required', 'string', 'min:10', 'max:200'],
-            'account_id' => ['nullable', 'regex:/^[A-Za-z0-9_\-]{5,60}$/'],
+            'webhook_account_id' => ['nullable', 'regex:/^[A-Za-z0-9_\-]{5,60}$/'],
         ];
     }
 
     public function messages(): array
     {
-        return ['secret_token.min' => 'That looks too short to be the Secret Token from your Zoom app.', 'account_id.regex' => 'The Zoom account ID is letters and digits only, as shown in Zoom.'];
+        return ['secret_token.min' => 'That looks too short to be the Secret Token from your Zoom app.', 'webhook_account_id.regex' => 'The Zoom account ID is letters and digits only, as shown in Zoom.'];
     }
 }

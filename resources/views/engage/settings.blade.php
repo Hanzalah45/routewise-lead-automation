@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Response SLA')
+@section('title', 'Response time')
 
 @php
     $admin = auth()->user()->isAdmin();
@@ -12,7 +12,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Response SLA</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Response time</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">How quickly a person must make first contact, what happens when they do not, and the instant reply a lead receives.</p>
     </header>
     @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can change the response rules.</p>@endunless
@@ -38,17 +38,17 @@
                 <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Business hours">
                     <h2 class="{{ $h }}">Business hours</h2>
                     <p class="mt-1 text-[12.5px] text-ink-3">Off by default: the clock runs around the clock.</p>
-                    <label class="{{ $box }} mt-4"><input type="checkbox" id="hours_enabled" name="hours_enabled" value="1" class="{{ $chk }}" @checked(old('hours_enabled', $hours['enabled']))>Only count minutes inside working hours</label>
+                    <label class="{{ $box }} mt-4"><input type="checkbox" id="hours_enabled" name="hours_enabled" value="1" class="{{ $chk }}" @checked(session()->hasOldInput() ? old('hours_enabled') : $hours['enabled'])>Only count minutes inside working hours</label>
                     <div class="mt-4 grid max-w-3xl gap-5 sm:grid-cols-3">
                         <x-ui.f-input name="hours_start" label="Day starts" type="time" required :value="$hours['start']"/>
                         <x-ui.f-input name="hours_end" label="Day ends" type="time" required :value="$hours['end']"/>
-                        <x-ui.f-input name="hours_timezone" label="Time zone" required maxlength="64" :value="$hours['timezone']" placeholder="Asia/Karachi" hint="City name, like Europe/Berlin"/>
+                        <x-ui.f-input name="hours_timezone" label="Time zone" required maxlength="64" :value="$hours['timezone']" placeholder="Asia/Karachi" list="tz-list" hint="City name, like Europe/Berlin. Overnight shifts are not supported: the day must end after it starts."/><datalist id="tz-list">@foreach (DateTimeZone::listIdentifiers() as $tz)<option value="{{ $tz }}"></option>@endforeach</datalist>
                     </div>
                     <fieldset class="mt-5 min-w-0 border-0 p-0">
                         <legend class="mb-2 text-[13px] font-medium text-ink-2">Working days</legend>
                         <div class="flex flex-wrap gap-x-5 gap-y-2">
                             @foreach ($dayNames as $n => $label)
-                                <label class="{{ $box }}"><input type="checkbox" name="hours_days[]" value="{{ $n }}" class="{{ $chk }}" @checked(in_array($n, old('hours_days', $hours['days'])))>{{ $label }}</label>
+                                <label class="{{ $box }}"><input type="checkbox" name="hours_days[]" value="{{ $n }}" class="{{ $chk }}" @checked(in_array($n, session()->hasOldInput() ? (array) old('hours_days', []) : $hours['days']))>{{ $label }}</label>
                             @endforeach
                         </div>
                         @error('hours_days')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
@@ -58,9 +58,9 @@
                 <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Instant reply">
                     <h2 class="{{ $h }}">Instant reply</h2>
                     <p class="mt-1 text-[12.5px] text-ink-3">Sent within seconds to leads who gave consent and a valid phone number.</p>
-                    <label class="{{ $box }} mt-4"><input type="checkbox" id="auto_reply" name="auto_reply" value="1" class="{{ $chk }}" @checked(old('auto_reply', $autoReply))>Send an automatic first reply</label>
+                    <label class="{{ $box }} mt-4"><input type="checkbox" id="auto_reply" name="auto_reply" value="1" class="{{ $chk }}" @checked(session()->hasOldInput() ? old('auto_reply') : $autoReply)>Send an automatic first reply</label>
                     <div class="mt-4 max-w-md grid gap-5">
-                        <x-ui.f-input name="brand" label="Name used in the message" required maxlength="60" :value="$brand" :hint="'Preview: “Hi Elena, thanks for contacting '.$brand.'! …” The assistant\'s reply never counts as first contact. Only a person does.'"/>
+                        <x-ui.f-input name="brand" label="Name used in the message" required maxlength="60" :value="$brand" :hint="'Preview: “Hi Elena, thanks for contacting '.$brand.'! …” The automatic reply never counts as first contact. Only a person does.'"/>
                     </div>
                 </section>
 

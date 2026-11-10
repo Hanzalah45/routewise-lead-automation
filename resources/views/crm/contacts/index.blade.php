@@ -43,7 +43,7 @@
                             <span class="block truncate text-[13px] text-ink-3">{{ collect([$c->email ?? 'No email', $c->job_title])->filter()->implode(' · ') }}</span>
                         </span>
                         <span class="hidden w-48 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $c->company?->name ?? 'No company' }}</span>
-                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 lg:block">{{ $c->owner?->name ?? 'Not assigned' }}</span>
+                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 lg:block">{{ $c->owner?->name ?? 'Unassigned' }}</span>
                         <span class="w-20 shrink-0 text-end text-[12.5px] text-ink-3">{{ $c->created_at->diffForHumans(null, true, true) }}</span>
                     </a>
                 </li>

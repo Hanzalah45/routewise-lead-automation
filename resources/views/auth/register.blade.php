@@ -2,7 +2,7 @@
 @section('title', 'Create your account')
 
 @section('content')
-    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Create your account</h2>
+    <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Create your account</h1>
     <p class="mt-1 mb-6 text-[14px] text-ink-2">Start a {{ config('routewise.trial_days') }}-day free trial. No card is asked for.</p>
     <form method="post" action="{{ route('register.store') }}" novalidate class="grid gap-4" x-data="busyForm" @submit="start" data-busy="Creating your account…">
         @csrf

@@ -2,7 +2,7 @@
 @section('title', 'Invitation')
 
 @section('form')
-    <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Join {{ $invitation->workspace->name }}</h2>
+    <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Join {{ $invitation->workspace->name }}</h1>
     <p class="mt-1 mb-6 text-[14px] text-ink-2">{{ $invitation->inviter?->name ?? 'Someone' }} invited <b class="text-ink">{{ $invitation->email }}</b> as <b class="text-ink">{{ $invitation->role }}</b>.</p>
     @if (! $matches)
         <p class="mb-4 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="alert">You are signed in as <b>{{ auth()->user()->email }}</b>, but this invitation was sent to a different address. Sign out and use the invited address.</p>

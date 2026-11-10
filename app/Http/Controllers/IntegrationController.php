@@ -43,8 +43,8 @@ class IntegrationController extends Controller
 
     public function connectZoom(ConnectZoomRequest $request): RedirectResponse
     {
-        ZoomConnection::save($request->validated('secret_token'), $request->validated('account_id') ?: null);
-        AuditLog::record('integration.zoom_connected', $request->user(), null, ['account_id' => $request->validated('account_id')]);
+        ZoomConnection::save($request->validated('secret_token'), $request->validated('webhook_account_id') ?: null);
+        AuditLog::record('integration.zoom_connected', $request->user(), null, ['account_id' => $request->validated('webhook_account_id')]);
 
         return redirect()->route('integrations.index')->with('status', 'Zoom webhook saved. Give Zoom the address shown on this page. Nothing has been received from Zoom yet.');
     }

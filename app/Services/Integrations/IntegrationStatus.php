@@ -33,7 +33,7 @@ class IntegrationStatus
         return ['key' => 'webhooks', 'name' => 'Lead forms and webhooks', 'state' => 'working',
             'summary' => 'Any form or tool that can send a signed request creates leads here. Exercised end to end, including with n8n.',
             'facts' => ['Sources' => (string) $sources->count(), 'Last lead received' => $last ? $last->diffForHumans() : 'None yet'],
-            'needs' => ['A source and its signing secret (Sources & webhooks).']];
+            'needs' => ['A source and its signing secret (Lead sources).']];
     }
 
     private function whatsapp(): array

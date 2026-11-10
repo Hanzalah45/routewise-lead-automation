@@ -53,7 +53,7 @@
                                 @if ($deal->owner)
                                     <span class="flex min-w-0 items-center gap-2 text-[12.5px] text-ink-2"><span class="av av-{{ $hue($deal->owner->name) }} grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold">{{ strtoupper(mb_substr($deal->owner->name, 0, 1)) }}</span><span class="truncate">{{ $deal->owner->name }}</span></span>
                                 @else
-                                    <span class="text-[12.5px] text-late">No owner</span>
+                                    <span class="text-[12.5px] text-late">Unassigned</span>
                                 @endif
                                 @if ($canAct)
                                     <form method="post" action="{{ route('deals.move', $deal) }}" x-data="autoSubmit" class="shrink-0">
