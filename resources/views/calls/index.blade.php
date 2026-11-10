@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Calls')
+@section('title', 'Call scorecards')
 
 @php
     $review = auth()->user()->can('review');
@@ -13,7 +13,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Calls and call settings</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Scorecards and call rules</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Calls your phone system reported. A call joins a lead only when exactly one lead has that number. The everyday call screen is <a href="{{ route('calls.focus') }}" class="text-accent hover:underline">Calls</a>.</p>
     </header>
     @if (! \App\Services\Calls\ZoomConnection::isConnected())

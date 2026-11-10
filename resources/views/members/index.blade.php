@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Team')
+@section('title', 'People and roles')
 
 @php
     $me = auth()->user();
@@ -10,7 +10,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Team</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">People and roles</h1>
         <p class="mt-1 text-[14px] text-ink-2">Who can use {{ $workspace->name }}, and what they may do.</p>
     </header>
 
