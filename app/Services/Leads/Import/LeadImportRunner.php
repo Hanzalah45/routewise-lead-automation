@@ -48,7 +48,12 @@ class LeadImportRunner
 
         $options = $import->options ?? [];
         $policy = $options['duplicates'] ?? 'skip';
-        $defaultOwner = ! empty($options['owner_id']) ? Owner::find($options['owner_id']) : null;
+        $defaultOwner = ! empty($options['owner_id']) ? Owner::where('active', true)->find($options['owner_id']) : null;
+        // Naming an owner in the file or the options is a reassignment: only people who may reassign leads can do it by import.
+        $mayAssign = app(\App\Support\RecordVisibility::class)->canReassign($import->user ?? null);
+        if (! $mayAssign) {
+            $defaultOwner = null;
+        }
         $defaultTemperature = $options['temperature'] ?? null;
         $source = LeadSource::import();
         $owners = $this->analyzer->owners();
@@ -94,7 +99,7 @@ class LeadImportRunner
                     $problem('failed', 'The monthly lead limit of your plan is reached.');
                 } else {
                     try {
-                        $lead = $this->create($source, $c, $externalId, $import, $actor, $c['owner'] ?? $defaultOwner, $c['temperature'] ?? $defaultTemperature);
+                        $lead = $this->create($source, $c, $externalId, $import, $actor, $mayAssign ? ($c['owner'] ?? $defaultOwner) : null, $c['temperature'] ?? $defaultTemperature);
                         $counts['created']++;
                         if ($lead->status === Lead::STATUS_DUPLICATE) {
                             $problem('created', "Saved as a linked duplicate of lead #{$lead->duplicate_of_id}.");

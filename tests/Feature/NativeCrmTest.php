@@ -306,13 +306,20 @@ class NativeCrmTest extends TestCase
 
     public function test_deleting_a_contact_keeps_their_deals(): void
     {
-        $contact = Contact::create(['last_name' => 'Buyer', 'email' => 'b@x.example']);
+        $contact = Contact::create(['last_name' => 'Buyer', 'email' => 'b@x.example', 'created_by' => $this->member->id]);
         $deal = Deal::create(['pipeline_id' => app(PipelineProvisioner::class)->ensureDefault()->id, 'stage_id' => $this->stage('New')->id, 'contact_id' => $contact->id, 'name' => 'Keep me', 'status' => 'open']);
+        $note = \App\Models\Activity::create(['deal_id' => $deal->id, 'contact_id' => $contact->id, 'kind' => 'note', 'body' => 'Spoke to the buyer']);
+
+        // A member can delete what they created; a record someone else made is for a manager.
+        $other = Contact::create(['last_name' => 'Not mine', 'email' => 'n@x.example']);
+        $this->actingAs($this->member)->delete("/contacts/{$other->uuid}")->assertSessionHas('error');
+        $this->assertNotNull($other->fresh());
 
         $this->actingAs($this->member)->delete("/contacts/{$contact->uuid}");
 
         $this->assertNull($deal->fresh()->contact_id);
         $this->assertSame(1, Deal::count());
+        $this->assertNotNull($note->fresh(), 'the deal keeps its notes when the contact goes');
     }
 
     public function test_the_sidebar_links_to_the_crm_and_says_the_crm_is_inside_routewise(): void

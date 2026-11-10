@@ -23,7 +23,7 @@ class CreateLeadRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:160'],
             'email' => ['nullable', 'email:rfc', 'max:190', 'required_without:phone'],
-            'phone' => ['nullable', 'string', 'max:40', 'required_without:email'],
+            'phone' => ['nullable', 'string', 'max:40', 'regex:/^[+0-9 ().-]{5,40}$/', 'required_without:email'],
             'country' => ['nullable', 'string', 'size:2', 'alpha'],
             'company' => ['nullable', 'string', 'max:190'],
             'job_title' => ['nullable', 'string', 'max:190'],
@@ -37,6 +37,6 @@ class CreateLeadRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['email.required_without' => 'Enter an email address or a phone number.', 'phone.required_without' => 'Enter an email address or a phone number.'];
+        return ['email.required_without' => 'Enter an email address or a phone number.', 'phone.required_without' => 'Enter an email address or a phone number.', 'phone.regex' => 'Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.'];
     }
 }

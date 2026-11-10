@@ -31,8 +31,10 @@ class SweepDueRetries
 
         try {
             // Background work has no signed-in user: run it once per workspace that has something due.
-            Tenancy::each(Tenancy::withDueRetries(), fn () => app(CrmSyncService::class)->runDue(null, 5));
-            Tenancy::each(Tenancy::withDueSla(), fn () => app(SlaService::class)->checkDue(null, 5));
+            // A time budget keeps a failing CRM (10 seconds per call) from tying up a visitor's PHP worker; what is left waits for the next sweep.
+            $deadline = microtime(true) + 8;
+            Tenancy::each(Tenancy::withDueRetries(), fn () => microtime(true) < $deadline ? app(CrmSyncService::class)->runDue(null, 5) : null);
+            Tenancy::each(Tenancy::withDueSla(), fn () => microtime(true) < $deadline ? app(SlaService::class)->checkDue(null, 5) : null);
             SchedulerHealth::beat();
         } catch (\Throwable $e) {
             report($e);   // never let a sweep problem affect the request that triggered it

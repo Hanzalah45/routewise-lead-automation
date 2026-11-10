@@ -27,7 +27,7 @@ class ContactRequest extends FormRequest
             'first_name' => ['nullable', 'string', 'max:80'],
             'last_name' => ['nullable', 'string', 'max:80', 'required_without_all:first_name,email'],
             'email' => ['nullable', 'email:rfc', 'max:190', $this->uniqueInWorkspace('contacts', 'email', $current?->id)],
-            'phone' => ['nullable', 'string', 'max:40'],
+            'phone' => ['nullable', 'string', 'max:40', 'regex:/^[+0-9 ().-]{5,40}$/'],
             'job_title' => ['nullable', 'string', 'max:120'],
             'country' => ['nullable', Rule::in(array_keys(Countries::all()))],
             'company' => ['nullable', 'string', 'max:160'],
@@ -37,6 +37,6 @@ class ContactRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['email.unique' => 'A contact with this email address already exists.', 'last_name.required_without_all' => 'Give the contact a name or an email address.'];
+        return ['email.unique' => 'A contact with this email address already exists.', 'last_name.required_without_all' => 'Give the contact a name or an email address.', 'phone.regex' => 'Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.'];
     }
 }

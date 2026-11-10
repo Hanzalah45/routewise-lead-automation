@@ -23,7 +23,10 @@ class SourceController extends Controller
 
     public function store(Request $request, CreateSource $create): RedirectResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:80']]);
+        $data = $request->validate(
+            ['name' => ['required', 'string', 'min:2', 'max:80', \Illuminate\Validation\Rule::unique('lead_sources', 'name')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())]],
+            ['name.unique' => 'You already have a source with this name. Choose a different one.']
+        );
 
         [$source, $secret] = $create->handle($data['name'], $request->user());
 

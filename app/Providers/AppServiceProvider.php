@@ -57,6 +57,15 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        // In production every link the app builds (password reset, invitation, verification, billing return) uses the configured address,
+        // never whatever Host or X-Forwarded-Host header a request happened to carry.
+        if (app()->environment('production') && filled(config('app.url'))) {
+            \Illuminate\Support\Facades\URL::forceRootUrl(config('app.url'));
+            if (str_starts_with((string) config('app.url'), 'https://')) {
+                \Illuminate\Support\Facades\URL::forceScheme('https');
+            }
+        }
+
         // Plain-English wording for the validation messages people meet most (the framework defaults read like code).
         app('translator')->addLines([
             'validation.required' => ':Attribute is required.',

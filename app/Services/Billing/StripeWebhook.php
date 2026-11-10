@@ -73,19 +73,22 @@ class StripeWebhook
         if (! $workspace) {
             return str_starts_with($type, 'invoice.') ? 'retry' : 'ignored';
         }
+        // Recording the event id and applying it are one unit: if applying fails, the record is rolled back, so Stripe's retry is processed instead of being thrown away as a duplicate.
         try {
-            BillingEvent::record('stripe:'.$type, $workspace, ['object' => $obj['id'] ?? null], $id);
+            \Illuminate\Support\Facades\DB::transaction(function () use ($type, $workspace, $obj, $id) {
+                BillingEvent::record('stripe:'.$type, $workspace, ['object' => $obj['id'] ?? null], $id);
+
+                app(CurrentWorkspace::class)->runAs($workspace, fn () => match ($type) {
+                    'checkout.session.completed' => $this->completed($workspace, $obj),
+                    'invoice.paid' => $this->paid($workspace, $obj),
+                    'invoice.payment_failed' => $this->failed($workspace, $obj),
+                    'customer.subscription.updated' => $this->updated($workspace, $obj),
+                    default => $this->deleted($workspace, $obj),
+                });
+            });
         } catch (UniqueConstraintViolationException) {
             return 'duplicate';
         }
-
-        app(CurrentWorkspace::class)->runAs($workspace, fn () => match ($type) {
-            'checkout.session.completed' => $this->completed($workspace, $obj),
-            'invoice.paid' => $this->paid($workspace, $obj),
-            'invoice.payment_failed' => $this->failed($workspace, $obj),
-            'customer.subscription.updated' => $this->updated($workspace, $obj),
-            default => $this->deleted($workspace, $obj),
-        });
 
         return 'processed';
     }

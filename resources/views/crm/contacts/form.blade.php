@@ -8,7 +8,7 @@
     <x-ui.f-input name="first_name" label="First name" :value="$contact->first_name" maxlength="80"/>
     <x-ui.f-input name="last_name" label="Last name" :value="$contact->last_name" maxlength="80"/>
     <x-ui.f-input name="email" label="Email" type="email" :value="$contact->email" maxlength="190"/>
-    <x-ui.f-input name="phone" label="Phone" :value="$contact->phone" maxlength="40"/>
+    <x-ui.f-input name="phone" label="Phone" type="tel" inputmode="tel" :value="$contact->phone" maxlength="40" hint="With country code, for example +971 4 555 0188."/>
     <x-ui.f-input name="job_title" label="Job title" :value="$contact->job_title" maxlength="120"/>
     <div>
         <label for="company" class="mb-1.5 block text-[13px] font-medium text-ink-2">Company</label>
