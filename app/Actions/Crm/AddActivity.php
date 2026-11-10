@@ -18,7 +18,8 @@ class AddActivity
             'user_id' => $actor?->id,
             'kind' => $data['kind'],
             'body' => trim($data['body']),
-            'due_at' => $data['kind'] === 'task' ? ($data['due_at'] ?? null) : null,
+            // The person typed the time in their workspace's time zone; it is stored the way every other time is.
+            'due_at' => $data['kind'] === 'task' && ! empty($data['due_at']) ? app(\App\Support\WorkspaceTime::class)->parse(\Illuminate\Support\Carbon::parse($data['due_at'])->format('Y-m-d\TH:i')) : null,
         ]);
     }
 }

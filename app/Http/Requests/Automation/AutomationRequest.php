@@ -41,6 +41,28 @@ class AutomationRequest extends FormRequest
         ];
     }
 
+    /** Plain names for the numbered fields, so a message never says "actions.0.due in hours". */
+    public function attributes(): array
+    {
+        $names = [];
+        foreach (range(0, Automation::MAX_ACTIONS) as $i) {
+            $n = $i + 1;
+            $names["actions.{$i}.due_in_hours"] = "hours until due (action {$n})";
+            $names["actions.{$i}.body"] = "text (action {$n})";
+            $names["actions.{$i}.owner_id"] = "owner (action {$n})";
+            $names["actions.{$i}.stage_id"] = "stage (action {$n})";
+            $names["actions.{$i}.type"] = "action {$n}";
+        }
+        foreach (range(0, Automation::MAX_CONDITIONS) as $i) {
+            $n = $i + 1;
+            $names["conditions.{$i}.field"] = "fact (check {$n})";
+            $names["conditions.{$i}.op"] = "comparison (check {$n})";
+            $names["conditions.{$i}.value"] = "value (check {$n})";
+        }
+
+        return $names;
+    }
+
     public function messages(): array
     {
         return ['conditions.*.field.in' => 'That fact does not belong to this trigger. Lead facts go with the lead triggers and deal facts with the deal trigger.'];

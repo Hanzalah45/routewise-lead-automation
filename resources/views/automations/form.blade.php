@@ -17,7 +17,7 @@
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ $automation->exists ? 'Edit '.$automation->name : 'New automation' }}</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Pick what starts it, optionally narrow it down, then say what it does.</p>
     </header>
-    @if ($errors->any())<p class="mx-5 mb-4 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-10" role="alert">Not saved. {{ $errors->first() }}</p>@endif
+    @if ($errors->any())<p class="mx-5 mb-4 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-10" role="alert"><b>Not saved.</b> @if ($errors->count() > 1)Fix these:@endif @foreach ($errors->all() as $message)<span class="block">{{ $message }}</span>@endforeach</p>@endif
 
     <form method="post" action="{{ $automation->exists ? route('automations.update', $automation) : route('automations.store') }}" novalidate class="shrink-0 border-t border-line px-5 py-7 md:px-10">
         @csrf @if ($automation->exists) @method('PUT') @endif

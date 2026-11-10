@@ -4,7 +4,7 @@
 @section('form')
     <h1 class="text-[22px] font-semibold tracking-[-0.02em]">{{ $first ? 'Set up your workspace' : 'Create another workspace' }}</h1>
     <p class="mt-1 mb-6 text-[14px] text-ink-2">A workspace holds your leads, owners, rules and connections. Your {{ $trialDays }}-day free trial starts now; no card is asked for.</p>
-    <form method="post" action="{{ route('onboarding.store') }}" novalidate class="grid gap-4">
+    <form method="post" action="{{ route('onboarding.store') }}" novalidate class="grid gap-4" x-data="busyForm" @submit="start" data-busy="Creating your workspace…">
         @csrf
         <x-ui.f-input name="name" label="Company or workspace name" required autofocus maxlength="120" hint="Up to 120 characters."/>
         <x-ui.f-select name="country" label="Country" required><option value="">Choose…</option>@foreach ($countries as $code => $label)<option value="{{ $code }}" @selected(old('country') === $code)>{{ $label }}</option>@endforeach</x-ui.f-select>
@@ -17,4 +17,5 @@
         <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
     </form>
     @unless ($first)<p class="mt-4 text-[13.5px]"><a href="{{ route('today') }}" class="text-accent hover:underline">Cancel</a></p>@endunless
+    <form method="post" action="{{ route('logout') }}" class="mt-6 border-t border-line pt-4 text-[13px] text-ink-3">@csrf Signed in as <b class="font-medium text-ink-2">{{ auth()->user()->email }}</b>. Not you? <button type="submit" class="font-medium text-accent hover:underline">Sign out</button></form>
 @endsection
