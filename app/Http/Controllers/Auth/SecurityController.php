@@ -115,6 +115,10 @@ class SecurityController extends Controller
             'current_password' => ['required', 'string', 'max:200'],
             'new_password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(10)->max(72)->letters()->numbers(), 'different:current_password'],
         ], ['new_password.confirmed' => 'The two new passwords do not match.', 'new_password.different' => 'The new password must be different from the current one.']);
+        // The password hash only reads the first 72 bytes, so a password of accented or non-Latin letters must be counted in bytes.
+        if (strlen($data['new_password']) > 72) {
+            return back()->withErrors(['new_password' => 'That password is too long. Use at most 72 characters (fewer if it has accented or non-Latin letters).']);
+        }
         $user = $request->user();
         $twoFactor->requirePassword($user, $data['current_password'], 'current_password');
 

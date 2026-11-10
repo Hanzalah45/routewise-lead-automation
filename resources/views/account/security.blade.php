@@ -37,7 +37,7 @@
         <form method="post" action="{{ route('security.password') }}" novalidate class="mt-4 grid max-w-xl gap-3 sm:grid-cols-2" x-data="busyForm" @submit="start" data-busy="Changing…">@csrf @method('PUT')
             <div class="sm:col-span-2"><x-ui.f-input name="current_password" id="cp-pw" label="Current password" type="password" required autocomplete="current-password" maxlength="200"/></div>
             <x-ui.f-input name="new_password" id="np-pw" label="New password" type="password" required autocomplete="new-password" minlength="10" maxlength="72" hint="10 to 72 characters, with at least one letter and one number."/>
-            <x-ui.f-input name="new_password_confirmation" id="np-pw2" label="Repeat the new password" type="password" required autocomplete="new-password" maxlength="72"/>
+            <x-ui.f-input name="new_password_confirmation" id="np-pw2" label="Repeat the new password" type="password" required autocomplete="new-password" minlength="10" maxlength="72"/>
             <div class="sm:col-span-2"><button type="submit" class="{{ $btn }}">Change password</button></div>
         </form>
     </section>
@@ -87,7 +87,7 @@
         @else
             <p class="mt-4 text-[14px] text-ink-2">Off. Anyone with your password can sign in.</p>
             <form method="post" action="{{ route('security.begin') }}" novalidate class="mt-4 grid max-w-xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end">@csrf
-                <x-ui.f-input name="begin_password" id="bg-pw" label="Password, to set up two-step sign-in" type="password" required autocomplete="current-password" maxlength="200"/>
+                <x-ui.f-input name="begin_password" id="bg-pw" label="Your password" type="password" required autocomplete="current-password" maxlength="200"/>
                 <button type="submit" class="{{ $main }}">Set up two-step sign-in</button>
             </form>
         @endif
