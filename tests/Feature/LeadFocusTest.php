@@ -50,7 +50,7 @@ class LeadFocusTest extends TestCase
         $this->assertStringContainsString('Elena Fischer', $html);
         $this->assertStringContainsString('36 minutes overdue', $html);
         $this->assertStringContainsString('Call now', $html);
-        $this->assertStringContainsString('tel:+49 30 5550 1187', $html);
+        $this->assertStringContainsString('tel:+493055501187', $html);
         $this->assertMatchesRegularExpression('/data-due="\d{13}"/', $html);
         $this->assertStringContainsString('Received from', $html, 'the history is on the page');
     }

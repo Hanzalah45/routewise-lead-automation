@@ -16,7 +16,7 @@
         'due' => $r['due_ms'],
         'zone' => $r['zone'],
         'action' => $r['action'],
-        'href' => $r['action'] === 'Call' ? 'tel:'.$r['lead']->phone : ($r['action'] === 'Email' ? 'mailto:'.$r['lead']->email : route('leads.focus', $r['lead']->uuid)),
+        'href' => $r['action'] === 'Call' ? 'tel:'.preg_replace('/[^\d+]/', '', (string) ($r['lead']->phone_e164 ?: $r['lead']->phone)) : ($r['action'] === 'Email' ? 'mailto:'.$r['lead']->email : route('leads.focus', $r['lead']->uuid)),
         'dueAt' => \Illuminate\Support\Carbon::createFromTimestampMs($r['due_ms'])->setTimezone($zone)->format('g:i A, j M'),
         'phone' => $r['lead']->phone,
         'email' => $r['lead']->email,
@@ -25,7 +25,7 @@
         'hue' => crc32($r['lead']->fullName()) % 6,
         'kind' => (function ($s) {
             $s = strtolower($s);
-            return str_contains($s, 'meta') || str_contains($s, 'facebook') || str_contains($s, 'ad') ? 'ad'
+            return preg_match('/\b(meta|facebook|ads?)\b/', $s) ? 'ad'
                 : (str_contains($s, 'mail') || str_contains($s, 'typeform') ? 'mail'
                 : (str_contains($s, 'phone') || str_contains($s, 'call') ? 'phone' : 'web'));
         })($r['lead']->source?->name ?? ''),

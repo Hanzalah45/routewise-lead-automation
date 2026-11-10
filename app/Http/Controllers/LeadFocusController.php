@@ -30,7 +30,7 @@ class LeadFocusController extends Controller
             'at' => $e->created_at,
             'meta' => 'Note by '.($e->meta['by'] ?? 'a teammate'),
         ] : [
-            'kind' => preg_match('/escalat|sla|deadline|first contact/i', (string) $e->message) ? 'alert' : 'event',
+            'kind' => preg_match('/\b(escalat\w*|deadline|first contact)\b/i', (string) $e->message) ? 'alert' : 'event',
             'text' => \App\Support\HumanEvent::text((string) $e->message),
             'at' => $e->created_at,
         ])->concat($lead->messages()->reorder('id', 'desc')->limit($feedSize)->get()->map(fn ($m) => [
@@ -56,8 +56,8 @@ class LeadFocusController extends Controller
             'followUps' => $followUps,
             'timeZone' => app(\App\Support\WorkspaceTime::class)->zone(),
             'action' => $lead->phone ? 'Call' : 'Email',
-            'href' => $lead->phone ? 'tel:'.$lead->phone : 'mailto:'.$lead->email,
-            'waLink' => $digits !== '' ? 'https://wa.me/'.$digits : null,
+            'href' => $lead->phone ? 'tel:'.preg_replace('/[^\d+]/', '', (string) ($lead->phone_e164 ?: $lead->phone)) : 'mailto:'.$lead->email,
+            'waLink' => $lead->phone_e164 && $lead->consent !== false ? 'https://wa.me/'.ltrim((string) $lead->phone_e164, '+') : null,
             'localTime' => $zone ? $now->copy()->setTimezone($zone)->format('g:i A') : null,
             'reasons' => collect($lead->score_breakdown ?? [])->filter(fn ($l) => ($l['points'] ?? 0) > 0)->take(3)->values(),
         ]);

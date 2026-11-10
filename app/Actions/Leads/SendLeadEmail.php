@@ -72,7 +72,7 @@ class SendLeadEmail
         if ($status === 'failed') {
             $lead->record('message_failed', "Email from {$actor->name} could not be sent: {$error}");
         } elseif ($status === 'recorded') {
-            $lead->record('email_recorded', "Email from {$actor->name} was recorded but not delivered: the mail service in use ('".config('mail.default')."') does not send anything.");
+            $lead->record('email_recorded', "Email from {$actor->name} was recorded but not delivered: email sending is switched off, so nothing left Routewise.");
         } else {
             $lead->record('email_sent', "{$actor->name} emailed {$lead->email}: {$subject}", ['message' => $message->id]);
             $this->sla->markContacted($lead->refresh(), $actor->name, 'email', 'sent an email');

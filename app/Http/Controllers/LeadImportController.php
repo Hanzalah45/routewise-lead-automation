@@ -86,7 +86,7 @@ class LeadImportController extends Controller
                 $runner->run($import);
             } catch (\Throwable $e) {
                 report($e);
-                $runner->fail($import, 'The import stopped unexpectedly: '.$e->getMessage());
+                $runner->fail($import, 'The import stopped unexpectedly. Leads saved before it stopped are kept; run the file again and rows already saved are not created twice.');
             }
         } else {
             $import->forceFill(['status' => 'queued'])->save();
@@ -99,7 +99,7 @@ class LeadImportController extends Controller
                 ProcessLeadImport::dispatch($import->id, $workspace->id());
             } catch (\Throwable $e) {
                 report($e);
-                $runner->fail($import->refresh(), 'The import stopped unexpectedly: '.$e->getMessage());
+                $runner->fail($import->refresh(), 'The import stopped unexpectedly. Leads saved before it stopped are kept; run the file again and rows already saved are not created twice.');
             }
         }
 
