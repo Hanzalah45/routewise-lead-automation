@@ -59,7 +59,7 @@
                         <span class="w-16 shrink-0">@if (! $s->coaching_note)<span class="text-ink-3">No note</span>@elseif ($s->coaching_seen_at)<span class="rounded-full bg-ok-soft px-2 py-0.5 text-[12px] font-medium text-ok">Read</span>@else<span class="rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">Not yet</span>@endif</span>
                     </li>
                 @empty
-                    <li class="px-6 py-16 text-center text-[14px] text-ink-3">No scorecards yet. Score an answered call on its lead page.</li>
+                    <li class="px-6 py-16 text-center text-[14px] text-ink-3">No scorecards yet. Score an answered call on its lead page. <a href="{{ route('calls.focus') }}" class="font-medium text-accent hover:underline">Go to Calls</a></li>
                 @endforelse
             </ul>
             <x-ui.pager :page="$rows" noun="scorecards"/>
