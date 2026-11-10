@@ -17,7 +17,7 @@ class TeamController extends Controller
 
     public function index(): View
     {
-        return view('teams.index', ['teams' => Team::withCount('owners')->orderBy('name')->get(), 'owners' => Owner::with('team')->orderBy('name')->get(), 'scope' => app(RecordVisibility::class)->memberScope()]);
+        return view('teams.index', ['teams' => Team::withCount('owners')->orderBy('name')->get(), 'owners' => \App\Support\Paging::guard(Owner::with('team')->orderBy('name')->orderBy('id')->paginate(\App\Support\Paging::size())->withQueryString()), 'scope' => app(RecordVisibility::class)->memberScope()]);
     }
 
     public function store(Request $request): RedirectResponse

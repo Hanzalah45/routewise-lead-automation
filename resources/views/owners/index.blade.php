@@ -21,13 +21,13 @@
     @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can add or change owners.</p>@endunless
 
     @can('review')
-        @foreach ($owners->where('active', false) as $po)
+        @foreach ($paused as $po)
             @if (($held[$po->id] ?? 0) > 0)
                 <div class="mx-5 mb-3 flex flex-wrap items-center gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn md:mx-8" role="alert">
                     <p class="min-w-0 flex-1"><b>{{ $po->name }}</b> is paused and still holds <b>{{ $held[$po->id] }}</b> {{ $held[$po->id] === 1 ? 'lead' : 'leads' }}. Nobody is answering them.</p>
                     <form method="post" action="{{ route('owners.handover', $po) }}" class="flex items-center gap-2">@csrf
                         <label class="sr-only" for="to-{{ $po->id }}">Hand over to</label>
-                        <select id="to-{{ $po->id }}" name="to" class="h-9 rounded-lg border border-line bg-surface px-2 text-[13px] text-ink"><option value="none">Unassigned</option>@foreach ($owners->where('active', true) as $ao)<option value="{{ $ao->id }}">{{ $ao->name }}</option>@endforeach</select>
+                        <select id="to-{{ $po->id }}" name="to" class="h-9 rounded-lg border border-line bg-surface px-2 text-[13px] text-ink"><option value="none">Unassigned</option>@foreach ($assignable as $ao)<option value="{{ $ao->id }}">{{ $ao->name }}</option>@endforeach</select>
                         <button type="submit" class="h-9 rounded-lg bg-accent px-3 text-[13px] font-medium text-accent-ink hover:opacity-90">Hand over</button>
                     </form>
                 </div>
@@ -61,6 +61,7 @@
                 <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">No owners yet.</p><p class="mt-1 text-[13px] text-ink-3">Add the people leads can be routed to.</p></li>
             @endforelse
         </ul>
+        <x-ui.pager :page="$owners" noun="owners"/>
         <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">Regions are two-letter country codes. An owner with no regions covers anywhere and is used when nobody covers the lead's country. Segments are <b>enterprise</b> (hot leads and senior titles) and <b>smb</b>.</p>
     </div>
 </div>

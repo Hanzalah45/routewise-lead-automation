@@ -13,13 +13,21 @@ class OwnerController extends Controller
 {
     public function index(): View
     {
-        $today = Lead::visible()->whereNotNull('owner_id')->where('routed_at', '>=', now()->startOfDay())->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
-        $week = Lead::visible()->whereNotNull('owner_id')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
-        $hot = Lead::visible()->whereNotNull('owner_id')->where('tier', 'hot')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        $owners = \App\Support\Paging::guard(Owner::orderByDesc('active')->orderBy('name')->orderBy('id')->paginate(\App\Support\Paging::size())->withQueryString());
+        $ids = $owners->getCollection()->pluck('id');
 
-        $members = app(\App\Support\CurrentWorkspace::class)->require()->memberships()->where('status', 'active')->with('user')->get()->pluck('user')->filter()->sortBy('name')->values();
+        $today = Lead::visible()->whereIn('owner_id', $ids)->where('routed_at', '>=', now()->startOfDay())->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        $week = Lead::visible()->whereIn('owner_id', $ids)->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        $hot = Lead::visible()->whereIn('owner_id', $ids)->where('tier', 'hot')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
 
-        return view('owners.index', ['owners' => Owner::orderByDesc('active')->orderBy('name')->get(), 'today' => $today, 'week' => $week, 'hot' => $hot, 'members' => $members, 'held' => Lead::where('owner_id', '!=', 0)->whereIn('owner_id', Owner::where('active', false)->select('id'))->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id')]);
+        // Paused owners that still hold leads are warned about on every page, not only the page they happen to sit on.
+        $held = Lead::where('owner_id', '!=', 0)->whereIn('owner_id', Owner::where('active', false)->select('id'))->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+
+        return view('owners.index', [
+            'owners' => $owners, 'today' => $today, 'week' => $week, 'hot' => $hot, 'held' => $held,
+            'paused' => $held->isEmpty() ? collect() : Owner::whereIn('id', $held->keys())->orderBy('name')->get(),
+            'assignable' => Owner::where('active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /** Moves everything a paused owner holds to another active owner, or to nobody. Managers and above. */

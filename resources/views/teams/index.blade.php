@@ -44,7 +44,7 @@
         </section>
 
         <section class="w-full shrink-0 border-t border-line lg:w-[460px] lg:border-s lg:border-t-0" aria-label="Owner profiles">
-            <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-6">Owner profiles · {{ $owners->count() }}</h2>
+            <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-6">Owner profiles · {{ number_format($owners->total()) }}</h2>
             <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-6">Each profile is in one team, or none.</p>
             <ul role="list">
                 @foreach ($owners as $o)
@@ -58,6 +58,7 @@
                     </li>
                 @endforeach
             </ul>
+            <x-ui.pager :page="$owners" noun="owner profiles"/>
         </section>
     </div>
 </div>

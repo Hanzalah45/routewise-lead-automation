@@ -136,6 +136,22 @@ class AdminUiTest extends TestCase
         $this->assertSame(['Ada W.', null, 30, false], [$owner->name, $owner->regions, $owner->capacity_per_day, $owner->active], 'Unchecked "active" pauses the owner');
     }
 
+    public function test_the_owners_list_pages_and_still_warns_about_paused_owners_on_every_page(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (range(1, 30) as $i) {
+            Owner::create(['name' => sprintf('Owner %02d', $i), 'email' => "o{$i}@routewise.test", 'capacity_per_day' => 5, 'active' => $i !== 30]);
+        }
+        $paused = Owner::firstWhere('name', 'Owner 30');
+        $this->lead();
+        Lead::query()->update(['owner_id' => $paused->id]);
+
+        // Rows are told apart by e-mail: names also appear in the "hand over to" list, which holds every active owner.
+        $this->get('/owners')->assertOk()->assertSee('o1@routewise.test')->assertDontSee('o26@routewise.test')->assertSee('is paused and still holds');
+        $this->get('/owners?page=2')->assertOk()->assertSee('o26@routewise.test')->assertDontSee('o1@routewise.test')->assertSee('is paused and still holds');
+        $this->get('/owners?page=99')->assertRedirect();
+    }
+
     public function test_owner_input_is_validated(): void
     {
         $this->actingAs($this->admin);
