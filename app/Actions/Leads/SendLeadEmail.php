@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Mail;
  */
 class SendLeadEmail
 {
+    public const DAILY_LIMIT = 300;
+
     public function __construct(private readonly SlaService $sla, private readonly CurrentWorkspace $workspace) {}
 
     public static function canEmail(Lead $lead): bool
@@ -37,6 +39,15 @@ class SendLeadEmail
     {
         if (! self::canEmail($lead)) {
             throw RuleViolation::because($lead->consent === false ? 'This lead did not agree to be contacted.' : 'This lead has no usable email address, or is spam, held or a duplicate.');
+        }
+
+        // A daily ceiling per workspace on mail that really leaves, so one account (or a stolen session) cannot use the platform's address to send bulk mail.
+        $limitKey = 'lead-email:'.($this->workspace->id() ?? 0);
+        if (self::delivers()) {
+            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, self::DAILY_LIMIT)) {
+                throw RuleViolation::because('This workspace reached its limit of '.self::DAILY_LIMIT.' emails a day. Try again tomorrow.');
+            }
+            \Illuminate\Support\Facades\RateLimiter::hit($limitKey, 86400);
         }
 
         $status = self::delivers() ? 'sent' : 'recorded';

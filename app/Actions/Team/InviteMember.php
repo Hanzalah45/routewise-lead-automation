@@ -21,6 +21,13 @@ class InviteMember
 
         app(\App\Services\Billing\Entitlements::class)->ensureCanAdd('members', 1, $workspace);
 
+        // Invitations go out from the platform's address to any person, so there is a daily ceiling per workspace.
+        $limitKey = 'invitations:'.$workspace->id;
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, 30)) {
+            throw RuleViolation::because('This workspace sent 30 invitations today. Try again tomorrow.');
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($limitKey, 86400);
+
         // One live invitation per address: sending again replaces the old link.
         $workspace->invitations()->where('email', $email)->whereNull('accepted_at')->whereNull('revoked_at')->update(['revoked_at' => now()]);
 

@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Route;
  * outside the workspace: that is enforced by the model scope, not by the route.
  */
 Route::middleware(['auth', 'verified', 'workspace.required'])->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->middleware('throttle:60,1')->name('dashboard');
     Route::get('/today', \App\Http\Controllers\TodayController::class)->name('today');
 
     // Leads: everyone reads, members and above work them.
@@ -130,7 +130,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/deals/{deal}', [DealController::class, 'show'])->name('deals.show');
 
     Route::get('/automations', [AutomationController::class, 'index'])->name('automations.index');
-    Route::get('/reports/pipeline', PipelineReportController::class)->name('reports.pipeline');
+    Route::get('/reports/pipeline', PipelineReportController::class)->middleware('throttle:30,1')->name('reports.pipeline');
     Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
     Route::get('/coaching', [\App\Http\Controllers\CoachingController::class, 'index'])->name('coaching.index');
     Route::get('/deliveries', [LogController::class, 'deliveries'])->name('deliveries.index');

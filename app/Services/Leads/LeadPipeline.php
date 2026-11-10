@@ -32,7 +32,20 @@ class LeadPipeline
      */
     public function ingest(LeadSource $source, array $payload, ?string $externalId = null): Lead
     {
-        $lead = $this->store($source, $payload, $externalId);
+        // Two submissions from the same person arriving at the same moment are handled one after the other, so the second one finds the first
+        // (and is marked a duplicate) instead of both being stored as new, routed and sent to the CRM twice.
+        $n = $this->normalizer->normalise($payload);
+        $person = $n['email_normalized'] ?: $n['phone_e164'];
+        if ($person) {
+            $lock = \Illuminate\Support\Facades\Cache::lock('intake:'.(app(\App\Support\CurrentWorkspace::class)->id() ?? 0).':'.sha1((string) $person), 20);
+            try {
+                $lead = $lock->block(10, fn () => $this->store($source, $payload, $externalId));
+            } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+                $lead = $this->store($source, $payload, $externalId);   // never lose a lead because a lock was slow
+            }
+        } else {
+            $lead = $this->store($source, $payload, $externalId);
+        }
 
         if ($lead->status === Lead::STATUS_ROUTED) {
             try {

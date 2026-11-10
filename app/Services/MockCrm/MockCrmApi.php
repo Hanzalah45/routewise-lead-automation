@@ -45,7 +45,7 @@ class MockCrmApi
 
     private function route(string $method, string $path, array $body, array $headers): CrmResponse
     {
-        if (($headers['authorization'] ?? '') !== 'Bearer '.config('routewise.crm.token')) {
+        if (! hash_equals('Bearer '.config('routewise.crm.token'), (string) ($headers['authorization'] ?? ''))) {
             return new CrmResponse(401, ['error' => 'invalid_token']);
         }
 

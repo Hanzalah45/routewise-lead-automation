@@ -58,7 +58,9 @@ class OutboxDelivery
                 return $this->finish($row, 'skipped', 'No Slack webhook is saved, so this was not sent.');
             }
             try {
-                $r = Http::timeout(10)->post($url, ['text' => '*'.$row->subject."*\n".$row->body]);
+                // Lead names and messages come from outside: Slack's control characters are escaped, and mentions and links they could carry are defused.
+                $safe = fn (string $s) => str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $s);
+                $r = Http::timeout(10)->post($url, ['text' => '*'.$safe((string) $row->subject)."*\n".$safe((string) $row->body), 'link_names' => 0, 'parse' => 'none']);
 
                 return $r->successful() ? $this->finish($row, 'sent') : $this->retry($row, 'Slack answered '.$r->status().'.');
             } catch (\Throwable $e) {

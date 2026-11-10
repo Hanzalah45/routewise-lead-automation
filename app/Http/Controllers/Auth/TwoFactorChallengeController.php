@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 /** The second step of sign-in. The password was already right; nobody is signed in until a code is too. */
@@ -30,7 +31,16 @@ class TwoFactorChallengeController extends Controller
         $user = User::find($pending['user']);
         $code = (string) $request->validate(['code' => ['required', 'string', 'max:40']])['code'];
 
+        // The count lives with the account (cache), not in the session: many parallel requests, or a fresh session each time, cannot reset it.
+        $limitKey = 'two-factor:'.($user?->id ?? 'none');
+        if (RateLimiter::tooManyAttempts($limitKey, self::MAX_WRONG)) {
+            $request->session()->forget('two_factor');
+
+            return redirect()->route('login')->withErrors(['email' => 'Too many wrong codes. Wait a few minutes, then sign in again.']);
+        }
+
         if (! $user || ! $twoFactor->check($user, $code)) {
+            RateLimiter::hit($limitKey, 600);
             $failed = $pending['failed'] + 1;
             if ($failed >= self::MAX_WRONG) {
                 $request->session()->forget('two_factor');
@@ -43,6 +53,7 @@ class TwoFactorChallengeController extends Controller
             return back()->withErrors(['code' => 'That code is not right.']);
         }
 
+        RateLimiter::clear($limitKey);
         $request->session()->forget('two_factor');
         Auth::login($user, (bool) $pending['remember']);
         $request->session()->regenerate();

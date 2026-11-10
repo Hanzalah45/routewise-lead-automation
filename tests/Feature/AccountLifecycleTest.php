@@ -211,6 +211,19 @@ class AccountLifecycleTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_one_account_cannot_be_guessed_at_without_end_even_from_many_addresses(): void
+    {
+        User::factory()->create(['email' => 'target@customer.example', 'password' => 'right-password-1']);
+
+        foreach (range(1, 8) as $i) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$i}"])->post('/login', ['email' => 'target@customer.example', 'password' => "guess-{$i}"])->assertSessionHasErrors('email');
+        }
+        // Now even the right password is refused for a while, and the message says so.
+        $response = $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.99'])->post('/login', ['email' => 'target@customer.example', 'password' => 'right-password-1']);
+        $response->assertSessionHasErrors(['email' => 'Too many sign-in attempts for this account. Try again in 15 minutes, or reset your password.']);
+        $this->assertGuest();
+    }
+
     public function test_login_is_rate_limited(): void
     {
         for ($i = 0; $i < 10; $i++) {

@@ -26,6 +26,11 @@ class CallTranscripts
             throw RuleViolation::because('Connect the Zoom call history credentials first (Integrations).');
         }
 
+        // A transcript made by a paid speech service is not made again on every click: the audio would be sent and billed each time.
+        if ($call->transcript_state === 'fetched' && filled($call->transcript_source) && filled($call->transcript)) {
+            throw RuleViolation::because('This call already has a transcript.');
+        }
+
         $source = null;
         try {
             $raw = filled($call->recording_ref) ? $this->api->transcript($call->recording_ref) : null;

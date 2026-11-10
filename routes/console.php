@@ -21,6 +21,9 @@ Schedule::command('outbox:deliver')->everyMinute()->withoutOverlapping();
 
 Schedule::command('zoom:sync')->hourly()->withoutOverlapping();
 
+// Old logs and abandoned uploads are cleared once a night.
+Schedule::command('routewise:prune')->dailyAt('03:30')->withoutOverlapping();
+
 // Paid periods that ran out make the workspace read-only.
 Schedule::command('billing:expire')->hourly()->withoutOverlapping();
 
