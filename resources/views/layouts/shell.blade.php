@@ -24,8 +24,8 @@
 <body class="min-h-dvh bg-canvas text-ink" x-data="shell">
 <div class="flex min-h-dvh md:h-dvh md:overflow-hidden">
     {{-- Sidebar: six places, nothing else --}}
-    <aside class="nav-aside hidden md:flex w-[220px] shrink-0 flex-col px-3 py-4" aria-label="Main">
-        <div class="flex items-start justify-between pb-5">
+    <aside class="nav-aside hidden md:flex w-[220px] min-h-0 shrink-0 flex-col px-3 py-4" aria-label="Main">
+        <div class="flex shrink-0 items-start justify-between pb-5">
         <a href="{{ route('today') }}" class="flex items-center gap-2 px-2">
             <span class="grid size-7 place-items-center rounded-lg bg-ink text-canvas">
                 <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg>
@@ -36,7 +36,8 @@
             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="rtl:hidden" d="M15 6l-6 6 6 6"/><path class="hidden rtl:inline" d="M9 6l6 6-6 6"/></svg>
         </button>
         </div>
-        <nav class="grid gap-0.5">
+        {{-- The six places scroll if the window is very short; the footer below never scrolls away or gets cut off. --}}
+        <nav class="grid min-h-0 flex-1 content-start gap-0.5 overflow-y-auto">
             @foreach ($nav as [$label, $href, $match, $icon])
                 @php($on = request()->routeIs($match) || request()->is($match))
                 <a href="{{ $href }}" @if($on) aria-current="page" @endif
@@ -49,7 +50,7 @@
                 </a>
             @endforeach
         </nav>
-        <div class="mt-auto grid gap-1">
+        <div class="mt-2 grid shrink-0 gap-1">
             <div class="flex items-center gap-1 px-1">
                 <button type="button" @click="toggleDark" class="flex h-9 flex-1 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 hover:text-ink" aria-label="Switch between light and dark mode">
                     <svg viewBox="0 0 24 24" class="size-[17px] text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
@@ -72,10 +73,21 @@
         </div>
     </aside>
 
-    <div class="nav-rail hidden w-11 shrink-0 justify-center pt-4 md:py-4">
+    {{-- With the menu hidden, dark mode and sign out stay one click away at the bottom of this thin strip. --}}
+    <div class="nav-rail hidden w-11 shrink-0 flex-col items-center justify-between pt-4 pb-4 md:py-4">
         <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Show the menu" title="Show the menu">
             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="rtl:hidden" d="M9 6l6 6-6 6"/><path class="hidden rtl:inline" d="M15 6l-6 6 6 6"/></svg>
         </button>
+        <div class="grid gap-1">
+            <button type="button" @click="toggleDark" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Switch between light and dark mode" title="Dark or light mode">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+            </button>
+            <form method="post" action="{{ route('logout') }}">@csrf
+                <button type="submit" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Sign out" title="Sign out">
+                    <svg viewBox="0 0 24 24" class="size-4 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg>
+                </button>
+            </form>
+        </div>
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col md:min-h-0 md:py-2 md:pe-2">
