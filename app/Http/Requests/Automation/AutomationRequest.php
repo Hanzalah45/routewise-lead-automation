@@ -14,8 +14,9 @@ class AutomationRequest extends FormRequest
     /** Blank rows are what an unused form row posts; they are dropped before validation. */
     protected function prepareForValidation(): void
     {
-        $conditions = collect($this->input('conditions', []))->filter(fn ($c) => is_array($c) && filled($c['field'] ?? null))->values()->all();
-        $actions = collect($this->input('actions', []))->filter(fn ($a) => is_array($a) && filled($a['type'] ?? null))->values()->all();
+        // Unused rows are dropped but the others keep their position, so an error always points at the row the person actually filled in.
+        $conditions = collect($this->input('conditions', []))->filter(fn ($c) => is_array($c) && filled($c['field'] ?? null))->all();
+        $actions = collect($this->input('actions', []))->filter(fn ($a) => is_array($a) && filled($a['type'] ?? null))->all();
         $this->merge(['conditions' => $conditions, 'actions' => $actions, 'enabled' => $this->boolean('enabled')]);
     }
 
@@ -79,9 +80,9 @@ class AutomationRequest extends FormRequest
             foreach ($this->input('actions', []) as $i => $a) {
                 $type = $a['type'] ?? '';
                 $missing = match ($type) {
-                    'create_task', 'add_note' => blank($a['body'] ?? null) ? 'Write what the '.($type === 'create_task' ? 'task' : 'note').' says.' : null,
-                    'assign_owner' => blank($a['owner_id'] ?? null) ? 'Choose an owner.' : null,
-                    'move_deal_stage' => blank($a['stage_id'] ?? null) ? 'Choose a stage.' : null,
+                    'create_task', 'add_note' => blank($a['body'] ?? null) ? 'Action '.($i + 1).': write what the '.($type === 'create_task' ? 'task' : 'note').' says.' : null,
+                    'assign_owner' => blank($a['owner_id'] ?? null) ? 'Action '.($i + 1).': choose an owner.' : null,
+                    'move_deal_stage' => blank($a['stage_id'] ?? null) ? 'Action '.($i + 1).': choose a stage.' : null,
                     default => null,
                 };
                 if ($missing) {
@@ -98,13 +99,13 @@ class AutomationRequest extends FormRequest
 
         return [
             'name' => trim($data['name']), 'trigger' => $data['trigger'], 'enabled' => (bool) ($data['enabled'] ?? false),
-            'conditions' => array_map(fn ($c) => ['field' => $c['field'], 'op' => $c['op'], 'value' => trim($c['value'])], $data['conditions'] ?? []),
-            'actions' => array_map(fn ($a) => match ($a['type']) {
+            'conditions' => array_values(array_map(fn ($c) => ['field' => $c['field'], 'op' => $c['op'], 'value' => trim($c['value'])], $data['conditions'] ?? [])),
+            'actions' => array_values(array_map(fn ($a) => match ($a['type']) {
                 'create_task' => ['type' => 'create_task', 'body' => trim($a['body']), 'due_in_hours' => (int) ($a['due_in_hours'] ?? 24)],
                 'add_note' => ['type' => 'add_note', 'body' => trim($a['body'])],
                 'assign_owner' => ['type' => 'assign_owner', 'owner_id' => (int) $a['owner_id']],
                 'move_deal_stage' => ['type' => 'move_deal_stage', 'stage_id' => (int) $a['stage_id']],
-            }, $data['actions']),
+            }, $data['actions'])),
         ];
     }
 }

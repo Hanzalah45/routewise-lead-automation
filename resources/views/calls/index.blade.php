@@ -43,7 +43,7 @@
                                 <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="Which lead was this call with?" kind="leads" compact placeholder="Search the lead"/>
                                 <button type="submit" class="{{ $btn }}">Attach</button>
                             </form>
-                            @error('lead')<p class="mt-1 text-[12px] text-late">{{ $message }}</p>@enderror
+                            @error('lead_row_'.$c->id)<p class="mt-1 text-[12px] text-late">{{ $message }}</p>@enderror
                         @endif
                     @endif
                 </span>

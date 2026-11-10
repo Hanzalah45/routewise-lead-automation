@@ -34,7 +34,12 @@ class TeamController extends Controller
 
     public function update(Request $request, Team $team): RedirectResponse
     {
-        $name = $this->name($request, $team);
+        try {
+            $name = $this->name($request, $team);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // The problem belongs to the row that was renamed, so it is said as a message, not under the add-team box.
+            return back()->with('error', 'Team "'.$team->name.'" was not renamed. '.$e->validator->errors()->first());
+        }
         $team->update(['name' => $name]);
         AuditLog::record('team.renamed', $request->user(), $team, ['name' => $name]);
 
@@ -48,7 +53,7 @@ class TeamController extends Controller
         $team->delete();
         app(RecordVisibility::class)->flush();
 
-        return back()->with('status', "Team deleted. {$members} owner profile(s) are now in no team.");
+        return back()->with('status', "Team deleted. {$members} ".\Illuminate\Support\Str::plural('owner profile', $members).($members === 1 ? ' is' : ' are').' now in no team.');
     }
 
     public function assign(Request $request, Owner $owner): RedirectResponse
@@ -67,7 +72,7 @@ class TeamController extends Controller
 
     private function name(Request $request, ?Team $except = null): string
     {
-        $name = trim((string) $request->validate(['name' => ['required', 'string', 'max:80']])['name']);
+        $name = trim((string) $request->validate(['name' => ['required', 'string', 'min:2', 'max:80']])['name']);
         if (Team::where('name', $name)->when($except, fn ($q) => $q->where('id', '!=', $except->id))->exists()) {
             throw \Illuminate\Validation\ValidationException::withMessages(['name' => 'A team with this name already exists.']);
         }

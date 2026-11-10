@@ -44,10 +44,11 @@ class CallController extends Controller
     /** A manager attaches a call that the number could not place. The lead must be one they may read. */
     public function attach(Request $request, CallRecord $call): RedirectResponse
     {
-        $uuid = trim((string) $request->validate(['lead' => ['required', 'string', 'max:80']])['lead']);
-        $lead = Lead::visible()->where('uuid', basename($uuid))->first();
+        // The error is keyed to this call's own row, so only that row shows it.
+        $uuid = trim((string) $request->input('lead', ''));
+        $lead = $uuid !== '' && mb_strlen($uuid) <= 200 ? Lead::visible()->where('uuid', basename($uuid))->first() : null;
         if (! $lead) {
-            return back()->withErrors(['lead' => 'No lead with that ID. Copy it from the end of the lead page address.']);
+            return back()->withErrors(["lead_row_{$call->id}" => 'Pick a lead from the list first: search by name, email or company.']);
         }
 
         $call->forceFill(['lead_id' => $lead->id, 'match_state' => 'manual', 'logged_at' => null])->save();

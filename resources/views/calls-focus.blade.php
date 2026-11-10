@@ -76,7 +76,7 @@
                         @endif
                     </div>
                     @unless ($c->lead_id)
-                        @error('lead')
+                        @error('lead_row_'.$c->id)
                             <p class="w-full text-[12.5px] text-late">{{ $message }}</p>
                         @enderror
                     @endunless

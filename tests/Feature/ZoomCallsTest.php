@@ -258,7 +258,7 @@ class ZoomCallsTest extends TestCase
         $manager = User::factory()->manager()->create(['name' => 'Mia Manager']);
 
         $this->actingAs($manager)->get('/calls?tab=unmatched')->assertOk()->assertSee('No lead has this number');
-        $this->actingAs($manager)->post("/calls/{$call->uuid}/attach", ['lead' => 'no-such-lead'])->assertSessionHasErrors('lead');
+        $this->actingAs($manager)->post("/calls/{$call->uuid}/attach", ['lead' => 'no-such-lead'])->assertSessionHasErrors('lead_row_'.$call->id);
         $this->actingAs($manager)->post("/calls/{$call->uuid}/attach", ['lead' => 'https://app.example/leads/'.$this->lead->uuid])->assertRedirect();
 
         $call->refresh();
