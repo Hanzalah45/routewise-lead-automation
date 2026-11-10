@@ -1,40 +1,60 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Source report')
 
+@php
+    $th = 'px-3 py-2.5 text-end text-[12px] font-medium uppercase tracking-wide text-ink-3';
+    $td = 'clock px-3 py-3 text-end';
+    $pill = fn (string $good) => 'rounded-full px-2 py-0.5 text-[12px] font-medium '.$good;
+    $periods = [7 => 'Last 7 days', 14 => 'Last 14 days', 30 => 'Last 30 days', 90 => 'Last 90 days'];
+@endphp
+
 @section('content')
-<x-page-head title="Source report" sub="Which source brings leads worth chasing, and how fast each one gets answered.">
-    <form method="get" class="d-flex gap-2 align-items-center" data-autosubmit>
-        <label class="fs-sm text-muted-2" for="days">Period</label>
-        <select class="form-select form-select-sm" id="days" name="days">@foreach([7 => 'Last 7 days', 14 => 'Last 14 days', 30 => 'Last 30 days', 90 => 'Last 90 days'] as $d => $label)<option value="{{ $d }}" @selected($days === $d)>{{ $label }}</option>@endforeach</select>
-    </form>
-</x-page-head>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
+        <div class="min-w-0">
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Source report</h1>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Which source brings leads worth chasing, and how fast each one gets answered.</p>
+        </div>
+        <x-ui.period :options="$periods" :value="$days"/>
+    </header>
 
-<section class="panel panel-flush">
-    <div class="table-scroll">
-    <table class="table table-clean align-middle">
-        <thead><tr><th>Source</th><th class="text-end">Received</th><th class="text-end">Qualified</th><th class="text-end">Hot</th><th class="text-end">Buying intent</th><th class="text-end">Fast track</th><th class="text-end">Saved in CRM</th><th class="text-end">Spam or duplicate</th><th class="text-end">Avg score</th><th class="text-end">Median first contact</th><th class="text-end">Within deadline</th></tr></thead>
-        <tbody>
-        @forelse($rows as $r)
-            <tr>
-                <td class="fw-medium">{{ $r['name'] }}</td>
-                <td class="text-end num">{{ $r['received'] }}</td>
-                <td class="text-end num">{{ $r['qualified'] }}</td>
-                <td class="text-end num"><b>{{ $r['hot'] }}</b>@if($r['qualified'] > 0)<span class="cell-sub">{{ (int) round($r['hot'] / $r['qualified'] * 100) }}% of qualified</span>@endif</td>
-                <td class="text-end num">{{ $r['buying'] }}</td>
-                <td class="text-end num">{{ $r['fast'] }}</td>
-                <td class="text-end num">{{ $r['synced'] }}</td>
-                <td class="text-end num">@if($r['junk_pct'] === null)&mdash;@else<span class="tag {{ $r['junk_pct'] >= 30 ? 'bad' : '' }}">{{ $r['junk_pct'] }}%</span>@endif</td>
-                <td class="text-end num">{{ $r['avg_score'] ?? '—' }}</td>
-                <td class="text-end num">{{ \App\Services\Engage\SlaMetrics::human($r['median']) }}</td>
-                <td class="text-end num">@if($r['met_pct'] === null)&mdash;@else<span class="tag {{ $r['met_pct'] >= 80 ? 'ok' : ($r['met_pct'] >= 50 ? 'warn' : 'bad') }}">{{ $r['met_pct'] }}%</span>@endif</td>
-            </tr>
-        @empty
-            <tr><td colspan="11"><div class="empty"><i class="bi bi-bar-chart-line"></i>No sources yet.</div></td></tr>
-        @endforelse
-        </tbody>
-    </table>
+    <div class="shrink-0 overflow-x-auto border-t border-line">
+        <table class="w-full min-w-[980px] text-[13.5px]">
+            <thead><tr class="border-b border-line bg-surface-2">
+                <th class="px-3 py-2.5 ps-5 text-start text-[12px] font-medium uppercase tracking-wide text-ink-3 md:ps-8">Source</th>
+                <th class="{{ $th }}" title="Leads that arrived in this period">Received</th>
+                <th class="{{ $th }}" title="Excludes spam, duplicates and leads without consent">Qualified</th>
+                <th class="{{ $th }}">Hot</th>
+                <th class="{{ $th }}" title="Read from the message">Buying intent</th>
+                <th class="{{ $th }}">Fast track</th>
+                <th class="{{ $th }}">Saved in CRM</th>
+                <th class="{{ $th }}" title="Share of received leads that were spam or duplicates">Spam or duplicate</th>
+                <th class="{{ $th }}" title="Average score, 0 to 100">Avg score</th>
+                <th class="{{ $th }}" title="Middle time from routing to first contact">Median first contact</th>
+                <th class="{{ $th }} pe-5 md:pe-8" title="Share of finished clocks that were answered in time">Within deadline</th>
+            </tr></thead>
+            <tbody>
+            @forelse ($rows as $r)
+                <tr class="border-b border-line">
+                    <td class="px-3 py-3 ps-5 font-medium md:ps-8">{{ $r['name'] }}</td>
+                    <td class="{{ $td }}">{{ number_format($r['received']) }}</td>
+                    <td class="{{ $td }}">{{ number_format($r['qualified']) }}</td>
+                    <td class="{{ $td }}"><b>{{ number_format($r['hot']) }}</b>@if ($r['qualified'] > 0)<span class="block text-[12px] font-normal text-ink-3">{{ (int) round($r['hot'] / $r['qualified'] * 100) }}% of qualified</span>@endif</td>
+                    <td class="{{ $td }}">{{ number_format($r['buying']) }}</td>
+                    <td class="{{ $td }}">{{ number_format($r['fast']) }}</td>
+                    <td class="{{ $td }}">{{ number_format($r['synced']) }}</td>
+                    <td class="{{ $td }}">@if ($r['junk_pct'] === null)<span class="text-ink-3">No leads</span>@else<span class="{{ $pill($r['junk_pct'] >= 30 ? 'bg-late-soft text-late' : 'bg-surface-3 text-ink-2') }}">{{ $r['junk_pct'] }}%</span>@endif</td>
+                    <td class="{{ $td }}">{{ $r['avg_score'] ?? '–' }}</td>
+                    <td class="{{ $td }}">{{ \App\Services\Engage\SlaMetrics::human($r['median']) }}</td>
+                    <td class="{{ $td }} pe-5 md:pe-8">@if ($r['met_pct'] === null)<span class="text-ink-3">None finished</span>@else<span class="{{ $pill($r['met_pct'] >= 80 ? 'bg-ok-soft text-ok' : ($r['met_pct'] >= 50 ? 'bg-warn-soft text-warn' : 'bg-late-soft text-late')) }}">{{ $r['met_pct'] }}%</span>@endif</td>
+                </tr>
+            @empty
+                <tr><td colspan="11" class="px-6 py-16 text-center text-[14px] text-ink-3">No sources yet.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
     </div>
-</section>
 
-<p class="fs-sm text-muted-2 mt-3">{{ $total }} lead{{ $total === 1 ? '' : 's' }} in this period. <b>Qualified</b> excludes spam, duplicates and leads without consent. <b>Buying intent</b> comes from the message reader (rule-based unless an AI provider is configured). <b>Within deadline</b> counts leads whose clock has finished or been missed. Won and lost deals are not tracked here, so this shows lead quality signals, not revenue.</p>
+    <p class="max-w-4xl shrink-0 px-5 py-5 text-[12.5px] leading-5 text-ink-3 md:px-8">{{ number_format($total) }} {{ $total === 1 ? 'lead' : 'leads' }} in this period. <b class="text-ink-2">Qualified</b> excludes spam, duplicates and leads without consent. <b class="text-ink-2">Buying intent</b> comes from the message reader (rule-based unless an AI provider is set up). <b class="text-ink-2">Within deadline</b> counts leads whose clock has finished or been missed. Won and lost deals are not tracked here, so this shows lead quality, not revenue.</p>
+</div>
 @endsection
