@@ -2,20 +2,24 @@
      Routewise puts a number into the dialer with postMessage and listens to its call events, accepting messages only from Zoom's own origin.
      Message names are from Zoom's Smart Embed guide; they have not yet been exercised against a live Zoom account. --}}
 @auth
+@php($tw = $tw ?? false)
 @if(\App\Support\CallSettings::embeddedDialer() && \App\Services\Calls\ZoomConnection::isConnected() && auth()->user()->canAct())
 <style>
 .zdial { position: fixed; right: 16px; bottom: 16px; z-index: 1040; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.zdial-panel { width: 360px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid #d9dee8; border-radius: 12px; box-shadow: 0 12px 32px rgba(10, 23, 51, .18); overflow: hidden; }
+.zdial-panel { width: 360px; max-width: calc(100vw - 32px); border-radius: 12px; overflow: hidden; }
+@if(! $tw).zdial-panel { background: #fff; border: 1px solid #d9dee8; box-shadow: 0 12px 32px rgba(10, 23, 51, .18); }@endif
 .zdial:not(.open) .zdial-panel { position: absolute; left: -9999px; top: 0; visibility: hidden; }
 .zdial-panel iframe { display: block; width: 100%; height: 600px; max-height: calc(100vh - 140px); border: 0; }
-.zdial-note { padding: 8px 12px; border-top: 1px solid #eef0f5; }
+.zdial-note { padding: 8px 12px; }
+@if(! $tw).zdial-note { border-top: 1px solid #eef0f5; }@endif
+@media (max-width: 767px) { .zdial { bottom: 76px; } }
 </style>
 <div class="zdial" id="zdial" role="complementary" aria-label="Zoom Phone dialer">
-    <div class="zdial-panel">
+    <div class="zdial-panel{{ $tw ? ' border border-line bg-surface shadow-pop' : '' }}">
         <iframe id="zoom-embeddable-phone-iframe" title="Zoom Phone dialer" src="https://applications.zoom.us/integration/phone/embeddablephone/home" allow="clipboard-read; clipboard-write https://applications.zoom.us"></iframe>
-        <div class="zdial-note fs-xs text-muted-2">Sign in to Zoom inside the dialer. Audio runs through the Zoom desktop app, which must be signed in too.</div>
+        <div class="zdial-note {{ $tw ? 'border-t border-line text-[12px] text-ink-3' : 'fs-xs text-muted-2' }}">Sign in to Zoom inside the dialer. Audio runs through the Zoom desktop app, which must be signed in too.</div>
     </div>
-    <button type="button" class="btn btn-primary btn-sm shadow" id="zdial-toggle" aria-expanded="false" aria-controls="zdial"><i class="bi bi-telephone me-1"></i><span id="zdial-status">Dialer</span></button>
+    <button type="button" class="{{ $tw ? 'inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-[13.5px] font-medium text-accent-ink shadow-pop' : 'btn btn-primary btn-sm shadow' }}" id="zdial-toggle" aria-expanded="false" aria-controls="zdial">@unless($tw)<i class="bi bi-telephone me-1"></i>@endunless<span id="zdial-status">Dialer</span></button>
 </div>
 <script nonce="{{ $cspNonce ?? '' }}">
 (() => {

@@ -164,7 +164,7 @@ class LeadEmailTest extends TestCase
         $page->assertSee('Distinct email subject')->assertSee('Distinct whatsapp body');
         $html = $page->getContent();
         $this->assertGreaterThan(strpos($html, 'id="email"'), strpos($html, 'Distinct email subject'));
-        $conversation = substr($html, strpos($html, '<div class="chat">'), 500);   // the WhatsApp chat only; the timeline further down mentions the email
+        $conversation = substr($html, strpos($html, 'id="conversation"'), 1200);   // the WhatsApp chat only; the timeline further down mentions the email
         $this->assertStringNotContainsString('Here is the pricing you asked for', $conversation, 'the email is not listed in the WhatsApp conversation');
         $this->assertStringContainsString('Distinct whatsapp body', $conversation);
     }

@@ -52,10 +52,18 @@ class LeadController extends Controller
 
     public function show(Lead $lead, ConversationService $conversations): View
     {
-        $lead->load(['owner', 'source', 'events', 'attempts', 'duplicateOf', 'messages']);
+        $lead->load(['owner', 'source', 'attempts', 'duplicateOf']);
+        // A lead with a long history must not load all of it: the newest rows are shown and the rest is one click away.
+        $size = max(40, min(400, (int) request()->query('history', 40)));
+        $newest = fn ($relation) => $lead->{$relation}()->reorder('id', 'desc')->limit($size)->get()->reverse()->values();
+        $lead->setRelation('events', $newest('events'));
+        $lead->setRelation('messages', $newest('messages'));
 
         return view('leads.show', [
             'lead' => $lead,
+            'historySize' => $size,
+            'eventsTotal' => $lead->events()->count(),
+            'messagesTotal' => $lead->messages()->count(),
             'followUps' => $lead->followUps()->with('owner')->where('status', 'open')->orderBy('due_at')->get(),
             'doneFollowUps' => $lead->followUps()->whereIn('status', ['done', 'cancelled'])->latest('completed_at')->limit(5)->get(),
             'time' => app(\App\Support\WorkspaceTime::class),

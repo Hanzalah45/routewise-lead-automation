@@ -1,244 +1,251 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', $lead->fullName())
 
-@section('content')
-@php($canRetry = $lead->canRetry())
-<nav aria-label="breadcrumb" class="mb-2"><a href="{{ route('leads.index') }}" class="fs-sm text-muted-2"><i class="bi bi-arrow-left me-1"></i>All leads</a></nav>
+@php
+    $canRetry = $lead->canRetry();
+    $canAct = auth()->user()->canAct();
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $in = 'h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent';
+    $initials = strtoupper(mb_substr($lead->first_name ?: ($lead->email ?? '?'), 0, 1)).strtoupper(mb_substr($lead->last_name ?? '', 0, 1));
+    $none = '<span class="text-ink-3">Not given</span>';
+    $chip = 'rounded-full px-2 py-0.5 text-[12px] font-medium';
+@endphp
 
-<div class="page-head">
-    <div class="d-flex gap-3 align-items-center">
-        <span class="avatar lg">{{ strtoupper(mb_substr($lead->first_name ?: ($lead->email ?? '?'), 0, 1)) }}{{ strtoupper(mb_substr($lead->last_name ?? '', 0, 1)) }}</span>
-        <div>
-            <h1 class="mb-1">{{ $lead->fullName() }}</h1>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-                <x-tier :tier="$lead->tier"/><x-status :status="$lead->status"/>
-                <span class="text-muted-2 fs-sm">{{ collect([$lead->job_title, $lead->company])->filter()->implode(' at ') ?: 'No company given' }}</span>
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
+        <div class="min-w-0">
+            <a href="{{ route('leads.list') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← All leads</a>
+            <div class="mt-3 flex items-center gap-4">
+                <span class="av av-{{ crc32($lead->fullName()) % 6 }} grid size-14 shrink-0 place-items-center rounded-full text-[18px] font-semibold" aria-hidden="true">{{ $initials }}</span>
+                <div class="min-w-0">
+                    <h1 class="break-words text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ $lead->fullName() }}</h1>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-2"><x-ui.tier :tier="$lead->tier"/><x-ui.status :status="$lead->status"/><span class="text-[13.5px] text-ink-3">{{ collect([$lead->job_title, $lead->company])->filter()->implode(' at ') ?: 'No company given' }}</span></div>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="d-flex gap-2 flex-wrap">
-        @if($canRetry)
-            <form method="post" action="{{ route('leads.retry', $lead) }}" data-busy="Retrying">@csrf<button class="btn btn-accent btn-sm" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Retry CRM sync</button></form>
-        @endif
-        <form method="post" action="{{ route('leads.rescore', $lead) }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-calculator me-1"></i>Re-score</button></form>
-        @unless($lead->status === 'spam')
-            <form method="post" action="{{ route('leads.spam', $lead) }}" data-confirm="This lead will be marked as spam and removed from the retry queue. It stays in the CRM if it was already saved there." data-confirm-title="Mark as spam?" data-confirm-ok="Mark as spam">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-slash-circle me-1"></i>Mark as spam</button></form>
-        @endunless
-    </div>
-</div>
+        <div class="flex flex-wrap items-start gap-2">
+            <a href="{{ route('leads.focus', $lead->uuid) }}" class="inline-flex h-10 items-center rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Reply to this lead</a>
+            @if ($canRetry)<form method="post" action="{{ route('leads.retry', $lead) }}" x-data="busyForm" x-on:submit="start" data-busy="Retrying…">@csrf<button type="submit" class="{{ $btn }} h-10">Retry CRM sync</button></form>@endif
+            <form method="post" action="{{ route('leads.rescore', $lead) }}">@csrf<button type="submit" class="{{ $btn }} h-10" title="Scores this lead again with today's rules">Re-score</button></form>
+            @unless ($lead->status === 'spam')<x-ui.confirm-delete :action="route('leads.spam', $lead)" method="POST" message="This lead will be marked as spam and removed from the retry queue. It stays in the CRM if it was already saved there." label="Mark as spam" confirm="Yes, mark as spam"/>@endunless
+        </div>
+    </header>
 
-@if($lead->handover_at)
-    <div class="notice mb-3 d-flex justify-content-between align-items-center gap-3 flex-wrap" role="alert">
-        <div><b>Needs a person.</b> {{ $lead->handover_reason }}. Flagged {{ $lead->handover_at->diffForHumans() }}. Routewise does not reply to this on its own.</div>
-        @if(auth()->user()->canAct())<form method="post" action="{{ route('leads.handled', $lead) }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Mark as handled</button></form>@endif
-    </div>
-@endif
-
-@if($lead->status === 'dead')
-    <div class="demo-banner" style="background:var(--bad-bg);border-color:#f1c4bd;color:#7c231a" role="alert"><i class="bi bi-x-octagon-fill"></i><div><strong>This lead is not in the CRM.</strong> {{ $lead->last_error }} Fix the cause, then use <b>Retry CRM sync</b>.</div></div>
-@elseif($lead->status === 'retrying')
-    <div class="demo-banner" role="status"><i class="bi bi-arrow-repeat"></i><div><strong>Waiting to retry.</strong> Attempt {{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }} failed: {{ $lead->last_error }} Next attempt {{ $lead->next_retry_at?->diffForHumans() }}.</div></div>
-@elseif($lead->status === 'held')
-    <div class="demo-banner" role="note"><i class="bi bi-hand-index-thumb"></i><div><strong>Held.</strong> This person did not consent to be contacted, so the lead is stored but never routed or sent to the CRM.</div></div>
-@elseif($lead->status === 'duplicate' && $lead->duplicateOf)
-    <div class="demo-banner sim-note" role="note"><i class="bi bi-files"></i><div><strong>Duplicate.</strong> Same person as <a href="{{ route('leads.show', $lead->duplicateOf) }}">{{ $lead->duplicateOf->fullName() }}</a>. It was not sent to the CRM again.</div></div>
-@endif
-
-<div class="row g-3">
-    <div class="col-xl-7">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Contact</h2><span class="mono text-muted-2">{{ $lead->uuid }}</span></div>
-            <div class="panel-body">
-                <dl class="kv">
-                    <dt>Email</dt><dd>{{ $lead->email ?? '—' }} @if($lead->is_free_email)<span class="tag ms-1">personal provider</span>@endif @if($lead->company_domain)<span class="tag ok ms-1">company domain</span>@endif</dd>
-                    <dt>Phone</dt><dd>{{ $lead->phone ?? '—' }} @if($lead->phone_e164)<span class="mono text-muted-2 ms-1">{{ $lead->phone_e164 }}</span>@elseif($lead->phone)<span class="tag warn ms-1">could not normalise</span>@endif</dd>
-                    <dt>Company</dt><dd>{{ $lead->company ?? '—' }}</dd>
-                    <dt>Job title</dt><dd>{{ $lead->job_title ?? '—' }}</dd>
-                    <dt>Country</dt><dd>{{ $lead->country ?? '—' }}</dd>
-                    <dt>Consent</dt><dd>@if($lead->consent === true)<span class="tag ok">Given</span>@elseif($lead->consent === false)<span class="tag bad">Refused</span>@else<span class="tag">Not stated</span>@endif</dd>
-                    <dt>Source</dt><dd>{{ $lead->source?->name }} @if($lead->external_id)<span class="mono text-muted-2 ms-1">{{ $lead->external_id }}</span>@endif</dd>
-                    <dt>Received</dt><dd>{{ $lead->received_at->format('D j M Y, H:i:s') }} <span class="text-muted-2">({{ $lead->received_at->diffForHumans() }})</span></dd>
-                </dl>
-                @if($lead->message)
-                    <hr>
-                    <div class="eyebrow mb-1">Message</div>
-                    <p class="mb-0" style="white-space: pre-line">{{ $lead->message }}</p>
-                @endif
+    <div class="shrink-0 space-y-3 px-5 pb-4 empty:hidden md:px-8">
+        @if ($lead->handover_at)
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="alert">
+                <p class="min-w-0 flex-1"><b>Needs a person.</b> {{ $lead->handover_reason }}. Flagged {{ $lead->handover_at->diffForHumans() }}. Routewise does not reply to this on its own.</p>
+                @if ($canAct)<form method="post" action="{{ route('leads.handled', $lead) }}">@csrf<button type="submit" class="{{ $btn }} bg-surface">Mark as handled</button></form>@endif
             </div>
-        </section>
-
-        @if($lead->ai)
-            @php($ai = $lead->ai)
-            <section class="panel mb-3">
-                <div class="panel-head">
-                    <div><h2>Qualification</h2><div class="sub">{{ $lead->ai_provider }}@unless($ai['is_ai'] ?? false) &middot; keyword rules, not a model @endunless</div></div>
-                    <form method="post" action="{{ route('leads.requalify', $lead) }}" data-busy="Reading">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-stars me-1"></i>Read again</button></form>
-                </div>
-                <div class="panel-body">
-                    <p class="fw-medium mb-3">{{ $ai['summary'] }}</p>
-                    <div class="ai-grid mb-3">
-                        <div class="ai-cell"><span class="k">Intent</span><span class="v">{{ \App\Services\Ai\LeadQualifier::INTENT_LABELS[$ai['intent']] ?? ucfirst($ai['intent']) }}</span></div>
-                        <div class="ai-cell"><span class="k">Urgency</span><span class="v">{{ ucfirst($ai['urgency']) }}</span></div>
-                        <div class="ai-cell"><span class="k">Budget</span><span class="v">{{ ['explicit' => 'Stated', 'implied' => 'Implied', 'none' => 'None'][$ai['budget_signal']] ?? '—' }}</span></div>
-                        <div class="ai-cell"><span class="k">Timeline</span><span class="v">{{ $ai['timeline'] ?? '—' }}</span></div>
-                        <div class="ai-cell"><span class="k">Team size</span><span class="v">{{ $ai['team_size'] ?? '—' }}</span></div>
-                        <div class="ai-cell"><span class="k">Confidence</span><span class="v">{{ (int) round(($ai['confidence'] ?? 0) * 100) }}%</span></div>
-                    </div>
-                    <div class="fs-sm"><b>Suggested next step:</b> {{ $ai['next_step'] }}</div>
-                    @if($ai['fallback'] ?? false)<div class="mt-2"><span class="tag warn">The AI provider failed, so the keyword reader answered</span></div>@endif
-                    @if(in_array($ai['intent'], ['job_seeker', 'support', 'spam'], true))<div class="mt-2"><span class="tag bad">Probably not a sales lead. Check before spending time.</span></div>@endif
-                </div>
-            </section>
         @endif
+        @if ($lead->status === 'dead')
+            <p class="rounded-xl bg-late-soft px-4 py-3 text-[13.5px] text-late" role="alert"><b>This lead is not in the CRM.</b> {{ $lead->last_error }} Fix the cause, then use <b>Retry CRM sync</b>.</p>
+        @elseif ($lead->status === 'retrying')
+            <p class="rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="status"><b>Waiting to retry.</b> Attempt {{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }} failed: {{ $lead->last_error }} Next attempt {{ $lead->next_retry_at?->diffForHumans() }}.</p>
+        @elseif ($lead->status === 'held')
+            <p class="rounded-xl bg-surface-3 px-4 py-3 text-[13.5px] text-ink-2" role="note"><b>Held.</b> This person did not consent to be contacted, so the lead is stored but never routed or sent to the CRM.</p>
+        @elseif ($lead->status === 'duplicate' && $lead->duplicateOf)
+            <p class="rounded-xl bg-surface-3 px-4 py-3 text-[13.5px] text-ink-2" role="note"><b>Duplicate.</b> Same person as <a href="{{ route('leads.show', $lead->duplicateOf) }}" class="text-accent hover:underline">{{ $lead->duplicateOf->fullName() }}</a>. It was not sent to the CRM again.</p>
+        @endif
+    </div>
 
-        @include('leads.partials.follow-ups')
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        {{-- Left: who this is, what they asked, how they scored --}}
+        <div class="min-w-0 flex-1">
+            <section class="px-5 py-6 md:px-8" aria-label="Contact">
+                <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="{{ $h }}">Contact</h2><span class="clock text-[12px] text-ink-3" title="The lead's public id">{{ $lead->uuid }}</span></div>
+                <dl class="mt-3 grid gap-x-6 gap-y-2 text-[14px] sm:grid-cols-[110px_1fr]">
+                    <dt class="text-ink-3">Email</dt><dd class="min-w-0 break-all">{{ $lead->email ?? 'None' }} @if ($lead->is_free_email)<span class="{{ $chip }} ms-1 bg-surface-3 text-ink-2">personal provider</span>@endif @if ($lead->company_domain)<span class="{{ $chip }} ms-1 bg-ok-soft text-ok">company domain</span>@endif</dd>
+                    <dt class="text-ink-3">Phone</dt><dd>{{ $lead->phone ?? 'None' }} @if ($lead->phone_e164)<span class="clock ms-1 text-[12.5px] text-ink-3">{{ $lead->phone_e164 }}</span>@elseif ($lead->phone)<span class="{{ $chip }} ms-1 bg-warn-soft text-warn">could not be read as a phone number</span>@endif</dd>
+                    <dt class="text-ink-3">Company</dt><dd>{!! $lead->company ? e($lead->company) : $none !!}</dd>
+                    <dt class="text-ink-3">Job title</dt><dd>{!! $lead->job_title ? e($lead->job_title) : $none !!}</dd>
+                    <dt class="text-ink-3">Country</dt><dd>{!! $lead->country ? e($lead->country) : $none !!}</dd>
+                    <dt class="text-ink-3">Consent</dt><dd>@if ($lead->consent === true)<span class="{{ $chip }} bg-ok-soft text-ok">Given</span>@elseif ($lead->consent === false)<span class="{{ $chip }} bg-late-soft text-late">Refused</span>@else<span class="{{ $chip }} bg-surface-3 text-ink-2">Not stated</span>@endif</dd>
+                    <dt class="text-ink-3">Source</dt><dd>{{ $lead->source?->name }} @if ($lead->external_id)<span class="clock ms-1 break-all text-[12.5px] text-ink-3">{{ $lead->external_id }}</span>@endif</dd>
+                    <dt class="text-ink-3">Received</dt><dd>{{ $lead->received_at->format('D j M Y, H:i:s') }} <span class="text-ink-3">({{ $lead->received_at->diffForHumans() }})</span></dd>
+                </dl>
+                @if ($lead->message)
+                    <h3 class="{{ $h }} mt-5">Message</h3>
+                    <p class="mt-1.5 max-w-3xl whitespace-pre-line break-words text-[14px]">{{ $lead->message }}</p>
+                @endif
+            </section>
 
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Temperature</h2><span class="sub">Your judgement, kept apart from the score.</span></div>
-            <div class="panel-body">
-                <div class="d-flex gap-2 align-items-center flex-wrap mb-2"><span class="fs-sm text-muted-2">Calculated</span><x-tier :tier="$lead->tier"/><span class="fs-sm text-muted-2 ms-2">Set by hand</span>@if($lead->temperature)<x-tier :tier="$lead->temperature"/>@else<span class="fs-sm">Not set</span>@endif</div>
-                @if($lead->temperature)<div class="fs-sm text-muted-2 mb-2">Set by {{ $temperatureSetBy ?? 'a person who has since been removed' }} on {{ $lead->temperature_set_at?->format('j M Y, H:i') }}.@if($lead->temperature_reason) Reason: {{ $lead->temperature_reason }}@endif</div>@endif
+            @if ($lead->ai)
+                @php($ai = $lead->ai)
+                <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Qualification">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div><h2 class="{{ $h }}">Qualification</h2><p class="mt-1 text-[12.5px] text-ink-3">{{ $lead->ai_provider }}@unless ($ai['is_ai'] ?? false) · keyword rules, not a model @endunless</p></div>
+                        <form method="post" action="{{ route('leads.requalify', $lead) }}" x-data="busyForm" x-on:submit="start" data-busy="Reading…">@csrf<button type="submit" class="{{ $btn }}">Read again</button></form>
+                    </div>
+                    <p class="mt-3 max-w-3xl text-[14.5px] font-medium">{{ $ai['summary'] }}</p>
+                    <dl class="mt-4 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
+                        @foreach ([['Intent', \App\Services\Ai\LeadQualifier::INTENT_LABELS[$ai['intent']] ?? ucfirst($ai['intent'])], ['Urgency', ucfirst($ai['urgency'])], ['Budget', ['explicit' => 'Stated', 'implied' => 'Implied', 'none' => 'None'][$ai['budget_signal']] ?? 'Unknown'], ['Timeline', $ai['timeline'] ?? 'Unknown'], ['Team size', $ai['team_size'] ?? 'Unknown'], ['Confidence', (int) round(($ai['confidence'] ?? 0) * 100).'%']] as [$k, $v])
+                            <div class="rounded-xl border border-line px-3 py-2"><dt class="text-[12px] text-ink-3">{{ $k }}</dt><dd class="text-[14px] font-medium">{{ $v }}</dd></div>
+                        @endforeach
+                    </dl>
+                    <p class="mt-3 text-[13.5px]"><b>Suggested next step:</b> {{ $ai['next_step'] }}</p>
+                    @if ($ai['fallback'] ?? false)<p class="mt-2"><span class="{{ $chip }} bg-warn-soft text-warn">The AI provider failed, so the keyword reader answered</span></p>@endif
+                    @if (in_array($ai['intent'], ['job_seeker', 'support', 'spam'], true))<p class="mt-2"><span class="{{ $chip }} bg-late-soft text-late">Probably not a sales lead. Check before spending time.</span></p>@endif
+                </section>
+            @endif
+
+            @include('leads.partials.follow-ups')
+
+            <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Temperature">
+                <h2 class="{{ $h }}">Temperature <span class="normal-case tracking-normal">· your judgement, kept apart from the score</span></h2>
+                <div class="mt-3 flex flex-wrap items-center gap-2 text-[13.5px]"><span class="text-ink-3">Calculated</span><x-ui.tier :tier="$lead->tier"/><span class="ms-2 text-ink-3">Set by hand</span>@if ($lead->temperature)<x-ui.tier :tier="$lead->temperature"/>@else<span>Not set</span>@endif</div>
+                @if ($lead->temperature)<p class="mt-2 text-[13px] text-ink-3">Set by {{ $temperatureSetBy ?? 'a person who has since been removed' }} on {{ $lead->temperature_set_at?->format('j M Y, H:i') }}.@if ($lead->temperature_reason) Reason: {{ $lead->temperature_reason }}@endif</p>@endif
                 @can('act')
-                    <form method="post" action="{{ route('leads.temperature', $lead) }}" class="d-grid gap-2">
+                    <form method="post" action="{{ route('leads.temperature', $lead) }}" class="mt-3 grid max-w-md gap-2">
                         @csrf
-                        <select name="temperature" class="form-select form-select-sm" aria-label="Temperature"><option value="">Not set: show the calculated tier</option>@foreach(['hot', 'warm', 'cold'] as $t)<option value="{{ $t }}" @selected($lead->temperature === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
-                        <input name="reason" class="form-control form-control-sm" maxlength="200" placeholder="Reason (optional)" aria-label="Reason">
-                        <button class="btn btn-outline-secondary btn-sm" type="submit">Save temperature</button>
+                        <label class="sr-only" for="lt-temp">Temperature</label>
+                        <select id="lt-temp" name="temperature" class="{{ $in }}"><option value="">Not set: show the calculated tier</option>@foreach (['hot', 'warm', 'cold'] as $t)<option value="{{ $t }}" @selected($lead->temperature === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
+                        <label class="sr-only" for="lt-reason">Reason (optional)</label>
+                        <input id="lt-reason" name="reason" class="{{ $in }}" maxlength="200" placeholder="Reason (optional, up to 200 characters)">
+                        <div><button type="submit" class="{{ $btn }}">Save temperature</button></div>
                     </form>
                 @endcan
-            </div>
-        </section>
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Score</h2><span class="sub">Rule based. Every point is listed.</span></div>
-            <div class="panel-body">
-                <div class="score-total mb-3"><span class="big">{{ $lead->score }}</span><x-tier :tier="$lead->tier"/><span class="text-muted-2 fs-sm">hot from {{ config('routewise.tiers.hot') }}, warm from {{ config('routewise.tiers.warm') }}</span></div>
-                @forelse($lead->score_breakdown ?? [] as $line)
-                    <div class="score-line"><div><div class="fw-medium">{{ $line['label'] }}</div><div class="fs-xs text-muted-2">{{ $line['detail'] }}</div></div><div class="pts {{ $line['points'] >= 0 ? 'pos' : 'neg' }}">{{ $line['points'] > 0 ? '+' : '' }}{{ $line['points'] }}</div></div>
-                @empty
-                    <div class="text-muted-2">No scoring rule matched this lead.</div>
-                @endforelse
-            </div>
-        </section>
+            </section>
 
-        <section class="panel">
-            <div class="panel-head"><h2>Original payload</h2><button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#payload">Show</button></div>
-            <div class="collapse" id="payload"><div class="panel-body relative">
-                <button class="btn btn-sm btn-outline-secondary copy-btn" type="button" data-copy="#payloadText" style="background:#fff"><i class="bi bi-clipboard"></i> Copy</button>
-                <pre class="code" id="payloadText">{{ json_encode($lead->raw_payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
-            </div></div>
-        </section>
-    </div>
+            <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Score">
+                <h2 class="{{ $h }}">Score <span class="normal-case tracking-normal">· rule based, every point is listed</span></h2>
+                <div class="mt-3 flex flex-wrap items-center gap-3"><span class="clock text-[36px] font-medium leading-none">{{ $lead->score }}</span><span class="text-[13px] text-ink-3">of 100</span><x-ui.tier :tier="$lead->tier"/><span class="text-[12.5px] text-ink-3">Hot from {{ config('routewise.tiers.hot') }} points, warm from {{ config('routewise.tiers.warm') }}.</span></div>
+                <ul role="list" class="mt-3 max-w-2xl">
+                    @forelse ($lead->score_breakdown ?? [] as $line)
+                        <li class="flex items-start justify-between gap-3 border-t border-line py-2.5"><span class="min-w-0"><span class="block text-[14px] font-medium">{{ $line['label'] }}</span><span class="block text-[12.5px] text-ink-3">{{ $line['detail'] }}</span></span><span class="clock text-[14px] font-semibold {{ $line['points'] >= 0 ? 'text-ok' : 'text-late' }}">{{ $line['points'] > 0 ? '+' : '' }}{{ $line['points'] }}</span></li>
+                    @empty
+                        <li class="border-t border-line pt-3 text-[13.5px] text-ink-3">No scoring rule matched this lead.</li>
+                    @endforelse
+                </ul>
+            </section>
 
-    <div class="col-xl-5">
-        @if($lead->sla_status !== 'none')
-            @php($due = $lead->first_response_due_at)
-            <section class="panel mb-3">
-                <div class="panel-head"><h2>Speed to lead</h2>@if($lead->fast_track)<span class="tag warn"><i class="bi bi-lightning-charge-fill"></i> Fast track</span>@endif</div>
-                <div class="panel-body">
-                    @if($lead->first_response_at)
-                        <div class="sla-state {{ $lead->sla_status }}"><i class="bi {{ $lead->sla_status === 'met' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill' }}"></i>
-                            <div><div class="big">{{ \App\Services\Engage\SlaMetrics::human((int) $lead->received_at->diffInSeconds($lead->first_response_at, true)) }}</div>
-                            <div class="fs-sm">to first contact by {{ $lead->first_response_by }} ({{ $lead->first_response_channel }}), {{ $lead->sla_status === 'met' ? 'within the deadline' : 'after the deadline' }}</div></div></div>
-                    @elseif($due)
-                        <div class="sla-state {{ $due->isPast() ? 'breached' : 'pending' }}"><i class="bi bi-stopwatch"></i>
-                            <div><div class="big">{{ $due->isPast() ? 'Overdue by '.$due->diffForHumans(null, true) : 'Due in '.$due->diffForHumans(null, true) }}</div>
-                            <div class="fs-sm">{{ $lead->owner?->name }} should make first contact by {{ $due->format('j M, H:i') }}.</div></div></div>
+            <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Original payload">
+                <details>
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3"><h2 class="{{ $h }}">Original payload <span class="normal-case tracking-normal">· exactly what the sender posted</span></h2><span class="{{ $btn }}">Show / hide</span></summary>
+                    <div class="mt-3" x-data="copyBtn" data-target="payloadText">
+                        <div class="mb-2 flex justify-end"><button type="button" x-on:click="copy" class="{{ $btn }}" aria-label="Copy the original payload"><span x-text="label">Copy</span></button></div>
+                        <pre id="payloadText" class="max-h-96 overflow-auto rounded-xl bg-surface-2 p-4 text-[12.5px] leading-5 text-ink-2" tabindex="0">{{ json_encode($lead->raw_payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
+                    </div>
+                </details>
+            </section>
+        </div>
+
+        {{-- Right: reply clock, owner and CRM, meetings, calls, email, conversation, history --}}
+        <div class="w-full shrink-0 border-t border-line lg:w-[440px] lg:border-s lg:border-t-0">
+            @if ($lead->sla_status !== 'none')
+                @php($due = $lead->first_response_due_at)
+                <section class="px-5 py-6 lg:px-6" aria-label="Speed to lead">
+                    <div class="flex items-center justify-between gap-2"><h2 class="{{ $h }}">Speed to lead</h2>@if ($lead->fast_track)<span class="{{ $chip }} bg-warn-soft text-warn">Fast track</span>@endif</div>
+                    @if ($lead->first_response_at)
+                        <p class="mt-3 text-[22px] font-semibold {{ $lead->sla_status === 'met' ? 'text-ok' : 'text-late' }}">{{ \App\Services\Engage\SlaMetrics::human((int) $lead->received_at->diffInSeconds($lead->first_response_at, true)) }}</p>
+                        <p class="text-[13px] text-ink-2">to first contact by {{ $lead->first_response_by }} ({{ $lead->first_response_channel }}), {{ $lead->sla_status === 'met' ? 'within the deadline' : 'after the deadline' }}</p>
+                    @elseif ($due)
+                        <p class="mt-3 text-[22px] font-semibold {{ $due->isPast() ? 'text-late' : 'text-ink' }}">{{ $due->isPast() ? 'Overdue by '.$due->diffForHumans(null, true) : 'Due in '.$due->diffForHumans(null, true) }}</p>
+                        <p class="text-[13px] text-ink-2">{{ $lead->owner?->name ?? 'The owner' }} should make first contact by {{ $due->format('j M, H:i') }}.</p>
                     @else
-                        <div class="sla-state breached"><i class="bi bi-exclamation-octagon-fill"></i><div><div class="big">Missed twice</div><div class="fs-sm">The manager has been alerted. Contact the lead to close this.</div></div></div>
+                        <p class="mt-3 text-[22px] font-semibold text-late">Missed twice</p>
+                        <p class="text-[13px] text-ink-2">The manager has been alerted. Contact the lead to close this.</p>
                     @endif
-                    @if($lead->escalation_level >= 1)<div class="fs-sm text-muted-2 mt-2"><i class="bi bi-arrow-up-right-circle me-1"></i>Escalated {{ $lead->escalated_at?->diffForHumans() }} (level {{ $lead->escalation_level }}).</div>@endif
-                    @unless($lead->first_response_at)
-                        <form method="post" action="{{ route('leads.contacted', $lead) }}" class="d-flex gap-2 mt-3">@csrf
-                            <select name="channel" class="form-select form-select-sm" style="max-width:120px" aria-label="Channel"><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
-                            <input name="note" class="form-control form-control-sm" maxlength="200" placeholder="Optional note" aria-label="Note">
-                            <button class="btn btn-accent btn-sm text-nowrap" type="submit"><i class="bi bi-check2 me-1"></i>Mark contacted</button>
+                    @if ($lead->escalation_level >= 1)<p class="mt-2 text-[12.5px] text-ink-3">Escalated {{ $lead->escalated_at?->diffForHumans() }} (level {{ $lead->escalation_level }}).</p>@endif
+                    @unless ($lead->first_response_at)
+                        <form method="post" action="{{ route('leads.contacted', $lead) }}" class="mt-3 grid gap-2 sm:grid-cols-[110px_1fr]">@csrf
+                            <label class="sr-only" for="ct-channel">How you made contact</label>
+                            <select id="ct-channel" name="channel" class="{{ $in }}"><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
+                            <label class="sr-only" for="ct-note">Note (optional)</label>
+                            <input id="ct-note" name="note" class="{{ $in }}" maxlength="200" placeholder="Note (optional)">
+                            <div class="sm:col-span-2"><button type="submit" class="h-9 rounded-lg bg-accent px-4 text-[13px] font-medium text-accent-ink transition hover:opacity-90">Mark contacted</button></div>
                         </form>
                     @endunless
-                </div>
-            </section>
-        @endif
-
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Owner and CRM</h2></div>
-            <div class="panel-body">
-                <form method="post" action="{{ route('leads.assign', $lead) }}" class="d-flex gap-2 mb-3">
-                    @csrf
-                    <select name="owner_id" class="form-select form-select-sm" aria-label="Owner"><option value="">Unassigned</option>@foreach($owners as $o)<option value="{{ $o->id }}" @selected($lead->owner_id === $o->id)>{{ $o->name }}@if($o->regions) ({{ $o->regions }})@endif</option>@endforeach</select>
-                    <button class="btn btn-outline-secondary btn-sm" type="submit">Reassign</button>
-                </form>
-                <dl class="kv">
-                    <dt>Contact</dt><dd>@if($crmContact)<a href="{{ route('contacts.show', $crmContact) }}">{{ $crmContact->fullName() }}</a> <span class="text-muted-2">in your CRM</span>@elseif($lead->crm_contact_id)<span class="mono">{{ $lead->crm_contact_id }}</span>@else<span class="text-muted-2">Not created</span>@endif</dd>
-                    <dt>Deal</dt><dd>@if($crmDeal)<a href="{{ route('deals.show', $crmDeal) }}">{{ $crmDeal->name }}</a> <span class="text-muted-2">({{ $crmDeal->stage->name ?? '' }})</span>@elseif($lead->crm_deal_id)<span class="mono">{{ $lead->crm_deal_id }}</span>@else<span class="text-muted-2">Not created</span>@endif</dd>
-                    <dt>Attempts</dt><dd>{{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }}</dd>
-                    @if($lead->synced_at)<dt>Saved</dt><dd>{{ $lead->synced_at->format('j M, H:i:s') }}</dd>@endif
-                </dl>
-            </div>
-        </section>
-
-        @unless(in_array($lead->status, ['spam', 'duplicate'], true))
-            @include('leads.partials.meetings')
-            @include('leads.partials.calls')
-@include('leads.partials.email')
-
-            <section class="panel mb-3" id="conversation">
-                <div class="panel-head"><div><h2>Conversation</h2><div class="sub">{{ $channel->name() }}@if($channel->isSimulated()) &middot; nothing is actually sent @endif</div></div></div>
-                @if($lead->messages->where('channel', 'whatsapp')->isEmpty())
-                    <div class="empty"><i class="bi bi-chat-dots"></i>No messages yet.</div>
-                @else
-                    <div class="chat">
-                        @foreach($lead->messages->where('channel', 'whatsapp') as $m)
-                            <div class="bubble {{ $m->direction }}">{{ $m->body }}<span class="meta">{{ $m->sender }} &middot; {{ $m->created_at->format('j M, H:i') }} &middot; {{ $m->status === 'recorded' ? 'simulated' : $m->status }}@if($m->error) &middot; {{ $m->error }}@endif</span></div>
-                        @endforeach
-                    </div>
-                @endif
-                @if($canMessage)
-                    @php($waDraft = session('draft.channel') === 'whatsapp' ? session('draft') : null)
-                    @if($waDraft)<div class="px-3 pt-3">@include('leads.partials.draft-notice', ['draft' => $waDraft])</div>@endif
-                    <form method="post" action="{{ route('leads.message', $lead) }}" class="d-flex gap-2 p-3 border-top">@csrf
-                        <input name="body" class="form-control form-control-sm" maxlength="1000" required value="{{ old('body', $waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact." aria-label="Message">
-                        <button class="btn btn-accent btn-sm" type="submit"><i class="bi bi-send me-1"></i>Send</button>
-                    </form>
-                    @if(auth()->user()->canAct())
-                        <form method="post" action="{{ route('leads.draft', $lead) }}" class="px-3 pb-3">@csrf<input type="hidden" name="channel" value="whatsapp"><button class="btn btn-link btn-sm p-0" type="submit">Suggest a draft</button><span class="fs-sm text-muted-2 ms-2">Nothing is sent until you press Send.</span></form>
-                    @endif
-                    @if($channel->isSimulated())
-                        <form method="post" action="{{ route('leads.simulate-reply', $lead) }}" class="d-flex gap-2 px-3 pb-3">@csrf
-                            <input name="body" class="form-control form-control-sm" maxlength="1000" required placeholder="Demo: reply as the customer, e.g. We are 25 people and want to start next month" aria-label="Simulated customer reply">
-                            <button class="btn btn-outline-secondary btn-sm text-nowrap" type="submit">Simulate reply</button>
-                        </form>
-                    @endif
-                @else
-                    <div class="p-3 border-top fs-sm text-muted-2">This lead cannot be messaged: it needs consent and a valid phone number.</div>
-                @endif
-            </section>
-        @endunless
-
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Timeline</h2></div>
-            <ul class="timeline">
-                @foreach($lead->events as $event)
-                    <li class="t-{{ $event->type }}"><span class="when">{{ $event->created_at->format('j M, H:i:s') }}</span>{{ $event->message }}</li>
-                @endforeach
-            </ul>
-        </section>
-
-        <section class="panel">
-            <div class="panel-head"><h2>CRM attempts</h2></div>
-            @if($lead->attempts->isEmpty())
-                <div class="empty"><i class="bi bi-cloud-slash"></i>No CRM call has been made for this lead.</div>
-            @else
-                <div class="table-scroll"><table class="table table-clean">
-                    <thead><tr><th>#</th><th>Result</th><th>HTTP</th><th class="text-end">Time</th></tr></thead>
-                    <tbody>
-                    @foreach($lead->attempts as $a)
-                        <tr><td>{{ $a->attempt }}</td>
-                            <td><span class="tag {{ $a->outcome === 'success' ? 'ok' : ($a->outcome === 'retry' ? 'warn' : 'bad') }}">{{ str_replace('_', ' ', $a->outcome) }}</span>@if($a->error)<span class="cell-sub">{{ $a->error }}</span>@endif</td>
-                            <td class="mono">{{ $a->http_status ?? '—' }}</td><td class="text-end num">{{ $a->duration_ms }} ms</td></tr>
-                    @endforeach
-                    </tbody>
-                </table></div>
+                </section>
             @endif
-        </section>
+
+            <section class="{{ $lead->sla_status !== 'none' ? 'border-t border-line ' : '' }}px-5 py-6 lg:px-6" aria-label="Owner and CRM">
+                <h2 class="{{ $h }}">Owner and CRM</h2>
+                @if ($canAct)
+                    <form method="post" action="{{ route('leads.assign', $lead) }}" class="mt-3 flex gap-2">
+                        @csrf
+                        <label class="sr-only" for="as-owner">Owner</label>
+                        <select id="as-owner" name="owner_id" class="{{ $in }}"><option value="">Unassigned</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected($lead->owner_id === $o->id)>{{ $o->name }}@if ($o->regions) ({{ $o->regions }})@endif</option>@endforeach</select>
+                        <button type="submit" class="{{ $btn }} shrink-0">Reassign</button>
+                    </form>
+                @else
+                    <p class="mt-3 text-[14px]">{{ $lead->owner?->name ?? 'Unassigned' }}</p>
+                @endif
+                <dl class="mt-4 grid gap-x-4 gap-y-2 text-[13.5px] sm:grid-cols-[90px_1fr]">
+                    <dt class="text-ink-3">Contact</dt><dd class="min-w-0 break-words">@if ($crmContact)<a href="{{ route('contacts.show', $crmContact) }}" class="text-accent hover:underline">{{ $crmContact->fullName() }}</a> <span class="text-ink-3">in your CRM</span>@elseif ($lead->crm_contact_id)<span class="clock break-all">{{ $lead->crm_contact_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>
+                    <dt class="text-ink-3">Deal</dt><dd class="min-w-0 break-words">@if ($crmDeal)<a href="{{ route('deals.show', $crmDeal) }}" class="text-accent hover:underline">{{ $crmDeal->name }}</a> <span class="text-ink-3">({{ $crmDeal->stage->name ?? '' }})</span>@elseif ($lead->crm_deal_id)<span class="clock break-all">{{ $lead->crm_deal_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>
+                    <dt class="text-ink-3">Attempts</dt><dd>{{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }}</dd>
+                    @if ($lead->synced_at)<dt class="text-ink-3">Saved</dt><dd>{{ $lead->synced_at->format('j M, H:i:s') }}</dd>@endif
+                </dl>
+            </section>
+
+            @unless (in_array($lead->status, ['spam', 'duplicate'], true))
+                @include('leads.partials.meetings')
+                @include('leads.partials.calls')
+                @include('leads.partials.email')
+
+                @php($waMessages = $lead->messages->where('channel', 'whatsapp'))
+                <section class="border-t border-line px-5 py-6 lg:px-6" id="conversation" aria-label="Conversation">
+                    <h2 class="{{ $h }}">Conversation <span class="normal-case tracking-normal">· {{ $channel->name() }}@if ($channel->isSimulated()), nothing is actually sent @endif</span></h2>
+                    @if ($waMessages->isEmpty())
+                        <p class="mt-3 text-[13.5px] text-ink-3">No messages yet.</p>
+                    @else
+                        <ul class="mt-3 grid gap-2" role="list">
+                            @foreach ($waMessages as $m)
+                                <li class="max-w-[88%] rounded-2xl px-3.5 py-2 text-[13.5px] {{ $m->direction === 'in' ? 'me-auto bg-surface-3' : 'ms-auto bg-accent-soft' }}"><span class="whitespace-pre-line break-words">{{ $m->body }}</span><span class="mt-0.5 block text-[11.5px] text-ink-3">{{ $m->sender }} · {{ $m->created_at->format('j M, H:i') }} · {{ $m->status === 'recorded' ? 'simulated' : $m->status }}@if ($m->error) · {{ $m->error }}@endif</span></li>
+                            @endforeach
+                        </ul>
+                        @if ($messagesTotal > $lead->messages->count())<p class="mt-2 text-[12.5px] text-ink-3">Showing the newest {{ $lead->messages->count() }} of {{ number_format($messagesTotal) }} messages (all channels). <a href="{{ request()->fullUrlWithQuery(['history' => min(400, $historySize + 40)]) }}" class="font-medium text-accent hover:underline">Show 40 more</a></p>@endif
+                    @endif
+                    @if ($canMessage)
+                        @php($waDraft = session('draft.channel') === 'whatsapp' ? session('draft') : null)
+                        @if ($waDraft)<div class="mt-3">@include('leads.partials.draft-notice', ['draft' => $waDraft])</div>@endif
+                        <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2">@csrf
+                            <label class="sr-only" for="wa-body">Message (required)</label>
+                            <input id="wa-body" name="body" class="{{ $in }} h-10" maxlength="1000" required value="{{ old('body', $waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact.">
+                            <button type="submit" class="h-10 shrink-0 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Send</button>
+                        </form>
+                        @if ($canAct)
+                            <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2 flex flex-wrap items-center gap-2">@csrf<input type="hidden" name="channel" value="whatsapp"><button type="submit" class="{{ $btn }}">Suggest a draft</button><span class="text-[12.5px] text-ink-3">Nothing is sent until you press Send.</span></form>
+                        @endif
+                        @if ($channel->isSimulated())
+                            <form method="post" action="{{ route('leads.simulate-reply', $lead) }}" class="mt-3 flex gap-2">@csrf
+                                <label class="sr-only" for="wa-sim">Simulated customer reply (required)</label>
+                                <input id="wa-sim" name="body" class="{{ $in }}" maxlength="1000" required placeholder="Demo: reply as the customer, e.g. We are 25 people and want to start next month">
+                                <button type="submit" class="{{ $btn }} shrink-0">Simulate reply</button>
+                            </form>
+                        @endif
+                    @else
+                        <p class="mt-3 text-[13px] text-ink-3">This lead cannot be messaged: it needs consent and a valid phone number.</p>
+                    @endif
+                </section>
+            @endunless
+
+            <section class="border-t border-line px-5 py-6 lg:px-6" aria-label="Timeline">
+                <h2 class="{{ $h }}">Timeline <span class="normal-case tracking-normal">· oldest first</span></h2>
+                @if ($eventsTotal > $lead->events->count())<p class="mt-1 text-[12.5px] text-ink-3">Showing the newest {{ $lead->events->count() }} of {{ number_format($eventsTotal) }} events. <a href="{{ request()->fullUrlWithQuery(['history' => min(400, $historySize + 40)]) }}" class="font-medium text-accent hover:underline">Show 40 more</a></p>@endif
+                <ul class="mt-3 grid gap-2" role="list">
+                    @foreach ($lead->events as $event)
+                        <li class="grid grid-cols-[96px_1fr] gap-3 text-[13px]"><span class="clock text-ink-3">{{ $event->created_at->format('j M, H:i:s') }}</span><span class="min-w-0 break-words">{{ $event->message }}</span></li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <section class="border-t border-line px-5 py-6 lg:px-6" aria-label="CRM attempts">
+                <h2 class="{{ $h }}">CRM attempts</h2>
+                @if ($lead->attempts->isEmpty())
+                    <p class="mt-3 text-[13.5px] text-ink-3">No CRM call has been made for this lead.</p>
+                @else
+                    <ul class="mt-3" role="list">
+                        @foreach ($lead->attempts as $a)
+                            <li class="flex items-start gap-3 border-t border-line py-2.5 text-[13px] first:border-0"><span class="clock w-6 shrink-0 text-ink-3" title="Attempt number">#{{ $a->attempt }}</span><span class="min-w-0 flex-1"><span class="{{ $chip }} {{ $a->outcome === 'success' ? 'bg-ok-soft text-ok' : ($a->outcome === 'retry' ? 'bg-warn-soft text-warn' : 'bg-late-soft text-late') }}">{{ ucfirst(str_replace('_', ' ', $a->outcome)) }}</span>@if ($a->error)<span class="mt-1 block break-words text-ink-3">{{ $a->error }}</span>@endif</span><span class="clock shrink-0 text-ink-3" title="HTTP answer code and how long the call took">{{ $a->http_status ?? 'No answer' }} · {{ number_format($a->duration_ms) }} ms</span></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        </div>
     </div>
 </div>
 @endsection

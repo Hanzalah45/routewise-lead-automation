@@ -1,48 +1,50 @@
 {{-- Next actions on a lead: what was promised, when, and what happened. Times are shown in the workspace's time zone. --}}
-@php($canAct = auth()->user()->canAct())
-@php($defaultDue = $time->input(now()->addDay()->setTime(9, 0)))
-<section class="panel mb-3" id="follow-ups">
-    <div class="panel-head"><h2>Next actions</h2><span class="sub">{{ $time->zone() }}</span></div>
-    <div class="panel-body">
-        @forelse($followUps as $f)
-            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3 pb-3 border-bottom">
-                <div>
-                    <div class="fw-medium">{{ \App\Models\FollowUp::KINDS[$f->kind] }}
-                        @if($f->isOverdue())<span class="tag bad">Overdue</span>@else<span class="tag info">Planned</span>@endif
-                        @if($f->reschedules)<span class="fs-xs text-muted-2">moved {{ $f->reschedules }}×</span>@endif</div>
-                    <div class="fs-sm">{{ $time->show($f->due_at) }} · {{ $f->owner?->name ?? 'No owner' }}</div>
-                    @if($f->note)<div class="fs-sm text-muted-2">{{ $f->note }}</div>@endif
-                </div>
-                @if($canAct)
-                    <div class="d-flex gap-1 flex-wrap align-items-start">
-                        <form method="post" action="{{ route('followups.complete', $f) }}" class="d-flex gap-1">@csrf<input class="form-control form-control-sm" name="outcome" maxlength="300" placeholder="What happened" aria-label="What happened"><button class="btn btn-primary btn-sm" type="submit">Done</button></form>
-                        <details><summary class="btn btn-outline-secondary btn-sm">Move</summary>
-                            <form method="post" action="{{ route('followups.reschedule', $f) }}" class="d-grid gap-1 mt-1">@csrf
-                                <input class="form-control form-control-sm" type="datetime-local" name="due_at" value="{{ $time->input($f->due_at->isPast() ? now()->addDay() : $f->due_at) }}" aria-label="New time" required>
-                                <input class="form-control form-control-sm" name="reason" maxlength="300" placeholder="Reason" aria-label="Reason">
-                                <button class="btn btn-outline-secondary btn-sm" type="submit">Move it</button></form></details>
-                        <form method="post" action="{{ route('followups.cancel', $f) }}">@csrf<button class="btn btn-link btn-sm text-muted-2" type="submit">Cancel</button></form>
+@php
+    $canAct = auth()->user()->canAct();
+    $defaultDue = $time->input(now()->addDay()->setTime(9, 0));
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $in = 'h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent';
+@endphp
+<section class="border-t border-line px-5 py-6 md:px-8" id="follow-ups" aria-label="Next actions">
+    <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Next actions <span class="normal-case tracking-normal">· times in {{ $time->zone() }}</span></h2>
+    <ul role="list" class="mt-3">
+        @forelse ($followUps as $f)
+            <li class="border-t border-line py-3 first:border-0">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-[14px] font-medium">{{ \App\Models\FollowUp::KINDS[$f->kind] }}</span>
+                    @if ($f->isOverdue())<span class="rounded-full bg-late-soft px-2 py-0.5 text-[12px] font-medium text-late">Overdue</span>@else<span class="rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">Planned</span>@endif
+                    @if ($f->reschedules)<span class="text-[12px] text-ink-3">moved {{ $f->reschedules }} {{ $f->reschedules === 1 ? 'time' : 'times' }}</span>@endif</div>
+                <p class="text-[13px] text-ink-2">{{ $time->show($f->due_at) }} · {{ $f->owner?->name ?? 'No owner' }}</p>
+                @if ($f->note)<p class="text-[13px] text-ink-3">{{ $f->note }}</p>@endif
+                @if ($canAct)
+                    <div class="mt-2 flex flex-wrap items-start gap-2">
+                        <form method="post" action="{{ route('followups.complete', $f) }}" class="flex min-w-0 flex-1 basis-64 gap-2">@csrf<input class="{{ $in }}" name="outcome" maxlength="300" placeholder="What happened (optional)" aria-label="What happened"><button type="submit" class="{{ $btn }} shrink-0">Done</button></form>
+                        <details class="relative"><summary class="{{ $btn }} cursor-pointer list-none">Move</summary>
+                            <form method="post" action="{{ route('followups.reschedule', $f) }}" class="absolute end-0 z-10 mt-2 grid w-64 gap-2 rounded-2xl border border-line bg-surface p-3 shadow-pop">@csrf
+                                <label class="sr-only" for="fm-{{ $f->id }}">New time</label><input id="fm-{{ $f->id }}" class="{{ $in }}" type="datetime-local" name="due_at" value="{{ $time->input($f->due_at->isPast() ? now()->addDay() : $f->due_at) }}" required>
+                                <label class="sr-only" for="fr-{{ $f->id }}">Reason</label><input id="fr-{{ $f->id }}" class="{{ $in }}" name="reason" maxlength="300" placeholder="Reason (optional)">
+                                <button type="submit" class="h-9 rounded-lg bg-accent text-[13px] font-medium text-accent-ink">Move it</button></form></details>
+                        <x-ui.confirm-delete :action="route('followups.cancel', $f)" method="POST" message="This next action will be cancelled." label="Cancel" confirm="Yes, cancel it"/>
                     </div>
                 @endif
-            </div>
+            </li>
         @empty
-            <p class="fs-sm text-muted-2 mb-3">Nothing is planned for this lead. Write down the next step so it is not forgotten.</p>
+            <li class="text-[13.5px] text-ink-3">Nothing is planned for this lead. Write down the next step so it is not forgotten.</li>
         @endforelse
+    </ul>
 
-        @if($canAct)
-            <form method="post" action="{{ route('leads.followups.store', $lead) }}" class="row g-2 align-items-end" novalidate>
-                @csrf
-                <div class="col-sm-4"><label class="form-label fs-sm" for="fu-kind">What</label><select class="form-select form-select-sm" id="fu-kind" name="kind">@foreach(\App\Models\FollowUp::KINDS as $k => $label)<option value="{{ $k }}" @selected(old('kind') === $k)>{{ $label }}</option>@endforeach</select></div>
-                <div class="col-sm-8"><label class="form-label fs-sm" for="fu-due">When</label><input class="form-control form-control-sm @error('due_at') is-invalid @enderror" id="fu-due" type="datetime-local" name="due_at" value="{{ old('due_at', $defaultDue) }}" required>@error('due_at')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                <div class="col-12"><input class="form-control form-control-sm" name="note" maxlength="300" placeholder="Note (optional)" value="{{ old('note') }}" aria-label="Note"></div>
-                <div class="col-12"><button class="btn btn-outline-secondary btn-sm" type="submit">Schedule</button></div>
-            </form>
-        @endif
+    @if ($canAct)
+        <form method="post" action="{{ route('leads.followups.store', $lead) }}" class="mt-4 grid max-w-xl gap-3 sm:grid-cols-[1fr_1.4fr]" novalidate>
+            @csrf
+            <div><label class="mb-1 block text-[12.5px] font-medium text-ink-2" for="fu-kind">What</label><select class="{{ $in }}" id="fu-kind" name="kind">@foreach (\App\Models\FollowUp::KINDS as $k => $text)<option value="{{ $k }}" @selected(old('kind') === $k)>{{ $text }}</option>@endforeach</select></div>
+            <div><label class="mb-1 block text-[12.5px] font-medium text-ink-2" for="fu-due">When <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label><input class="{{ $in }} @error('due_at') border-late @enderror" id="fu-due" type="datetime-local" name="due_at" value="{{ old('due_at', $defaultDue) }}" required>@error('due_at')<p class="mt-1 text-[12.5px] text-late">{{ $message }}</p>@enderror</div>
+            <div class="sm:col-span-2"><label class="sr-only" for="fu-note">Note (optional)</label><input class="{{ $in }}" id="fu-note" name="note" maxlength="300" placeholder="Note (optional, up to 300 characters)" value="{{ old('note') }}"></div>
+            <div class="sm:col-span-2"><button type="submit" class="{{ $btn }}">Schedule</button></div>
+        </form>
+    @endif
 
-        @if($doneFollowUps->isNotEmpty())
-            <div class="mt-3 pt-3 border-top fs-sm text-muted-2">
-                @foreach($doneFollowUps as $d)<div>{{ \App\Models\FollowUp::KINDS[$d->kind] }} {{ $d->status === 'done' ? 'done' : 'cancelled' }} {{ $time->show($d->completed_at) }}@if($d->outcome): {{ $d->outcome }}@endif</div>@endforeach
-            </div>
-        @endif
-    </div>
+    @if ($doneFollowUps->isNotEmpty())
+        <ul class="mt-4 grid gap-1 border-t border-line pt-3 text-[12.5px] text-ink-3" role="list">
+            @foreach ($doneFollowUps as $d)<li>{{ \App\Models\FollowUp::KINDS[$d->kind] }} {{ $d->status === 'done' ? 'done' : 'cancelled' }} {{ $time->show($d->completed_at) }}@if ($d->outcome): {{ $d->outcome }}@endif</li>@endforeach
+        </ul>
+    @endif
 </section>
