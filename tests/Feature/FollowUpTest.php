@@ -140,8 +140,8 @@ class FollowUpTest extends TestCase
         $this->assertStringContainsString('Customer asked for tomorrow', $event->message);
         $this->assertNotNull($event->meta['from']);
 
-        $this->actingAs($this->member)->post("/follow-ups/{$f->uuid}/reschedule", ['due_at' => now('Asia/Karachi')->subDay()->format('Y-m-d\TH:i')])->assertSessionHasErrors('due_at');
-        $this->actingAs($this->member)->post("/follow-ups/{$f->uuid}/reschedule", ['kind' => 'email', 'due_at' => $new])->assertSessionHasErrors('kind');
+        $this->actingAs($this->member)->post("/follow-ups/{$f->uuid}/reschedule", ['due_at' => now('Asia/Karachi')->subDay()->format('Y-m-d\TH:i')])->assertSessionHasErrors('due_at', null, 'move');
+        $this->actingAs($this->member)->post("/follow-ups/{$f->uuid}/reschedule", ['kind' => 'email', 'due_at' => $new])->assertSessionHasErrors('kind', null, 'move');
     }
 
     public function test_a_cancelled_follow_up_stays_in_the_history_and_never_counts_as_done(): void

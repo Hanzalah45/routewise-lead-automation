@@ -4,7 +4,9 @@ namespace App\Services\Messaging;
 
 use App\Models\Setting;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
 
 /**
  * A workspace's own WhatsApp Business connection. The access token is stored encrypted and is never shown again; the phone
@@ -46,16 +48,40 @@ class WhatsAppConnection
     /** @throws \DomainException when another workspace already uses this phone number id */
     public static function save(string $phoneNumberId, string $token, ?string $template = null, string $language = 'en'): void
     {
-        $taken = Setting::withoutGlobalScope('workspace')->where('key', 'whatsapp.phone_number_id')->where('value', $phoneNumberId)
-            ->where('workspace_id', '!=', app(\App\Support\CurrentWorkspace::class)->require()->id)->exists();
-        if ($taken) {
-            throw new \DomainException('That WhatsApp phone number is already connected to another workspace.');
-        }
+        // The check and the claim happen under one lock, so two workspaces cannot both claim the same number at the same moment.
+        try {
+            Cache::lock('whatsapp-claim:'.sha1($phoneNumberId), 10)->block(5, function () use ($phoneNumberId, $token, $template, $language) {
+                $taken = Setting::withoutGlobalScope('workspace')->where('key', 'whatsapp.phone_number_id')->where('value', $phoneNumberId)
+                    ->where('workspace_id', '!=', app(\App\Support\CurrentWorkspace::class)->require()->id)->exists();
+                if ($taken) {
+                    throw new \DomainException('That WhatsApp phone number is already connected to another workspace.');
+                }
+                self::proveOwnership($phoneNumberId, $token);
 
-        Setting::put('whatsapp.phone_number_id', $phoneNumberId);
-        Setting::put('whatsapp.token', Crypt::encryptString($token));
-        Setting::put('whatsapp.template', $template);
-        Setting::put('whatsapp.template_language', $language);
+                Setting::put('whatsapp.phone_number_id', $phoneNumberId);
+                Setting::put('whatsapp.token', Crypt::encryptString($token));
+                Setting::put('whatsapp.template', $template);
+                Setting::put('whatsapp.template_language', $language);
+            });
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            throw new \DomainException('Another change to this WhatsApp number is in progress. Try again in a moment.');
+        }
+    }
+
+    /** Anyone could type another company's number id, so in production Meta must confirm that this access token can read that number. */
+    private static function proveOwnership(string $phoneNumberId, string $token): void
+    {
+        if (! app()->environment('production')) {
+            return;
+        }
+        try {
+            $r = Http::withToken($token)->timeout(8)->get(rtrim((string) config('routewise.whatsapp.api_url', 'https://graph.facebook.com/v21.0'), '/').'/'.rawurlencode($phoneNumberId), ['fields' => 'id']);
+        } catch (\Throwable) {
+            throw new \DomainException('Meta could not be reached to check this phone number. Try again in a moment.');
+        }
+        if (! $r->successful() || (string) $r->json('id') !== $phoneNumberId) {
+            throw new \DomainException('Meta did not confirm that this access token belongs to that phone number. Check both and try again.');
+        }
     }
 
     public static function disconnect(): void

@@ -43,7 +43,7 @@ class MeetingController extends Controller
         return back()->with('status', 'Meeting planned. It is not sent to anyone and not added to a calendar: download the .ics file to add it.');
     }
 
-    public function reschedule(MeetingRequest $request, Meeting $meeting, ManageMeeting $manage): RedirectResponse
+    public function reschedule(\App\Http\Requests\Meetings\RescheduleMeetingRequest $request, Meeting $meeting, ManageMeeting $manage): RedirectResponse
     {
         $manage->reschedule($meeting, $request->startsAt(), (int) $request->validated('minutes'), $request->validated('reason'), $request->user(), $request->boolean('overlap'));
 

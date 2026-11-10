@@ -39,6 +39,11 @@ TXT;
         }
 
         [$driver, $key, $model, $url] = $cfg;
+        try {
+            \App\Support\AiBudget::spend('summaries');
+        } catch (\RuntimeException $e) {
+            throw RuleViolation::because($e->getMessage());
+        }
         $user = "<transcript>\n".mb_substr((string) $call->transcript, 0, 12000)."\n</transcript>";
         $timeout = (int) config('routewise.ai.timeout_seconds');
 

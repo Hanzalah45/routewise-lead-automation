@@ -27,6 +27,7 @@ TXT;
 
     public function draft(array $input): array
     {
+        \App\Support\AiBudget::spend('drafts');
         $user = $this->userPrompt($input + ['name' => '', 'message' => null])."channel: {$input['channel']}\nsender: {$input['sender']}\nbrand: {$input['brand']}\nintent: ".($input['intent'] ?? 'unclear')."\n";
 
         if ($this->driver === 'anthropic') {

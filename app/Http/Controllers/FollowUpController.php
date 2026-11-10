@@ -44,7 +44,7 @@ class FollowUpController extends Controller
         return back()->with('status', 'Follow-up marked done.');
     }
 
-    public function reschedule(ScheduleFollowUpRequest $request, FollowUp $followUp, RescheduleFollowUp $reschedule): RedirectResponse
+    public function reschedule(\App\Http\Requests\FollowUps\RescheduleFollowUpRequest $request, FollowUp $followUp, RescheduleFollowUp $reschedule): RedirectResponse
     {
         $reschedule->handle($followUp, $request->dueAt(), $request->validated('reason'), $request->user());
 

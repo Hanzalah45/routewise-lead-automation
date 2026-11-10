@@ -27,6 +27,17 @@ class HardeningTest extends TestCase
         $this->assertSame('/deals', DB::table('mock_crm_requests')->value('path'));
     }
 
+    public function test_paid_ai_calls_have_a_daily_ceiling_per_workspace(): void
+    {
+        foreach (range(1, \App\Support\AiBudget::DAILY) as $i) {
+            \App\Support\AiBudget::spend('summaries');
+        }
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('reached today');
+        \App\Support\AiBudget::spend('summaries');
+    }
+
     public function test_a_workspace_cannot_send_unlimited_invitations_in_a_day(): void
     {
         $admin = User::factory()->admin()->create();

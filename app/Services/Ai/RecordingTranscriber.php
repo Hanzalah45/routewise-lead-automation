@@ -37,6 +37,13 @@ class RecordingTranscriber
         }
         [$key, $model, $url, $timeout] = $s;
 
+        // A paid service: each workspace may have a limited number of recordings read per day, so one workspace cannot run up the operator's bill.
+        $budget = 'ai-transcribe:'.(app(\App\Support\CurrentWorkspace::class)->id() ?? 0);
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($budget, 40)) {
+            throw new \RuntimeException('This workspace reached today\'s limit of 40 recordings read by the speech service. Try again tomorrow.');
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($budget, 86400);
+
         $stream = $this->zoom->download($audioUrl);
         $audio = '';
         while (! $stream->eof() && strlen($audio) < 25_000_000) {   // OpenAI accepts at most 25 MB

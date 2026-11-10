@@ -22,6 +22,8 @@ class SendLeadEmail
 {
     public const DAILY_LIMIT = 300;
 
+    public const NEW_WORKSPACE_LIMIT = 20;
+
     public function __construct(private readonly SlaService $sla, private readonly CurrentWorkspace $workspace) {}
 
     public static function canEmail(Lead $lead): bool
@@ -44,8 +46,10 @@ class SendLeadEmail
         // A daily ceiling per workspace on mail that really leaves, so one account (or a stolen session) cannot use the platform's address to send bulk mail.
         $limitKey = 'lead-email:'.($this->workspace->id() ?? 0);
         if (self::delivers()) {
-            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, self::DAILY_LIMIT)) {
-                throw RuleViolation::because('This workspace reached its limit of '.self::DAILY_LIMIT.' emails a day. Try again tomorrow.');
+            // A workspace in its first day is held to a small number, so a throw-away sign-up cannot be used to send bulk mail.
+            $limit = $this->workspace->get()?->created_at?->gt(now()->subDay()) ? self::NEW_WORKSPACE_LIMIT : self::DAILY_LIMIT;
+            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, $limit)) {
+                throw RuleViolation::because('This workspace reached its limit of '.$limit.' emails a day'.($limit === self::NEW_WORKSPACE_LIMIT ? ' (new workspaces start with a lower limit)' : '').'. Try again tomorrow.');
             }
             \Illuminate\Support\Facades\RateLimiter::hit($limitKey, 86400);
         }

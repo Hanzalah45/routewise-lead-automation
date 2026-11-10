@@ -270,6 +270,17 @@ Alpine.data('pick', () => ({
 }));
 
 /** A form that can only be sent once: the first submit turns its button into "Working…" so a double click cannot repeat it. */
+/** A time zone box that starts on the zone of the person's own device (only when they have not already chosen one). */
+Alpine.data('zoneGuess', () => ({
+    init() {
+        try {
+            const guess = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const el = this.$el;
+            if (guess && el.dataset.chosen !== '1' && [...el.options].some((o) => o.value === guess)) el.value = guess;
+        } catch (e) { /* the saved default stays */ }
+    },
+}));
+
 /** "Keep it" in a delete or cancel question: closes the little question again without doing anything. */
 Alpine.data('closer', () => ({
     close() { this.$el.removeAttribute('open'); },

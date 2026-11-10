@@ -82,7 +82,7 @@
         {{-- What just happened: saved, failed, or moved. Read out politely; closes itself after a while, or with the button. --}}
         {{-- A form that failed validation is never silent: even when its page shows no message next to the field, this says nothing was saved and why. --}}
         <?php
-            $flashText = ['status' => session('status'), 'notice' => session('notice'), 'error' => session('error') ?: ($errors->any() ? 'Not saved. '.$errors->first() : null)];
+            $flashText = ['status' => session('status'), 'notice' => session('notice'), 'error' => session('error') ?: ($errors->any() ? 'Not saved. '.$errors->first() : ($errors->getBag('move')->any() ? 'Not saved. '.$errors->getBag('move')->first() : null))];
             $flash = collect(['status' => ['bg-ok-soft text-ok', 'status'], 'notice' => ['bg-accent-soft text-accent', 'status'], 'error' => ['bg-late-soft text-late', 'alert']])->filter(fn ($v, $k) => $flashText[$k]);
         ?>
         @if ($flash->isNotEmpty())
