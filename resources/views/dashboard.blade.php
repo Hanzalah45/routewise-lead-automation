@@ -1,138 +1,117 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Dashboard')
 
+@php
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $link = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $age = \App\Services\SchedulerHealth::ageSeconds();
+    $series = collect($series)->values();
+    $max = max(4, $series->max('total'));
+    $tierFill = ['hot' => 'bg-late', 'warm' => 'bg-warn', 'cold' => 'bg-ink-3', 'spam' => 'bg-line-strong'];
+@endphp
+
 @section('content')
-<x-page-head title="Dashboard" sub="What came in over the last 14 days, where it went, and what needs a person.">
-    <a href="{{ route('leads.index', ['status' => 'attention']) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-exclamation-triangle me-1"></i>Needs attention</a>
-    <a href="{{ route('sources.index') }}" class="btn btn-primary btn-sm"><i class="bi bi-plug me-1"></i>Webhook sources</a>
-</x-page-head>
-
-<div class="kpis">
-    <div class="kpi"><div class="label">Leads received</div><div class="value">{{ $kpis['received'] }}</div><div class="note">{{ $kpis['received_today'] }} today</div><x-spark :values="$spark['received']"/></div>
-    <div class="kpi"><div class="label">Hot leads</div><div class="value">{{ $kpis['hot'] }}</div><div class="note">{{ $kpis['hot_rate'] }}% of qualified leads</div><x-spark :values="$spark['hot']" color="#B77D08"/></div>
-    <div class="kpi"><div class="label">CRM sync success</div><div class="value">@if($kpis['sync_rate'] === null)&mdash;@else{{ $kpis['sync_rate'] }}<small>%</small>@endif</div>
-        <div class="note">{{ $kpis['synced'] }} saved{{ $kpis['median_seconds'] !== null ? ', median '.$kpis['median_seconds'].' s to CRM' : '' }}</div><x-spark :values="$spark['synced']" color="#1F8A5B"/></div>
-    <div class="kpi {{ $kpis['attention'] > 0 ? 'alert' : '' }}"><div class="label">Needs attention</div><div class="value">{{ $kpis['attention'] }}</div>
-        <div class="note d-flex gap-1 flex-wrap mt-1">@foreach(['dead' => 'bad', 'retrying' => 'warn', 'held' => ''] as $k => $c)@if($attentionBreakdown[$k] > 0)<span class="tag {{ $c }}">{{ $attentionBreakdown[$k] }} {{ $k }}</span>@endif @endforeach</div></div>
-</div>
-
-<section class="panel mb-3">
-    <div class="panel-head">
-        <div><h2>Speed to lead</h2><div class="sub">How fast new leads get a first human contact. A missed deadline reassigns the lead and alerts the manager, by email or Slack when those are connected, otherwise only in the Outbox.</div></div>
-        <a href="{{ route('leads.index', ['sla' => 'open']) }}" class="btn btn-outline-secondary btn-sm">Waiting for contact</a>
-    </div>
-    <div class="panel-body">
-        <div class="sla-strip">
-            <div class="cell"><div class="k">Median first contact</div><div class="v">{{ \App\Services\Engage\SlaMetrics::human($sla['median_seconds']) }}</div></div>
-            <div class="cell"><div class="k">Within deadline</div><div class="v">@if($sla['met_pct'] === null)&mdash;@else{{ $sla['met_pct'] }}<small>%</small>@endif</div></div>
-            <div class="cell {{ $sla['open_breached'] > 0 ? 'bad' : '' }}"><div class="k">Overdue now</div><div class="v">{{ $sla['open_breached'] }}</div></div>
-            <div class="cell"><div class="k">Escalated (14 days)</div><div class="v">{{ $sla['escalated'] }}</div></div>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
+        <div class="min-w-0">
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Dashboard</h1>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">What came in over the last 14 days, where it went, and what needs a person. For the day's work, open <a href="{{ route('today') }}" class="text-accent hover:underline">Today</a>.</p>
         </div>
-    </div>
-</section>
+        <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="{{ $link }}">Needs attention</a><a href="{{ route('reports.sources') }}" class="{{ $link }}">Source report</a><a href="{{ route('sources.index') }}" class="{{ $link }}">Webhook sources</a></div>
+    </header>
 
-<div class="row g-3 mb-3">
-    <div class="col-xl-8">
-        <section class="panel h-100">
-            <div class="panel-head">
-                <div><h2>Lead flow</h2><div class="sub">Leads received per day, by tier</div></div>
-                <div class="legend"><span><i style="background:var(--saffron)"></i>Hot</span><span><i style="background:#f3d58b"></i>Warm</span><span><i style="background:#c7cfde"></i>Cold</span><span><i style="background:#e7a89f"></i>Spam</span></div>
+    <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">
+        <x-ui.stat label="Leads received, 14 days" :note="number_format($kpis['received_today']).' today'">{{ number_format($kpis['received']) }}</x-ui.stat>
+        <x-ui.stat label="Hot leads, 14 days" :note="$kpis['hot_rate'].'% of qualified leads'">{{ number_format($kpis['hot']) }}</x-ui.stat>
+        <x-ui.stat label="CRM sync success" :note="number_format($kpis['synced']).' saved'.($kpis['median_seconds'] !== null ? ', median '.$kpis['median_seconds'].' s to CRM' : '')">{{ $kpis['sync_rate'] === null ? 'No attempts yet' : $kpis['sync_rate'].'%' }}</x-ui.stat>
+        <x-ui.stat label="Needs attention" :alert="$kpis['attention'] > 0"><span>{{ number_format($kpis['attention']) }}</span><x-slot:note>@foreach (['dead' => 'dead', 'retrying' => 'retrying', 'held' => 'held'] as $k => $text)@if ($attentionBreakdown[$k] > 0)<span class="me-2">{{ $attentionBreakdown[$k] }} {{ $text }}</span>@endif @endforeach</x-slot:note></x-ui.stat>
+    </div>
+
+    <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="Speed to lead">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0"><h2 class="{{ $h }}">Speed to lead</h2><p class="mt-1 max-w-3xl text-[12.5px] text-ink-3">How fast new leads get a first human contact. A missed deadline reassigns the lead and alerts the manager, by email or Slack when those are connected, otherwise only in the Outbox.</p></div>
+            <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['sla' => 'open']) }}" class="{{ $link }}">Waiting for contact</a><a href="{{ route('engage.settings') }}" class="{{ $link }}">Response SLA settings</a></div>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <x-ui.stat label="Median first contact">{{ $sla['median_seconds'] === null ? 'None finished' : \App\Services\Engage\SlaMetrics::human($sla['median_seconds']) }}</x-ui.stat>
+            <x-ui.stat label="Within deadline">{{ $sla['met_pct'] === null ? 'None finished' : $sla['met_pct'].'%' }}</x-ui.stat>
+            <x-ui.stat label="Overdue now" :alert="$sla['open_breached'] > 0">{{ number_format($sla['open_breached']) }}</x-ui.stat>
+            <x-ui.stat label="Escalated, 14 days">{{ number_format($sla['escalated']) }}</x-ui.stat>
+        </div>
+    </section>
+
+    <div class="grid shrink-0 border-t border-line xl:grid-cols-[1.7fr_1fr]">
+        <section class="min-w-0 px-5 py-6 md:px-8 xl:border-e xl:border-line" aria-label="Lead flow">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><h2 class="{{ $h }}">Lead flow</h2><p class="mt-1 text-[12.5px] text-ink-3">Leads received per day, by tier</p></div>
+                <ul class="flex flex-wrap gap-3 text-[12px] text-ink-2" role="list">@foreach (['hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold', 'spam' => 'Spam'] as $k => $text)<li class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm {{ $tierFill[$k] }}" aria-hidden="true"></span>{{ $text }}</li>@endforeach</ul>
             </div>
-            <div class="panel-body">
-                @php
-                    $max = max(4, collect($series)->max('total'));
-                    $w = 720; $h = 300; $padL = 28; $padB = 24; $plotH = $h - $padB - 8; $step = ($w - $padL) / count($series); $bw = $step * 0.58;
-                @endphp
-                <svg class="chart" viewBox="0 0 {{ $w }} {{ $h }}" role="img" aria-label="Leads received per day for the last 14 days">
-                    @foreach([0, 0.5, 1] as $g)
-                        @php($y = 8 + $plotH * (1 - $g))
-                        <line class="grid" x1="{{ $padL }}" x2="{{ $w }}" y1="{{ $y }}" y2="{{ $y }}"/>
-                        <text x="0" y="{{ $y + 3 }}">{{ (int) round($max * $g) }}</text>
-                    @endforeach
-                    @foreach($series as $i => $d)
-                        @php($x = $padL + $i * $step + ($step - $bw) / 2)
-                        @php($base = 8 + $plotH)
-                        @foreach(['hot' => 'b-hot', 'warm' => 'b-warm', 'cold' => 'b-cold', 'other' => 'b-spam'] as $key => $class)
-                            @if($d[$key] > 0)
-                                @php($bh = $plotH * $d[$key] / $max)
-                                @php($base -= $bh)
-                                <rect class="{{ $class }}" x="{{ round($x, 1) }}" y="{{ round($base, 1) }}" width="{{ round($bw, 1) }}" height="{{ round($bh, 1) }}" rx="2"><title>{{ $d['date']->format('M j') }}: {{ $d[$key] }} {{ $key === 'other' ? 'spam' : $key }}</title></rect>
-                            @endif
+            {{-- Bars are plain boxes: each day's column is as tall as its share of the busiest day. The table below says the same in words. --}}
+            <div class="mt-4 flex h-56 items-end gap-1.5 border-b border-line" role="img" aria-label="Leads received per day for the last 14 days. The busiest day had {{ $max }}.">
+                @foreach ($series as $d)
+                    <div class="flex h-full min-w-0 flex-1 flex-col justify-end" title="{{ $d['date']->format('j M') }}: {{ $d['total'] }} {{ $d['total'] === 1 ? 'lead' : 'leads' }}">
+                        @foreach (['other' => 'spam', 'cold' => 'cold', 'warm' => 'warm', 'hot' => 'hot'] as $key => $tier)
+                            @if ($d[$key] > 0)<span class="block w-full {{ $tierFill[$tier] }} {{ $loop->last ? 'rounded-t' : '' }}" style="height: {{ round($d[$key] / $max * 100, 2) }}%"></span>@endif
                         @endforeach
-                        @if($i % 2 === 0)<text x="{{ round($x + $bw / 2, 1) }}" y="{{ $h - 6 }}" text-anchor="middle">{{ $d['date']->format('M j') }}</text>@endif
-                    @endforeach
-                </svg>
-            </div>
-        </section>
-    </div>
-    <div class="col-xl-4">
-        <section class="panel h-100">
-            <div class="panel-head"><div><h2>Funnel</h2><div class="sub">Last 14 days</div></div></div>
-            <div class="panel-body">
-                @php($top = max(1, $funnel[0]['value']))
-                @foreach($funnel as $row)
-                    <div class="funnel-row {{ $loop->last ? 'final' : '' }}">
-                        <div>{{ $row['label'] }}@isset($row['note'])<div class="fs-xs text-muted-2">{{ $row['note'] }}</div>@endisset</div>
-                        <div class="track"><i style="width: {{ round($row['value'] / $top * 100) }}%"></i></div>
-                        <div class="v">{{ $row['value'] }}</div>
                     </div>
                 @endforeach
-                <hr class="my-3">
-                <div class="eyebrow mb-2">Tier mix</div>
-                @php($tt = max(1, array_sum($tiers)))
-                <div class="stack-bar mb-2" aria-hidden="true">
-                    <i style="width:{{ $tiers['hot'] / $tt * 100 }}%;background:var(--saffron)"></i><i style="width:{{ $tiers['warm'] / $tt * 100 }}%;background:#f3d58b"></i><i style="width:{{ $tiers['cold'] / $tt * 100 }}%;background:#c7cfde"></i><i style="width:{{ $tiers['spam'] / $tt * 100 }}%;background:#e7a89f"></i>
-                </div>
-                <div class="tier-grid">
-                    @foreach($tiers as $name => $count)<div class="mix-row"><span>{{ ucfirst($name) }}</span><b>{{ $count }}</b></div>@endforeach
-                </div>
             </div>
+            <div class="mt-1 flex gap-1.5 text-[11px] text-ink-3" aria-hidden="true">@foreach ($series as $d)<span class="min-w-0 flex-1 truncate text-center">{{ $loop->index % 2 === 0 ? $d['date']->format('j M') : '' }}</span>@endforeach</div>
+            <details class="mt-3"><summary class="cursor-pointer text-[13px] font-medium text-accent">Show the numbers</summary>
+                <div class="mt-2 overflow-x-auto"><table class="w-full min-w-[420px] text-[13px]"><thead><tr class="border-b border-line text-start text-[12px] uppercase tracking-wide text-ink-3"><th class="py-2 text-start font-medium">Day</th><th class="py-2 text-end font-medium">Hot</th><th class="py-2 text-end font-medium">Warm</th><th class="py-2 text-end font-medium">Cold</th><th class="py-2 text-end font-medium">Spam</th><th class="py-2 text-end font-medium">Total</th></tr></thead>
+                    <tbody>@foreach ($series as $d)<tr class="border-b border-line"><td class="py-1.5">{{ $d['date']->format('D j M') }}</td><td class="clock py-1.5 text-end">{{ $d['hot'] }}</td><td class="clock py-1.5 text-end">{{ $d['warm'] }}</td><td class="clock py-1.5 text-end">{{ $d['cold'] }}</td><td class="clock py-1.5 text-end">{{ $d['other'] }}</td><td class="clock py-1.5 text-end font-medium">{{ $d['total'] }}</td></tr>@endforeach</tbody></table></div>
+            </details>
         </section>
-    </div>
-</div>
 
-<div class="row g-3">
-    <div class="col-xl-5">
-        <section class="panel h-100">
-            <div class="panel-head"><div><h2>Needs attention</h2><div class="sub">A person has to look at these</div></div><a href="{{ route('leads.index', ['status' => 'attention']) }}" class="fs-sm">View all</a></div>
-            @forelse($attention as $lead)
-                <a class="attention-item" href="{{ route('leads.show', $lead) }}">
-                    <span class="avatar ghost"><i class="bi {{ $lead->status === 'dead' ? 'bi-x-octagon' : ($lead->status === 'retrying' ? 'bi-arrow-repeat' : 'bi-hand-index') }}"></i></span>
-                    <div class="grow"><span class="cell-main text-truncate">{{ $lead->fullName() }}</span><span class="cell-sub text-truncate">{{ $lead->status === 'held' ? 'No consent to contact' : (\Illuminate\Support\Str::limit($lead->last_error, 70) ?: 'No owner available') }}</span></div>
-                    <x-status :status="$lead->status"/>
-                </a>
-            @empty
-                <div class="empty"><i class="bi bi-check2-circle"></i>Nothing needs attention.</div>
-            @endforelse
-        </section>
-    </div>
-    <div class="col-xl-4">
-        <section class="panel h-100">
-            <div class="panel-head"><div><h2>Sources</h2><div class="sub">Leads in the last 14 days</div></div></div>
-            <div class="panel-body">
-                @php($smax = max(1, collect($sources)->max('count')))
-                @foreach($sources as $s)
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between fs-sm mb-1"><span class="fw-medium">{{ $s['name'] }}</span><span class="num"><b>{{ $s['count'] }}</b> <span class="text-muted-2">· {{ $s['hot'] }} hot</span></span></div>
-                        <div class="cap"><i style="width: {{ $s['count'] / $smax * 100 }}%"></i></div>
-                    </div>
+        <section class="min-w-0 border-t border-line px-5 py-6 md:px-8 xl:border-t-0 xl:px-6" aria-label="Funnel">
+            <h2 class="{{ $h }}">Funnel</h2><p class="mt-1 text-[12.5px] text-ink-3">Last 14 days</p>
+            @php($top = max(1, $funnel[0]['value']))
+            <ul class="mt-4 grid gap-3" role="list">
+                @foreach ($funnel as $row)
+                    <li><div class="flex items-baseline justify-between gap-3 text-[13.5px]"><span>{{ $row['label'] }}@isset($row['note'])<span class="block text-[12px] text-ink-3">{{ $row['note'] }}</span>@endisset</span><b class="clock">{{ number_format($row['value']) }}</b></div>
+                        <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3"><div class="h-full rounded-full {{ $loop->last ? 'bg-ok' : 'bg-accent' }}" style="width: {{ round($row['value'] / $top * 100) }}%"></div></div></li>
                 @endforeach
-            </div>
+            </ul>
+            @php($tt = max(1, array_sum($tiers)))
+            <h3 class="{{ $h }} mt-6">Tier mix</h3>
+            <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">@foreach ($tiers as $name => $count)<span class="{{ $tierFill[$name] ?? 'bg-ink-3' }}" style="width: {{ $count / $tt * 100 }}%"></span>@endforeach</div>
+            <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[13px]">@foreach ($tiers as $name => $count)<div class="flex justify-between"><dt class="text-ink-3">{{ ucfirst($name) }}</dt><dd class="clock font-medium">{{ number_format($count) }}</dd></div>@endforeach</dl>
         </section>
     </div>
-    <div class="col-xl-3">
-        <section class="panel h-100">
-            <div class="panel-head"><div><h2>CRM calls</h2><div class="sub">Last 24 hours</div></div></div>
-            <div class="panel-body">
-                <div class="mix-row"><span><i class="bi bi-check-circle text-success me-1"></i>Succeeded</span><b>{{ $attempts['success'] }}</b></div>
-                <div class="mix-row"><span><i class="bi bi-arrow-repeat me-1" style="color:var(--warn)"></i>Failed, will retry</span><b>{{ $attempts['retry'] }}</b></div>
-                <div class="mix-row"><span><i class="bi bi-x-circle text-danger me-1"></i>Rejected</span><b>{{ $attempts['failed'] }}</b></div>
-                @php($age = \App\Services\SchedulerHealth::ageSeconds())
-                <div class="mt-3 pt-3 border-top fs-xs">
-                    <div class="d-flex justify-content-between align-items-center"><span class="fw-medium">Retry checker</span>
-                        @if($age === null)<span class="tag warn">never ran</span>@elseif(\App\Services\SchedulerHealth::isStale())<span class="tag warn">idle {{ (int) round($age / 60) }} min</span>@else<span class="tag ok">ran {{ $age }} s ago</span>@endif</div>
-                    <p class="text-muted-2 mt-2 mb-0">Backoff is 30 s, 2 min, 10 min, 30 min; after five tries a lead needs attention. Retries run from the scheduler (<span class="mono">schedule:work</span>) or the worker (<span class="mono">leads:sync-pending --loop</span>), and also after page visits and incoming leads.</p>
-                </div>
+
+    <div class="grid shrink-0 border-t border-line xl:grid-cols-3">
+        <section class="min-w-0 xl:border-e xl:border-line" aria-label="Needs attention">
+            <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-2 md:px-8"><div><h2 class="{{ $h }}">Needs attention</h2><p class="mt-1 text-[12.5px] text-ink-3">A person has to look at these</p></div><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="text-[13px] font-medium text-accent hover:underline">View all</a></div>
+            <ul role="list">
+                @forelse ($attention as $lead)
+                    <li class="border-t border-line"><a href="{{ route('leads.show', $lead) }}" class="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-surface-2 md:px-8"><span class="min-w-0"><span class="block truncate text-[14px] font-medium">{{ $lead->fullName() }}</span><span class="block truncate text-[12.5px] text-ink-3">{{ $lead->status === 'held' ? 'No consent to contact' : (\Illuminate\Support\Str::limit($lead->last_error, 70) ?: 'No owner available') }}</span></span><x-ui.status :status="$lead->status"/></a></li>
+                @empty
+                    <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">Nothing needs attention.</li>
+                @endforelse
+            </ul>
+        </section>
+        <section class="min-w-0 border-t border-line px-5 py-5 md:px-8 xl:border-e xl:border-t-0 xl:px-6" aria-label="Sources">
+            <h2 class="{{ $h }}">Sources</h2><p class="mt-1 text-[12.5px] text-ink-3">Leads in the last 14 days</p>
+            @php($smax = max(1, collect($sources)->max('count')))
+            <ul class="mt-4 grid gap-3" role="list">
+                @forelse ($sources as $s)
+                    <li><div class="flex items-baseline justify-between gap-3 text-[13.5px]"><span class="min-w-0 truncate font-medium">{{ $s['name'] }}</span><span class="shrink-0"><b class="clock">{{ number_format($s['count']) }}</b> <span class="text-ink-3">· {{ $s['hot'] }} hot</span></span></div><div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3"><div class="h-full rounded-full bg-accent" style="width: {{ $s['count'] / $smax * 100 }}%"></div></div></li>
+                @empty
+                    <li class="text-[13.5px] text-ink-3">No sources yet.</li>
+                @endforelse
+            </ul>
+        </section>
+        <section class="min-w-0 border-t border-line px-5 py-5 md:px-8 xl:border-t-0 xl:px-6" aria-label="CRM calls">
+            <h2 class="{{ $h }}">CRM calls</h2><p class="mt-1 text-[12.5px] text-ink-3">Last 24 hours</p>
+            <dl class="mt-4 grid gap-2 text-[13.5px]">
+                <div class="flex justify-between"><dt>Succeeded</dt><dd class="clock font-semibold text-ok">{{ number_format($attempts['success']) }}</dd></div>
+                <div class="flex justify-between"><dt>Failed, will retry</dt><dd class="clock font-semibold text-warn">{{ number_format($attempts['retry']) }}</dd></div>
+                <div class="flex justify-between"><dt>Rejected</dt><dd class="clock font-semibold {{ $attempts['failed'] > 0 ? 'text-late' : '' }}">{{ number_format($attempts['failed']) }}</dd></div>
+            </dl>
+            <div class="mt-4 border-t border-line pt-3 text-[12.5px]">
+                <div class="flex items-center justify-between gap-2"><span class="font-medium">Retry checker</span>
+                    @if ($age === null)<span class="rounded-full bg-warn-soft px-2 py-0.5 text-[12px] font-medium text-warn">never ran</span>@elseif (\App\Services\SchedulerHealth::isStale())<span class="rounded-full bg-warn-soft px-2 py-0.5 text-[12px] font-medium text-warn">idle {{ (int) round($age / 60) }} min</span>@else<span class="rounded-full bg-ok-soft px-2 py-0.5 text-[12px] font-medium text-ok">ran {{ $age }} s ago</span>@endif</div>
+                <p class="mt-2 text-ink-3">Backoff is 30 s, 2 min, 10 min, 30 min; after five tries a lead needs attention. Retries run from the scheduler (<span class="clock">schedule:work</span>) or the worker (<span class="clock">leads:sync-pending --loop</span>), and also after page visits and incoming leads.</p>
             </div>
         </section>
     </div>

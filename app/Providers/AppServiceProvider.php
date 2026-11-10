@@ -56,7 +56,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
-        View::composer('layouts.app', fn ($view) => $view->with('accessRestricted', app(\App\Support\RecordVisibility::class)->restricted()));
 
         Gate::define('manage', fn (User $user) => $user->isAdmin());                       // owner or admin
         Gate::define('act', fn (User $user) => $user->canAct());                            // member and above; viewers are read-only
@@ -67,7 +66,6 @@ class AppServiceProvider extends ServiceProvider
         // The red number on "Today" in the new menu: leads still waiting for a first reply whose deadline has passed. Same on every page, never filtered.
         View::composer('layouts.shell', fn ($view) => $view->with('navOverdue', auth()->check() ? Lead::visible()->whereNull('first_response_at')->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])
             ->where(fn ($q) => $q->where('first_response_due_at', '<', now())->orWhere(fn ($x) => $x->whereNull('first_response_due_at')->where('escalation_level', '>=', 2)))->count() : 0));
-        View::composer('layouts.app', fn ($view) => $view->with('navAttention', Lead::visible()->whereIn('status', [Lead::STATUS_DEAD, Lead::STATUS_RETRYING, Lead::STATUS_HELD])->count()));
 
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute((int) config('routewise.webhook_rate_limit_per_minute'))
             ->by(($request->route('source') ?? 'unknown').'|'.$request->ip()));

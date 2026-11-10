@@ -104,6 +104,7 @@ class AccountLifecycleTest extends TestCase
         $this->assertSame($workspace->id, $user->fresh()->current_workspace_id);
         $this->assertGreaterThan(0, $this->scopedRuleCount($workspace), 'Scoring rules are seeded for the new workspace');
         $this->get('/dashboard')->assertOk()->assertSee('Free trial');
+        $this->get('/today')->assertOk()->assertSee('Free trial');   // the new screens say it too, not only the classic ones
     }
 
     private function scopedRuleCount(Workspace $workspace): int
@@ -161,6 +162,8 @@ class AccountLifecycleTest extends TestCase
 
         $this->get('/leads/list')->assertOk();
         $this->get('/dashboard')->assertSee('trial has ended');
+        $this->get('/today')->assertSee('trial has ended');
+        $this->get('/leads/list')->assertSee('trial has ended');
         $this->post('/owners', ['name' => 'New', 'email' => 'n@x.example', 'capacity_per_day' => 5])->assertSessionHas('error');
         $this->assertSame(0, $this->inWorkspace($workspace, fn () => \App\Models\Owner::count()));
         $this->put('/workspace', ['name' => 'Renamed', 'country' => 'PK', 'timezone' => 'Asia/Karachi', 'business_type' => 'agency'])->assertSessionHas('status');   // account management stays possible

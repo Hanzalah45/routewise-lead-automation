@@ -317,9 +317,10 @@ class NativeCrmTest extends TestCase
 
     public function test_the_sidebar_links_to_the_crm_and_says_the_crm_is_inside_routewise(): void
     {
-        $this->actingAs($this->member)->get('/dashboard')->assertOk()
-            ->assertSee(route('contacts.index'), false)->assertSee(route('companies.index'), false)->assertSee(route('deals.index'), false)
-            ->assertSee('Your CRM is here');
+        // The six-place menu has Pipeline; contacts and companies are one click away on Settings, and the old Deals address still works.
+        $this->actingAs($this->member)->get('/settings')->assertOk()
+            ->assertSee(route('contacts.index'), false)->assertSee(route('companies.index'), false)->assertSee(route('deals.focus'), false);
+        $this->get('/deals')->assertRedirect(route('deals.focus'));
     }
 
     public function test_money_helper(): void

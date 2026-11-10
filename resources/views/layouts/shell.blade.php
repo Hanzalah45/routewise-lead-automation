@@ -87,6 +87,8 @@
         </div>
         @endif
         <main class="sheet-glow flex min-h-dvh flex-1 flex-col md:min-h-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:shadow-pop">
+            @if (config('routewise.public_demo'))<p class="shrink-0 border-b border-line bg-accent-soft px-5 py-2 text-[13px] text-ink-2 md:px-8" role="note"><strong class="text-ink">Public demo.</strong> Synthetic data only. The CRM is a bundled mock, notifications are only recorded, and the data resets daily. You are signed in as an agent, so owner, rule and secret settings are read-only.</p>@endif
+            @include('partials.trial-banner', ['tw' => true])
             @yield('content')
         </main>
         {{-- Phone: the same six places as a bottom bar with big tap targets --}}
