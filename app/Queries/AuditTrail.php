@@ -12,7 +12,10 @@ class AuditTrail
     {
         $query = AuditLog::with('user')->orderByDesc('id');
         if ($prefix = $this->prefix($area)) {
-            $query->where('action', 'like', $prefix.'.%');
+            // "Leads" covers both spellings of the key (lead.* and leads.*), so one filter shows all of them.
+            $prefix === 'lead'
+                ? $query->where(fn ($q) => $q->where('action', 'like', 'lead.%')->orWhere('action', 'like', 'leads.%'))
+                : $query->where('action', 'like', $prefix.'.%');
         }
 
         return \App\Support\Paging::guard($query->paginate($perPage ?? \App\Support\Paging::size())->withQueryString());

@@ -2,7 +2,7 @@
 @section('title', 'Audit log')
 
 @php
-    $areas = ['' => 'All', 'auth' => 'Sign-in', 'account' => 'Account', 'member' => 'Members', 'team' => 'Team', 'invitation' => 'Invitations', 'workspace' => 'Workspace', 'owner' => 'Owners', 'source' => 'Sources', 'integration' => 'Integrations', 'billing' => 'Billing', 'call' => 'Calls', 'crm' => 'CRM', 'lead' => 'Lead', 'leads' => 'Leads', 'inbox' => 'Inbox', 'automation' => 'Automations'];
+    $areas = ['' => 'All', 'auth' => 'Sign-in', 'account' => 'Account', 'member' => 'Members', 'team' => 'Team', 'invitation' => 'Invitations', 'workspace' => 'Workspace', 'owner' => 'Owners', 'source' => 'Sources', 'integration' => 'Integrations', 'billing' => 'Billing', 'call' => 'Calls', 'crm' => 'CRM', 'lead' => 'Leads','inbox' => 'Inbox', 'automation' => 'Automations'];
     $pill = 'inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium transition';
 @endphp
 
