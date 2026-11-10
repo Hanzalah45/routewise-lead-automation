@@ -21,8 +21,8 @@
         ['Connect your tools', [
             ['plug', 'Integrations', 'Phone, WhatsApp, email and Slack.', route('integrations.index'), true],
             ['globe', 'Lead sources', 'Where your leads come from, and their addresses.', route('sources.index'), true],
-            ['down', 'Deliveries', 'A log of every lead that arrived.', route('deliveries.index'), true],
-            ['send', 'Outbox', 'Messages and alerts Routewise sent.', route('outbox.index'), true],
+            ['down', 'Deliveries', 'Every request that reached Routewise, including ones it turned away.', route('deliveries.index'), true],
+            ['send', 'Outbox', 'Messages and alerts Routewise sent or tried to send.', route('outbox.index'), true],
         ]],
         ['How leads are handled', [
             ['clock', 'Response time', 'How fast a first reply is expected, and what happens when it is missed.', route('engage.settings'), true],

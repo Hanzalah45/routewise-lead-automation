@@ -13,7 +13,7 @@
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Teams</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Group owner profiles. When access is set to the team, a member sees the leads of everyone in their team.</p>
     </header>
-    @if ($scope !== 'team')<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Teams change nothing yet: members currently see {{ $scope === 'own' ? 'only their own leads' : 'every lead' }}. Choose "Their own and their team's leads" in <a href="{{ route('workspace.edit') }}" class="font-medium underline">Workspace settings</a>.</p>@endif
+    @if ($scope !== 'team')<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Teams do not limit what people see right now: members see {{ $scope === 'own' ? 'only their own leads' : 'every lead' }}. Choose "Their own and their team's leads" in <a href="{{ route('workspace.edit') }}" class="font-medium underline">Workspace settings</a>.</p>@endif
 
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
         <section class="min-w-0 flex-1" aria-label="Teams">
