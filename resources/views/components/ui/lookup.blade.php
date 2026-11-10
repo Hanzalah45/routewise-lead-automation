@@ -1,7 +1,7 @@
-@props(['name', 'label', 'kind', 'value' => null, 'text' => null, 'placeholder' => 'Type at least 2 letters to search', 'hint' => null, 'required' => false, 'wide' => false, 'compact' => false])
+@props(['name', 'label', 'kind', 'value' => null, 'text' => null, 'placeholder' => 'Type at least 2 letters to search', 'hint' => null, 'required' => false, 'wide' => false, 'compact' => false, 'uid' => null])
 {{-- Search-as-you-type picker for records that are too many to list (contacts, companies, leads).
      Accessible combobox: arrows move, Enter chooses, Escape closes; the result count is read out politely. $value is the saved id, $text its label. --}}
-@php($id = $name.'-lookup')
+@php($id = ($uid ?? $name).'-lookup')
 <div @class(['sm:col-span-2' => $wide, 'w-56' => $compact]) x-data="lookup" data-url="{{ route('lookup', $kind) }}" data-value="{{ old($name, $value) }}" data-text="{{ $text }}">
     <label for="{{ $id }}" class="{{ $compact ? 'sr-only' : 'mb-1.5 block text-[13px] font-medium text-ink-2' }}">{{ $label }}@if ($required)<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> (required)</span>@endif</label>
     <input type="hidden" name="{{ $name }}" x-ref="field" value="{{ old($name, $value) }}">

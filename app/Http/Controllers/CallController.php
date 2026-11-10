@@ -36,7 +36,7 @@ class CallController extends Controller
         };
 
         return view('calls.index', [
-            'tab' => $tab, 'tabs' => self::TABS, 'time' => $time, 'rows' => $query->paginate(20)->withQueryString(),
+            'tab' => $tab, 'tabs' => self::TABS, 'time' => $time, 'rows' => \App\Support\Paging::guard($query->paginate(\App\Support\Paging::size())->withQueryString()),
             'counts' => ['all' => $base()->count(), 'unmatched' => $base()->whereNull('lead_id')->count(), 'unreviewed' => $base()->where('review_status', 'unreviewed')->whereNotNull('lead_id')->whereIn('status', ['ended', 'missed', 'rejected', 'voicemail'])->count()],
         ]);
     }
