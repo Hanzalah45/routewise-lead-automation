@@ -27,7 +27,7 @@ class TwoFactorTest extends TestCase
     /** Enrols through the pages and returns [secret, recovery codes]. */
     private function enrol(): array
     {
-        $this->actingAs($this->user)->post(route('security.begin'))->assertRedirect(route('security.show'));
+        $this->actingAs($this->user)->post(route('security.begin'), ['begin_password' => 'a-long-password-1'])->assertRedirect(route('security.show'));
         $secret = $this->user->refresh()->two_factor_secret;
         $response = $this->actingAs($this->user)->post(route('security.confirm'), ['code' => Totp::code($secret, Totp::step())]);
         $response->assertRedirect(route('security.show'));
@@ -67,7 +67,7 @@ class TwoFactorTest extends TestCase
 
     public function test_setup_does_nothing_at_sign_in_until_a_right_code_confirms_it(): void
     {
-        $this->actingAs($this->user)->post(route('security.begin'));
+        $this->actingAs($this->user)->post(route('security.begin'), ['begin_password' => 'a-long-password-1']);
         $user = $this->user->refresh();
         $this->assertNotNull($user->two_factor_secret);
         $this->assertFalse($user->hasTwoFactor());
@@ -182,10 +182,10 @@ class TwoFactorTest extends TestCase
         $this->travel(31)->seconds();   // the confirming code's step is spent; a fresh one is needed
         $code = Totp::code($secret, Totp::step());
 
-        $this->delete(route('security.disable'), ['password' => 'wrong-password', 'code' => $code])->assertSessionHasErrors('password');
+        $this->delete(route('security.disable'), ['off_password' => 'wrong-password', 'code' => $code])->assertSessionHasErrors('off_password');
         $this->assertTrue($this->user->refresh()->hasTwoFactor());
 
-        $this->delete(route('security.disable'), ['password' => 'a-long-password-1', 'code' => $code])->assertRedirect(route('security.show'));
+        $this->delete(route('security.disable'), ['off_password' => 'a-long-password-1', 'code' => $code])->assertRedirect(route('security.show'));
         $user = $this->user->refresh();
         $this->assertFalse($user->hasTwoFactor());
         $this->assertNull($user->two_factor_secret);
@@ -197,8 +197,8 @@ class TwoFactorTest extends TestCase
         [, $old] = $this->enrol();
         $this->actingAs($this->user);
 
-        $this->post(route('security.regenerate'), ['password' => 'wrong'])->assertSessionHasErrors('password');
-        $this->post(route('security.regenerate'), ['password' => 'a-long-password-1'])->assertRedirect(route('security.show'));
+        $this->post(route('security.regenerate'), ['regen_password' => 'wrong'])->assertSessionHasErrors('regen_password');
+        $this->post(route('security.regenerate'), ['regen_password' => 'a-long-password-1'])->assertRedirect(route('security.show'));
         $new = session('recovery_codes');
 
         $this->assertCount(8, $new);
@@ -210,7 +210,7 @@ class TwoFactorTest extends TestCase
     {
         [$secret] = $this->enrol();
 
-        $this->actingAs($this->user)->get(route('security.show'))->assertOk()->assertSee('Two-factor sign-in')->assertDontSee($secret);
+        $this->actingAs($this->user)->get(route('security.show'))->assertOk()->assertSee('Two-step sign-in')->assertDontSee($secret);
     }
 
     public function test_the_second_step_is_not_offered_on_the_public_demo(): void

@@ -15,7 +15,7 @@ class TwoFactor
     public function begin(User $user): string
     {
         if ($user->hasTwoFactor()) {
-            throw RuleViolation::because('Two-factor sign-in is already on. Turn it off first to set it up again.');
+            throw RuleViolation::because('Two-step sign-in is already on. Turn it off first to set it up again.');
         }
         $secret = Totp::secret();
         $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null])->save();
@@ -64,9 +64,9 @@ class TwoFactor
         return true;
     }
 
-    public function disable(User $user, string $password, string $code): void
+    public function disable(User $user, string $password, string $code, string $field = 'password'): void
     {
-        $this->requirePassword($user, $password);
+        $this->requirePassword($user, $password, $field);
         if (! $this->check($user, $code)) {
             throw RuleViolation::onField('code', 'That code is not right.');
         }
@@ -75,11 +75,11 @@ class TwoFactor
     }
 
     /** @return list<string> */
-    public function regenerate(User $user, string $password): array
+    public function regenerate(User $user, string $password, string $field = 'password'): array
     {
-        $this->requirePassword($user, $password);
+        $this->requirePassword($user, $password, $field);
         if (! $user->hasTwoFactor()) {
-            throw RuleViolation::because('Turn two-factor sign-in on first.');
+            throw RuleViolation::because('Turn two-step sign-in on first.');
         }
         $codes = $this->newCodes($user);
         $user->save();
@@ -93,10 +93,11 @@ class TwoFactor
         return count($user->two_factor_recovery_codes ?? []);
     }
 
-    private function requirePassword(User $user, string $password): void
+    /** Used by every screen that asks for the password again; the field name says which form the message belongs to. */
+    public function requirePassword(User $user, string $password, string $field = 'password'): void
     {
         if (! Hash::check($password, $user->password)) {
-            throw RuleViolation::onField('password', 'That password is not right.');
+            throw RuleViolation::onField($field, 'That password is not right.');
         }
     }
 

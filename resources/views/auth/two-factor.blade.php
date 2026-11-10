@@ -1,5 +1,5 @@
 @extends('layouts.guest')
-@section('title', 'Two-factor code')
+@section('title', 'Two-step code')
 
 @section('content')
     <h2 class="text-[22px] font-semibold tracking-[-0.02em]">Enter your code</h2>

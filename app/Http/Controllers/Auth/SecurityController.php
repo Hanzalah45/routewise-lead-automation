@@ -33,6 +33,8 @@ class SecurityController extends Controller
 
     public function begin(Request $request, TwoFactor $twoFactor): RedirectResponse
     {
+        // Turning this on locks the real owner out if someone borrowed a signed-in browser, so the password is asked first.
+        $twoFactor->requirePassword($request->user(), (string) $request->validate(['begin_password' => ['required', 'string', 'max:200']])['begin_password'], 'begin_password');
         $twoFactor->begin($request->user());
 
         return redirect()->route('security.show');
@@ -42,12 +44,12 @@ class SecurityController extends Controller
     {
         $codes = $twoFactor->confirm($request->user(), (string) $request->validate(['code' => ['required', 'string', 'max:20']])['code']);
 
-        return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', 'Two-factor sign-in is on. Save your recovery codes now: they are shown once.');
+        return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', 'Two-step sign-in is on. Save your recovery codes now: they are shown once.');
     }
 
     public function regenerate(Request $request, TwoFactor $twoFactor): RedirectResponse
     {
-        $codes = $twoFactor->regenerate($request->user(), (string) $request->validate(['password' => ['required', 'string']])['password']);
+        $codes = $twoFactor->regenerate($request->user(), (string) $request->validate(['regen_password' => ['required', 'string', 'max:200']])['regen_password'], 'regen_password');
 
         return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', 'New recovery codes made. The old ones no longer work.');
     }
@@ -70,9 +72,28 @@ class SecurityController extends Controller
 
     public function disable(Request $request, TwoFactor $twoFactor): RedirectResponse
     {
-        $data = $request->validate(['password' => ['required', 'string'], 'code' => ['required', 'string', 'max:40']]);
-        $twoFactor->disable($request->user(), $data['password'], $data['code']);
+        $data = $request->validate(['off_password' => ['required', 'string', 'max:200'], 'code' => ['required', 'string', 'max:40']]);
+        $twoFactor->disable($request->user(), $data['off_password'], $data['code'], 'off_password');
 
-        return redirect()->route('security.show')->with('status', 'Two-factor sign-in is off.');
+        return redirect()->route('security.show')->with('status', 'Two-step sign-in is off.');
+    }
+
+    /** Changing the password while signed in: needs the current one, signs every other device out, keeps this one. */
+    public function changePassword(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string', 'max:200'],
+            'new_password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(10)->max(72)->letters()->numbers(), 'different:current_password'],
+        ], ['new_password.confirmed' => 'The two new passwords do not match.', 'new_password.different' => 'The new password must be different from the current one.']);
+        $user = $request->user();
+        $twoFactor->requirePassword($user, $data['current_password'], 'current_password');
+
+        $user->forceFill(['password' => $data['new_password'], 'remember_token' => \Illuminate\Support\Str::random(60)])->save();
+        if (config('session.driver') === 'database') {
+            \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->where('id', '!=', $request->session()->getId())->delete();
+        }
+        \App\Models\AuditLog::record('auth.password_changed', $user);
+
+        return redirect()->route('security.show')->with('status', 'Password changed. Other devices were signed out.');
     }
 }
