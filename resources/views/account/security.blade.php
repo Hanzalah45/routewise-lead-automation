@@ -15,6 +15,15 @@
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Your password and a second step at sign-in. Only you see this page.</p>
     </header>
 
+    <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="Your details">
+        <h2 class="text-[18px] font-semibold">Your details</h2>
+        <p class="mt-1 max-w-2xl text-[13.5px] text-ink-2">The name your teammates see. Your sign-in email is <b class="font-medium text-ink">{{ $user->email }}</b>; to change it, contact support.</p>
+        <form method="post" action="{{ route('account.profile') }}" novalidate class="mt-4 grid max-w-xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end" x-data="busyForm" @submit="start" data-busy="Saving…">@csrf @method('PUT')
+            <x-ui.f-input name="profile_name" id="pf-name" label="Your name" required minlength="2" maxlength="120" :value="$user->name" autocomplete="name"/>
+            <button type="submit" class="{{ $btn }}">Save name</button>
+        </form>
+    </section>
+
     <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="Password">
         <h2 class="text-[18px] font-semibold">Password</h2>
         <p class="mt-1 max-w-2xl text-[13.5px] text-ink-2">Choose a new password. Every other device you are signed in on is signed out.</p>

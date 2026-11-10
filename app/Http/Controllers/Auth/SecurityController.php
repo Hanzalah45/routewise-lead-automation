@@ -78,6 +78,16 @@ class SecurityController extends Controller
         return redirect()->route('security.show')->with('status', 'Two-step sign-in is off.');
     }
 
+    /** The name teammates see. (The sign-in email stays as it is: changing it needs a new verification.) */
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['profile_name' => ['required', 'string', 'min:2', 'max:120']], ['profile_name.required' => 'Enter your name.', 'profile_name.min' => 'Your name needs at least 2 characters.'], ['profile_name' => 'name']);
+        $request->user()->forceFill(['name' => trim($data['profile_name'])])->save();
+        \App\Models\AuditLog::record('account.name_changed', $request->user());
+
+        return redirect()->route('security.show')->with('status', 'Your name was saved.');
+    }
+
     /** Changing the password while signed in: needs the current one, signs every other device out, keeps this one. */
     public function changePassword(Request $request, TwoFactor $twoFactor): RedirectResponse
     {

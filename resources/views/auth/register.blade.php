@@ -7,7 +7,7 @@
     <form method="post" action="{{ route('register.store') }}" novalidate class="grid gap-4" x-data="busyForm" @submit="start" data-busy="Creating your account…">
         @csrf
         <x-ui.field name="name" label="Your name" :value="old('name')" autocomplete="name" :autofocus="true" minlength="2" maxlength="120"/>
-        <x-ui.field name="email" label="Email" type="email" :value="old('email')" autocomplete="email"/>
+        <x-ui.field name="email" label="Email" type="email" :value="old('email', request('email'))" autocomplete="email"/>
         <x-ui.field name="password" label="Password" type="password" autocomplete="new-password" minlength="10" hint="10 to 72 characters, with at least one letter and one number."/>
         <x-ui.field name="password_confirmation" label="Repeat the password" type="password" autocomplete="new-password"/>
         <div>

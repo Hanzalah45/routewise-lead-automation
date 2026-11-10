@@ -28,7 +28,7 @@
                         <option value="reject" @selected($mode === 'reject')>422 Rejected (permanent, no retry)</option>
                         <option value="ok" @selected($mode === 'ok')>Healthy (clear any failure)</option>
                     </select></div>
-                <x-ui.f-input name="count" label="For the next (requests)" type="number" required min="1" max="50" step="1" inputmode="numeric" value="1" hint="1 to 50"/>
+                <x-ui.f-input name="count" label="How many requests should fail" type="number" min="1" max="50" step="1" inputmode="numeric" value="1" hint="1 to 50. Ignored when you choose Healthy or tick Fail until I reset it."/>
                 <label class="flex cursor-pointer items-center gap-2.5 text-[14px]"><input type="checkbox" name="until_reset" value="1" id="until" class="size-4 accent-[var(--accent)]">Fail until I reset it</label>
                 <div><button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Apply</button></div>
             </form>

@@ -31,7 +31,7 @@ class SettingsHubTest extends TestCase
     {
         $html = $this->actingAs($this->member($this->workspace, 'admin'))->get('/settings')->assertOk()->getContent();
 
-        foreach (['Integrations', 'Lead sources', 'Response time', 'Scoring rules', 'Owners', 'Pipeline stages', 'People and roles', 'Teams', 'Plan and billing', 'Security', 'More tools', 'Audit log', 'Contacts', 'Automations'] as $text) {
+        foreach (['Integrations', 'Lead sources', 'Response time', 'Scoring rules', 'Owners', 'Pipeline stages', 'People and roles', 'Teams', 'Plan and usage', 'Security', 'More tools', 'Audit log', 'Contacts', 'Automations'] as $text) {
             $this->assertStringContainsString($text, $html, $text);
         }
     }
@@ -40,7 +40,7 @@ class SettingsHubTest extends TestCase
     {
         $this->actingAs($this->member($this->workspace, 'viewer'))->get('/settings')->assertOk()
             ->assertSee('Integrations')->assertSee('Security')
-            ->assertDontSee('Plan and billing')->assertDontSee('People and roles')->assertDontSee('Audit log')->assertDontSee('Pipeline stages');
+            ->assertDontSee('Plan and usage')->assertDontSee('People and roles')->assertDontSee('Audit log')->assertDontSee('Pipeline stages');
     }
 
     public function test_the_menu_points_settings_here(): void

@@ -275,7 +275,10 @@ Alpine.data('pick', () => ({
 Alpine.data('zoneGuess', () => ({
     init() {
         try {
-            const guess = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            // Some devices still report an old name for a zone; these are the same places under their current names.
+            const aliases = { 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Rangoon': 'Asia/Yangon', 'Europe/Kiev': 'Europe/Kyiv', 'America/Buenos_Aires': 'America/Argentina/Buenos_Aires', 'Asia/Dacca': 'Asia/Dhaka', 'Atlantic/Faeroe': 'Atlantic/Faroe' };
+            const raw = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const guess = aliases[raw] || raw;
             const el = this.$el;
             if (guess && el.dataset.chosen !== '1' && [...el.options].some((o) => o.value === guess)) el.value = guess;
         } catch (e) { /* the saved default stays */ }

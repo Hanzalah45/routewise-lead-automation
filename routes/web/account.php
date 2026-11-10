@@ -26,6 +26,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/account/security/two-factor', [SecurityController::class, 'begin'])->middleware('throttle:10,1')->name('security.begin');
         Route::post('/account/security/two-factor/confirm', [SecurityController::class, 'confirm'])->middleware('throttle:10,1')->name('security.confirm');
         Route::post('/account/security/two-factor/codes', [SecurityController::class, 'regenerate'])->middleware('throttle:5,1')->name('security.regenerate');
+        Route::put('/account/profile', [SecurityController::class, 'updateProfile'])->middleware('throttle:10,1')->name('account.profile');
         Route::put('/account/security/password', [SecurityController::class, 'changePassword'])->middleware('throttle:5,1')->name('security.password');
         Route::post('/account/data/export', [SecurityController::class, 'export'])->middleware('throttle:3,1')->name('account.export');
         Route::delete('/account/security/two-factor', [SecurityController::class, 'disable'])->middleware('throttle:5,1')->name('security.disable');

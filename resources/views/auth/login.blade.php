@@ -19,7 +19,7 @@
         <p class="mt-1 mb-6 text-[14px] text-ink-2">Use your workspace account to continue.</p>
         <form method="post" action="{{ route('login.attempt') }}" novalidate class="grid gap-4" x-data="loginFill" @submit="lock">
             @csrf
-            <x-ui.field name="email" label="Email" type="email" :value="old('email')" autocomplete="username" :autofocus="true"/>
+            <x-ui.field name="email" label="Email" type="email" :value="old('email', request('email'))" autocomplete="username" :autofocus="true"/>
             <x-ui.field name="password" label="Password" type="password" autocomplete="current-password"/>
             <label class="flex items-center gap-2.5 text-[13.5px] text-ink-2"><input type="checkbox" name="remember" id="remember" value="1" class="size-4 rounded border-line-strong accent-[var(--accent)]">Keep me signed in</label>
             <x-ui.button>Sign in</x-ui.button>
