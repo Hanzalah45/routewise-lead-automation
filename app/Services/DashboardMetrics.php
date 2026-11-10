@@ -26,9 +26,14 @@ class DashboardMetrics
 
         $attempted = (clone $recent)->whereIn('status', [Lead::STATUS_SYNCED, Lead::STATUS_RETRYING, Lead::STATUS_DEAD])->count();
 
-        $times = (clone $recent)->where('status', Lead::STATUS_SYNCED)->whereNotNull('synced_at')->get(['received_at', 'synced_at'])
-            ->map(fn ($l) => $l->received_at->diffInSeconds($l->synced_at, true))->sort()->values();
-        $median = $times->isEmpty() ? null : $times[(int) floor(($times->count() - 1) / 2)];
+        // The middle value is found in the database (count, then the one row in the middle), never by loading every synced lead.
+        $syncedQuery = (clone $recent)->where('status', Lead::STATUS_SYNCED)->whereNotNull('synced_at');
+        $seconds = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite'
+            ? "(strftime('%s', synced_at) - strftime('%s', received_at))"
+            : 'TIMESTAMPDIFF(SECOND, received_at, synced_at)';
+        $n = (clone $syncedQuery)->count();
+        $mid = $n === 0 ? null : (clone $syncedQuery)->orderByRaw("ABS($seconds)")->offset((int) floor(($n - 1) / 2))->limit(1)->selectRaw("ABS($seconds) as secs")->value('secs');
+        $median = $mid === null ? null : (int) $mid;
 
         return [
             'kpis' => [
