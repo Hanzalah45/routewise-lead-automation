@@ -21,7 +21,7 @@ class AutomationController extends Controller
     {
         return view('automations.index', [
             'automations' => Automation::orderBy('name')->get(),
-            'runs' => AutomationRun::with('automation')->latest('id')->limit(25)->get(),
+            'runs' => \App\Support\Paging::guard(AutomationRun::with('automation')->latest('id')->paginate(\App\Support\Paging::size())->withQueryString()),
         ]);
     }
 

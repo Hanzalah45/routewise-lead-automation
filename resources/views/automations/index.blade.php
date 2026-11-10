@@ -1,51 +1,63 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Automations')
 
+@php
+    $admin = auth()->user()->isAdmin();
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $tone = ['ok' => 'bg-ok-soft text-ok', 'failed' => 'bg-late-soft text-late', 'skipped' => 'bg-warn-soft text-warn'];
+@endphp
+
 @section('content')
-@php($admin = auth()->user()->isAdmin())
-<x-page-head title="Automations" sub="When something happens, and the conditions hold, do something inside your CRM. Every run is recorded below.">
-    @if($admin)<a class="btn btn-primary btn-sm" href="{{ route('automations.create') }}"><i class="bi bi-plus-lg me-1"></i>New automation</a>@endif
-</x-page-head>
-
-@unless($admin)<div class="demo-banner sim-note" role="note"><i class="bi bi-lock"></i><div>Read-only. Only admins can change automations.</div></div>@endunless
-
-<section class="panel panel-flush mb-3">
-    <div class="panel-head"><h2>Your automations</h2><span class="sub">They only act inside your CRM: tasks, notes, owners and deal stages. They never send messages or call other systems.</span></div>
-    @forelse($automations as $a)
-        <div class="p-3 border-bottom d-flex gap-3 align-items-start flex-wrap">
-            <div class="flex-grow-1" style="min-width:16rem">
-                <div class="fw-medium">{{ $a->name }} @unless($a->enabled)<span class="tag">off</span>@endunless</div>
-                <div class="fs-sm text-muted-2">{{ $a->summary() }}</div>
-            </div>
-            @if($admin)
-                <form method="post" action="{{ route('automations.toggle', $a) }}">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">{{ $a->enabled ? 'Turn off' : 'Turn on' }}</button></form>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('automations.edit', $a) }}">Edit</a>
-                <form method="post" action="{{ route('automations.destroy', $a) }}" data-confirm="Its run history is deleted with it." data-confirm-title="Delete {{ $a->name }}?" data-confirm-ok="Delete">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Delete</button></form>
-            @endif
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
+        <div class="min-w-0">
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Automations</h1>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">When something happens and the conditions hold, do something inside your CRM. Every run is recorded below.</p>
         </div>
-    @empty
-        <div class="empty"><i class="bi bi-lightning-charge"></i>No automations yet.@if($admin) Create one, for example: when a hot lead is saved, create a task to call within 2 hours.@endif</div>
-    @endforelse
-</section>
+        @if ($admin)
+            <a href="{{ route('automations.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New automation</a>
+        @endif
+    </header>
+    @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can change automations.</p>@endunless
 
-<section class="panel panel-flush">
-    <div class="panel-head"><h2>Recent runs</h2><span class="sub">Last 25. A run is recorded once per automation and event.</span></div>
-    <div class="table-scroll">
-        <table class="table table-clean align-middle">
-            <thead><tr><th>When</th><th>Automation</th><th>For</th><th>Result</th></tr></thead>
-            <tbody>
-            @forelse($runs as $r)
-                <tr>
-                    <td class="text-nowrap fs-sm">{{ $r->created_at->format('j M, H:i:s') }}</td>
-                    <td>{{ $r->automation?->name ?? 'Deleted' }}</td>
-                    <td class="mono fs-sm">{{ $r->subject }}</td>
-                    <td><span class="tag {{ ['ok' => 'ok', 'failed' => 'bad', 'skipped' => 'warn'][$r->status] ?? '' }}">{{ $r->status }}</span> <span class="fs-sm text-muted-2">{{ $r->message }}</span></td>
-                </tr>
+    <section class="shrink-0 border-t border-line" aria-label="Your automations">
+        <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Your automations · {{ $automations->count() }}</h2>
+        <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">They only act inside your CRM: tasks, notes, owners and deal stages. They never send messages or call other systems.</p>
+        <ul role="list">
+            @forelse ($automations as $a)
+                <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3.5 md:px-8 {{ $a->enabled ? '' : 'opacity-70' }}">
+                    <span class="min-w-0 flex-1 basis-64">
+                        <span class="flex items-center gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $a->name }}</span><span class="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium {{ $a->enabled ? 'bg-ok-soft text-ok' : 'bg-surface-3 text-ink-2' }}">{{ $a->enabled ? 'On' : 'Off' }}</span></span>
+                        <span class="mt-0.5 block text-[13px] text-ink-3">{{ $a->summary() }}</span>
+                    </span>
+                    @if ($admin)
+                        <form method="post" action="{{ route('automations.toggle', $a) }}">@csrf<button type="submit" class="{{ $btn }}">{{ $a->enabled ? 'Turn off' : 'Turn on' }}</button></form>
+                        <a href="{{ route('automations.edit', $a) }}" class="{{ $btn }}">Edit</a>
+                        <x-ui.confirm-delete :action="route('automations.destroy', $a)" message="Its run history is deleted with it." label="Delete" confirm="Yes, delete"/>
+                    @endif
+                </li>
             @empty
-                <tr><td colspan="4"><div class="empty"><i class="bi bi-clock-history"></i>Nothing has run yet.</div></td></tr>
+                <li class="border-t border-line px-6 py-16 text-center"><p class="text-[15px] font-medium">No automations yet.</p>@if ($admin)<p class="mt-1 text-[13px] text-ink-3">Create one, for example: when a hot lead is saved, create a task to call within 2 hours.</p>@endif</li>
             @endforelse
-            </tbody>
-        </table>
-    </div>
-</section>
+        </ul>
+    </section>
+
+    <section class="shrink-0 border-t border-line" aria-label="Recent runs">
+        <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Runs · {{ number_format($runs->total()) }}</h2>
+        <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Newest first. A run is recorded once per automation and event. Times are in the server's time zone.</p>
+        <ul role="list">
+            @forelse ($runs as $r)
+                <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-t border-line px-5 py-3 text-[13.5px] md:px-8">
+                    <span class="clock w-36 shrink-0 text-ink-3">{{ $r->created_at->format('j M, H:i:s') }}</span>
+                    <span class="min-w-0 flex-1 basis-56"><span class="font-medium">{{ $r->automation?->name ?? 'Deleted automation' }}</span> <span class="clock text-[12.5px] text-ink-3">for {{ $r->subject }}</span><span class="block text-[13px] text-ink-2">{{ $r->message }}</span></span>
+                    <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $tone[$r->status] ?? 'bg-surface-3 text-ink-2' }}">{{ ucfirst($r->status) }}</span>
+                </li>
+            @empty
+                <li class="border-t border-line px-6 py-14 text-center text-[14px] text-ink-3">Nothing has run yet.</li>
+            @endforelse
+        </ul>
+        <x-ui.pager :page="$runs" noun="runs"/>
+    </section>
+</div>
 @endsection

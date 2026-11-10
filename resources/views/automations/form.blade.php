@@ -1,56 +1,80 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', $automation->exists ? 'Edit automation' : 'New automation')
 
-@section('content')
 @php
     $conditions = old('conditions', $automation->conditions ?? []);
     $actions = old('actions', $automation->actions ?? []);
+    $field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:border-accent';
+    $label = 'mb-1 block text-[12.5px] font-medium text-ink-2';
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $back = route('automations.index');
 @endphp
-<a class="fs-sm text-muted-2" href="{{ route('automations.index') }}"><i class="bi bi-arrow-left"></i> Automations</a>
-<x-page-head :title="$automation->exists ? 'Edit '.$automation->name : 'New automation'" sub="Pick what starts it, optionally narrow it down, then say what it does."/>
 
-@if($errors->any())<div class="demo-banner" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div>{{ $errors->first() }}</div></div>@endif
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-8 pb-5 md:px-10">
+        <a href="{{ $back }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Automations</a>
+        <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ $automation->exists ? 'Edit '.$automation->name : 'New automation' }}</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Pick what starts it, optionally narrow it down, then say what it does.</p>
+    </header>
+    @if ($errors->any())<p class="mx-5 mb-4 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-10" role="alert">Not saved. {{ $errors->first() }}</p>@endif
 
-<form method="post" action="{{ $automation->exists ? route('automations.update', $automation) : route('automations.store') }}" class="panel" novalidate>
-    @csrf @if($automation->exists) @method('PUT') @endif
-    <div class="panel-body" style="max-width:60rem">
-        <div class="row g-3 mb-4">
-            <div class="col-md-6"><label class="form-label" for="name">Name</label><input class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name', $automation->name) }}" maxlength="120" required></div>
-            <div class="col-md-6"><label class="form-label" for="trigger">When this happens</label>
-                <select class="form-select" id="trigger" name="trigger">@foreach(\App\Models\Automation::TRIGGERS as $key => $label)<option value="{{ $key }}" @selected(old('trigger', $automation->trigger) === $key)>{{ $label }}</option>@endforeach</select></div>
+    <form method="post" action="{{ $automation->exists ? route('automations.update', $automation) : route('automations.store') }}" novalidate class="shrink-0 border-t border-line px-5 py-7 md:px-10">
+        @csrf @if ($automation->exists) @method('PUT') @endif
+        <div class="grid max-w-4xl gap-8">
+            <section aria-label="Name and trigger" class="grid gap-5 sm:grid-cols-2">
+                <x-ui.f-input name="name" label="Name" required maxlength="120" :value="$automation->name" hint="Up to 120 characters."/>
+                <div>
+                    <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="trigger">When this happens <span class="text-late" aria-hidden="true">*</span></label>
+                    <select id="trigger" name="trigger" required class="h-11 w-full rounded-xl border border-line bg-surface px-3 text-[14.5px] outline-none focus:border-accent">@foreach (\App\Models\Automation::TRIGGERS as $key => $text)<option value="{{ $key }}" @selected(old('trigger', $automation->trigger) === $key)>{{ $text }}</option>@endforeach</select>
+                </div>
+            </section>
+
+            <section aria-label="Conditions">
+                <h2 class="{{ $h }}">Only if <span class="normal-case tracking-normal">(optional, all must hold)</span></h2>
+                <p class="mt-1 text-[12.5px] text-ink-3">Lead facts go with the lead triggers. Deal facts go with the deal trigger. Up to {{ \App\Models\Automation::MAX_CONDITIONS }} conditions.</p>
+                <div class="mt-3 grid gap-3">
+                    @for ($i = 0; $i < \App\Models\Automation::MAX_CONDITIONS; $i++)
+                        @php($c = $conditions[$i] ?? [])
+                        <div class="grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr]">
+                            <div><label class="sr-only" for="cf{{ $i }}">Fact {{ $i + 1 }}</label>
+                                <select class="{{ $field }}" id="cf{{ $i }}" name="conditions[{{ $i }}][field]"><option value="">No condition</option>
+                                    @foreach (\App\Models\Automation::FIELDS as $group => $fields)<optgroup label="{{ ucfirst($group) }} facts">@foreach ($fields as $key => $text)<option value="{{ $key }}" @selected(($c['field'] ?? '') === $key)>{{ $text }}</option>@endforeach</optgroup>@endforeach
+                                </select></div>
+                            <div><label class="sr-only" for="co{{ $i }}">Operator {{ $i + 1 }}</label><select class="{{ $field }}" id="co{{ $i }}" name="conditions[{{ $i }}][op]">@foreach (\App\Models\Automation::OPERATORS as $key => $text)<option value="{{ $key }}" @selected(($c['op'] ?? 'eq') === $key)>{{ $text }}</option>@endforeach</select></div>
+                            <div><label class="sr-only" for="cv{{ $i }}">Value {{ $i + 1 }}</label><input class="{{ $field }} @error('conditions.'.$i.'.value') border-late @enderror" id="cv{{ $i }}" name="conditions[{{ $i }}][value]" value="{{ $c['value'] ?? '' }}" maxlength="80" placeholder="Value"></div>
+                            @error('conditions.'.$i.'.value')<p class="text-[12.5px] text-late sm:col-span-3">{{ $message }}</p>@enderror
+                        </div>
+                    @endfor
+                </div>
+            </section>
+
+            <section aria-label="Actions">
+                <h2 class="{{ $h }}">Then do <span class="normal-case tracking-normal">(in order)</span></h2>
+                <p class="mt-1 text-[12.5px] text-ink-3">Up to {{ \App\Models\Automation::MAX_ACTIONS }} actions. Leave "No action" to skip a slot.</p>
+                <div class="mt-3 grid gap-3">
+                    @for ($i = 0; $i < \App\Models\Automation::MAX_ACTIONS; $i++)
+                        @php($a = $actions[$i] ?? [])
+                        <div class="grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-3">
+                            <div><label class="{{ $label }}" for="at{{ $i }}">Action {{ $i + 1 }}</label>
+                                <select class="{{ $field }}" id="at{{ $i }}" name="actions[{{ $i }}][type]"><option value="">No action</option>@foreach (\App\Models\Automation::ACTIONS as $key => $text)<option value="{{ $key }}" @selected(($a['type'] ?? '') === $key)>{{ $text }}</option>@endforeach</select></div>
+                            <div class="sm:col-span-2"><label class="{{ $label }}" for="ab{{ $i }}">Text (for a task or a note)</label><input class="{{ $field }}" id="ab{{ $i }}" name="actions[{{ $i }}][body]" value="{{ $a['body'] ?? '' }}" maxlength="500" placeholder="For example: Call this lead and offer a demo"></div>
+                            <div><label class="{{ $label }}" for="ah{{ $i }}">Task due in (hours)</label><input class="{{ $field }} clock" id="ah{{ $i }}" type="number" inputmode="numeric" step="1" min="1" max="720" name="actions[{{ $i }}][due_in_hours]" value="{{ $a['due_in_hours'] ?? 24 }}"><p class="mt-1 text-[12px] text-ink-3">1 to 720 hours</p></div>
+                            <div><label class="{{ $label }}" for="ao{{ $i }}">Owner (to assign)</label><select class="{{ $field }}" id="ao{{ $i }}" name="actions[{{ $i }}][owner_id]"><option value="">Choose</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) ($a['owner_id'] ?? '') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select></div>
+                            <div><label class="{{ $label }}" for="as{{ $i }}">Stage (to move to)</label><select class="{{ $field }}" id="as{{ $i }}" name="actions[{{ $i }}][stage_id]"><option value="">Choose</option>@foreach ($stages as $s)<option value="{{ $s->id }}" @selected((string) ($a['stage_id'] ?? '') === (string) $s->id)>{{ $s->name }}</option>@endforeach</select></div>
+                        </div>
+                    @endfor
+                </div>
+            </section>
+
+            <label class="flex cursor-pointer items-center gap-2.5 text-[14px]"><input type="checkbox" name="enabled" value="1" class="size-4 accent-[var(--accent)]" @checked(old('enabled', $automation->enabled))>Turned on</label>
         </div>
 
-        <h2 class="fs-6">Only if <span class="text-muted-2 fw-normal">(optional, all must hold)</span></h2>
-        <p class="fs-sm text-muted-2">Lead facts go with the lead triggers; deal facts go with the deal trigger.</p>
-        @for($i = 0; $i < \App\Models\Automation::MAX_CONDITIONS; $i++)
-            @php($c = $conditions[$i] ?? [])
-            <div class="row g-2 mb-2">
-                <div class="col-md-5"><label class="visually-hidden" for="cf{{ $i }}">Fact {{ $i + 1 }}</label>
-                    <select class="form-select form-select-sm" id="cf{{ $i }}" name="conditions[{{ $i }}][field]"><option value="">No condition</option>
-                        @foreach(\App\Models\Automation::FIELDS as $group => $fields)<optgroup label="{{ ucfirst($group) }} facts">@foreach($fields as $key => $label)<option value="{{ $key }}" @selected(($c['field'] ?? '') === $key)>{{ $label }}</option>@endforeach</optgroup>@endforeach
-                    </select></div>
-                <div class="col-md-3"><label class="visually-hidden" for="co{{ $i }}">Operator {{ $i + 1 }}</label><select class="form-select form-select-sm" id="co{{ $i }}" name="conditions[{{ $i }}][op]">@foreach(\App\Models\Automation::OPERATORS as $key => $label)<option value="{{ $key }}" @selected(($c['op'] ?? 'eq') === $key)>{{ $label }}</option>@endforeach</select></div>
-                <div class="col-md-4"><label class="visually-hidden" for="cv{{ $i }}">Value {{ $i + 1 }}</label><input class="form-control form-control-sm @error('conditions.'.$i.'.value') is-invalid @enderror" id="cv{{ $i }}" name="conditions[{{ $i }}][value]" value="{{ $c['value'] ?? '' }}" maxlength="80" placeholder="Value"></div>
-            </div>
-        @endfor
-
-        <h2 class="fs-6 mt-4">Then do <span class="text-muted-2 fw-normal">(in order)</span></h2>
-        @for($i = 0; $i < \App\Models\Automation::MAX_ACTIONS; $i++)
-            @php($a = $actions[$i] ?? [])
-            <div class="border rounded-3 p-3 mb-2">
-                <div class="row g-2">
-                    <div class="col-md-4"><label class="form-label" for="at{{ $i }}">Action {{ $i + 1 }}</label>
-                        <select class="form-select form-select-sm" id="at{{ $i }}" name="actions[{{ $i }}][type]"><option value="">No action</option>@foreach(\App\Models\Automation::ACTIONS as $key => $label)<option value="{{ $key }}" @selected(($a['type'] ?? '') === $key)>{{ $label }}</option>@endforeach</select></div>
-                    <div class="col-md-8"><label class="form-label" for="ab{{ $i }}">Text (task or note)</label><input class="form-control form-control-sm" id="ab{{ $i }}" name="actions[{{ $i }}][body]" value="{{ $a['body'] ?? '' }}" maxlength="500" placeholder="For example: Call this lead and offer a demo"></div>
-                    <div class="col-md-4"><label class="form-label" for="ah{{ $i }}">Task due in (hours)</label><input class="form-control form-control-sm" id="ah{{ $i }}" type="number" min="1" max="720" name="actions[{{ $i }}][due_in_hours]" value="{{ $a['due_in_hours'] ?? 24 }}"></div>
-                    <div class="col-md-4"><label class="form-label" for="ao{{ $i }}">Owner (to assign)</label><select class="form-select form-select-sm" id="ao{{ $i }}" name="actions[{{ $i }}][owner_id]"><option value="">Choose</option>@foreach($owners as $o)<option value="{{ $o->id }}" @selected((string) ($a['owner_id'] ?? '') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select></div>
-                    <div class="col-md-4"><label class="form-label" for="as{{ $i }}">Stage (to move to)</label><select class="form-select form-select-sm" id="as{{ $i }}" name="actions[{{ $i }}][stage_id]"><option value="">Choose</option>@foreach($stages as $s)<option value="{{ $s->id }}" @selected((string) ($a['stage_id'] ?? '') === (string) $s->id)>{{ $s->name }}</option>@endforeach</select></div>
-                </div>
-            </div>
-        @endfor
-
-        <div class="form-check form-switch mt-4"><input class="form-check-input" type="checkbox" role="switch" id="enabled" name="enabled" value="1" @checked(old('enabled', $automation->enabled))><label class="form-check-label" for="enabled">Turned on</label></div>
-    </div>
-    <div class="panel-body border-top d-flex gap-2"><button class="btn btn-primary btn-sm" type="submit">Save automation</button><a class="btn btn-outline-secondary btn-sm" href="{{ route('automations.index') }}">Cancel</a></div>
-</form>
+        <p class="mt-6 max-w-4xl text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
+        <div class="mt-4 flex max-w-4xl items-center gap-3">
+            <button type="submit" class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save automation</button>
+            <a href="{{ $back }}" class="h-11 content-center rounded-xl px-4 text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">Cancel</a>
+        </div>
+    </form>
+</div>
 @endsection
