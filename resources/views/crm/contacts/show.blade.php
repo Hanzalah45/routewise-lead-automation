@@ -37,7 +37,7 @@
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this contact">
             <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
             <dl class="mt-4 grid gap-4 text-[13.5px]">
-                @foreach ([['Email', $contact->email], ['Phone', $contact->phone], ['Country', $contact->country], ['Owner', $contact->owner?->name], ['Source', $contact->source ?? 'manual']] as [$label, $value])
+                @foreach ([['Email', $contact->email], ['Phone', $contact->phone], ['Country', $contact->country ? (\App\Support\Countries::all()[$contact->country] ?? $contact->country) : null], ['Owner', $contact->owner?->name], ['Source', $contact->source ?? 'manual']] as [$label, $value])
                     <div><dt class="text-[12px] text-ink-3">{{ $label }}</dt><dd class="truncate {{ $value ? '' : 'text-ink-3' }}">{{ $value ?: 'Not on file' }}</dd></div>
                 @endforeach
                 <div><dt class="text-[12px] text-ink-3">Company</dt><dd>@if ($contact->company)<a href="{{ route('companies.show', $contact->company) }}" class="text-accent hover:underline">{{ $contact->company->name }}</a>@else<span class="text-ink-3">Not on file</span>@endif</dd></div>

@@ -8,7 +8,7 @@
     $needs = [\App\Models\Lead::STATUS_DEAD, \App\Models\Lead::STATUS_RETRYING, \App\Models\Lead::STATUS_HELD];
     $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla', 'temperature', 'from', 'to']);
     $statusOptions = ['' => 'Any status ('.number_format($total).')', 'attention' => 'Needs attention ('.number_format($attention).')'];
-    foreach (['synced' => 'In CRM', 'retrying' => 'Retrying', 'dead' => 'Dead', 'held' => 'Held: no consent', 'duplicate' => 'Duplicates', 'spam' => 'Spam'] as $k => $text) { $statusOptions[$k] = $text.' ('.number_format($counts[$k] ?? 0).')'; }
+    foreach (['synced' => 'In CRM', 'retrying' => 'Retrying', 'dead' => 'Needs attention', 'held' => 'Held: no consent', 'duplicate' => 'Duplicates', 'spam' => 'Spam'] as $k => $text) { $statusOptions[$k] = $text.' ('.number_format($counts[$k] ?? 0).')'; }
     $select = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent';
 @endphp
 

@@ -43,9 +43,9 @@
             </div>
         @endif
         @if ($lead->status === 'dead')
-            <p class="rounded-xl bg-late-soft px-4 py-3 text-[13.5px] text-late" role="alert"><b>This lead is not in the CRM.</b> {{ $lead->last_error }} Fix the cause, then use <b>Retry CRM sync</b>.</p>
+            <p class="rounded-xl bg-late-soft px-4 py-3 text-[13.5px] text-late" role="alert"><b>This lead is not in the CRM.</b> {{ \App\Support\HumanEvent::crmError($lead->last_error) }} Fix the cause, then use <b>Retry CRM sync</b>.</p>
         @elseif ($lead->status === 'retrying')
-            <p class="rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="status"><b>Waiting to retry.</b> Attempt {{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }} failed: {{ $lead->last_error }} Next attempt {{ $lead->next_retry_at?->diffForHumans() }}.</p>
+            <p class="rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="status"><b>Waiting to retry.</b> Attempt {{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }} failed: {{ \App\Support\HumanEvent::crmError($lead->last_error) }} Next attempt {{ $lead->next_retry_at?->diffForHumans() }}.</p>
         @elseif ($lead->status === 'held')
             <p class="rounded-xl bg-surface-3 px-4 py-3 text-[13.5px] text-ink-2" role="note"><b>Held.</b> This person did not consent to be contacted, so the lead is stored but never routed or sent to the CRM.</p>
         @elseif ($lead->status === 'duplicate' && $lead->duplicateOf)
