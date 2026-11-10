@@ -23,8 +23,8 @@
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">
         <x-ui.stat label="Leads received, 14 days" :note="number_format($kpis['received_today']).' today'">{{ number_format($kpis['received']) }}</x-ui.stat>
         <x-ui.stat label="Hot leads, 14 days" :note="$kpis['hot_rate'].'% of qualified leads'">{{ number_format($kpis['hot']) }}</x-ui.stat>
-        <x-ui.stat label="CRM sync success" :note="number_format($kpis['synced']).' saved'.($kpis['median_seconds'] !== null ? ', median '.$kpis['median_seconds'].' s to CRM' : '')">{{ $kpis['sync_rate'] === null ? 'No attempts yet' : $kpis['sync_rate'].'%' }}</x-ui.stat>
-        <x-ui.stat label="Needs attention" :alert="$kpis['attention'] > 0"><span>{{ number_format($kpis['attention']) }}</span><x-slot:note>@foreach (['dead' => 'dead', 'retrying' => 'retrying', 'held' => 'held'] as $k => $text)@if ($attentionBreakdown[$k] > 0)<span class="me-2">{{ $attentionBreakdown[$k] }} {{ $text }}</span>@endif @endforeach</x-slot:note></x-ui.stat>
+        <x-ui.stat label="Saved to the CRM" :note="number_format($kpis['synced']).' leads saved'.($kpis['median_seconds'] !== null ? ', median '.$kpis['median_seconds'].' seconds' : '')">{{ $kpis['sync_rate'] === null ? 'No attempts yet' : $kpis['sync_rate'].'%' }}</x-ui.stat>
+        <x-ui.stat label="Needs attention (all time)" :alert="$kpis['attention'] > 0"><span>{{ number_format($kpis['attention']) }}</span><x-slot:note>@foreach (['dead' => 'could not be saved to the CRM', 'retrying' => 'being retried', 'held' => 'held for no consent', 'unowned' => 'without an owner'] as $k => $text)@if ($attentionBreakdown[$k] > 0)<span class="me-2">{{ $attentionBreakdown[$k] }} {{ $text }}</span>@endif @endforeach</x-slot:note></x-ui.stat>
     </div>
 
     <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="Speed to lead">

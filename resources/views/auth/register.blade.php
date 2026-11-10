@@ -11,10 +11,11 @@
         <x-ui.field name="password" label="Password" type="password" autocomplete="new-password" minlength="10" hint="10 to 72 characters, with at least one letter and one number."/>
         <x-ui.field name="password_confirmation" label="Repeat the password" type="password" autocomplete="new-password"/>
         <div>
-            <label class="flex items-start gap-2.5 text-[13.5px] text-ink-2"><input type="checkbox" name="terms" id="terms" value="1" required @checked(old('terms')) class="mt-0.5 size-4 rounded border-line-strong accent-[var(--accent)]"><span>I agree to the <a href="{{ url('/terms') }}" target="_blank" rel="noopener" class="font-medium text-accent hover:underline">terms</a> and the <a href="{{ url('/privacy') }}" target="_blank" rel="noopener" class="font-medium text-accent hover:underline">privacy policy</a>.</span></label>
+            <label class="flex items-start gap-2.5 text-[13.5px] text-ink-2"><input type="checkbox" name="terms" id="terms" value="1" required @checked(old('terms')) class="mt-0.5 size-4 rounded border-line-strong accent-[var(--accent)]"><span>I agree to the <a href="{{ url('/terms') }}" target="_blank" rel="noopener" class="font-medium text-accent hover:underline">terms</a> and the <a href="{{ url('/privacy') }}" target="_blank" rel="noopener" class="font-medium text-accent hover:underline">privacy policy</a>. <span class="text-late" aria-hidden="true">*</span></span></label>
             @error('terms')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
         </div>
         <x-ui.button>Create account</x-ui.button>
+        <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
     </form>
     <p class="mt-6 text-[13.5px] text-ink-2">Already have an account? <a href="{{ route('login') }}" class="font-medium text-accent hover:underline">Sign in</a></p>
 @endsection

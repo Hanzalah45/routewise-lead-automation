@@ -23,6 +23,7 @@
             <x-ui.field name="password" label="Password" type="password" autocomplete="current-password"/>
             <label class="flex items-center gap-2.5 text-[13.5px] text-ink-2"><input type="checkbox" name="remember" id="remember" value="1" class="size-4 rounded border-line-strong accent-[var(--accent)]">Keep me signed in</label>
             <x-ui.button>Sign in</x-ui.button>
+            <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
 
             @if (app()->environment('local'))
                 <div class="mt-3 border-t border-line pt-4">

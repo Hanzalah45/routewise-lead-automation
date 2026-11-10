@@ -18,13 +18,16 @@ class LeadExportController extends Controller
     public const COLUMNS = ['lead_id', 'name', 'email', 'phone', 'company', 'job_title', 'country', 'source', 'status', 'calculated_tier', 'score', 'hand_set_temperature',
         'owner', 'received_at', 'first_contact_at', 'response_status', 'crm_contact_id', 'crm_deal_id'];
 
-    public function export(LeadFilterRequest $request, LeadListQuery $list): StreamedResponse
+    public function export(LeadFilterRequest $request, LeadListQuery $list): StreamedResponse|\Illuminate\Http\RedirectResponse
     {
         $filters = $request->validated();
         $query = $list->query($filters);
         // "Export selected": only these leads, still limited to what the person may read. Capped so a crafted address cannot ask for everything by id.
         $ids = collect((array) $request->query('ids', []))->filter(fn ($v) => is_string($v) && \Illuminate\Support\Str::isUuid($v))->unique()->take(500)->values();
-        if ($request->has('ids')) {
+        if ($request->boolean('selected') && $ids->isEmpty()) {
+            return back()->with('error', 'Tick at least one lead to export.');
+        }
+        if ($request->has('ids') || $request->boolean('selected')) {
             $query->whereIn('leads.uuid', $ids->all());
             $filters['selected'] = $ids->count();
         }

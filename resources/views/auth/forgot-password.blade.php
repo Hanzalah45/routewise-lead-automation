@@ -8,6 +8,7 @@
         @csrf
         <x-ui.field name="email" label="Email" type="email" :value="old('email')" autocomplete="email" :autofocus="true"/>
         <x-ui.button>Send reset link</x-ui.button>
+        <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
     </form>
     <p class="mt-6 text-[13.5px]"><a href="{{ route('login') }}" class="font-medium text-accent hover:underline">Back to sign in</a></p>
 @endsection

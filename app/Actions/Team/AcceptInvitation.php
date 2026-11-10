@@ -25,7 +25,7 @@ class AcceptInvitation
 
         // A person who already works in this workspace keeps the role they have: an invitation must never change or lower it.
         if ($invitation->workspace->membershipOf($user)) {
-            throw new AuthorizationException('You already belong to this workspace.');
+            throw \App\Exceptions\RuleViolation::because('You are already a member of '.$invitation->workspace->name.'. Your role there stays as it is.');
         }
 
         $won = DB::transaction(function () use ($invitation, $user) {

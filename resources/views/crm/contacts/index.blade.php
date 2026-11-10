@@ -25,7 +25,7 @@
     <form method="get" action="{{ route('contacts.index') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8">
         <div class="relative min-w-[220px] flex-1 md:max-w-xs">
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Name, email, phone or company" aria-label="Search contacts" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
+            <input type="search" name="q" maxlength="100" value="{{ request('q') }}" placeholder="Name, email, phone or company" aria-label="Search contacts" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
         <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
         <button class="sr-only" type="submit">Apply</button>

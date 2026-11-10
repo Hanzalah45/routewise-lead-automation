@@ -77,6 +77,13 @@ class WebhookController extends Controller
         }
         $src->forceFill(['last_used_at' => now()])->save();
 
+        // After the free trial the workspace is read-only: new leads are refused (and the sender is told), not quietly stored and worked for free.
+        if (app(\App\Support\CurrentWorkspace::class)->get()?->isReadOnly()) {
+            $log('trial_ended', 402, $src, null, 'workspace is read-only');
+
+            return response()->json(['error' => 'workspace_read_only', 'message' => 'This workspace\'s free trial or plan has ended, so it is not accepting new leads. Choose a plan to continue.'], 402);
+        }
+
         if (! app(Entitlements::class)->canAdd('leads_per_month')) {
             $log('plan_limit', 429, $src, null, 'monthly lead limit reached');
 

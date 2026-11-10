@@ -27,7 +27,7 @@ class ContactRequest extends FormRequest
             'first_name' => ['nullable', 'string', 'max:80'],
             'last_name' => ['nullable', 'string', 'max:80', 'required_without_all:first_name,email'],
             'email' => ['nullable', 'email:rfc', 'max:190', $this->uniqueInWorkspace('contacts', 'email', $current?->id)],
-            'phone' => ['nullable', 'string', 'max:40', 'regex:/^[+0-9 ().-]{5,40}$/'],
+            'phone' => ['nullable', 'string', 'max:40', 'regex:/^(?=(?:\D*\d){6,15}\D*$)[+0-9 ().-]{6,40}$/'],
             'job_title' => ['nullable', 'string', 'max:120'],
             'country' => ['nullable', Rule::in(array_keys(Countries::all()))],
             'company' => ['nullable', 'string', 'max:160'],

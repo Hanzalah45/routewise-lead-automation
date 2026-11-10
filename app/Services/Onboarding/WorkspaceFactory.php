@@ -21,6 +21,16 @@ class WorkspaceFactory
     public function __construct(private readonly CurrentWorkspace $current, private readonly SampleData $sample) {}
 
     /** @param  array<string,mixed>  $attributes  name, country, timezone, locale, business_type, team_size, primary_use_case */
+    /** One free trial per person: another workspace of theirs on a trial shares its end date, so a new workspace is not a new trial. */
+    private function trialEnd(User $owner, int $trialDays): \Illuminate\Support\Carbon
+    {
+        $existing = Workspace::where('plan', 'trial')->whereNotNull('trial_ends_at')
+            ->whereIn('id', $owner->memberships()->where('role', 'owner')->where('status', 'active')->pluck('workspace_id'))
+            ->min('trial_ends_at');
+
+        return $existing ? \Illuminate\Support\Carbon::parse($existing) : now()->addDays($trialDays);
+    }
+
     public function create(User $owner, array $attributes, bool $withSampleData = false): Workspace
     {
         $owned = $owner->memberships()->where('role', 'owner')->where('status', 'active')->count();
@@ -32,7 +42,7 @@ class WorkspaceFactory
             $trialDays = (int) config('routewise.trial_days');
 
             $workspace = new Workspace($attributes);
-            $workspace->forceFill(['plan' => 'trial', 'status' => 'active', 'trial_ends_at' => now()->addDays($trialDays)])->save();
+            $workspace->forceFill(['plan' => 'trial', 'status' => 'active', 'trial_ends_at' => $this->trialEnd($owner, $trialDays)])->save();
             $workspace->addMember($owner, 'owner');
             $owner->forceFill(['current_workspace_id' => $workspace->id])->save();
 

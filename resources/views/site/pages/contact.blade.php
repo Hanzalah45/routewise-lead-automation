@@ -30,7 +30,7 @@
                         <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="interest">What would you like?</label>
+                            <label class="form-label" for="interest">What would you like? <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
                             <select class="form-select @error('interest') is-invalid @enderror" id="interest" name="interest" required @error('interest') aria-invalid="true" @enderror>
                                 @foreach(\App\Models\ContactRequest::INTERESTS as $key => $label)
                                     <option value="{{ $key }}" @selected(old('interest', $interest ?: 'demo') === $key)>{{ $label }}</option>
@@ -39,12 +39,12 @@
                         </div>
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label" for="name">Your name</label>
+                                <label class="form-label" for="name">Your name <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
                                 <input class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" autocomplete="name" required maxlength="120" @error('name') aria-invalid="true" aria-describedby="name-err" @enderror>
                                 @error('name')<div class="invalid-feedback" id="name-err">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="email">Work email</label>
+                                <label class="form-label" for="email">Work email <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
                                 <input class="form-control @error('email') is-invalid @enderror" id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required maxlength="190" @error('email') aria-invalid="true" aria-describedby="email-err" @enderror>
                                 @error('email')<div class="invalid-feedback" id="email-err">{{ $message }}</div>@enderror
                             </div>
@@ -63,16 +63,17 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="message">How can we help?</label>
+                            <label class="form-label" for="message">How can we help? <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
                             <textarea class="form-control @error('message') is-invalid @enderror" id="message" name="message" rows="5" required maxlength="2000" @error('message') aria-invalid="true" aria-describedby="message-err" @enderror>{{ old('message') }}</textarea>
                             @error('message')<div class="invalid-feedback" id="message-err">{{ $message }}</div>@enderror
                         </div>
                         <div class="form-check mb-4">
                             <input class="form-check-input @error('consent') is-invalid @enderror" type="checkbox" id="consent" name="consent" value="1" @checked(old('consent')) @error('consent') aria-invalid="true" aria-describedby="consent-err" @enderror>
-                            <label class="form-check-label" for="consent">I agree that {{ config('site.company') }} may use these details to reply to me, as described in the <a href="{{ route('site.privacy') }}">privacy policy</a>.</label>
+                            <label class="form-check-label" for="consent">I agree that {{ config('site.company') }} may use these details to reply to me, as described in the <a href="{{ route('site.privacy') }}">privacy policy</a>. <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
                             @error('consent')<div class="invalid-feedback d-block" id="consent-err">{{ $message }}</div>@enderror
                         </div>
                         <button class="btn btn-ink btn-lg" type="submit" data-loading-text="Sending"><span class="spinner" aria-hidden="true"></span><span class="label-text">Send message</span></button>
+                        <p class="small muted mt-3 mb-0"><span class="text-danger">*</span> Required</p>
                     </form>
                 @endif
             </div>

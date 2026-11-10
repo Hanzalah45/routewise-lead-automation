@@ -40,7 +40,7 @@ class Invitation extends Model
     {
         $invitation = static::findByToken($token);
 
-        return $invitation && $invitation->isPending() && $invitation->workspace?->isActive() ? $invitation : null;
+        return $invitation && $invitation->isPending() && $invitation->workspace?->isActive() && ! $invitation->workspace->isReadOnly() ? $invitation : null;
     }
 
     public function isFor(string $email): bool

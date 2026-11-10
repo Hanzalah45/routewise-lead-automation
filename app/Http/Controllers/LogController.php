@@ -15,7 +15,12 @@ class LogController extends Controller
         $this->denyWhenRestricted();
         $q = WebhookDelivery::with(['source', 'lead']);
         if ($outcome = $request->query('outcome')) {
-            $outcome === 'rejected' ? $q->where('http_status', '>=', 400) : $q->where('outcome', $outcome);
+            // The two tabs use the same rule as their counts: by the answer code, so the number on a tab always matches its list.
+            match ($outcome) {
+                'rejected' => $q->where('http_status', '>=', 400),
+                'accepted' => $q->where('http_status', '<', 400),
+                default => $q->where('outcome', $outcome),
+            };
         }
 
         return view('logs.deliveries', [

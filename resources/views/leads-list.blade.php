@@ -6,7 +6,7 @@
     $initials = fn ($l) => strtoupper(mb_substr($l->first_name ?: $l->email, 0, 1).mb_substr($l->last_name ?? '', 0, 1));
     $tierDot = ['hot' => 'bg-late', 'warm' => 'bg-warn', 'cold' => 'bg-ink-3'];
     $needs = [\App\Models\Lead::STATUS_DEAD, \App\Models\Lead::STATUS_RETRYING, \App\Models\Lead::STATUS_HELD];
-    $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla']);
+    $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla', 'temperature', 'from', 'to']);
     $statusOptions = ['' => 'Any status ('.number_format($total).')', 'attention' => 'Needs attention ('.number_format($attention).')'];
     foreach (['synced' => 'In CRM', 'retrying' => 'Retrying', 'dead' => 'Dead', 'held' => 'Held: no consent', 'duplicate' => 'Duplicates', 'spam' => 'Spam'] as $k => $text) { $statusOptions[$k] = $text.' ('.number_format($counts[$k] ?? 0).')'; }
     $select = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent';
@@ -35,10 +35,10 @@
     <form method="get" action="{{ route('leads.list') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8">
         <div class="relative min-w-[220px] flex-1 md:max-w-xs">
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name, email or company" aria-label="Search leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
+            <input type="search" name="q" maxlength="100" value="{{ request('q') }}" placeholder="Search name, email or company" aria-label="Search leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
         <x-ui.pick name="status" label="Status" :value="request('status')" :options="$statusOptions"/>
-        <x-ui.pick name="tier" label="Temperature" :value="request('tier')" :options="['' => 'Any temperature', 'hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold']"/>
+        <x-ui.pick name="tier" label="Score band" :value="request('tier')" :options="['' => 'Any score band', 'hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold']"/>
         <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
         <x-ui.pick name="source" label="Source" :value="request('source')" :options="collect(['' => 'Any source'])->union($sources->pluck('name', 'id')->all())->all()"/>
         <x-ui.pick name="sla" label="Reply status" :value="request('sla')" :options="['' => 'Any reply status', 'open' => 'Waiting for a reply', 'breached' => 'Missed the deadline']"/>
@@ -81,8 +81,9 @@
         </ul>
         @if ($canExport)
             <form id="export-selected" method="get" action="{{ route('leads.export') }}" class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 md:px-8">
+                <input type="hidden" name="selected" value="1">
                 <button type="submit" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Export selected (CSV)</button>
-                <span class="text-[12.5px] text-ink-3">Tick leads on the left. Nothing is exported unless at least one is ticked. Up to 500 leads.</span>
+                <span class="text-[12.5px] text-ink-3">Tick leads on the left. If none is ticked, nothing is exported. Up to 500 leads.</span>
             </form>
         @endif
         <x-ui.pager :page="$leads" noun="leads"/>

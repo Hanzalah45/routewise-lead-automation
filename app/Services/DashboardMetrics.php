@@ -26,7 +26,7 @@ class DashboardMetrics
             SqlDialect::countIf("status NOT IN ({$skip})").' as qualified',
             SqlDialect::countIf("owner_id IS NOT NULL AND status NOT IN ({$skip})").' as routed',
             SqlDialect::countIf("status = '".Lead::STATUS_SYNCED."'").' as synced',
-            SqlDialect::countIf("tier = 'hot'").' as hot',
+            SqlDialect::countIf("tier = 'hot' AND status NOT IN ({$skip})").' as hot',
             SqlDialect::countIf("received_at >= '".now()->startOfDay()->toDateTimeString()."'").' as today',
             SqlDialect::countIf("status IN ('".Lead::STATUS_SYNCED."','".Lead::STATUS_RETRYING."','".Lead::STATUS_DEAD."')").' as attempted',
         ]))->first();
@@ -65,7 +65,7 @@ class DashboardMetrics
                 'synced' => $this->syncedPerDay($since),
             ],
             'attentionBreakdown' => [
-                'dead' => (int) $needs->dead, 'retrying' => (int) $needs->retrying, 'held' => (int) $needs->held,
+                'dead' => (int) $needs->dead, 'retrying' => (int) $needs->retrying, 'held' => (int) $needs->held, 'unowned' => (int) $needs->unowned,
             ],
             'funnel' => [
                 ['label' => 'Received', 'value' => $received],

@@ -66,7 +66,7 @@
             <div class="ms-auto flex flex-wrap items-center gap-3">
                 <form action="{{ route('leads.index') }}" method="get" role="search" class="relative hidden 2xl:block">
                     <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
-                    <input type="search" name="q" placeholder="Search leads" aria-label="Search leads" class="h-10 w-56 rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:w-72 focus:border-accent focus:bg-surface">
+                    <input type="search" name="q" maxlength="100" placeholder="Search leads" aria-label="Search leads" class="h-10 w-56 rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:w-72 focus:border-accent focus:bg-surface">
                 </form>
                 <div class="text-end leading-tight" x-data="workspaceClock" data-zone="{{ $zone }}">
                     <div class="clock text-[15px] font-medium" x-text="text"></div>

@@ -24,7 +24,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3 md:px-8">
                 <div>
                     <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Rules · {{ $rules->count() }}</h2>
-                    <p class="mt-1 text-[12.5px] text-ink-3">Hot from {{ $tiers['hot'] }} points, warm from {{ $tiers['warm'] }}. Spam signals override the tier. Points go from −100 to 100.</p>
+                    <p class="mt-1 text-[12.5px] text-ink-3">Hot from {{ $tiers['hot'] }} points, warm from {{ $tiers['warm'] }}. Spam signals override the tier. Every rule needs a points value, from −100 to 100.</p>
                 </div>
                 @if ($admin)<button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[14px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save rules</button>@endif
             </div>

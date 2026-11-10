@@ -21,10 +21,16 @@ final class Like
      */
     public static function any($query, array $columns, string $term, bool $or = false)
     {
-        $pattern = self::pattern($term);
-        $group = function ($w) use ($columns, $pattern) {
-            foreach ($columns as $column) {
-                $w->orWhereRaw("{$column} like ? escape '!'", [$pattern]);
+        // Every word typed must appear somewhere (so "Ana Smith" finds first name Ana, last name Smith); each word may be in any of the columns.
+        $words = array_slice(preg_split('/\s+/u', trim($term), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 5);
+        $group = function ($all) use ($columns, $words) {
+            foreach ($words as $word) {
+                $pattern = self::pattern($word);
+                $all->where(function ($w) use ($columns, $pattern) {
+                    foreach ($columns as $column) {
+                        $w->orWhereRaw("{$column} like ? escape '!'", [$pattern]);
+                    }
+                });
             }
         };
 

@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RequireWorkspace
 {
     /** Routes that must keep working after the trial ends. */
-    private const ALWAYS_ALLOWED = ['logout', 'workspaces.switch', 'workspace.edit', 'workspace.update', 'members.leave', 'billing.checkout', 'billing.portal'];
+    private const ALWAYS_ALLOWED = ['logout', 'workspaces.switch', 'workspace.edit', 'workspace.update', 'members.leave', 'billing.checkout', 'billing.portal', 'workspace.sample.remove', 'scoring.simulate'];
 
     public function __construct(private readonly CurrentWorkspace $current) {}
 
@@ -27,7 +27,7 @@ class RequireWorkspace
         }
 
         if ($workspace->isReadOnly() && ! $request->isMethodSafe() && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
-            return back()->with('error', $workspace->plan === 'expired' ? 'Your plan has ended, so this workspace is read-only. Contact us to renew it.' : 'Your free trial has ended, so this workspace is read-only. Paid plans are not available yet: contact us to continue.');
+            return back()->with('error', $workspace->plan === 'expired' ? 'Your plan has ended, so this workspace is read-only. Contact us to renew it.' : 'Your free trial has ended, so this workspace is read-only. Choose a plan on the Billing page to continue, or contact us.');
         }
 
         return $next($request);

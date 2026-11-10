@@ -29,6 +29,8 @@ class InvitationController extends Controller
             return view('invitations.guest', ['invitation' => $invitation, 'canRegister' => config('routewise.signup_enabled') && ! config('routewise.public_demo')]);
         }
 
+        redirect()->setIntendedUrl(route('invitations.show', $token));   // signing out, or verifying the email, brings the person back here
+
         return view('invitations.show', ['invitation' => $invitation, 'token' => $token, 'matches' => $invitation->isFor($user->email), 'verified' => $user->hasVerifiedEmail()]);
     }
 

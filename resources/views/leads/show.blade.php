@@ -28,8 +28,10 @@
         <div class="flex flex-wrap items-start gap-2">
             <a href="{{ route('leads.focus', $lead->uuid) }}" class="inline-flex h-10 items-center rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90">Reply to this lead</a>
             @if ($canRetry)<form method="post" action="{{ route('leads.retry', $lead) }}" x-data="busyForm" x-on:submit="start" data-busy="Retrying…">@csrf<button type="submit" class="{{ $btn }} h-10">Retry CRM sync</button></form>@endif
+            @can('act')
             <form method="post" action="{{ route('leads.rescore', $lead) }}">@csrf<button type="submit" class="{{ $btn }} h-10" title="Scores this lead again with today's rules">Re-score</button></form>
             @unless ($lead->status === 'spam')<x-ui.confirm-delete :action="route('leads.spam', $lead)" method="POST" message="This lead will be marked as spam and removed from the retry queue. It stays in the CRM if it was already saved there." label="Mark as spam" confirm="Yes, mark as spam"/>@endunless
+            @endcan
         </div>
     </header>
 
@@ -77,7 +79,7 @@
                 <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Qualification">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div><h2 class="{{ $h }}">Qualification</h2><p class="mt-1 text-[12.5px] text-ink-3">{{ $lead->ai_provider }}@unless ($ai['is_ai'] ?? false) · simple keyword check, not AI @endunless</p></div>
-                        <form method="post" action="{{ route('leads.requalify', $lead) }}" x-data="busyForm" x-on:submit="start" data-busy="Reading…">@csrf<button type="submit" class="{{ $btn }}">Read again</button></form>
+                        @can('act')<form method="post" action="{{ route('leads.requalify', $lead) }}" x-data="busyForm" x-on:submit="start" data-busy="Reading…">@csrf<button type="submit" class="{{ $btn }}">Read again</button></form>@endcan
                     </div>
                     <p class="mt-3 max-w-3xl text-[14.5px] font-medium">{{ $ai['summary'] }}</p>
                     <dl class="mt-4 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
@@ -163,7 +165,7 @@
 
             <section class="{{ $lead->sla_status !== 'none' ? 'border-t border-line ' : '' }}px-5 py-6 lg:px-6" aria-label="Owner and CRM">
                 <h2 class="{{ $h }}">Owner and CRM</h2>
-                @if ($canAct)
+                @if ($canAct && app(\App\Support\RecordVisibility::class)->canReassign())
                     <form method="post" action="{{ route('leads.assign', $lead) }}" class="mt-3 flex gap-2">
                         @csrf
                         <label class="sr-only" for="as-owner">Owner</label>

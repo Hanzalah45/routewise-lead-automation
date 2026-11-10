@@ -13,8 +13,16 @@ class SlaMetrics
      */
     public function summary(int $days = 14, ?int $sourceId = null): array
     {
-        return $this->summarise(Lead::visible()->where('received_at', '>=', now()->subDays($days - 1)->startOfDay())
+        $since = now()->subDays($days - 1)->startOfDay();
+        $summary = $this->summarise(Lead::visible()->where('received_at', '>=', $since)
             ->when($sourceId, fn ($q) => $q->where('lead_source_id', $sourceId)));
+
+        // "Overdue now" is about today, whenever the lead arrived; "escalated" is counted by when it was escalated, not when the lead was received.
+        $open = fn () => Lead::visible()->when($sourceId, fn ($q) => $q->where('lead_source_id', $sourceId));
+        $summary['open_breached'] = $open()->where('sla_status', 'breached')->whereNull('first_response_at')->count();
+        $summary['escalated'] = $open()->where('escalated_at', '>=', $since)->count();
+
+        return $summary;
     }
 
     /**

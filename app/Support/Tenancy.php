@@ -64,6 +64,10 @@ class Tenancy
     {
         $total = 0;
         foreach (Workspace::whereIn('id', $workspaceIds)->where('status', 'active')->get() as $workspace) {
+            // A workspace whose free trial or plan has ended is read-only: no more automatic reminders, escalations or CRM retries run for it.
+            if ($workspace->isReadOnly()) {
+                continue;
+            }
             $total += (int) app(CurrentWorkspace::class)->runAs($workspace, $callback);
         }
 

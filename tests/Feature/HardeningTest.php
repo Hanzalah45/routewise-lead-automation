@@ -27,6 +27,24 @@ class HardeningTest extends TestCase
         $this->assertSame('/deals', DB::table('mock_crm_requests')->value('path'));
     }
 
+    public function test_after_the_trial_a_workspace_refuses_new_leads_and_a_new_workspace_shares_the_trial(): void
+    {
+        $this->seedScoring();
+        $source = $this->source();
+        $this->webhook($source, $this->goodLead())->assertCreated();
+
+        $workspace = app(\App\Support\CurrentWorkspace::class)->get();
+        $workspace->forceFill(['plan' => 'trial', 'trial_ends_at' => now()->subDay()])->save();
+        $this->webhook($source, $this->goodLead(['email' => 'second@x.example', 'phone' => '+1 415 555 0199']))->assertStatus(402);
+
+        // One free trial per person: a second workspace takes over the first one's end date.
+        $user = User::factory()->create();
+        $first = app(\App\Services\Onboarding\WorkspaceFactory::class)->create($user, ['name' => 'One', 'country' => 'PK', 'timezone' => 'UTC', 'business_type' => 'agency', 'team_size' => '2-5', 'primary_use_case' => 'lead_routing']);
+        $first->forceFill(['trial_ends_at' => now()->addDays(3)])->save();
+        $second = app(\App\Services\Onboarding\WorkspaceFactory::class)->create($user->fresh(), ['name' => 'Two', 'country' => 'PK', 'timezone' => 'UTC', 'business_type' => 'agency', 'team_size' => '2-5', 'primary_use_case' => 'lead_routing']);
+        $this->assertSame($first->fresh()->trial_ends_at->timestamp, $second->fresh()->trial_ends_at->timestamp);
+    }
+
     public function test_paid_ai_calls_have_a_daily_ceiling_per_workspace(): void
     {
         foreach (range(1, \App\Support\AiBudget::DAILY) as $i) {
