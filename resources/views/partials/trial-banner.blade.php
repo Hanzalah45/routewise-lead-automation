@@ -11,7 +11,7 @@
         @endif
     @else
         @if($tw)
-            <p class="shrink-0 border-b border-line bg-warn-soft px-5 py-2 text-[13px] text-warn md:px-8" role="note"><strong>Free trial: {{ $ws->trialDaysLeft() }} {{ $ws->trialDaysLeft() === 1 ? 'day' : 'days' }} left.</strong> No card on file; nothing will be charged. <a href="{{ route('billing.show') }}" class="font-medium underline">Billing and usage</a></p>
+            <p class="shrink-0 border-b border-line bg-warn-soft px-5 py-2 text-[13px] text-warn md:px-8" role="note"><strong>Free trial: {{ $ws->trialDaysLeft() }} {{ $ws->trialDaysLeft() === 1 ? 'day' : 'days' }} left.</strong> No card on file; nothing will be charged. <a href="{{ route('billing.show') }}" class="font-medium underline">Plan and usage</a></p>
         @else
         <div class="demo-banner" role="note"><i class="bi bi-hourglass-split"></i>
             <div><strong>Free trial: {{ $ws->trialDaysLeft() }} day{{ $ws->trialDaysLeft() === 1 ? '' : 's' }} left.</strong> No card on file; nothing will be charged.</div>
