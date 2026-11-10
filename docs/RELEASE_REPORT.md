@@ -38,7 +38,7 @@ are in `C:\laragon\www\corehives-portfolio\tools\check-*.mjs`. They are not part
 
 ## 4. Tests passed, failed, skipped, blocked
 
-Last full run: **643 tests, 643 passed, 5764 assertions, 0 failed, 0 skipped, 0 errors, 260 seconds.** Nothing was blocked. The browser
+Last full run: **706 tests, 706 passed, 6579 assertions, 0 failed, 0 skipped, 0 errors, 260 seconds.** Nothing was blocked. The browser
 scripts passed on their last run (each prints PASS or FAIL per step).
 
 ## 5. Coverage

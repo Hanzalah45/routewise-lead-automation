@@ -27,6 +27,7 @@ class DashboardMetrics
             SqlDialect::countIf("owner_id IS NOT NULL AND status NOT IN ({$skip})").' as routed',
             SqlDialect::countIf("status = '".Lead::STATUS_SYNCED."'").' as synced',
             SqlDialect::countIf("tier = 'hot'").' as hot',
+            SqlDialect::countIf("received_at >= '".now()->startOfDay()->toDateTimeString()."'").' as today',
             SqlDialect::countIf("status IN ('".Lead::STATUS_SYNCED."','".Lead::STATUS_RETRYING."','".Lead::STATUS_DEAD."')").' as attempted',
         ]))->first();
         [$received, $qualified, $routed, $synced, $hot, $attempted] = [(int) $c->received, (int) $c->qualified, (int) $c->routed, (int) $c->synced, (int) $c->hot, (int) $c->attempted];
@@ -34,6 +35,14 @@ class DashboardMetrics
         // The middle value is found in the database (count, then the one row in the middle), never by loading every synced lead.
         $syncedQuery = (clone $recent)->where('status', Lead::STATUS_SYNCED)->whereNotNull('synced_at');
         $seconds = SqlDialect::seconds('received_at', 'synced_at');
+        // Everything that needs a person, counted in one pass (the list below it loads only six).
+        $needs = Lead::visible()->toBase()->selectRaw(implode(', ', [
+            SqlDialect::countIf("status = '".Lead::STATUS_DEAD."'").' as dead',
+            SqlDialect::countIf("status = '".Lead::STATUS_RETRYING."'").' as retrying',
+            SqlDialect::countIf("status = '".Lead::STATUS_HELD."'").' as held',
+            SqlDialect::countIf("owner_id IS NULL AND status IN ('".Lead::STATUS_ROUTED."','".Lead::STATUS_SYNCED."')").' as unowned',
+            SqlDialect::countIf("status IN ('".Lead::STATUS_DEAD."','".Lead::STATUS_RETRYING."','".Lead::STATUS_HELD."') OR (owner_id IS NULL AND status IN ('".Lead::STATUS_ROUTED."','".Lead::STATUS_SYNCED."'))").' as total',
+        ]))->first();
         $n = (clone $syncedQuery)->count();
         $mid = $n === 0 ? null : (clone $syncedQuery)->orderByRaw("ABS($seconds)")->offset((int) floor(($n - 1) / 2))->limit(1)->selectRaw("ABS($seconds) as secs")->value('secs');
         $median = $mid === null ? null : (int) $mid;
@@ -41,13 +50,13 @@ class DashboardMetrics
         return [
             'kpis' => [
                 'received' => $received,
-                'received_today' => Lead::visible()->where('received_at', '>=', now()->startOfDay())->count(),
+                'received_today' => (int) $c->today,
                 'hot' => $hot,
                 'hot_rate' => $qualified > 0 ? round($hot / $qualified * 100) : 0,
                 'sync_rate' => $attempted > 0 ? round($synced / $attempted * 100, 1) : null,
                 'synced' => $synced,
                 'median_seconds' => $median,
-                'attention' => $this->attention()->toBase()->reorder()->count(),
+                'attention' => $needs->total,
             ],
             'series' => $series = $this->series($since),
             'spark' => [
@@ -56,9 +65,7 @@ class DashboardMetrics
                 'synced' => $this->syncedPerDay($since),
             ],
             'attentionBreakdown' => [
-                'dead' => Lead::visible()->where('status', Lead::STATUS_DEAD)->count(),
-                'retrying' => Lead::visible()->where('status', Lead::STATUS_RETRYING)->count(),
-                'held' => Lead::visible()->where('status', Lead::STATUS_HELD)->count(),
+                'dead' => (int) $needs->dead, 'retrying' => (int) $needs->retrying, 'held' => (int) $needs->held,
             ],
             'funnel' => [
                 ['label' => 'Received', 'value' => $received],

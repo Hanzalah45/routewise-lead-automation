@@ -16,12 +16,17 @@ class OwnerController extends Controller
         $owners = \App\Support\Paging::guard(Owner::orderByDesc('active')->orderBy('name')->orderBy('id')->paginate(\App\Support\Paging::size())->withQueryString());
         $ids = $owners->getCollection()->pluck('id');
 
-        $today = Lead::visible()->whereIn('owner_id', $ids)->where('routed_at', '>=', now()->startOfDay())->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
-        $week = Lead::visible()->whereIn('owner_id', $ids)->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
-        $hot = Lead::visible()->whereIn('owner_id', $ids)->where('tier', 'hot')->where('routed_at', '>=', now()->subDays(7))->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        // Today, the last 7 days and hot leads for the owners on this page, counted in one pass over the week.
+        $start = now()->startOfDay();
+        $rows = Lead::visible()->whereIn('owner_id', $ids)->where('routed_at', '>=', now()->subDays(7))->toBase()->groupBy('owner_id')
+            ->selectRaw('owner_id, COUNT(*) as week, '.\App\Support\SqlDialect::countIf("routed_at >= '".$start->toDateTimeString()."'").' as today, '.\App\Support\SqlDialect::countIf("tier = 'hot'").' as hot')->get()->keyBy('owner_id');
+        $today = $rows->map->today;
+        $week = $rows->map->week;
+        $hot = $rows->map->hot;
 
         // Paused owners that still hold leads are warned about on every page, not only the page they happen to sit on.
-        $held = Lead::where('owner_id', '!=', 0)->whereIn('owner_id', Owner::where('active', false)->select('id'))->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
+        $pausedIds = Owner::where('active', false)->pluck('id');
+        $held = $pausedIds->isEmpty() ? collect() : Lead::whereIn('owner_id', $pausedIds)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
 
         return view('owners.index', [
             'owners' => $owners, 'today' => $today, 'week' => $week, 'hot' => $hot, 'held' => $held,
