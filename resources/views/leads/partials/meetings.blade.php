@@ -30,7 +30,7 @@
                                 <label class="sr-only" for="mr-{{ $m->id }}">Reason</label><input id="mr-{{ $m->id }}" class="{{ $in }}" name="reason" maxlength="300" placeholder="Reason (optional)">
                                 <label class="flex items-center gap-2 text-[12.5px]"><input type="checkbox" name="overlap" value="1" class="size-4 accent-[var(--accent)]"> Book it anyway if it overlaps</label>
                                 <button type="submit" class="h-9 rounded-lg bg-accent text-[13px] font-medium text-accent-ink">Move it</button></form></details>
-                        <x-ui.confirm-delete :action="route('meetings.cancel', $m)" method="POST" message="This meeting will be cancelled. Nobody is notified." label="Cancel" confirm="Yes, cancel it"/>
+                        <x-ui.confirm-delete :action="route('meetings.cancel', $m)" method="POST" message="This meeting will be cancelled. Nobody is notified." label="Cancel meeting" confirm="Yes, cancel it"/>
                     @endif
                 </div>
             </li>

@@ -21,10 +21,11 @@ class InboxController extends Controller
 
     public function attach(Request $request, UnmatchedMessage $message, InboundMessages $inbound): RedirectResponse
     {
-        $uuid = trim((string) $request->validate(['lead' => ['required', 'string', 'max:80']])['lead']);
-        $lead = Lead::visible()->where('uuid', basename($uuid))->first();
+        // Errors carry the message's own key, so only that row shows the problem. A pasted lead address still works as well as a search choice.
+        $uuid = trim((string) $request->input('lead', ''));
+        $lead = $uuid !== '' && mb_strlen($uuid) <= 200 ? Lead::visible()->where('uuid', basename($uuid))->first() : null;
         if (! $lead) {
-            return back()->withErrors(['lead' => 'No lead with that ID. Copy it from the end of the lead page address.']);
+            return back()->withErrors(["lead_row_{$message->id}" => 'Choose a lead from the list: search by name, email or company.']);
         }
         if ($message->state !== 'open') {
             return back()->with('error', 'This message was already handled.');

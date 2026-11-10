@@ -90,7 +90,17 @@ class LeadImportController extends Controller
             }
         } else {
             $import->forceFill(['status' => 'queued'])->save();
-            ProcessLeadImport::dispatch($import->id, $workspace->id());
+            // Where no background worker runs (queue driver "sync"), the job runs inside this request: give it room, and never leave the file "running" forever if it dies.
+            if (config('queue.default') === 'sync') {
+                @set_time_limit(600);
+                ignore_user_abort(true);
+            }
+            try {
+                ProcessLeadImport::dispatch($import->id, $workspace->id());
+            } catch (\Throwable $e) {
+                report($e);
+                $runner->fail($import->refresh(), 'The import stopped unexpectedly: '.$e->getMessage());
+            }
         }
 
         return redirect()->route('leads.import.show', $import);

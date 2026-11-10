@@ -270,6 +270,11 @@ Alpine.data('pick', () => ({
 }));
 
 /** A form that can only be sent once: the first submit turns its button into "Working…" so a double click cannot repeat it. */
+/** "Keep it" in a delete or cancel question: closes the little question again without doing anything. */
+Alpine.data('closer', () => ({
+    close() { this.$el.removeAttribute('open'); },
+}));
+
 Alpine.data('busyForm', () => ({
     start(event) {
         const btn = this.$el.querySelector('button[type=submit]');

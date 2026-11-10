@@ -25,7 +25,7 @@ class AutomationRequest extends FormRequest
         $fields = array_keys(Automation::FIELDS[Automation::subjectOf($trigger)] ?? []);
 
         return [
-            'name' => ['required', 'string', 'min:2', 'max:120'],
+            'name' => ['required', 'string', 'min:2', 'max:120', $this->uniqueInWorkspace('automations', 'name', $this->route('automation')?->id)],
             'trigger' => ['required', Rule::in(array_keys(Automation::TRIGGERS))],
             'enabled' => ['boolean'],
             'conditions' => ['array', 'max:'.Automation::MAX_CONDITIONS],
@@ -65,7 +65,7 @@ class AutomationRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['conditions.*.field.in' => 'That fact does not belong to this trigger. Lead facts go with the lead triggers and deal facts with the deal trigger.'];
+        return ['name.unique' => 'You already have an automation with this name. Choose a different one.', 'conditions.*.field.in' => 'That fact does not belong to this trigger. Lead facts go with the lead triggers and deal facts with the deal trigger.'];
     }
 
     public function withValidator($validator): void

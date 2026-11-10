@@ -93,12 +93,12 @@
                             <p class="mt-2 text-[12.5px] text-ink-3">{{ $u->match_state === 'ambiguous' ? 'More than one lead has this address.' : 'No lead has this address.' }}</p>
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <form method="post" action="{{ route('inbox.attach', $u) }}" class="flex gap-2">@csrf
-                                    <input name="lead" placeholder="Lead ID from the lead's address" aria-label="Lead ID" class="h-9 w-64 rounded-lg border border-line bg-surface-2 px-3 text-[13px] outline-none focus:border-accent">
+                                    <x-ui.lookup name="lead" :uid="'lead-'.$u->id" label="Which lead is this message from?" kind="leads" compact placeholder="Search the lead"/>
                                     <button class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Attach this message to the chosen lead">Attach</button>
                                 </form>
                                 <form method="post" action="{{ route('inbox.dismiss', $u) }}">@csrf<button class="h-9 rounded-lg px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-3">Dismiss</button></form>
                             </div>
-                            @error('lead')<p class="mt-2 text-[12.5px] text-late">{{ $message }}</p>@enderror
+                            @error('lead_row_'.$u->id)<p class="mt-2 text-[12.5px] text-late">{{ $message }}</p>@enderror
                         </li>
                     @empty
                         <li class="text-[14px] text-ink-3">Nothing is waiting for a person to place it.</li>

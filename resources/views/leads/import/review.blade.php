@@ -12,7 +12,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <a href="{{ route('leads.import') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Import or export</a>
+        <a href="{{ route('leads.import') }}" class="text-[13px] text-ink-3 transition hover:text-ink"><svg viewBox="0 0 24 24" class="me-1 inline size-3.5 -translate-y-px rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Import or export</a>
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]"><span class="text-ink-3">3 of 4 ·</span> Review before importing</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $import->filename }}. Nothing has been saved yet.</p>
     </header>

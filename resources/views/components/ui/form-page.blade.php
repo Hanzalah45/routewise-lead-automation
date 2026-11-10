@@ -2,7 +2,7 @@
 {{-- One form in the new shell: heading, a two-column field grid, and Save / Cancel. --}}
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="px-5 pt-8 pb-5 md:px-10">
-        <a href="{{ $back }}" class="text-[13px] text-ink-3 transition hover:text-ink">← Back</a>
+        <a href="{{ $back }}" class="text-[13px] text-ink-3 transition hover:text-ink"><svg viewBox="0 0 24 24" class="me-1 inline size-3.5 -translate-y-px rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a>
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ $title }}</h1>
         @if ($sub)<p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $sub }}</p>@endif
     </header>

@@ -207,7 +207,7 @@ class InboxNotificationsTest extends TestCase
         $this->actingAs($member)->post("/inbox/{$first->uuid}/dismiss")->assertForbidden();
 
         $this->actingAs($manager)->get('/inbox/conversations?tab=unmatched')->assertSee('Hello from a new address')->assertSee('No lead has this address');
-        $this->actingAs($manager)->post("/inbox/{$first->uuid}/attach", ['lead' => 'no-such-lead'])->assertSessionHasErrors('lead');
+        $this->actingAs($manager)->post("/inbox/{$first->uuid}/attach", ['lead' => 'no-such-lead'])->assertSessionHasErrors('lead_row_'.$first->id);
         $this->actingAs($manager)->post("/inbox/{$first->uuid}/attach", ['lead' => 'https://app.example/leads/'.$this->lead->uuid])->assertRedirect();
         $this->assertSame(['attached', $this->lead->id], [$first->refresh()->state, $first->lead_id]);
         $this->assertSame('Hello from a new address', Message::where('lead_id', $this->lead->id)->where('channel', 'email')->value('body'));

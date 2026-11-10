@@ -23,7 +23,7 @@
                                 <label class="sr-only" for="fm-{{ $f->id }}">New time</label><input id="fm-{{ $f->id }}" class="{{ $in }}" type="datetime-local" name="due_at" value="{{ $time->input($f->due_at->isPast() ? now()->addDay() : $f->due_at) }}" required>
                                 <label class="sr-only" for="fr-{{ $f->id }}">Reason</label><input id="fr-{{ $f->id }}" class="{{ $in }}" name="reason" maxlength="300" placeholder="Reason (optional)">
                                 <button type="submit" class="h-9 rounded-lg bg-accent text-[13px] font-medium text-accent-ink">Move it</button></form></details>
-                        <x-ui.confirm-delete :action="route('followups.cancel', $f)" method="POST" message="This next action will be cancelled." label="Cancel" confirm="Yes, cancel it"/>
+                        <x-ui.confirm-delete :action="route('followups.cancel', $f)" method="POST" message="This follow-up will be cancelled." label="Cancel follow-up" confirm="Yes, cancel it"/>
                     </div>
                 @endif
             </li>

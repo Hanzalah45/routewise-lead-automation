@@ -38,11 +38,11 @@
                     <div class="mt-5 max-w-3xl border-t border-line pt-5">
                         @if ($admin)
                             <form method="post" action="{{ route('integrations.inbound.connect') }}" autocomplete="off" novalidate class="grid max-w-xl gap-4">@csrf
-                                <x-ui.f-input name="secret" id="ib-secret" label="Signing secret" type="password" required minlength="16" maxlength="200" autocomplete="new-password" hint="You choose it, at least 16 characters. Stored encrypted. Put the same value into your mail service or automation. Never shown again."/>
+                                <x-ui.f-input name="secret" id="ib-secret" label="Signing secret" type="password" required minlength="16" maxlength="200" autocomplete="new-password" hint="A password only you and your sender know. It proves an email really came from you. At least 16 characters, stored encrypted, never shown again. Use the same value in your mail service."/>
                                 <div><button type="submit" class="{{ $main }}">{{ $inboundUrl ? 'Replace secret' : 'Save and show the address' }}</button></div>
                             </form>
                             @if ($inboundUrl)
-                                <p class="mt-5 text-[13px] text-ink-2">Post each customer email here as JSON (<span class="clock">from, subject, text, message_id</span>), signed with the header <span class="clock">X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body</span>:</p>
+                                <p class="mt-5 text-[13px] text-ink-2"><b>For developers:</b> post each customer email here as JSON (<span class="clock">from, subject, text, message_id</span>), signed with the header <span class="clock">X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body</span>:</p>
                                 <p id="inbound-url" class="{{ $mono }} mt-2">{{ $inboundUrl }}</p>
                                 <div class="mt-2"><x-ui.confirm-delete :action="route('integrations.inbound.disconnect')" message="This address stops accepting mail." label="Remove" confirm="Yes, remove"/></div>
                             @endif
@@ -56,8 +56,8 @@
                     <div class="mt-5 max-w-3xl border-t border-line pt-5">
                         @if ($admin)
                             <form method="post" action="{{ route('integrations.slack.connect') }}" autocomplete="off" novalidate class="grid max-w-xl gap-4">@csrf
-                                <x-ui.f-input name="webhook" id="sl-url" label="Slack incoming webhook address" type="password" required maxlength="500" autocomplete="new-password" hint="Stored encrypted. The address is a secret and is never shown again."/>
-                                <div><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace webhook' : 'Save webhook' }}</button></div>
+                                <x-ui.f-input name="webhook" id="sl-url" label="Slack address for alerts" type="password" required maxlength="500" autocomplete="new-password" hint="Copy it from Slack (Incoming Webhooks). It works like a password, so it is stored encrypted and never shown again."/>
+                                <div><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace Slack address' : 'Save Slack address' }}</button></div>
                             </form>
                             @if ($i['state'] === 'connected')
                                 <div class="mt-3 flex flex-wrap items-start gap-2">
@@ -80,7 +80,7 @@
                                 <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace secret' : 'Save and show the address' }}</button></div>
                             </form>
                             @if ($zoomUrl)
-                                <p class="mt-5 text-[13px] text-ink-2">Event notification endpoint URL for the Zoom app:</p>
+                                <p class="mt-5 text-[13px] text-ink-2">Paste this address into your Zoom app as the event notification URL:</p>
                                 <p class="{{ $mono }} mt-2">{{ $zoomUrl }}</p>
                                 <div class="mt-2"><x-ui.confirm-delete :action="route('integrations.zoom.disconnect')" message="This address stops working and no more calls are recorded." label="Disconnect" confirm="Yes, disconnect"/></div>
                             @endif
@@ -97,7 +97,7 @@
                                 <div class="mt-3 flex flex-wrap items-start gap-2">
                                     <form method="post" action="{{ route('integrations.zoom.check') }}">@csrf<button type="submit" class="{{ $btn }}">Check with Zoom</button></form>
                                     <form method="post" action="{{ route('integrations.zoom.sync') }}">@csrf<button type="submit" class="{{ $btn }}">Read the last 7 days now</button></form>
-                                    <x-ui.confirm-delete :action="route('integrations.zoom.api.remove')" message="History and recordings stop working. Webhook events keep working." label="Remove API credentials" confirm="Yes, remove"/>
+                                    <x-ui.confirm-delete :action="route('integrations.zoom.api.remove')" message="History and recordings stop working. Incoming Zoom events keep working." label="Remove API credentials" confirm="Yes, remove"/>
                                 </div>
                             @endif
                         @else

@@ -16,7 +16,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
-            <a href="{{ route('leads.list') }}" class="text-[13px] text-ink-3 transition hover:text-ink">← All leads</a>
+            <a href="{{ route('leads.list') }}" class="text-[13px] text-ink-3 transition hover:text-ink"><svg viewBox="0 0 24 24" class="me-1 inline size-3.5 -translate-y-px rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All leads</a>
             <div class="mt-3 flex items-center gap-4">
                 <span class="av av-{{ crc32($lead->fullName()) % 6 }} grid size-14 shrink-0 place-items-center rounded-full text-[18px] font-semibold" aria-hidden="true">{{ $initials }}</span>
                 <div class="min-w-0">

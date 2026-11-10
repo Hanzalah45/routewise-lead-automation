@@ -76,7 +76,7 @@ POST /deals      Idempotency-Key required  201 | 200 | 422</pre>
             <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8 xl:px-6">Deals</h2>
             <ul role="list">
                 @forelse ($deals as $d)
-                    <li class="flex items-start justify-between gap-3 border-t border-line px-5 py-2.5 text-[13px] md:px-8 xl:px-6"><span class="min-w-0"><span class="block truncate font-medium">{{ $d->name }}</span><span class="clock block break-all text-[12px] text-ink-3">{{ $d->external_id }} → {{ $d->contact_external_id }}</span></span><span class="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">{{ $d->stage }}</span></li>
+                    <li class="flex items-start justify-between gap-3 border-t border-line px-5 py-2.5 text-[13px] md:px-8 xl:px-6"><span class="min-w-0"><span class="block truncate font-medium">{{ $d->name }}</span><span class="clock block break-all text-[12px] text-ink-3">{{ $d->external_id }} to {{ $d->contact_external_id }}</span></span><span class="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">{{ $d->stage }}</span></li>
                 @empty
                     <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No deals yet.</li>
                 @endforelse

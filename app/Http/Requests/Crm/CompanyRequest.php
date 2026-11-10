@@ -24,7 +24,7 @@ class CompanyRequest extends FormRequest
         $current = $this->route('company');
 
         return [
-            'name' => ['required', 'string', 'min:2', 'max:160'],
+            'name' => ['required', 'string', 'min:2', 'max:160', $this->uniqueInWorkspace('companies', 'name', $current?->id)],
             'domain' => ['nullable', 'string', 'max:190', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/', $this->uniqueInWorkspace('companies', 'domain', $current?->id)],
             'industry' => ['nullable', 'string', 'max:80'],
             'country' => ['nullable', Rule::in(array_keys(Countries::all()))],
@@ -35,6 +35,6 @@ class CompanyRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['domain.unique' => 'A company with this web domain already exists.', 'domain.regex' => 'Enter a web domain such as example.com.'];
+        return ['name.unique' => 'A company with this name already exists. Open it instead of adding it again.', 'domain.unique' => 'A company with this web domain already exists.', 'domain.regex' => 'Enter a web domain such as example.com.'];
     }
 }

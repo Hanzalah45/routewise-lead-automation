@@ -8,6 +8,11 @@ class LeadFilterRequest extends FormRequest
 {
     public function rules(): array
     {
-        return array_fill_keys(['status', 'tier', 'temperature', 'source', 'owner', 'sla', 'q'], ['nullable', 'string', 'max:100']) + ['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']];
+        return array_fill_keys(['status', 'tier', 'temperature', 'source', 'owner', 'sla', 'q'], ['nullable', 'string', 'max:100']) + ['from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from']];
+    }
+
+    public function messages(): array
+    {
+        return ['to.after_or_equal' => 'The "to" date cannot be earlier than the "from" date.', 'from.date_format' => 'Enter the date as year-month-day, for example 2026-11-30.', 'to.date_format' => 'Enter the date as year-month-day, for example 2026-11-30.'];
     }
 }

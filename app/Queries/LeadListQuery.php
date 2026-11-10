@@ -50,10 +50,11 @@ class LeadListQuery
             $q->where('temperature', $temperature);
         }
         if ($from = $f['from'] ?? null) {
-            $q->where('received_at', '>=', \Illuminate\Support\Carbon::parse($from)->startOfDay());
+            // A day means the workspace's day, not the server's.
+            $q->where('received_at', '>=', app(\App\Support\WorkspaceTime::class)->parse(\Illuminate\Support\Carbon::parse($from)->format('Y-m-d').'T00:00'));
         }
         if ($to = $f['to'] ?? null) {
-            $q->where('received_at', '<=', \Illuminate\Support\Carbon::parse($to)->endOfDay());
+            $q->where('received_at', '<=', app(\App\Support\WorkspaceTime::class)->parse(\Illuminate\Support\Carbon::parse($to)->format('Y-m-d').'T23:59')->endOfMinute());
         }
         if ($source = $f['source'] ?? null) {
             $q->where('lead_source_id', $source);

@@ -32,7 +32,7 @@
         @forelse ($rows as $c)
             <li class="flex flex-wrap items-start gap-x-4 gap-y-2 border-b border-line px-5 py-3.5 text-[13.5px] md:px-8">
                 <span class="clock w-36 shrink-0 text-ink-2">{{ $time->show($c->started_at ?? $c->created_at) }}</span>
-                <span class="w-48 shrink-0"><span class="block font-medium">{{ ['inbound' => 'Incoming', 'outbound' => 'Outgoing', 'unknown' => 'Call'][$c->direction] }}</span><span class="clock block break-all text-[12px] text-ink-3">{{ $c->from_number ?? '?' }} → {{ $c->to_number ?? '?' }}</span></span>
+                <span class="w-48 shrink-0"><span class="block font-medium">{{ ['inbound' => 'Incoming', 'outbound' => 'Outgoing', 'unknown' => 'Call'][$c->direction] }}</span><span class="clock block break-all text-[12px] text-ink-3">{{ $c->from_number ?? '?' }} to {{ $c->to_number ?? '?' }}</span></span>
                 <span class="min-w-0 flex-1 basis-48">
                     @if ($c->lead)
                         <a href="{{ route('leads.show', $c->lead) }}#calls" class="font-medium text-accent hover:underline">{{ $c->lead->fullName() }}</a>@if ($c->match_state === 'manual')<span class="block text-[12px] text-ink-3">Attached by a person</span>@endif
