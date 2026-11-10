@@ -13,7 +13,7 @@
     <header class="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Automations</h1>
-            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">When something happens and the conditions hold, do something inside your CRM. Every run is recorded below.</p>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">When something happens and the conditions hold, do something inside your CRM. Each time one acts, it is listed below.</p>
         </div>
         @if ($admin)
             <a href="{{ route('automations.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New automation</a>
@@ -43,9 +43,9 @@
         </ul>
     </section>
 
-    <section class="shrink-0 border-t border-line" aria-label="Recent runs">
-        <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Runs · {{ number_format($runs->total()) }}</h2>
-        <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Newest first. A run is recorded once per automation and event. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}.</p>
+    <section class="shrink-0 border-t border-line" aria-label="Recent activity">
+        <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Recent activity · {{ number_format($runs->total()) }}</h2>
+        <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Newest first. Each automation acts once for each event. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}.</p>
         <ul role="list">
             @forelse ($runs as $r)
                 <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-t border-line px-5 py-3 text-[13.5px] md:px-8">
@@ -54,7 +54,7 @@
                     <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $tone[$r->status] ?? 'bg-surface-3 text-ink-2' }}">{{ ucfirst($r->status) }}</span>
                 </li>
             @empty
-                <li class="border-t border-line px-6 py-14 text-center text-[14px] text-ink-3">Nothing has run yet.</li>
+                <li class="border-t border-line px-6 py-14 text-center text-[14px] text-ink-3">No automation has acted yet. Its activity will appear here.</li>
             @endforelse
         </ul>
         <x-ui.pager :page="$runs" noun="runs"/>
