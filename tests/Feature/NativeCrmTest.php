@@ -138,10 +138,14 @@ class NativeCrmTest extends TestCase
         $this->actingAs($this->member);
 
         $this->post('/contacts', ['email' => 'Taken@x.example', 'last_name' => 'Other'])->assertSessionHasErrors('email');
-        $this->post('/contacts', ['phone' => '123'])->assertSessionHasErrors('last_name');
+        $this->post('/contacts', ['job_title' => 'Buyer'])->assertSessionHasErrors('last_name');
         $this->post('/contacts', ['last_name' => 'Ok', 'email' => 'nope'])->assertSessionHasErrors('email');
         $this->post('/contacts', ['last_name' => 'Ok', 'country' => 'ZZ'])->assertSessionHasErrors('country');
         $this->assertSame(1, Contact::count());
+
+        // A phone number alone is enough: many leads only ever message from WhatsApp.
+        $this->post('/contacts', ['phone' => '+971 4 555 0188'])->assertSessionHasNoErrors();
+        $this->assertSame(2, Contact::count());
     }
 
     public function test_contacts_can_be_searched_and_the_search_is_literal(): void

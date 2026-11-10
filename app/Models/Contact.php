@@ -43,7 +43,7 @@ class Contact extends Model
     {
         $name = trim($this->first_name.' '.$this->last_name);
 
-        return $name !== '' ? $name : ($this->email ?? 'Unnamed contact');
+        return $name !== '' ? $name : ($this->email ?? $this->phone ?? 'Unnamed contact');
     }
 
     public function initials(): string

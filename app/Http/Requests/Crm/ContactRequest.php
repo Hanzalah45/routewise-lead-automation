@@ -25,7 +25,7 @@ class ContactRequest extends FormRequest
 
         return [
             'first_name' => ['nullable', 'string', 'max:80'],
-            'last_name' => ['nullable', 'string', 'max:80', 'required_without_all:first_name,email'],
+            'last_name' => ['nullable', 'string', 'max:80', 'required_without_all:first_name,email,phone'],
             'email' => ['nullable', 'email:rfc', 'max:190', $this->uniqueInWorkspace('contacts', 'email', $current?->id)],
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^(?=(?:\D*\d){6,15}\D*$)[+0-9 ().-]{6,40}$/'],
             'job_title' => ['nullable', 'string', 'max:120'],
@@ -42,6 +42,6 @@ class ContactRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['email.unique' => 'A contact with this email address already exists.', 'last_name.required_without_all' => 'Give the contact a name or an email address.', 'phone.regex' => 'Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.'];
+        return ['email.unique' => 'A contact with this email address already exists.', 'last_name.required_without_all' => 'Give the contact a name, an email address or a phone number.', 'phone.regex' => 'Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.'];
     }
 }
