@@ -1,32 +1,36 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Audit log')
 
-@section('content')
-<x-page-head title="Audit log" sub="Who did what, and when. Entries cannot be edited or deleted here."/>
+@php
+    $areas = ['' => 'All', 'auth' => 'Sign-in', 'account' => 'Account', 'member' => 'Members', 'team' => 'Team', 'invitation' => 'Invitations', 'workspace' => 'Workspace', 'owner' => 'Owners', 'source' => 'Sources', 'integration' => 'Integrations', 'billing' => 'Billing', 'call' => 'Calls', 'crm' => 'CRM', 'lead' => 'Lead', 'leads' => 'Leads', 'inbox' => 'Inbox', 'automation' => 'Automations'];
+    $pill = 'inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium transition';
+@endphp
 
-<section class="panel panel-flush">
-    <div class="status-tabs">
-        @foreach(['' => 'All', 'auth' => 'Sign-in', 'member' => 'Team', 'invitation' => 'Invitations', 'workspace' => 'Workspace'] as $k => $label)
-            <a href="{{ route('audit.index', array_filter(['area' => $k])) }}" class="{{ $area === $k ? 'active' : '' }}">{{ $label }}</a>
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Audit log</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Who did what, and when. Entries cannot be edited or deleted here. Times are in the server's time zone.</p>
+    </header>
+    <nav class="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-5 py-3 md:px-8" aria-label="Filter by area">
+        @foreach ($areas as $k => $text)
+            <a href="{{ route('audit.index', array_filter(['area' => $k])) }}" @if ($area === $k) aria-current="page" @endif class="{{ $pill }} {{ $area === $k ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">{{ $text }}</a>
         @endforeach
-    </div>
-    <div class="table-scroll">
-    <table class="table table-clean align-middle">
-        <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
-        <tbody>
-        @forelse($entries as $e)
-            <tr>
-                <td class="text-nowrap"><span title="{{ $e->created_at }}">{{ $e->created_at->format('j M, H:i:s') }}</span></td>
-                <td>{{ $e->user?->name ?? 'System' }}<span class="cell-sub">{{ $e->ip }}</span></td>
-                <td><span class="mono">{{ $e->action }}</span></td>
-                <td class="fs-sm text-muted-2">{{ collect($e->meta ?? [])->map(fn ($v, $k) => $k.': '.(is_array($v) ? json_encode($v) : $v))->implode(' · ') }}</td>
-            </tr>
+    </nav>
+
+    <div class="hidden shrink-0 items-center gap-x-4 border-y border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true"><span class="w-36 shrink-0">When</span><span class="w-44 shrink-0">Who</span><span class="w-52 shrink-0">Action</span><span class="min-w-0 flex-1">Detail</span></div>
+    <ul role="list" class="shrink-0">
+        @forelse ($entries as $e)
+            <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
+                <span class="clock w-36 shrink-0 text-ink-3" title="{{ $e->created_at }}">{{ $e->created_at->format('j M Y, H:i:s') }}</span>
+                <span class="w-44 shrink-0"><span class="block truncate font-medium">{{ $e->user?->name ?? 'System' }}</span><span class="clock block text-[12px] text-ink-3" title="Network address the action came from">{{ $e->ip }}</span></span>
+                <span class="clock w-52 shrink-0 break-all text-[13px]">{{ $e->action }}</span>
+                <span class="min-w-0 flex-1 basis-56 break-words text-[13px] text-ink-2">{{ collect($e->meta ?? [])->map(fn ($v, $k) => $k.': '.(is_array($v) ? json_encode($v) : $v))->implode(' · ') }}</span>
+            </li>
         @empty
-            <tr><td colspan="4"><div class="empty"><i class="bi bi-journal-text"></i>Nothing recorded yet.</div></td></tr>
+            <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">Nothing recorded {{ $area ? 'in this area' : 'yet' }}.</p>@if ($area)<p class="mt-1 text-[13px] text-ink-3"><a href="{{ route('audit.index') }}" class="text-accent hover:underline">Show all areas</a></p>@endif</li>
         @endforelse
-        </tbody>
-    </table>
-    </div>
-    @if($entries->hasPages())<div class="p-3 border-top">{{ $entries->links() }}</div>@endif
-</section>
+    </ul>
+    <x-ui.pager :page="$entries" noun="entries"/>
+</div>
 @endsection

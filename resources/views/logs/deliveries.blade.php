@@ -1,34 +1,41 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Deliveries')
 
-@section('content')
-@php($outcomes = ['accepted' => 'tag ok', 'duplicate_delivery' => 'tag info', 'invalid_signature' => 'tag bad', 'expired' => 'tag bad', 'validation_failed' => 'tag warn', 'unknown_source' => 'tag bad', 'inactive_source' => 'tag', 'too_large' => 'tag warn'])
-<x-page-head title="Deliveries" sub="Every request that reached a webhook endpoint, including the ones that were refused. Payload content is not stored here, only a hash and its size."/>
+@php
+    $pill = 'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
+    $outcome = request('outcome');
+    $tone = ['accepted' => 'bg-ok-soft text-ok', 'duplicate_delivery' => 'bg-accent-soft text-accent', 'invalid_signature' => 'bg-late-soft text-late', 'expired' => 'bg-late-soft text-late', 'validation_failed' => 'bg-warn-soft text-warn', 'unknown_source' => 'bg-late-soft text-late', 'inactive_source' => 'bg-surface-3 text-ink-2', 'too_large' => 'bg-warn-soft text-warn'];
+    $tabs = [null => ['All', $accepted + $rejected], 'accepted' => ['Accepted', $accepted], 'rejected' => ['Rejected', $rejected]];
+@endphp
 
-<section class="panel panel-flush">
-    <div class="status-tabs">
-        <a href="{{ route('deliveries.index') }}" class="{{ request('outcome') ? '' : 'active' }}">All<b>{{ $accepted + $rejected }}</b></a>
-        <a href="{{ route('deliveries.index', ['outcome' => 'accepted']) }}" class="{{ request('outcome') === 'accepted' ? 'active' : '' }}">Accepted<b>{{ $accepted }}</b></a>
-        <a href="{{ route('deliveries.index', ['outcome' => 'rejected']) }}" class="{{ request('outcome') === 'rejected' ? 'active' : '' }}">Rejected<b>{{ $rejected }}</b></a>
-    </div>
-    <div class="table-scroll"><table class="table table-clean align-middle">
-        <thead><tr><th>Time</th><th>Source</th><th>Outcome</th><th>HTTP</th><th>Lead</th><th>Sender IP</th><th class="text-end">Size</th></tr></thead>
-        <tbody>
-        @forelse($deliveries as $d)
-            <tr>
-                <td class="text-nowrap"><span class="cell-main">{{ $d->created_at->format('j M, H:i:s') }}</span><span class="cell-sub">{{ $d->created_at->diffForHumans() }}</span></td>
-                <td>{{ $d->source?->name ?? $d->source_slug }}</td>
-                <td><span class="{{ $outcomes[$d->outcome] ?? 'tag' }}">{{ str_replace('_', ' ', $d->outcome) }}</span>@if($d->error && $d->outcome !== 'accepted')<span class="cell-sub">{{ $d->error }}</span>@endif</td>
-                <td class="mono">{{ $d->http_status }}</td>
-                <td>@if($d->lead)<a href="{{ route('leads.show', $d->lead) }}">{{ $d->lead->fullName() }}</a>@else<span class="text-muted-2">—</span>@endif</td>
-                <td class="mono text-muted-2">{{ $d->ip }}</td>
-                <td class="text-end num text-muted-2">{{ number_format($d->payload_bytes) }} B</td>
-            </tr>
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Deliveries</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Every request that reached a webhook address, including the ones that were refused. The content is not stored here, only a fingerprint and its size.</p>
+    </header>
+    <nav class="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-5 py-3 md:px-8" aria-label="Filter by outcome">
+        @foreach ($tabs as $k => [$text, $n])
+            <a href="{{ route('deliveries.index', array_filter(['outcome' => $k])) }}" @if (($outcome ?: null) === $k) aria-current="page" @endif class="{{ $pill }} {{ ($outcome ?: null) === $k ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">{{ $text }} <span class="clock text-[12px] opacity-80">{{ number_format($n) }}</span></a>
+        @endforeach
+    </nav>
+
+    <div class="hidden shrink-0 items-center gap-x-4 border-y border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true"><span class="w-36 shrink-0">Time</span><span class="w-36 shrink-0">Source</span><span class="min-w-0 flex-1">Outcome</span><span class="w-12 shrink-0" title="Answer code sent back">HTTP</span><span class="w-36 shrink-0">Lead</span><span class="w-32 shrink-0">Sender address</span><span class="w-16 shrink-0 text-end">Size</span></div>
+    <ul role="list" class="shrink-0">
+        @forelse ($deliveries as $d)
+            <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
+                <span class="w-36 shrink-0"><span class="clock block" title="{{ $d->created_at }}">{{ $d->created_at->format('j M, H:i:s') }}</span><span class="block text-[12px] text-ink-3">{{ $d->created_at->diffForHumans() }}</span></span>
+                <span class="w-36 shrink-0 truncate" title="{{ $d->source?->name ?? $d->source_slug }}">{{ $d->source?->name ?? $d->source_slug }}</span>
+                <span class="min-w-0 flex-1 basis-40"><span class="rounded-full px-2 py-0.5 text-[12px] font-medium {{ $tone[$d->outcome] ?? 'bg-surface-3 text-ink-2' }}">{{ ucfirst(str_replace('_', ' ', $d->outcome)) }}</span>@if ($d->error && $d->outcome !== 'accepted')<span class="mt-1 block break-words text-[12.5px] text-ink-3">{{ $d->error }}</span>@endif</span>
+                <span class="clock w-12 shrink-0" title="Answer code sent back">{{ $d->http_status }}</span>
+                <span class="w-36 shrink-0 truncate">@if ($d->lead)<a href="{{ route('leads.show', $d->lead) }}" class="text-accent hover:underline">{{ $d->lead->fullName() }}</a>@else<span class="text-ink-3">None</span>@endif</span>
+                <span class="clock w-32 shrink-0 truncate text-ink-3">{{ $d->ip }}</span>
+                <span class="clock w-16 shrink-0 text-end text-ink-3" title="Size of the request in bytes">{{ number_format($d->payload_bytes) }} B</span>
+            </li>
         @empty
-            <tr><td colspan="7"><div class="empty"><i class="bi bi-arrow-down-up"></i>No deliveries yet.</div></td></tr>
+            <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">No deliveries {{ $outcome ? 'in this view' : 'yet' }}.</p></li>
         @endforelse
-        </tbody>
-    </table></div>
-    @if($deliveries->hasPages())<div class="p-3 border-top">{{ $deliveries->links() }}</div>@endif
-</section>
+    </ul>
+    <x-ui.pager :page="$deliveries" noun="deliveries"/>
+</div>
 @endsection

@@ -19,7 +19,7 @@ class LogController extends Controller
         }
 
         return view('logs.deliveries', [
-            'deliveries' => $q->orderByDesc('created_at')->orderByDesc('id')->paginate(20)->withQueryString(),
+            'deliveries' => \App\Support\Paging::guard($q->orderByDesc('created_at')->orderByDesc('id')->paginate(\App\Support\Paging::size())->withQueryString()),
             'accepted' => WebhookDelivery::where('http_status', '<', 400)->count(),
             'rejected' => WebhookDelivery::where('http_status', '>=', 400)->count(),
         ]);
@@ -33,7 +33,7 @@ class LogController extends Controller
             $q->where('channel', $channel);
         }
 
-        return view('logs.outbox', ['messages' => $q->orderByDesc('created_at')->orderByDesc('id')->paginate(20)->withQueryString()]);
+        return view('logs.outbox', ['messages' => \App\Support\Paging::guard($q->orderByDesc('created_at')->orderByDesc('id')->paginate(\App\Support\Paging::size())->withQueryString())]);
     }
 
     /** These logs name leads and quote their messages, so a member who sees only their own leads may not read them. */
