@@ -1,50 +1,69 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Coaching')
 
+@php
+    $pill = 'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
+    $tone = fn (int $p) => $p >= 75 ? 'bg-ok-soft text-ok' : ($p >= 50 ? 'bg-warn-soft text-warn' : 'bg-late-soft text-late');
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+@endphp
+
 @section('content')
-<x-page-head title="Coaching" sub="Scorecards and coaching notes managers left on calls. A score is a person's judgement of one call."/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Coaching</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Scorecards and coaching notes managers left on calls. A score is a person's judgement of one call, from 0 to 100 percent.</p>
+    </header>
+    @if ($canReview)
+        <nav class="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-5 py-3 md:px-8" aria-label="View">
+            <a href="{{ route('coaching.index') }}" @if ($view === 'all') aria-current="page" @endif class="{{ $pill }} {{ $view === 'all' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">All scorecards</a>
+            <a href="{{ route('coaching.index', ['view' => 'mine']) }}" @if ($view === 'mine') aria-current="page" @endif class="{{ $pill }} {{ $view === 'mine' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">Notes for me @if ($unread > 0)<span class="clock rounded-full bg-late px-1.5 text-[11.5px] text-white" title="Not marked as read yet">{{ $unread }}</span>@endif</a>
+        </nav>
+    @endif
 
-<section class="panel mb-3">
-    <div class="panel-head"><div><h2>Notes for me</h2><div class="sub">From calls on leads that are yours</div></div></div>
-    <div class="panel-body">
-        @if(! $linked)
-            <p class="fs-sm text-muted-2 mb-0">Your login is not linked to an owner profile, so no notes can be matched to you. An admin links it on the Owners page.</p>
-        @else
-            @forelse($mine as $s)
-                <div class="mb-3 pb-3 border-bottom fs-sm">
-                    <div class="d-flex justify-content-between gap-2"><b>{{ $s->call?->lead?->fullName() }}</b><span class="tag {{ $s->percent >= 75 ? 'ok' : ($s->percent >= 50 ? 'warn' : 'bad') }}">{{ $s->percent }}%</span></div>
-                    <div>{{ $s->coaching_note }}</div>
-                    <div class="text-muted-2">From {{ $s->scorer?->name }}, {{ $s->created_at->diffForHumans() }}@if($s->call?->lead) · <a href="{{ route('leads.show', $s->call->lead) }}#calls">open the call</a>@endif</div>
-                    @if($s->coaching_seen_at)<div class="text-muted-2">You marked this as read.</div>
-                    @else<form method="post" action="{{ route('coaching.seen', $s->uuid) }}" class="mt-1">@csrf<button class="btn btn-outline-secondary btn-sm" type="submit">Mark as read</button></form>@endif
-                </div>
-            @empty
-                <p class="fs-sm text-muted-2 mb-0">No coaching notes for you yet.</p>
-            @endforelse
-        @endif
-    </div>
-</section>
-
-@can('review')
-<section class="panel panel-flush">
-    <div class="panel-head"><div><h2>All scorecards</h2><div class="sub">Latest 50</div></div></div>
-    <div class="table-scroll"><table class="table table-clean align-middle">
-        <thead><tr><th>Lead</th><th>Owner</th><th class="text-end">Score</th><th>Scored by</th><th>Coaching note</th><th>Read</th></tr></thead>
-        <tbody>
-        @forelse($all as $s)
-            <tr>
-                <td>@if($s->call?->lead)<a href="{{ route('leads.show', $s->call->lead) }}#calls">{{ $s->call->lead->fullName() }}</a>@else<span class="text-muted-2">—</span>@endif</td>
-                <td>{{ $s->coachee?->name ?? 'Unassigned' }}</td>
-                <td class="text-end num"><span class="tag {{ $s->percent >= 75 ? 'ok' : ($s->percent >= 50 ? 'warn' : 'bad') }}">{{ $s->percent }}%</span></td>
-                <td>{{ $s->scorer?->name }}<span class="cell-sub">{{ $s->created_at->diffForHumans() }}</span></td>
-                <td>{{ $s->coaching_note ?? '—' }}</td>
-                <td>@if(! $s->coaching_note)<span class="text-muted-2">—</span>@elseif($s->coaching_seen_at)<span class="tag ok">Read</span>@else<span class="tag">Not yet</span>@endif</td>
-            </tr>
-        @empty
-            <tr><td colspan="6"><div class="empty"><i class="bi bi-chat-square-heart"></i>No scorecards yet. Score an answered call on its lead page.</div></td></tr>
-        @endforelse
-        </tbody>
-    </table></div>
-</section>
-@endcan
+    @if ($view === 'mine')
+        <section class="shrink-0 border-t border-line" aria-label="Notes for me">
+            @if (! $linked)
+                <p class="px-5 py-8 text-[13.5px] text-ink-2 md:px-8">Your login is not linked to an owner profile, so no notes can be matched to you. An admin links it on the Owners page.</p>
+            @else
+                <p class="px-5 pt-4 pb-2 text-[12.5px] text-ink-3 md:px-8">From calls on leads that are yours. Newest first.</p>
+                <ul role="list">
+                    @forelse ($rows as $s)
+                        <li class="border-t border-line px-5 py-4 md:px-8">
+                            <div class="flex items-center justify-between gap-3"><b class="truncate text-[14.5px]">{{ $s->call?->lead?->fullName() ?? 'A call' }}</b><span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $tone($s->percent) }}" title="Score of this call, out of 100 percent">{{ $s->percent }}%</span></div>
+                            <p class="mt-1.5 whitespace-pre-line break-words text-[14px]">{{ $s->coaching_note }}</p>
+                            <p class="mt-1 text-[12.5px] text-ink-3">From {{ $s->scorer?->name ?? 'a manager' }}, {{ $s->created_at->diffForHumans() }}@if ($s->call?->lead) · <a href="{{ route('leads.show', $s->call->lead) }}#calls" class="text-accent hover:underline">Open the call</a>@endif</p>
+                            @if ($s->coaching_seen_at)
+                                <p class="mt-2 text-[12.5px] text-ink-3">You marked this as read.</p>
+                            @else
+                                <form method="post" action="{{ route('coaching.seen', $s->uuid) }}" class="mt-2">@csrf<button type="submit" class="{{ $btn }}">Mark as read</button></form>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="border-t border-line px-6 py-16 text-center text-[14px] text-ink-3">No coaching notes for you yet.</li>
+                    @endforelse
+                </ul>
+            @endif
+            <x-ui.pager :page="$rows" noun="notes"/>
+        </section>
+    @else
+        <section class="shrink-0 border-t border-line" aria-label="All scorecards">
+            <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true"><span class="w-40 shrink-0">Lead</span><span class="w-32 shrink-0">Owner</span><span class="w-16 shrink-0 text-end">Score</span><span class="w-36 shrink-0">Scored by</span><span class="min-w-0 flex-1">Coaching note</span><span class="w-16 shrink-0">Read</span></div>
+            <ul role="list">
+                @forelse ($rows as $s)
+                    <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
+                        <span class="w-40 shrink-0 truncate">@if ($s->call?->lead)<a href="{{ route('leads.show', $s->call->lead) }}#calls" class="text-accent hover:underline">{{ $s->call->lead->fullName() }}</a>@else<span class="text-ink-3">No lead</span>@endif</span>
+                        <span class="w-32 shrink-0 truncate">{{ $s->coachee?->name ?? 'Unassigned' }}</span>
+                        <span class="w-16 shrink-0 text-end"><span class="clock rounded-full px-2 py-0.5 text-[12px] font-medium {{ $tone($s->percent) }}" title="Score out of 100 percent">{{ $s->percent }}%</span></span>
+                        <span class="w-36 shrink-0"><span class="block truncate">{{ $s->scorer?->name }}</span><span class="block text-[12px] text-ink-3">{{ $s->created_at->diffForHumans() }}</span></span>
+                        <span class="min-w-0 flex-1 basis-48 whitespace-pre-line break-words text-ink-2">{{ $s->coaching_note ?? 'No note' }}</span>
+                        <span class="w-16 shrink-0">@if (! $s->coaching_note)<span class="text-ink-3">No note</span>@elseif ($s->coaching_seen_at)<span class="rounded-full bg-ok-soft px-2 py-0.5 text-[12px] font-medium text-ok">Read</span>@else<span class="rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">Not yet</span>@endif</span>
+                    </li>
+                @empty
+                    <li class="px-6 py-16 text-center text-[14px] text-ink-3">No scorecards yet. Score an answered call on its lead page.</li>
+                @endforelse
+            </ul>
+            <x-ui.pager :page="$rows" noun="scorecards"/>
+        </section>
+    @endif
+</div>
 @endsection

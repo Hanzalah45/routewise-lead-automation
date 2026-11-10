@@ -1,76 +1,75 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Workspace')
 
-@section('content')
-<x-page-head title="Workspace" sub="The basics of this account."/>
+@php
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $main = 'h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]';
+    $inScope = ['own' => 'Only their own leads', 'team' => 'Their own and their team\'s leads', 'all' => 'Every lead'];
+@endphp
 
-<div class="row g-3">
-    <div class="col-xl-7">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Details</h2></div>
-            <div class="panel-body">
-                <form method="post" action="{{ route('workspace.update') }}">@csrf @method('PUT')
-                    <div class="mb-3"><label class="form-label" for="w-name">Name</label><input class="form-control @error('name') is-invalid @enderror" id="w-name" name="name" value="{{ old('name', $workspace->name) }}" required maxlength="120">@error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-6"><label class="form-label" for="w-country">Country</label><select class="form-select" id="w-country" name="country">@foreach($countries as $code => $label)<option value="{{ $code }}" @selected(old('country', $workspace->country) === $code)>{{ $label }}</option>@endforeach</select></div>
-                        <div class="col-6"><label class="form-label" for="w-tz">Time zone</label><select class="form-select" id="w-tz" name="timezone">@foreach($timezones as $tz)<option value="{{ $tz }}" @selected(old('timezone', $workspace->timezone) === $tz)>{{ $tz }}</option>@endforeach</select></div>
-                    </div>
-                    <div class="mb-4"><label class="form-label" for="w-bt">Business type</label><select class="form-select" id="w-bt" name="business_type">@foreach(\App\Models\Workspace::BUSINESS_TYPES as $k => $label)<option value="{{ $k }}" @selected(old('business_type', $workspace->business_type) === $k)>{{ $label }}</option>@endforeach</select></div>
-                    <button class="btn btn-primary" type="submit">Save</button>
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Workspace</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">The basics of this account, and who can see and do what.</p>
+    </header>
+
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <div class="min-w-0 flex-1">
+            <section class="px-5 py-6 md:px-8" aria-label="Details">
+                <h2 class="{{ $h }}">Details</h2>
+                <form method="post" action="{{ route('workspace.update') }}" novalidate class="mt-4 grid max-w-2xl gap-5 sm:grid-cols-2">@csrf @method('PUT')
+                    <div class="sm:col-span-2"><x-ui.f-input name="name" label="Name" required maxlength="120" :value="$workspace->name" hint="Shown to your team and in messages. Up to 120 characters."/></div>
+                    <x-ui.f-select name="country" label="Country" required>@if (! old('country', $workspace->country))<option value="">Choose a country</option>@endif @foreach ($countries as $code => $text)<option value="{{ $code }}" @selected(old('country', $workspace->country) === $code)>{{ $text }}</option>@endforeach</x-ui.f-select>
+                    <x-ui.f-select name="timezone" label="Time zone" required hint="Used for times and business hours.">@foreach ($timezones as $tz)<option value="{{ $tz }}" @selected(old('timezone', $workspace->timezone) === $tz)>{{ $tz }}</option>@endforeach</x-ui.f-select>
+                    <div class="sm:col-span-2"><x-ui.f-select name="business_type" label="Business type" required>@foreach (\App\Models\Workspace::BUSINESS_TYPES as $k => $text)<option value="{{ $k }}" @selected(old('business_type', $workspace->business_type) === $k)>{{ $text }}</option>@endforeach</x-ui.f-select></div>
+                    <div class="flex items-center gap-4 sm:col-span-2"><button type="submit" class="{{ $main }}">Save details</button><p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p></div>
                 </form>
-            </div>
-        </section>
-    </div>
-    <div class="col-xl-5">
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Plan</h2></div>
-            <div class="panel-body fs-sm">
-                @if($workspace->isTrialing())
-                    <div class="mb-2"><span class="tag warn">Free trial</span></div>
-                    @if($workspace->trialExpired())
-                        <p class="mb-2"><b>The trial ended {{ $workspace->trial_ends_at->diffForHumans() }}.</b> The workspace is read-only. Paid plans are not available yet.</p>
+            </section>
+
+            <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Who sees which leads">
+                <h2 class="{{ $h }}">Who sees which leads</h2>
+                <p class="mt-1 text-[12.5px] text-ink-3">Members only. Managers, admins and owners always see all leads.</p>
+                <form method="post" action="{{ route('workspace.access') }}" novalidate class="mt-4 grid max-w-2xl gap-5">
+                    @csrf @method('PUT')
+                    <x-ui.f-select name="member_scope" label="A member can see" required hint="Their own leads means the ones assigned to them and the ones they entered. Applies to leads, contacts, companies, deals, the dashboard and the reports. A member must be linked to an owner profile (Owners page) to see what is assigned to them. “Their team’s leads” needs teams: a member whose profile is in no team sees only their own.">@foreach ($inScope as $k => $text)<option value="{{ $k }}" @selected(old('member_scope', $memberScope) === $k)>{{ $text }}</option>@endforeach</x-ui.f-select>
+                    <label class="flex cursor-pointer items-center gap-2.5 text-[14px]"><input type="hidden" name="member_reassign" value="0"><input type="checkbox" name="member_reassign" value="1" class="size-4 accent-[var(--accent)]" @checked(old('member_reassign', $memberReassign))>Members can assign leads to other owners</label>
+                    <div>
+                        <h3 class="mb-3 text-[13px] font-medium text-ink-2">Lowest role that may…</h3>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            @foreach (\App\Support\Permissions::KEYS as $pk => $plabel)
+                                <x-ui.f-select :name="$pk.'_min_role'" :label="$plabel" required>@foreach (\App\Support\Permissions::ROLES as $rk => $rlabel)<option value="{{ $rk }}" @selected(old($pk.'_min_role', \App\Support\Permissions::minRole($pk)) === $rk)>{{ $rlabel }}</option>@endforeach</x-ui.f-select>
+                            @endforeach
+                        </div>
+                        <p class="mt-3 text-[12.5px] text-ink-3">Members and viewers can never be given these. A change applies at once, whichever screen is used.</p>
+                    </div>
+                    <div class="flex items-center gap-4"><button type="submit" class="{{ $main }}">Save access settings</button><a href="{{ route('teams.index') }}" class="text-[13.5px] font-medium text-accent hover:underline">Manage teams</a></div>
+                </form>
+            </section>
+        </div>
+
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[360px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Plan and sample data">
+            <h2 class="{{ $h }}">Plan</h2>
+            <div class="mt-3 text-[13.5px] text-ink-2">
+                @if ($workspace->isTrialing())
+                    <span class="rounded-full bg-warn-soft px-2.5 py-1 text-[12.5px] font-medium text-warn">Free trial</span>
+                    @if ($workspace->trialExpired())
+                        <p class="mt-3"><b class="text-ink">The trial ended {{ $workspace->trial_ends_at->diffForHumans() }}.</b> The workspace is read-only. Paid plans are not available yet.</p>
                     @else
-                        <p class="mb-2"><b>{{ $workspace->trialDaysLeft() }} day{{ $workspace->trialDaysLeft() === 1 ? '' : 's' }} left</b> (ends {{ $workspace->trial_ends_at->format('j M Y') }}). No card is on file and nothing will be charged.</p>
+                        <p class="mt-3"><b class="text-ink">{{ $workspace->trialDaysLeft() }} {{ $workspace->trialDaysLeft() === 1 ? 'day' : 'days' }} left</b>, ending {{ $workspace->trial_ends_at->format('j M Y') }}. No card is on file and nothing will be charged.</p>
                     @endif
                 @else
-                    <div class="mb-2"><span class="tag">{{ ucfirst($workspace->plan) }}</span></div>
+                    <span class="rounded-full bg-surface-3 px-2.5 py-1 text-[12.5px] font-medium text-ink-2">{{ ucfirst($workspace->plan) }}</span>
                 @endif
-                <p class="text-muted-2 mb-0">See <a href="{{ route('billing.show') }}">Billing and usage</a> for limits and plans. Online payment is not available yet, and nothing is charged without your explicit agreement.</p>
+                <p class="mt-3 text-ink-3">See <a href="{{ route('billing.show') }}" class="text-accent hover:underline">Billing and usage</a> for limits and plans. Online payment is not available yet, and nothing is charged without your explicit agreement.</p>
             </div>
-        </section>
-        <section class="panel mb-3">
-            <div class="panel-head"><h2>Who sees which leads</h2><span class="sub">Members only. Managers, admins and owners always see all leads.</span></div>
-            <div class="panel-body">
-                <form method="post" action="{{ route('workspace.access') }}" class="d-grid gap-3" style="max-width:34rem">
-                    @csrf @method('PUT')
-                    <div>
-                        <label class="form-label" for="member_scope">A member can see</label>
-                        <select class="form-select" id="member_scope" name="member_scope">
-                            <option value="own" @selected($memberScope === 'own')>Only their own leads</option>
-                            <option value="team" @selected($memberScope === 'team')>Their own and their team's leads</option>
-                            <option value="all" @selected($memberScope === 'all')>Every lead</option>
-                        </select>
-                        <div class="form-text">Their own leads means the ones assigned to them and the ones they entered. Applies to leads, contacts, companies, deals, the dashboard and the reports. A member must be linked to an owner profile (Owners page) to see the records assigned to them. "Their team's leads" needs <a href="{{ route('teams.index') }}">teams</a>: a member whose profile is in no team sees only their own.</div>
-                    </div>
-                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="member_reassign" name="member_reassign" value="1" @checked($memberReassign)><label class="form-check-label" for="member_reassign">Members can assign leads to other owners</label></div>
-                    <div class="row g-2">
-                        @foreach(\App\Support\Permissions::KEYS as $pk => $plabel)
-                            <div class="col-md-6"><label class="form-label" for="{{ $pk }}_min_role">{{ $plabel }}</label><select class="form-select" id="{{ $pk }}_min_role" name="{{ $pk }}_min_role">@foreach(\App\Support\Permissions::ROLES as $rk => $rlabel)<option value="{{ $rk }}" @selected(\App\Support\Permissions::minRole($pk) === $rk)>{{ $rlabel }}</option>@endforeach</select></div>
-                        @endforeach
-                        <div class="form-text">Members and viewers can never be given these. A change applies at once, whichever screen is used.</div>
-                    </div>
-                    <div><button class="btn btn-primary btn-sm" type="submit">Save access settings</button> <a class="btn btn-link btn-sm" href="{{ route('teams.index') }}">Teams</a></div>
-                </form>
-            </div>
-        </section>        @if($hasSample)
-            <section class="panel">
-                <div class="panel-head"><h2>Sample data</h2></div>
-                <div class="panel-body fs-sm">
-                    <p>This workspace contains sample leads (their ids start with <span class="mono">sample-</span>). Real leads are never touched.</p>
-                    <form method="post" action="{{ route('workspace.sample.remove') }}" data-confirm="Only the sample leads and sample owners are removed." data-confirm-title="Remove sample data?" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="btn btn-outline-secondary btn-sm" type="submit">Remove sample data</button></form>
-                </div>
-            </section>
-        @endif
+
+            @if ($hasSample)
+                <h2 class="{{ $h }} mt-8">Sample data</h2>
+                <p class="mt-3 text-[13.5px] text-ink-2">This workspace contains sample leads (their ids start with <span class="clock">sample-</span>). Real leads are never touched.</p>
+                <div class="mt-3"><x-ui.confirm-delete :action="route('workspace.sample.remove')" message="Only the sample leads and sample owners are removed." label="Remove sample data" confirm="Yes, remove sample data"/></div>
+            @endif
+        </aside>
     </div>
 </div>
 @endsection

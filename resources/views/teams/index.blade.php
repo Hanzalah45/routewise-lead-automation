@@ -1,44 +1,63 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Teams')
 
+@php
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $field = 'h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:border-accent';
+@endphp
+
 @section('content')
-<x-page-head title="Teams" sub="Group owner profiles. With the access setting set to the team, a member sees the leads of everyone in their team."/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Teams</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Group owner profiles. When access is set to the team, a member sees the leads of everyone in their team.</p>
+    </header>
+    @if ($scope !== 'team')<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Teams change nothing yet: members currently see {{ $scope === 'own' ? 'only their own leads' : 'every lead' }}. Choose "Their own and their team's leads" in <a href="{{ route('workspace.edit') }}" class="font-medium underline">Workspace settings</a>.</p>@endif
 
-@if($scope !== 'team')<div class="notice mb-3">Teams change nothing yet: members currently see {{ $scope === 'own' ? 'only their own leads' : 'every lead' }}. Choose "Their own and their team's leads" in <a href="{{ route('workspace.edit') }}">Workspace settings</a>.</div>@endif
-
-<div class="row g-3">
-    <div class="col-lg-5">
-        <section class="panel">
-            <div class="panel-head"><h2>Teams</h2></div>
-            <div class="panel-body">
-                @forelse($teams as $t)
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                        <form method="post" action="{{ route('teams.update', $t) }}" class="d-flex gap-1 grow">@csrf @method('PUT')<input class="form-control form-control-sm" name="name" value="{{ $t->name }}" maxlength="80" aria-label="Team name"><button class="btn btn-outline-secondary btn-sm" type="submit">Rename</button></form>
-                        <span class="fs-sm text-muted-2 text-nowrap">{{ $t->owners_count }} owner{{ $t->owners_count === 1 ? '' : 's' }}</span>
-                        <form method="post" action="{{ route('teams.destroy', $t) }}" data-confirm="Its owner profiles stay, in no team." data-confirm-title="Delete this team?" data-confirm-ok="Delete">@csrf @method('DELETE')<button class="btn btn-link btn-sm text-muted-2" type="submit">Delete</button></form>
-                    </div>
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <section class="min-w-0 flex-1" aria-label="Teams">
+            <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">Teams · {{ $teams->count() }}</h2>
+            <ul role="list">
+                @forelse ($teams as $t)
+                    <li class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-5 py-3 md:px-8">
+                        <form method="post" action="{{ route('teams.update', $t) }}" novalidate class="flex min-w-0 flex-1 basis-56 items-center gap-2">@csrf @method('PUT')
+                            <input class="{{ $field }}" name="name" value="{{ $t->name }}" maxlength="80" required aria-label="Name of team {{ $t->name }}">
+                            <button type="submit" class="{{ $btn }}">Rename</button>
+                        </form>
+                        <span class="text-[13px] text-ink-3">{{ $t->owners_count }} {{ $t->owners_count === 1 ? 'owner' : 'owners' }}</span>
+                        <x-ui.confirm-delete :action="route('teams.destroy', $t)" message="Its owner profiles stay, in no team." label="Delete" confirm="Yes, delete team"/>
+                    </li>
                 @empty
-                    <p class="fs-sm text-muted-2">No teams yet.</p>
+                    <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No teams yet.</li>
                 @endforelse
-                @error('name')<div class="text-danger fs-sm mb-2">{{ $message }}</div>@enderror
-                <form method="post" action="{{ route('teams.store') }}" class="d-flex gap-1 mt-3">@csrf<input class="form-control form-control-sm" name="name" maxlength="80" placeholder="New team name" aria-label="New team name" required><button class="btn btn-primary btn-sm" type="submit">Add team</button></form>
+            </ul>
+            <div class="border-t border-line px-5 py-5 md:px-8">
+                @error('name')<p class="mb-2 text-[13px] text-late" role="alert">{{ $message }}</p>@enderror
+                <form method="post" action="{{ route('teams.store') }}" novalidate class="flex max-w-lg items-center gap-2">@csrf
+                    <label class="sr-only" for="new-team">New team name (required)</label>
+                    <input id="new-team" class="{{ $field }}" name="name" maxlength="80" placeholder="New team name" required aria-required="true">
+                    <button type="submit" class="h-10 shrink-0 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Add team</button>
+                </form>
+                <p class="mt-1.5 text-[12.5px] text-ink-3">Up to 80 characters.</p>
             </div>
         </section>
-    </div>
-    <div class="col-lg-7">
-        <section class="panel panel-flush">
-            <div class="panel-head"><h2>Owner profiles</h2><span class="sub">Each profile is in one team or none.</span></div>
-            <div class="table-scroll"><table class="table table-clean align-middle">
-                <thead><tr><th>Owner</th><th>Team</th></tr></thead>
-                <tbody>
-                @foreach($owners as $o)
-                    <tr><td>{{ $o->name }}</td><td>
-                        <form method="post" action="{{ route('teams.assign', $o) }}" class="d-flex gap-1">@csrf @method('PUT')
-                            <select class="form-select form-select-sm" name="team" aria-label="Team of {{ $o->name }}"><option value="">No team</option>@foreach($teams as $t)<option value="{{ $t->uuid }}" @selected($o->team_id === $t->id)>{{ $t->name }}</option>@endforeach</select>
-                            <button class="btn btn-outline-secondary btn-sm" type="submit">Save</button></form></td></tr>
+
+        <section class="w-full shrink-0 border-t border-line lg:w-[460px] lg:border-s lg:border-t-0" aria-label="Owner profiles">
+            <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-6">Owner profiles · {{ $owners->count() }}</h2>
+            <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-6">Each profile is in one team, or none.</p>
+            <ul role="list">
+                @foreach ($owners as $o)
+                    <li class="border-t border-line px-5 py-3 md:px-6">
+                        <form method="post" action="{{ route('teams.assign', $o) }}" class="flex items-center gap-2">@csrf @method('PUT')
+                            <span class="min-w-0 flex-1 truncate text-[14px] font-medium">{{ $o->name }}</span>
+                            <label class="sr-only" for="team-{{ $o->id }}">Team of {{ $o->name }}</label>
+                            <select id="team-{{ $o->id }}" name="team" class="h-9 w-40 rounded-lg border border-line bg-surface px-2 text-[13px] outline-none focus:border-accent"><option value="">No team</option>@foreach ($teams as $t)<option value="{{ $t->uuid }}" @selected($o->team_id === $t->id)>{{ $t->name }}</option>@endforeach</select>
+                            <button type="submit" class="{{ $btn }}">Save</button>
+                        </form>
+                    </li>
                 @endforeach
-                </tbody>
-            </table></div>
+            </ul>
         </section>
     </div>
 </div>

@@ -1,64 +1,73 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 @section('title', 'Sign-in security')
 
+@php
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $btn = 'inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $main = 'h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]';
+    $danger = 'h-10 rounded-xl border border-late/50 px-4 text-[13.5px] font-medium text-late transition hover:bg-late-soft';
+@endphp
+
 @section('content')
-<x-page-head title="Sign-in security" sub="Ask for a code from an authenticator app after your password, so a stolen password alone is not enough."/>
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Sign-in security</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Ask for a code from an authenticator app after your password, so a stolen password alone is not enough.</p>
+    </header>
 
-<div class="row g-3">
-    <div class="col-lg-7">
-        <section class="panel">
-            <div class="panel-head"><h2>Two-factor sign-in</h2>@if($user->hasTwoFactor())<span class="tag ok">On</span>@else<span class="tag">Off</span>@endif</div>
-            <div class="panel-body">
-                @if($codes)
-                    <div class="notice mb-3">
-                        <b>Your recovery codes</b>
-                        <p class="fs-sm mb-2">Keep these somewhere safe, apart from your phone. Each works once if you lose your authenticator app. They are shown only now.</p>
-                        <div class="mono fs-sm" style="columns:2">@foreach($codes as $c)<div>{{ $c }}</div>@endforeach</div>
-                    </div>
-                @endif
+    <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="Two-factor sign-in">
+        <div class="flex flex-wrap items-center gap-3"><h2 class="text-[18px] font-semibold">Two-factor sign-in</h2><span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $user->hasTwoFactor() ? 'bg-ok-soft text-ok' : 'bg-surface-3 text-ink-2' }}">{{ $user->hasTwoFactor() ? 'On' : 'Off' }}</span></div>
 
-                @if($user->hasTwoFactor())
-                    <p class="fs-sm">Sign-in asks for a code from your app. You have <b>{{ $left }}</b> unused recovery code{{ $left === 1 ? '' : 's' }}.</p>
-
-                    <form method="post" action="{{ route('security.regenerate') }}" class="row g-2 align-items-end mb-4">@csrf
-                        <div class="col-md-7"><label class="form-label fs-sm" for="rg-pw">Password, to make new recovery codes</label><input class="form-control form-control-sm @error('password') is-invalid @enderror" type="password" id="rg-pw" name="password" autocomplete="current-password" required>@error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                        <div class="col-md-5"><button class="btn btn-outline-secondary btn-sm" type="submit">Make new recovery codes</button></div>
-                    </form>
-
-                    <form method="post" action="{{ route('security.disable') }}" data-confirm="Sign-in will ask for your password only." data-confirm-title="Turn off two-factor?" data-confirm-ok="Turn off" class="row g-2">@csrf @method('DELETE')
-                        <div class="col-md-5"><label class="form-label fs-sm" for="off-pw">Password</label><input class="form-control form-control-sm" type="password" id="off-pw" name="password" autocomplete="current-password" required></div>
-                        <div class="col-md-4"><label class="form-label fs-sm" for="off-code">Code or recovery code</label><input class="form-control form-control-sm @error('code') is-invalid @enderror" id="off-code" name="code" autocomplete="one-time-code" required>@error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                        <div class="col-md-3 d-flex align-items-end"><button class="btn btn-outline-danger btn-sm" type="submit">Turn off</button></div>
-                    </form>
-                @elseif($enrolling)
-                    <ol class="fs-sm ps-3">
-                        <li>In an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy), add an account by key.</li>
-                        <li>Enter this key: <span class="mono fw-semibold" style="word-break:break-all">{{ $secret }}</span> (time-based, 6 digits). On a phone you can also <a href="{{ $uri }}">open it in your app</a>.</li>
-                        <li>Type the 6 digits the app now shows to finish.</li>
-                    </ol>
-                    <form method="post" action="{{ route('security.confirm') }}" class="d-flex gap-2 align-items-start">@csrf
-                        <div><input class="form-control form-control-sm @error('code') is-invalid @enderror" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" aria-label="Code from your app" required autofocus>@error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                        <button class="btn btn-primary btn-sm" type="submit">Turn on</button>
-                    </form>
-                    <div class="fs-xs text-muted-2 mt-2">Nothing changes at sign-in until this step is done. Reloading this page keeps the same key.</div>
-                @else
-                    <p class="fs-sm">Off. Anyone with your password can sign in.</p>
-                    <form method="post" action="{{ route('security.begin') }}">@csrf<button class="btn btn-primary btn-sm" type="submit">Set up two-factor sign-in</button></form>
-                @endif
-                @error('password')@if(! $user->hasTwoFactor())<div class="text-danger fs-sm mt-2">{{ $message }}</div>@endif @enderror
+        @if ($codes)
+            <div class="mt-4 max-w-xl rounded-2xl bg-warn-soft p-4" role="alert">
+                <p class="text-[14px] font-semibold text-ink">Your recovery codes</p>
+                <p class="mt-1 text-[13px] text-ink-2">Keep these somewhere safe, apart from your phone. Each works once if you lose your authenticator app. They are shown only now.</p>
+                <ul class="clock mt-3 grid grid-cols-2 gap-1 text-[13.5px]" role="list">@foreach ($codes as $c)<li>{{ $c }}</li>@endforeach</ul>
             </div>
-        </section>
+        @endif
 
-        <section class="panel mt-3">
-            <div class="panel-head"><h2>Download my data</h2></div>
-            <div class="panel-body">
-                <p class="fs-sm">A JSON file of what is held about you as a person: your profile, the workspaces you belong to and your role in each, and the sign-in and security events recorded against your account. It never contains your password, authenticator key or recovery codes. Leads and calls belong to the workspace; its admins export those.</p>
-                <form method="post" action="{{ route('account.export') }}" class="row g-2 align-items-end">@csrf
-                    <div class="col-md-7"><label class="form-label fs-sm" for="ex-pw">Password</label><input class="form-control form-control-sm @error('export_password') is-invalid @enderror" type="password" id="ex-pw" name="export_password" autocomplete="current-password" required>@error('export_password')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                    <div class="col-md-5"><button class="btn btn-outline-secondary btn-sm" type="submit">Download</button></div>
+        @if ($user->hasTwoFactor())
+            <p class="mt-4 text-[14px] text-ink-2">Sign-in asks for a code from your app. You have <b class="text-ink">{{ $left }}</b> unused recovery {{ $left === 1 ? 'code' : 'codes' }}.</p>
+
+            <form method="post" action="{{ route('security.regenerate') }}" novalidate class="mt-6 grid max-w-xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end">@csrf
+                <x-ui.f-input name="password" id="rg-pw" label="Password, to make new recovery codes" type="password" required autocomplete="current-password" maxlength="200"/>
+                <button type="submit" class="{{ $btn }}">Make new recovery codes</button>
+            </form>
+
+            <div class="mt-8 max-w-xl border-t border-line pt-6">
+                <h3 class="{{ $h }}">Turn off two-factor</h3>
+                <p class="mt-1 text-[12.5px] text-ink-3">Sign-in will ask for your password only.</p>
+                <form method="post" action="{{ route('security.disable') }}" novalidate class="mt-3 grid gap-3 sm:grid-cols-2">@csrf @method('DELETE')
+                    <x-ui.f-input name="password" id="off-pw" label="Password" type="password" required autocomplete="current-password" maxlength="200"/>
+                    <x-ui.f-input name="code" id="off-code" label="Code or recovery code" required autocomplete="one-time-code" maxlength="20"/>
+                    <div class="sm:col-span-2"><button type="submit" class="{{ $danger }}">Turn off two-factor</button></div>
                 </form>
             </div>
-        </section>
-    </div>
+        @elseif ($enrolling)
+            <ol class="mt-4 grid max-w-xl list-decimal gap-2 ps-5 text-[13.5px] text-ink-2">
+                <li>In an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy), add an account by key.</li>
+                <li>Enter this key: <span class="clock break-all font-semibold text-ink">{{ $secret }}</span> (time-based, 6 digits). On a phone you can also <a href="{{ $uri }}" class="text-accent hover:underline">open it in your app</a>.</li>
+                <li>Type the 6 digits the app now shows, to finish.</li>
+            </ol>
+            <form method="post" action="{{ route('security.confirm') }}" novalidate class="mt-4 grid max-w-xs gap-3">@csrf
+                <x-ui.f-input name="code" label="Code from your app" required inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" autofocus/>
+                <div><button type="submit" class="{{ $main }}">Turn on</button></div>
+            </form>
+            <p class="mt-3 text-[12.5px] text-ink-3">Nothing changes at sign-in until this step is done. Reloading this page keeps the same key.</p>
+        @else
+            <p class="mt-4 text-[14px] text-ink-2">Off. Anyone with your password can sign in.</p>
+            <form method="post" action="{{ route('security.begin') }}" class="mt-4">@csrf<button type="submit" class="{{ $main }}">Set up two-factor sign-in</button></form>
+        @endif
+        @error('password')@if (! $user->hasTwoFactor())<p class="mt-2 text-[13px] text-late">{{ $message }}</p>@endif @enderror
+    </section>
+
+    <section class="shrink-0 border-t border-line px-5 py-6 md:px-8" aria-label="Download my data">
+        <h2 class="text-[18px] font-semibold">Download my data</h2>
+        <p class="mt-2 max-w-2xl text-[13.5px] text-ink-2">A JSON file of what is held about you as a person: your profile, the workspaces you belong to and your role in each, and the sign-in and security events recorded against your account. It never contains your password, authenticator key or recovery codes. Leads and calls belong to the workspace, and its admins export those.</p>
+        <form method="post" action="{{ route('account.export') }}" novalidate class="mt-4 grid max-w-xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end">@csrf
+            <x-ui.f-input name="export_password" id="ex-pw" label="Password" type="password" required autocomplete="current-password" maxlength="200"/>
+            <button type="submit" class="{{ $btn }}">Download</button>
+        </form>
+    </section>
 </div>
 @endsection

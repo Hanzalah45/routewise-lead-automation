@@ -19,9 +19,16 @@ class CoachingController extends Controller
         $mine = Owner::where('user_id', $request->user()->id)->pluck('id');
         $query = fn () => CallScore::with(['call.lead', 'scorer', 'coachee'])->latest('id');
 
+        $canReview = $request->user()->can('review');
+        $view = $canReview && $request->query('view') !== 'mine' ? 'all' : 'mine';
+        $mineQuery = $query()->whereIn('coachee_owner_id', $mine)->whereNotNull('coaching_note');
+        $rows = $view === 'all' ? $query() : $mineQuery;
+
         return view('coaching.index', [
-            'mine' => $query()->whereIn('coachee_owner_id', $mine)->whereNotNull('coaching_note')->limit(50)->get(),
-            'all' => $request->user()->can('review') ? $query()->limit(50)->get() : collect(),
+            'view' => $view,
+            'canReview' => $canReview,
+            'rows' => \App\Support\Paging::guard($rows->paginate(\App\Support\Paging::size())->withQueryString()),
+            'unread' => $mine->isEmpty() ? 0 : CallScore::whereIn('coachee_owner_id', $mine)->whereNotNull('coaching_note')->whereNull('coaching_seen_at')->count(),
             'linked' => $mine->isNotEmpty(),
         ]);
     }
