@@ -18,15 +18,19 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['required', 'email:rfc', 'max:190', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
+            'password' => ['required', 'confirmed', Password::min(10)->max(72)->letters()->numbers()],
             'terms' => ['accepted'],
         ];
     }
 
     public function messages(): array
     {
-        return ['terms.accepted' => 'Please accept the terms and privacy policy to continue.'];
+        return [
+            'terms.accepted' => 'Please accept the terms and privacy policy to continue.',
+            'email.unique' => 'There is already an account with this email. Sign in, or reset your password.',
+            'password.confirmed' => 'The two passwords do not match.',
+        ];
     }
 }

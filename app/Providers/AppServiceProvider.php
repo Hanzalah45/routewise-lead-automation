@@ -57,6 +57,32 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        // Plain-English wording for the validation messages people meet most (the framework defaults read like code).
+        app('translator')->addLines([
+            'validation.required' => ':Attribute is required.',
+            'validation.email' => 'Enter a valid email address, such as name@company.com.',
+            'validation.confirmed' => 'The two entries for :attribute do not match.',
+            'validation.unique' => 'There is already a record with this :attribute.',
+            'validation.exists' => 'That :attribute was not found. Choose one from the list.',
+            'validation.in' => 'Choose one of the listed options for :attribute.',
+            'validation.string' => ':Attribute must be text.',
+            'validation.numeric' => ':Attribute must be a number.',
+            'validation.integer' => ':Attribute must be a whole number.',
+            'validation.date' => 'Enter a valid date for :attribute.',
+            'validation.url' => 'Enter a full web address for :attribute, starting with https://',
+            'validation.accepted' => 'Please accept :attribute to continue.',
+            'validation.min.string' => ':Attribute needs at least :min characters.',
+            'validation.max.string' => ':Attribute can be at most :max characters.',
+            'validation.min.numeric' => ':Attribute must be at least :min.',
+            'validation.max.numeric' => ':Attribute can be at most :max.',
+            'validation.between.numeric' => ':Attribute must be between :min and :max.',
+            'validation.password.letters' => ':Attribute needs at least one letter.',
+            'validation.password.numbers' => ':Attribute needs at least one number.',
+            'validation.password.mixed' => ':Attribute needs an upper-case and a lower-case letter.',
+            'validation.password.symbols' => ':Attribute needs at least one symbol.',
+            'validation.max.array' => 'Choose at most :max items for :attribute.',
+        ], 'en');
+
         Gate::define('manage', fn (User $user) => $user->isAdmin());                       // owner or admin
         Gate::define('act', fn (User $user) => $user->canAct());                            // member and above; viewers are read-only
         Gate::define('own', fn (User $user) => $user->roleIn() === 'owner');

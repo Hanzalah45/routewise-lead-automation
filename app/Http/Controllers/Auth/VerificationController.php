@@ -29,10 +29,11 @@ class VerificationController extends Controller
 
     public function resend(Request $request): RedirectResponse
     {
-        if (! $request->user()->hasVerifiedEmail()) {
-            $request->user()->sendEmailVerificationNotification();
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route('today')->with('status', 'Your email address is already verified.');
         }
+        $request->user()->sendEmailVerificationNotification();
 
-        return back()->with('status', 'We sent a new verification link.');
+        return back()->with('status', 'We sent a new verification link. It can take a minute to arrive.');
     }
 }

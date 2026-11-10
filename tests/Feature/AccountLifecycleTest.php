@@ -84,9 +84,10 @@ class AccountLifecycleTest extends TestCase
         $user = User::factory()->unverified()->create();
         $other = User::factory()->unverified()->create();
 
-        $this->actingAs($user)->get("/verify-email/{$user->id}/".sha1($user->email))->assertForbidden();   // unsigned
+        // Both are refused, with a plain message and the way to ask for a new link (not a dead-end 403 page).
+        $this->actingAs($user)->get("/verify-email/{$user->id}/".sha1($user->email))->assertRedirect(route('verification.notice'))->assertSessionHas('error');   // unsigned
         $signedForOther = \Illuminate\Support\Facades\URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $other->id, 'hash' => sha1($other->email)]);
-        $this->get($signedForOther)->assertForbidden();
+        $this->get($signedForOther)->assertRedirect(route('verification.notice'))->assertSessionHas('error');
         $this->assertNull($user->fresh()->email_verified_at);
         $this->assertNull($other->fresh()->email_verified_at);
     }

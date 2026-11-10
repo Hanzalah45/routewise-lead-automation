@@ -23,6 +23,11 @@ class AcceptInvitation
             throw new AuthorizationException('This invitation was sent to a different email address.');
         }
 
+        // A person who already works in this workspace keeps the role they have: an invitation must never change or lower it.
+        if ($invitation->workspace->membershipOf($user)) {
+            throw new AuthorizationException('You already belong to this workspace.');
+        }
+
         $won = DB::transaction(function () use ($invitation, $user) {
             $claimed = Invitation::where('id', $invitation->id)->whereNull('accepted_at')->whereNull('revoked_at')->update(['accepted_at' => now()]) === 1;
             if ($claimed) {

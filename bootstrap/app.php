@@ -29,6 +29,43 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // A form that is sent back after a validation error carries what was typed, but never secrets: they would end up in the session store.
         $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'token', 'access_token', 'secret']);
+        // A page left open too long: send the person back to the form with what they typed (never passwords) instead of a dead-end page.
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return null;
+            }
+            if ($request->routeIs('logout')) {
+                return redirect()->route('login')->with('status', 'You were signed out.');
+            }
+
+            return redirect()->back(fallback: url('/'))->withInput($request->except('password', 'password_confirmation', 'current_password', '_token'))
+                ->with('error', 'Your page was open for too long. Please try again.');
+        });
+        // Too many attempts on a form: say how long to wait, on the form itself, instead of a dead-end page.
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, Request $request) {
+            if ($request->expectsJson() || $request->is('api/*') || ! $request->isMethod('POST') || ! $request->headers->get('referer')) {
+                return null;
+            }
+            $wait = (int) ($e->getHeaders()['Retry-After'] ?? 60);
+
+            return redirect()->back()->withInput($request->except('password', 'password_confirmation', 'current_password', '_token'))
+                ->with('error', 'Too many attempts. Try again in '.($wait < 90 ? $wait.' seconds' : (int) ceil($wait / 60).' minutes').'.');
+        });
+        // An emailed verification link that expired or belongs to someone else: say so and offer a new one.
+        $exceptions->render(function (\Illuminate\Routing\Exceptions\InvalidSignatureException $e, Request $request) {
+            if ($request->routeIs('verification.verify') && $request->user()) {
+                return redirect()->route('verification.notice')->with('error', 'That link has expired or is not for this account. Ask for a new one below.');
+            }
+
+            return null;
+        });
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e, Request $request) {
+            if ($request->routeIs('verification.verify') && $request->user()) {
+                return redirect()->route('verification.notice')->with('error', 'That link has expired or is not for this account. Ask for a new one below.');
+            }
+
+            return null;
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

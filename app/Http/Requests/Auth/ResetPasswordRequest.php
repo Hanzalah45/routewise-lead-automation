@@ -14,8 +14,13 @@ class ResetPasswordRequest extends FormRequest
     {
         return [
             'token' => ['required', 'string'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
+            'email' => ['required', 'email', 'max:190'],
+            'password' => ['required', 'confirmed', Password::min(10)->max(72)->letters()->numbers()],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['password.confirmed' => 'The two passwords do not match.'];
     }
 }

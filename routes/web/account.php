@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Route;
 // The invitation link is readable signed out (it asks you to sign in), but only a signed-in, verified, matching user can accept.
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])->middleware('throttle:30,1')->name('invitations.show');
 
+// Someone who types or bookmarks the sign-out address lands on the sign-in page instead of a "method not allowed" error.
+Route::redirect('/logout', '/login');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 

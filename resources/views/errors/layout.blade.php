@@ -23,7 +23,8 @@
         <h1 class="mt-4 text-[26px] font-semibold leading-8 tracking-[-0.02em]">@yield('title')</h1>
         <p class="mt-2 text-[15px] leading-relaxed text-ink-2">@yield('message')</p>
         <div class="mt-7 flex flex-wrap justify-center gap-2">
-            <a href="{{ url('/') }}" class="inline-flex h-11 items-center rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90">Back to Routewise</a>
+            <a href="{{ url('/today') }}" class="inline-flex h-11 items-center rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90">Go to Today</a>
+            <a href="{{ url('/') }}" class="inline-flex h-11 items-center rounded-xl border border-line-strong px-6 text-[14.5px] font-medium text-ink-2 transition hover:bg-surface-3">Home page</a>
         </div>
     </div>
 </main>
