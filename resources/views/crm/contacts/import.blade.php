@@ -21,8 +21,8 @@
             <p class="mx-5 mb-4 shrink-0 rounded-xl bg-ok-soft px-4 py-3 text-[13.5px] text-ok md:mx-8" role="status"><b>Import finished.</b> {{ number_format($result['created']) }} created, {{ number_format($result['updated']) }} updated, {{ number_format($result['skipped']) }} skipped.</p>
             @if ($result['errors'])
                 <section class="shrink-0 border-t border-line" aria-label="Skipped rows">
-                    <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Skipped rows · {{ count($result['errors']) }}</h2>
-                    <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Fix these lines and import again. Rows that were fine are already saved.</p>
+                    <h2 class="{{ $h }} px-5 pt-5 pb-1 md:px-8">Skipped rows · {{ number_format($result['skipped']) }}</h2>
+                    <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">@if ($result['skipped'] > count($result['errors'])){{ 'Showing the first '.count($result['errors']).' of '.number_format($result['skipped']).' skipped rows. ' }}@endif Fix these lines in your file and import it again. Rows that were fine are already saved; skipped rows are not.</p>
                     <ul role="list">@foreach ($result['errors'] as $e)<li class="flex gap-4 border-t border-line px-5 py-2.5 text-[13.5px] md:px-8"><span class="clock w-20 shrink-0 text-ink-3">Line {{ $e['line'] }}</span><span>{{ $e['message'] }}</span></li>@endforeach</ul>
                 </section>
             @endif
@@ -40,13 +40,13 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="submit" class="h-10 rounded-xl bg-accent px-5 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Import</button>
-                    <a href="{{ route('contacts.export') }}" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Export current contacts</a>
+                    @can('export')<a href="{{ route('contacts.export') }}" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Export current contacts</a>@else<span class="text-[12.5px] text-ink-3">Ask a manager to export contacts.</span>@endcan
                 </div>
             </form>
         </section>
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[420px] lg:border-s lg:border-t-0 lg:px-6" aria-label="File format">
             <h2 class="{{ $h }}">File format</h2>
-            <p class="mt-3 text-[13.5px] text-ink-2">The first row is a header. <b class="text-ink">email</b> is required on every row. Other columns are optional:</p>
+            <p class="mt-3 text-[13.5px] text-ink-2">The first row is a header. <b class="text-ink">email</b> is required on every row; rows without an email address are skipped. Other columns are optional. A semicolon-separated file from Excel is fine.</p>
             <p class="clock mt-2 break-words rounded-lg bg-surface-2 px-3 py-2 text-[12.5px]">{{ implode(', ', $columns) }}</p>
             <ul class="mt-3 grid list-disc gap-1 ps-5 text-[13px] text-ink-2">
                 <li>Up to {{ number_format($maxRows) }} rows and 1 MB per file.</li>

@@ -17,8 +17,13 @@ class ActivityRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return ['body' => 'note', 'due_at' => 'due date and time', 'kind' => 'type'];
+    }
+
     public function messages(): array
     {
-        return ['due_at.required_if' => 'A task needs a due date.'];
+        return ['body.required' => 'Write something first.', 'body.min' => 'The note needs at least 2 characters.', 'due_at.required_if' => 'A task needs a due date.', 'due_at.after' => 'Choose a due date after the year 2000.', 'due_at.before' => 'Choose a due date before the year 2037.', 'due_at.date' => 'Enter a valid due date and time.'];
     }
 }

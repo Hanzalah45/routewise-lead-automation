@@ -22,8 +22,7 @@ class DeleteCrmRecord
         $name = $record instanceof Contact ? $record->fullName() : $record->name;
 
         // A delete cannot be undone, so a member may only delete what they created or own; managers and above may delete any record they can read.
-        $mine = $record->created_by === $actor->id || ($record->owner_id !== null && $record->owner_id === app(\App\Support\RecordVisibility::class)->ownerId($actor));
-        if ($actor->rank() < \App\Models\Workspace::ROLE_RANK['manager'] && ! $mine) {
+        if (! app(\App\Support\RecordVisibility::class)->canDelete($record, $actor)) {
             throw \App\Exceptions\RuleViolation::because('You can delete records you created or own. Ask a manager to delete this one.');
         }
 

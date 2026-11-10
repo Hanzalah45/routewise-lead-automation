@@ -138,7 +138,7 @@ class CrmTransferAndPipelineTest extends TestCase
         $other = $this->makeWorkspace('Other');
         $this->inWorkspace($other, fn () => Contact::create(['last_name' => 'Theirs', 'email' => 'shared@x.example', 'phone' => 'untouched']));
 
-        $this->import("email,phone\nshared@x.example,999\n")->assertSessionHas('import_result', fn ($r) => $r['created'] === 1 && $r['updated'] === 0);
+        $this->import("email,phone\nshared@x.example,555 1234\n")->assertSessionHas('import_result', fn ($r) => $r['created'] === 1 && $r['updated'] === 0);
 
         $this->assertSame('untouched', $this->inWorkspace($other, fn () => Contact::where('email', 'shared@x.example')->value('phone')));
     }

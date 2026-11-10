@@ -46,6 +46,20 @@ class RecordVisibility
         return match (Setting::get(self::SCOPE_KEY)) { 'own' => 'own', 'team' => 'team', default => 'all' };
     }
 
+    /** A delete cannot be undone: managers and above may delete any record they can read; a member only what they created or own. */
+    public function canDelete($record, ?User $user = null): bool
+    {
+        $user ??= auth()->user();
+        if (! $user) {
+            return false;
+        }
+        if ($user->rank($this->current->get()) >= Workspace::ROLE_RANK['manager']) {
+            return true;
+        }
+
+        return $record->created_by === $user->id || ($record->owner_id !== null && $record->owner_id === $this->ownerId($user));
+    }
+
     /** Whether a member may assign a lead to someone else (managers, admins and owners always may). */
     public function canReassign(?User $user = null): bool
     {

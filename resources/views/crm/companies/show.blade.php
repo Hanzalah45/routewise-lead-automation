@@ -25,7 +25,7 @@
         @if ($canAct)
         <div class="flex flex-wrap items-center gap-1">
             <a href="{{ route('companies.edit', $company) }}" class="{{ $btn }}">Edit</a>
-            <x-ui.confirm-delete :action="route('companies.destroy', $company)" :message="$company->name.' will be deleted. Its contacts and deals are kept.'"/>
+            @if (app(\App\Support\RecordVisibility::class)->canDelete($company))<x-ui.confirm-delete :action="route('companies.destroy', $company)" :message="$company->name.' will be deleted for good. Its contacts and deals are kept. This cannot be undone.'"/>@endif
         </div>
         @endif
     </header>

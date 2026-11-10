@@ -8,17 +8,17 @@
     :action="$deal->exists ? route('deals.update', $deal) : route('deals.store')" :method="$deal->exists ? 'put' : 'post'"
     :back="$deal->exists ? route('deals.show', $deal) : route('deals.focus')" submit="Save deal">
     <x-ui.f-input name="name" label="Deal name" :value="$deal->name" wide required minlength="2" maxlength="160"/>
-    <x-ui.f-input name="amount" label="Amount" :value="$amount" inputmode="decimal" placeholder="12500" maxlength="15" hint="Numbers only, like 12500 or 12,500.50."/>
+    <x-ui.f-input name="amount" label="Amount" :value="$amount" inputmode="decimal" autocomplete="off" placeholder="12500" maxlength="22" hint="Like 12500 or 12,500.50. Leave it empty if you do not know the amount yet."/>
     <x-ui.f-select name="currency" label="Currency" required>@foreach (\App\Models\Deal::CURRENCIES as $cur)<option value="{{ $cur }}" @selected(old('currency', $deal->currency ?: 'USD') === $cur)>{{ $cur }}</option>@endforeach</x-ui.f-select>
-    <x-ui.f-select name="amount_status" label="This amount is" hint="Leave the amount empty to keep it Not set. Choose Confirmed only for a figure that is agreed.">
+    <x-ui.f-select name="amount_status" label="This amount is" hint="Only used when an amount is entered. Choose Confirmed only for a figure that is agreed.">
         <option value="estimated" @selected(old('amount_status', $deal->amount_status ?? 'estimated') === 'estimated')>Estimated</option>
         <option value="confirmed" @selected(old('amount_status', $deal->amount_status) === 'confirmed')>Confirmed</option>
     </x-ui.f-select>
-    <x-ui.f-input name="expected_close_on" label="Expected close" type="date" :value="$deal->expected_close_on?->format('Y-m-d')"/>
-    <x-ui.f-select name="stage_id" label="Stage">@foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected((string) old('stage_id', $deal->stage_id ?? $pipeline->stages->firstWhere('kind', 'open')?->id) === (string) $s->id)>{{ $s->name }}</option>@endforeach</x-ui.f-select>
+    <x-ui.f-input name="expected_close_on" label="Expected close" type="date" min="2000-01-02" max="2099-12-31" autocomplete="off" :value="$deal->expected_close_on?->format('Y-m-d')"/>
+    <x-ui.f-select name="stage_id" label="Stage" hint="A new deal starts in the first open stage unless you choose another.">@foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected((string) old('stage_id', $deal->stage_id ?? $pipeline->stages->firstWhere('kind', 'open')?->id) === (string) $s->id)>{{ $s->name }}</option>@endforeach</x-ui.f-select>
     <x-ui.f-select name="owner_id" label="Owner"><option value="">Unassigned</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) old('owner_id', $deal->owner_id) === (string) $o->id)>{{ $o->name }}</option>@endforeach</x-ui.f-select>
     <x-ui.lookup name="contact_id" label="Contact" kind="contacts" :value="$deal->contact_id" :text="$deal->contact?->fullName()" placeholder="Search name, email or phone"/>
     <x-ui.lookup name="company_id" label="Company" kind="companies" :value="$deal->company_id" :text="$deal->company?->name" placeholder="Search name or web domain"/>
-    <x-ui.f-input name="lost_reason" label="Reason, if lost (optional)" :value="$deal->lost_reason" wide maxlength="190"/>
+    <x-ui.f-input name="lost_reason" label="Reason for losing" :value="$deal->lost_reason" wide maxlength="190" hint="Only saved when the stage is a Lost stage."/>
 </x-ui.form-page>
 @endsection

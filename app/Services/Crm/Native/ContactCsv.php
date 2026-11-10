@@ -42,7 +42,15 @@ class ContactCsv
     {
         $result = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => [], 'fatal' => null];
 
-        $header = fgetcsv($handle);
+        // Excel in many countries saves "CSV" with semicolons, and often in a Windows code page: both are understood.
+        $start = ftell($handle);
+        $firstLine = (string) fgets($handle);
+        fseek($handle, $start);
+        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : (substr_count($firstLine, "\t") > substr_count($firstLine, ',') ? "\t" : ',');
+        $utf8 = fn (array $cells) => array_map(fn ($c) => is_string($c) && ! mb_check_encoding($c, 'UTF-8') ? mb_convert_encoding($c, 'UTF-8', 'Windows-1252') : $c, $cells);
+
+        $header = fgetcsv($handle, 0, $delimiter);
+        $header = $header ? $utf8($header) : $header;
         if (! $header) {
             return ['fatal' => 'The file is empty.'] + $result;
         }
@@ -53,7 +61,8 @@ class ContactCsv
 
         $line = 1;
         $rows = 0;
-        while (($cells = fgetcsv($handle)) !== false) {
+        while (($cells = fgetcsv($handle, 0, $delimiter)) !== false) {
+            $cells = $utf8($cells);
             $line++;
             if ($cells === [null] || count(array_filter($cells, fn ($c) => trim((string) $c) !== '')) === 0) {
                 continue;   // blank line
@@ -86,9 +95,9 @@ class ContactCsv
         $validator = Validator::make($data, [
             'email' => ['required', 'email:rfc', 'max:190'],
             'first_name' => ['nullable', 'string', 'max:80'], 'last_name' => ['nullable', 'string', 'max:80'],
-            'phone' => ['nullable', 'string', 'max:40'], 'job_title' => ['nullable', 'string', 'max:120'], 'company' => ['nullable', 'string', 'max:160'],
+            'phone' => ['nullable', 'string', 'max:40', 'regex:/^(?=(?:\D*\d){6,15}\D*$)[+0-9 ().-]{6,40}$/'], 'job_title' => ['nullable', 'string', 'max:120'], 'company' => ['nullable', 'string', 'max:160'],
             'country' => ['nullable', Rule::in(array_keys(Countries::all()))],
-        ]);
+        ], ['phone.regex' => 'The phone number must have 6 to 15 digits and only digits, spaces and + ( ) - .', 'country.in' => 'The country must be a two-letter code such as PK or US.', 'email.required' => 'The email address is required.']);
         if ($validator->fails()) {
             $result['skipped']++;
             if (count($result['errors']) < self::MAX_REPORTED_ERRORS) {

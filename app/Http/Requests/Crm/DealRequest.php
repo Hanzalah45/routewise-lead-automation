@@ -12,12 +12,21 @@ class DealRequest extends FormRequest
 {
     use ScopesToWorkspace;
 
+    /** People type 12,500 or 12 500 or 12'500 (and lakh grouping, 12,34,567): the separators are dropped before the number is checked. */
+    protected function prepareForValidation(): void
+    {
+        $amount = $this->input('amount');
+        if (is_string($amount)) {
+            $this->merge(['amount' => preg_replace('/[,\s\x{00A0}\x{2019}\']/u', '', $amount)]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:160'],
-            'amount' => ['nullable', 'regex:/^\d{1,3}(,?\d{3})*(\.\d{1,2})?$|^\d+(\.\d{1,2})?$/', 'max:20',
-                fn ($attribute, $value, $fail) => is_string($value) && strlen(explode('.', str_replace(',', '', (string) $value))[0]) > 12 ? $fail('The amount can have at most 12 digits before the decimal point.') : null],
+            'amount' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/', 'max:16',
+                fn ($attribute, $value, $fail) => is_string($value) && strlen(explode('.', $value)[0]) > 12 ? $fail('The amount can have at most 12 digits before the decimal point.') : null],
             'amount_status' => ['nullable', Rule::in(['estimated', 'confirmed'])],
             'currency' => ['required', Rule::in(Deal::CURRENCIES)],
             'expected_close_on' => ['nullable', 'date_format:Y-m-d', 'after:2000-01-01', 'before:2100-01-01'],
@@ -29,11 +38,24 @@ class DealRequest extends FormRequest
         ];
     }
 
-    public function messages(): array
+    public function attributes(): array
     {
-        return ['amount.regex' => 'Enter the amount as a number, for example 12500 or 12,500.50.'];
+        return ['name' => 'deal name', 'amount' => 'amount', 'amount_status' => 'amount type', 'currency' => 'currency', 'expected_close_on' => 'expected close date', 'stage_id' => 'stage', 'contact_id' => 'contact', 'company_id' => 'company', 'owner_id' => 'owner', 'lost_reason' => 'reason for losing'];
     }
 
+    public function messages(): array
+    {
+        return [
+            'amount.regex' => 'Enter the amount as a number, for example 12500 or 12,500.50. Commas and spaces are fine.',
+            'expected_close_on.date_format' => 'Enter the expected close date as year-month-day, for example 2026-12-31.',
+            'expected_close_on.after' => 'Choose an expected close date after the year 2000.',
+            'expected_close_on.before' => 'Choose an expected close date before the year 2100.',
+            'contact_id.exists' => 'Pick a contact from the list, or clear the box.',
+            'company_id.exists' => 'Pick a company from the list, or clear the box.',
+            'stage_id.exists' => 'Choose a stage from the list.',
+            'owner_id.exists' => 'Choose an owner from the list.',
+        ];
+    }
     /** @return array<string,mixed> attributes ready to store (amount in cents) */
     public function dealAttributes(): array
     {

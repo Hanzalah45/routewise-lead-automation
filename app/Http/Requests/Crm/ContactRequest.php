@@ -30,9 +30,14 @@ class ContactRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^(?=(?:\D*\d){6,15}\D*$)[+0-9 ().-]{6,40}$/'],
             'job_title' => ['nullable', 'string', 'max:120'],
             'country' => ['nullable', Rule::in(array_keys(Countries::all()))],
-            'company' => ['nullable', 'string', 'max:160'],
+            'company' => ['nullable', 'string', 'min:2', 'max:160'],
             'owner_id' => ['nullable', $this->inWorkspace('owners')],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return ['first_name' => 'first name', 'last_name' => 'last name', 'job_title' => 'job title', 'company' => 'company name', 'owner_id' => 'owner', 'phone' => 'phone number'];
     }
 
     public function messages(): array

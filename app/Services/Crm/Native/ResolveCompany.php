@@ -11,12 +11,12 @@ class ResolveCompany
     {
         $name = trim((string) $name);
         $domain = $domain ? strtolower(trim($domain)) : null;
-        if ($name === '') {
+        if (mb_strlen($name) < 2) {   // a company needs a real name (the Company form asks for at least 2 characters too)
             return null;
         }
 
         $company = ($domain ? Company::where('domain', $domain)->first() : null)
-            ?? Company::whereRaw('lower(name) = ?', [mb_strtolower($name)])->first();
+            ?? Company::visible()->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first();
 
         return $company ?? Company::create(['name' => $name, 'domain' => $domain, 'owner_id' => $ownerId]);
     }
