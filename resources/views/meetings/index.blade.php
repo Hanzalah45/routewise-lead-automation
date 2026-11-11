@@ -43,11 +43,11 @@
                     <a href="{{ route('meetings.ics', $m) }}" class="shrink-0 text-[13px] font-medium text-ink-3 hover:text-ink">Add to calendar</a>
                 </li>
             @empty
-                <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">{{ $tab === 'close' ? 'Every past meeting has an outcome.' : 'No meetings here.' }}</p></li>
+                <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">{{ $tab === 'close' ? 'Every past meeting has an outcome.' : 'No meetings here.' }}</p>@if ($tab !== 'close')<p class="mt-1 text-[13px] text-ink-3">Plan a meeting from a lead's page, under "Meetings, follow-ups and CRM".</p>@endif</li>
             @endforelse
         </ul>
         <x-ui.pager :page="$rows" noun="meetings"/>
-        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">A meeting past its end that still says Scheduled is listed under "Needs an outcome", so a held meeting or a no-show is never left unrecorded. Meetings are not synced with Google or Outlook calendars; use "Add to calendar" on a row.</p>
+        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">A meeting past its end that still says Scheduled is listed under "Needs an outcome", and stays there until someone records what happened. Meetings are not synced with Google or Outlook calendars; use "Add to calendar" on a row.</p>
     </div>
 </div>
 @endsection
