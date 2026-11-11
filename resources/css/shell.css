@@ -10,6 +10,7 @@
     --surface-3: #f1efea;     /* pressed, chips */
     --line: #ece9e2;
     --line-strong: #d9d5cb;
+    --edge: #8f8b82;          /* the outline of a form control: 3:1 against the panel */
     --ink: #1d1c1a;
     --ink-2: #5d5a53;
     --ink-3: #6f6b62;
@@ -32,6 +33,7 @@
     --surface-3: #232327;
     --line: #26262a;
     --line-strong: #34343a;
+    --edge: #6c6c74;
     --ink: #f2f0ec;
     --ink-2: #b0ada5;
     --ink-3: #918e87;
@@ -110,3 +112,10 @@ body { background:
 /* Hide the left menu on wide screens; a thin rail keeps the button to bring it back. */
 .nav-closed .nav-aside { display: none; }
 @media (min-width: 48rem) { .nav-closed .nav-rail { display: flex; } }
+
+/* Form controls need a 3:1 outline (WCAG 1.4.11); the soft hairline stays for dividers and cards. Inside the utilities layer so focus and error borders still win. */
+@layer utilities {
+    input[class~="border-line"]:where(:not([type="checkbox"]):not([type="radio"])),
+    select[class~="border-line"],
+    textarea[class~="border-line"] { border-color: var(--edge); }
+}
