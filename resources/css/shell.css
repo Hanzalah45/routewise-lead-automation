@@ -16,11 +16,11 @@
     --accent: #4b3fd8;
     --accent-ink: #ffffff;
     --accent-soft: #eeecfd;
-    --ok: #1f8a5b;
+    --ok: #17734a;
     --ok-soft: #e6f4ed;
-    --warn: #b7791f;
+    --warn: #8a5a12;
     --warn-soft: #fbf1dc;
-    --late: #c7382f;
+    --late: #b02f27;
     --late-soft: #fbe9e7;
     --shadow-pop: 0 1px 2px rgb(29 28 26 / .06), 0 8px 24px -8px rgb(29 28 26 / .12);
 }

@@ -29,7 +29,7 @@
         </header>
 
         @unless (\App\Services\Email\InboundEmailConnection::isConnected())
-            <p class="mx-5 mb-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] text-warn md:mx-6" role="note">Customer emails are not arriving here yet: no inbound email address is set up, so only messages already received are listed. WhatsApp replies arrive only when WhatsApp is connected. <a href="{{ route('integrations.index') }}#mailbox" class="font-medium underline">See Integrations</a>.</p>
+            <p class="mx-5 mb-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] text-warn md:mx-6" role="note">Customer emails are not arriving here yet: no inbound email address is set up. <a href="{{ route('integrations.index') }}#mailbox" class="font-medium underline">See Integrations</a>.</p>
         @endunless
 
         <div class="min-h-0 flex-1 overflow-y-auto">
