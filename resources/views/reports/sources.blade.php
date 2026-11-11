@@ -26,7 +26,7 @@
                 <th class="{{ $th }}" title="Excludes spam, duplicates and leads without consent">Qualified</th>
                 <th class="{{ $th }}">Hot</th>
                 <th class="{{ $th }}" title="Read from the message">Buying intent</th>
-                <th class="{{ $th }}">Fast track</th>
+                <th class="{{ $th }}" title="Leads that showed clear buying intent and urgency, so they got the shortest reply deadline">Fast track</th>
                 <th class="{{ $th }}">Saved in CRM</th>
                 <th class="{{ $th }}" title="Share of received leads that were spam or duplicates">Spam or duplicate</th>
                 <th class="{{ $th }}" title="Average score, 0 to 100">Avg score</th>

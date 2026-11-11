@@ -47,7 +47,7 @@
                 <ul class="flex flex-wrap gap-3 text-[12px] text-ink-2" role="list">@foreach (['hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold', 'spam' => 'Spam'] as $k => $text)<li class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm {{ $tierFill[$k] }}" aria-hidden="true"></span>{{ $text }}</li>@endforeach</ul>
             </div>
             {{-- Bars are plain boxes: each day's column is as tall as its share of the busiest day. The table below says the same in words. --}}
-            <div class="mt-4 flex h-56 items-end gap-1.5 border-b border-line" role="img" aria-label="Leads received per day for the last 14 days. The busiest day had {{ number_format((int) $series->max('total')) }} {{ (int) $series->max('total') === 1 ? 'lead' : 'leads' }}.">
+            <div class="relative mt-4 flex h-56 items-end gap-1.5 border-b border-line" role="img" aria-label="Leads received per day for the last 14 days. The busiest day had {{ number_format((int) $series->max('total')) }} {{ (int) $series->max('total') === 1 ? 'lead' : 'leads' }}.">
                 @foreach ($series as $d)
                     <div class="flex h-full min-w-0 flex-1 flex-col justify-end" title="{{ $d['date']->format('j M') }}: {{ $d['total'] }} {{ $d['total'] === 1 ? 'lead' : 'leads' }}">
                         @foreach (['other' => 'spam', 'cold' => 'cold', 'warm' => 'warm', 'hot' => 'hot'] as $key => $tier)
@@ -55,6 +55,7 @@
                         @endforeach
                     </div>
                 @endforeach
+                @if ((int) $series->sum('total') === 0)<p class="pointer-events-none absolute inset-0 grid place-items-center text-[13px] text-ink-3">No leads arrived in these 14 days.</p>@endif
             </div>
             <div class="mt-1 flex gap-1.5 text-[11px] text-ink-3" aria-hidden="true">@foreach ($series as $d)<span class="min-w-0 flex-1 truncate text-center">{{ $loop->index % 2 === 0 ? $d['date']->format('j M') : '' }}</span>@endforeach</div>
             <details class="mt-3"><summary class="cursor-pointer text-[13px] font-medium text-accent">Show the numbers</summary>
