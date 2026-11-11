@@ -39,8 +39,13 @@
                             <span class="w-20 shrink-0 text-[13px] text-ink-3"><span class="clock text-ink-2">{{ number_format($s->deals_count) }}</span> {{ $s->deals_count === 1 ? 'deal' : 'deals' }}</span>
                             <span class="flex w-[120px] shrink-0 justify-end gap-1.5">
                                 @if ($s->kind === 'open')
+                                    @php($openIds = $pipeline->stages->where('kind', 'open')->pluck('id')->values())
+                                    @if ($s->id !== $openIds->first())
                                     <button type="submit" form="move-up-{{ $s->id }}" class="{{ $icon }}" aria-label="Move {{ $s->name }} up" title="Move up"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+                                    @endif
+                                    @if ($s->id !== $openIds->last())
                                     <button type="submit" form="move-down-{{ $s->id }}" class="{{ $icon }}" aria-label="Move {{ $s->name }} down" title="Move down"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+                                    @endif
                                     @if ($s->deals_count === 0)<button type="submit" form="del-{{ $s->id }}" class="{{ $icon }} hover:text-late" aria-label="Delete {{ $s->name }}" title="Delete this stage"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg></button>@endif
                                 @endif
                             </span>
@@ -48,12 +53,12 @@
                     @endforeach
                 </ul>
                 @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">Not saved. {{ $errors->first() }}</p>@endif
-                <div class="flex items-center gap-4 border-t border-line px-5 py-5 md:px-8"><button type="submit" class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save stages</button><p class="text-[12.5px] text-ink-3">A stage with deals cannot be deleted, so its delete button is hidden.</p></div>
+                <div class="flex items-center gap-4 border-t border-line px-5 py-5 md:px-8"><button type="submit" class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save stages</button><p class="text-[12.5px] text-ink-3">A stage with deals cannot be deleted, so its delete button is hidden. Won and Lost can never be deleted.</p></div>
             </form>
             @foreach ($pipeline->stages->where('kind', 'open') as $s)
                 <form id="move-up-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.move', $s) }}">@csrf <input type="hidden" name="direction" value="up"></form>
                 <form id="move-down-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.move', $s) }}">@csrf <input type="hidden" name="direction" value="down"></form>
-                @if ($s->deals_count === 0)<form id="del-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.destroy', $s) }}" x-data="busyForm" x-on:submit="start">@csrf @method('DELETE')</form>@endif
+                @if ($s->deals_count === 0)<form id="del-{{ $s->id }}" method="post" action="{{ route('pipeline.stages.destroy', $s) }}" x-data="confirmForm" @submit="ask" data-confirm="Delete the stage &quot;{{ $s->name }}&quot;? It has no deals. This cannot be undone.">@csrf @method('DELETE')</form>@endif
             @endforeach
         </section>
 
