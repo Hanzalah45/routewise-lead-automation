@@ -2,13 +2,13 @@
 @section('title', $owner->exists ? 'Edit '.$owner->name : 'Add owner')
 
 @section('content')
-<x-ui.form-page :title="$owner->exists ? 'Edit '.$owner->name : 'Add owner'" sub="An owner is a person leads can be routed to. The router picks by region, then segment, then the lightest load today."
+<x-ui.form-page :title="$owner->exists ? 'Edit '.$owner->name : 'Add owner'" sub="An owner is a person who can receive new leads. Routewise checks the country, then the customer type, then who has the fewest leads today."
     :action="$owner->exists ? route('owners.update', $owner) : route('owners.store')" :method="$owner->exists ? 'put' : 'post'" :back="route('owners.index')" submit="Save owner">
     <x-ui.f-input name="name" label="Name" :value="$owner->name" required minlength="2" maxlength="120" autocomplete="off"/>
     <x-ui.f-input name="email" label="Email" type="email" :value="$owner->email" required maxlength="190" autocomplete="off"/>
-    <x-ui.f-input name="regions" label="Regions" :value="$owner->regions" placeholder="US, CA" maxlength="120" hint="Two-letter country codes separated by commas. Empty means anywhere."/>
+    <x-ui.f-input name="regions" label="Countries" :value="$owner->regions" placeholder="US, CA" maxlength="120" hint="Two-letter country codes separated by commas, for example US, GB (United Kingdom) or CH (Switzerland). Leave empty to cover any country."/>
     <fieldset class="min-w-0 border-0 p-0">
-        <legend class="mb-1.5 text-[13px] font-medium text-ink-2">Segments</legend>
+        <legend class="mb-1.5 text-[13px] font-medium text-ink-2">Customer type</legend>
         <input type="hidden" name="segments_form" value="1">
         @php($mine = array_filter(array_map('trim', explode(',', (string) old('segments', $owner->segments)))))
         <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-[14px]">
