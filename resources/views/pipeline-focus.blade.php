@@ -32,7 +32,7 @@
     <div class="flex min-h-0 flex-1 snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto md:snap-none border-t border-line px-5 py-5 md:px-8" role="list">
         @foreach ($columns as $col)
             @php($stage = $col['stage'])
-            <section role="listitem" aria-label="{{ $stage->name }}" class="flex min-h-0 w-[86vw] shrink-0 snap-start flex-col md:w-[280px]">
+            <section role="listitem" aria-label="{{ $stage->name }}" class="flex min-h-0 w-[86vw] shrink-0 snap-start flex-col md:min-w-[200px] md:max-w-[320px] md:flex-1 md:basis-0">
                 <header class="px-1 pb-3">
                     <div class="flex items-center gap-2">
                         <span class="size-2 rounded-full {{ $dot[$stage->kind] ?? 'bg-ink-3' }}"></span>
