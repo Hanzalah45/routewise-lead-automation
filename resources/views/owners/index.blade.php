@@ -11,7 +11,7 @@
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Owners</h1>
-            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Who leads can be routed to. The router picks by region, then segment, then the lightest load today.</p>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">The people who can receive new leads. Routewise picks by country, then by customer type, then the person with the fewest leads today.</p>
         </div>
         @if ($admin)
             <a href="{{ route('owners.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add owner</a>
@@ -48,8 +48,8 @@
                         <span class="flex items-center gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $o->name }}</span>@unless ($o->active)<span class="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">Paused</span>@endunless</span>
                         <span class="block truncate text-[13px] text-ink-3">{{ $o->email }}</span>
                     </span>
-                    <span class="hidden w-40 shrink-0 flex-wrap gap-1 lg:flex">@forelse ($o->regionList() as $r)<span class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">{{ $r }}</span>@empty<span class="text-[13px] text-ink-3">Anywhere</span>@endforelse</span>
-                    <span class="hidden w-32 shrink-0 flex-wrap gap-1 lg:flex">@forelse ($o->segmentList() as $s)<span class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">{{ $s }}</span>@empty<span class="text-[13px] text-ink-3">Any</span>@endforelse</span>
+                    <span class="hidden w-40 shrink-0 flex-wrap gap-1 lg:flex">@forelse ($o->regionList() as $r)<span title="{{ $r }}" class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">{{ \App\Support\Countries::all()[$r] ?? $r }}</span>@empty<span class="text-[13px] text-ink-3">Anywhere</span>@endforelse</span>
+                    <span class="hidden w-32 shrink-0 flex-wrap gap-1 lg:flex">@php($segs = $o->segmentList())@if (count($segs) === 1)<span class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">{{ ['smb' => 'Small and mid-size', 'enterprise' => 'Large'][$segs[0]] ?? $segs[0] }}</span>@else<span class="text-[13px] text-ink-3">Any customer type</span>@endif</span>
                     <span class="w-44 shrink-0">
                         <span class="flex items-center justify-between text-[12.5px]"><span class="clock font-medium {{ $t >= $o->capacity_per_day ? 'text-late' : 'text-ink' }}">{{ $t }} of {{ $o->capacity_per_day }}</span>@if ($t >= $o->capacity_per_day)<span class="text-[12px] text-late">full</span>@endif</span>
                         <span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span class="block h-full rounded-full {{ $t >= $o->capacity_per_day ? 'bg-late' : 'bg-accent' }}" style="width: {{ min(100, $t / max(1, $o->capacity_per_day) * 100) }}%"></span></span>
@@ -62,7 +62,7 @@
             @endforelse
         </ul>
         <x-ui.pager :page="$owners" noun="owners"/>
-        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">Regions are two-letter country codes. An owner with no regions covers anywhere and is used when nobody covers the lead's country. Segments are <b>enterprise</b> (hot leads and senior titles) and <b>smb</b>.</p>
+        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">An owner with no countries covers anywhere and is used when nobody covers the lead's country. Customer type is <b>Large</b> (hot leads and senior job titles) or <b>Small and mid-size</b>; an owner who handles both shows as "Any customer type".</p>
     </div>
 </div>
 @endsection
