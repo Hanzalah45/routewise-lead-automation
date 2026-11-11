@@ -12,7 +12,7 @@
     <header class="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Scoring rules</h1>
-            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Each rule adds or removes points. A lead's score is the total, kept between 0 and 100. Change a value, then try a lead on the right.</p>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Each rule adds or removes points. A lead's score is the total, kept between 0 and 100. Change a value, try a made-up lead on the right, then press Save rules to use it on real leads.</p>
         </div>
     </header>
 
@@ -53,7 +53,7 @@
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[400px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Try a lead" x-data="simulator">
             <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Try a lead</h2>
-            <p class="mt-1 text-[12.5px] text-ink-3">Scores a made-up lead with the values on the left. Nothing is saved. Unsaved changes are not used yet.</p>
+            <p class="mt-1 text-[12.5px] text-ink-3">Scores a made-up lead with the values on the left, even ones you have not saved. Nothing is saved from here, and real leads use only saved rules.</p>
 
             <form x-ref="form" action="{{ route('scoring.simulate') }}" method="post" novalidate class="mt-4 grid grid-cols-2 gap-3" x-on:input="soon" x-on:submit.prevent="run">
                 @csrf

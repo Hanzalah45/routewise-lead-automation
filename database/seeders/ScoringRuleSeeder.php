@@ -12,7 +12,7 @@ class ScoringRuleSeeder extends Seeder
     {
         return [
             ['key' => 'corporate_email', 'label' => 'Company email', 'description' => 'Email is on a company domain, not a personal or disposable provider.', 'points' => 15],
-            ['key' => 'senior_title', 'label' => 'Senior job title', 'description' => 'Title contains a seniority word such as director, VP, founder, chief.', 'points' => 20],
+            ['key' => 'senior_title', 'label' => 'Senior job title', 'description' => 'Title contains a seniority word such as director, VP, head of, founder, chief or CEO.', 'points' => 20],
             ['key' => 'company_provided', 'label' => 'Company named', 'description' => 'The lead filled in a company name.', 'points' => 10],
             ['key' => 'phone_provided', 'label' => 'Valid phone number', 'description' => 'A phone number that normalises to a valid international number.', 'points' => 5],
             ['key' => 'intent_keywords', 'label' => 'Buying intent in message', 'description' => 'Message mentions pricing, a demo, a quote, a budget or urgency.', 'points' => 15],
