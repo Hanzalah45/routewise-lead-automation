@@ -25,7 +25,7 @@ class ActionLine
         if ($due === null) {
             return "{$first} has not been contacted yet. {$ownership} {$action} when you can.";
         }
-        $span = $due->diffForHumans($now, CarbonInterface::DIFF_ABSOLUTE);
+        $span = $due->diffForHumans($now, ['syntax' => CarbonInterface::DIFF_ABSOLUTE, 'parts' => 2, 'join' => ' ']);
 
         return $due->lt($now)
             ? "{$first} is {$span} overdue. {$ownership} {$action} now."

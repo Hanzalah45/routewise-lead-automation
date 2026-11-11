@@ -137,7 +137,7 @@
                         <span class="av av-{{ $r['hue'] }} hidden size-9 shrink-0 place-items-center rounded-full text-[12px] font-semibold sm:grid">{{ $r['initials'] }}</span>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
-                                <span class="truncate text-[15px] font-semibold">{{ $r['name'] }}</span>
+                                <span class="break-words text-[15px] font-semibold md:truncate">{{ $r['name'] }}</span>
                                 @if ($r['person'])<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[12px] font-medium text-late">Needs a person</span>@endif
                             </div>
                             <div class="truncate text-[13.5px] text-ink-2">{{ $r['want'] }}</div>
