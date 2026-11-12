@@ -23,7 +23,7 @@
     @if ($view === 'mine')
         <section class="shrink-0 border-t border-line" aria-label="Notes for me">
             @if (! $linked)
-                <p class="px-5 py-8 text-[13.5px] text-ink-2 md:px-8">Your login is not linked to an owner profile, so no notes can be matched to you. An admin links it on the Owners page.</p>
+                <p class="px-5 py-8 text-[13.5px] text-ink-2 md:px-8">Your login is not linked to a lead owner profile, so no notes can be matched to you. An admin links it on the Lead owners page.</p>
             @else
                 <p class="px-5 pt-4 pb-2 text-[12.5px] text-ink-3 md:px-8">From calls on leads that are yours. Newest first.</p>
                 <ul role="list">

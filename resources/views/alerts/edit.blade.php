@@ -72,7 +72,7 @@
                         <div class="relative mt-4 max-w-sm" x-data="peoplePicker" @click.outside="close" @keydown.escape="escape" @change="recount">
                             <span id="people-{{ $key }}" class="mb-1.5 block text-[13px] font-medium text-ink-2">Also email these people</span>
                             @if ($members->isEmpty() && $handlers->isEmpty())
-                                <p class="text-[12.5px] text-ink-3">Nobody else is in this workspace yet. Invite people under People and roles, or add owners on the Owners page.</p>
+                                <p class="text-[12.5px] text-ink-3">Nobody else is in this workspace yet. Invite people under People and roles, or add lead owners on the Lead owners page.</p>
                             @else
                                 <button type="button" @click="toggle" :aria-expanded="open" aria-haspopup="true" aria-labelledby="people-{{ $key }}" class="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 text-start text-[14.5px] outline-none transition focus:border-accent {{ $ring }} disabled:cursor-not-allowed disabled:opacity-60">
                                     <span class="min-w-0 truncate" x-text="label">{{ $pickedLabel }}</span>
@@ -105,7 +105,7 @@
 
                         <div class="mt-3 max-w-3xl">
                             @unless ($waReady)@if ($p['whatsapp'])<input type="hidden" name="{{ $key }}[whatsapp]" value="1">@endif @endunless
-                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[whatsapp]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.whatsapp") : $p['whatsapp']) @disabled(! $waReady)><span>Also send on WhatsApp to owners who allowed it<span class="block text-[12.5px] text-ink-3">{{ $waReady ? 'Each owner is set on the Owners page. Meta charges your WhatsApp Business account for each alert; Routewise adds nothing. Nobody gets more than 20 a day.' : ($waPlan ? 'Not available yet: connect WhatsApp and save the alert template under Integrations.' : 'Not part of your plan. It is included in Growth: see Plan and usage.') }}</span></span></label>
+                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[whatsapp]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.whatsapp") : $p['whatsapp']) @disabled(! $waReady)><span>Also send on WhatsApp to owners who allowed it<span class="block text-[12.5px] text-ink-3">{{ $waReady ? 'Each owner is set on the Lead owners page. Meta charges your WhatsApp Business account for each alert; Routewise adds nothing. Nobody gets more than 20 a day.' : ($waPlan ? 'Not available yet: connect WhatsApp and save the alert template under Integrations.' : 'Not part of your plan. It is included in Growth: see Plan and usage.') }}</span></span></label>
                         </div>
 
                         @if ($key === 'missed_first')
@@ -134,7 +134,7 @@
                 <li>With business hours switched on under Response time, a deadline only counts working minutes, so “deadline missed” alerts arrive during working hours.</li>
                 <li>A step always tells somebody. If everyone chosen is gone, the manager address is told.</li>
             </ul>
-            <p class="mt-5 text-[12.5px] text-ink-3">Who gets the lead in the first place is set on the <a href="{{ route('owners.index') }}" class="underline">Owners</a> page: country, customer type, then whoever has the fewest leads today.</p>
+            <p class="mt-5 text-[12.5px] text-ink-3">Who gets the lead in the first place is set on the <a href="{{ route('owners.index') }}" class="underline">Lead owners</a> page: country, customer type, then whoever has the fewest leads today.</p>
         </aside>
     </div>
 </div>

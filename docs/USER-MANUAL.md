@@ -16,9 +16,9 @@ written next to it, so you can always ask "why".
 | Word | Plain meaning |
 |------|---------------|
 | Lead | A person who asked about your business. |
-| Owner | A person leads are given to. Not the same as the "Owner" role below. Think "the person who handles it". |
-| Person / login | Someone who can sign in to Routewise. An owner does not have to have a login. |
-| Role | What a login may do: Owner, Admin, Manager, Member, Viewer (see part 8). |
+| Lead owner | A person leads are given to: "the person who handles it". Not the same as the **Account owner** role below. |
+| Person / login | Someone who can sign in to Routewise. A lead owner does not have to have a login. |
+| Role | What a login may do: Account owner, Admin, Manager, Member, Viewer (see part 8). |
 | Deadline | The time a first reply is expected. It counts down on every lead. |
 | Hot / warm / cold | How promising a lead looks. A score of 70 or more is hot, 35 or more is warm, the rest are cold. |
 | Source | Where leads come from (your website form, an ad, a partner). |
@@ -34,7 +34,7 @@ written next to it, so you can always ask "why".
 2. **Confirm your email.** Routewise sends a link. Open it. If nothing arrives, look in spam, then press *Send the link again*.
 3. **Set up your workspace.** Name of your business, country, time zone, kind of business, team size and main goal. Tick
    *Load sample leads* if you want to look around first. You can change all of this later under *Settings, Workspace*.
-4. **Look at Today.** This is your home screen (part 4). You are already set up as the first owner of leads, as the backup owner,
+4. **Look at Today.** This is your home screen (part 4). You are already set up as the first lead owner, as the backup owner,
    and as the person told when a deadline is missed.
 5. **Remove the practice leads** when you are ready: the blue note on Today has a link, or go to *Settings, Workspace, Sample data*.
 6. **Connect where your leads come from.** *Settings, Lead sources*. Read the box "How do I get my leads in?". The easiest way: create a
@@ -76,10 +76,10 @@ Default deadlines: hot lead 5 minutes, warm 30 minutes, cold 4 hours. A lead tha
 fast track whatever its score. You can change every number, set working hours, and list **closed days** (holidays) so the clock does not run
 while you are shut.
 
-### Who gets the next lead (*Settings, Assignment* and *Owners*)
+### Who gets the next lead (*Settings, Assignment* and *Lead owners*)
 In this order: owners who cover the lead's **country**; then the right **customer type** (large or small); then whoever has the **fewest
 leads today** (each owner has a daily limit). Someone who is **paused**, **away** or **full** is skipped. If nobody fits, the lead goes to the
-**backup owner** you choose on the Owners page (by default, you). Try it on the Assignment page: type a country and see who would get it.
+**backup owner** you choose on the Lead owners page (by default, you). Try it on the Assignment page: type a country and see who would get it.
 
 ### How a lead is rated (*Settings, Scoring rules*)
 Points for a company email address, a senior job title and buying words in the message. Hot from 70, warm from 35. Spam signs override the
@@ -100,14 +100,14 @@ A missed deadline can never pass in silence: steps 2 and 3 must tell somebody.
 Safety nets already on: a lead nobody could take tells the manager address; an invalid address is skipped and reported; the same alert is
 never sent twice. If alerts cannot be delivered (for example, no email service yet), Today says so at the top and the Outbox shows each one.
 
-**Away or on holiday?** Open the owner on *Settings, Owners* and set *Away until*. They get no new leads until then.
+**Away or on holiday?** Open the lead owner on *Settings, Lead owners* and set *Away until*. They get no new leads until then.
 
 ## 7. Your team
 
 There are two separate lists. This confuses almost everyone, so read it once.
 
-- **Owners** (*Settings, Owners*): the people leads are **given to**. Each has countries, a customer type and a daily limit. An owner does
-  not need a login. Link an owner to a login if that person signs in.
+- **Lead owners** (*Settings, Lead owners*): the people leads are **given to**. Each has countries, a customer type and a daily limit. A lead
+  owner does not need a login. Link a lead owner to a login if that person signs in.
 - **People and roles** (*Settings, People and roles*): the **logins**. Invite someone by email; they confirm and join. If email is not
   connected yet, Routewise shows you the invitation link instead: **copy it straight away** and send it yourself. The message stays until
   you close it.
@@ -116,8 +116,8 @@ There are two separate lists. This confuses almost everyone, so read it once.
 
 | Role | Can |
 |------|-----|
-| Owner | Everything, including other owners. A workspace always keeps one. |
-| Admin | Settings, owners, rules, sources, team. |
+| Account owner | Everything, including other account owners. A workspace always keeps one. |
+| Admin | Settings, lead owners, rules, sources, team. |
 | Manager | Everything a member can do, plus export records and review calls. |
 | Member | Work leads: record contact, add notes, plan follow-ups. Sees only their own leads by default. |
 | Viewer | Read everything, change nothing. |
@@ -160,7 +160,7 @@ Not available: calendar sync (Routewise has its own Meetings list), WhatsApp **g
 | You see | Why | What to do |
 |---------|-----|------------|
 | "Some alerts cannot reach anyone yet" on Today | Email or Slack is not connected, so alerts wait in the Outbox. | Open the link in the message and connect email. |
-| A lead with no owner | No owner covers its country and there is no backup owner. | *Settings, Owners*: choose a backup owner. |
+| A lead with no owner | No owner covers its country and there is no backup owner. | *Settings, Lead owners*: choose a backup owner. |
 | "Check your email" never arrives | No email service is connected, or it went to spam. | Press *Send the link again*; ask whoever runs your server to connect email. |
 | An invitation link vanished | It is shown once. | Revoke the invitation on the People page and send a new one. |
 | A test lead was refused | Wrong secret or old time on the sender. | Rotate the secret on *Lead sources* and use the new one. |

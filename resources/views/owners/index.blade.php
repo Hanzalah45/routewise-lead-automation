@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Owners')
+@section('title', 'Lead owners')
 
 @php
     $admin = auth()->user()->isAdmin();
@@ -10,11 +10,12 @@
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
-            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Owners</h1>
-            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">The people who can receive new leads. Routewise picks by country, then by customer type, then the person with the fewest leads today. <a href="{{ route('assignment.show') }}" class="underline">See how and try it</a>.</p>
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Lead owners</h1>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">The people new leads are given to. Routewise picks by country, then by customer type, then the person with the fewest leads today. <a href="{{ route('assignment.show') }}" class="underline">See how and try it</a>.</p>
+            <p class="mt-1 max-w-2xl text-[13px] text-ink-3">A lead owner is not the same as someone who can sign in. Who can sign in, and what they may do, is on <a href="{{ route('members.index') }}" class="underline">People and roles</a>; link a lead owner to a login here if the same person does both.</p>
         </div>
         @if ($admin)
-            <a href="{{ route('owners.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add owner</a>
+            <a href="{{ route('owners.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add lead owner</a>
         @endif
     </header>
 

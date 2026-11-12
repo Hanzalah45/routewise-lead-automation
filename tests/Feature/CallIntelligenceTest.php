@@ -451,7 +451,7 @@ class CallIntelligenceTest extends TestCase
 
     public function test_an_unlinked_login_is_told_why_it_sees_no_notes(): void
     {
-        $this->actingAs(User::factory()->agent()->create())->get('/coaching')->assertOk()->assertSee('not linked to an owner profile');
+        $this->actingAs(User::factory()->agent()->create())->get('/coaching')->assertOk()->assertSee('not linked to a lead owner profile');
     }
 
     // ------------------------------------------------------------------ settings

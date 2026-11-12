@@ -31,7 +31,7 @@ class SettingsHubTest extends TestCase
     {
         $html = $this->actingAs($this->member($this->workspace, 'admin'))->get('/settings')->assertOk()->getContent();
 
-        foreach (['Integrations', 'Lead sources', 'Response time', 'Scoring rules', 'Owners', 'Pipeline stages', 'People and roles', 'Teams', 'Plan and usage', 'Security', 'More tools', 'Audit log', 'Contacts', 'Automations'] as $text) {
+        foreach (['Integrations', 'Lead sources', 'Response time', 'Scoring rules', 'Lead owners', 'Pipeline stages', 'People and roles', 'Teams', 'Plan and usage', 'Security', 'More tools', 'Audit log', 'Contacts', 'Automations'] as $text) {
             $this->assertStringContainsString($text, $html, $text);
         }
     }

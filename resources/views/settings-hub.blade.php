@@ -31,7 +31,7 @@
             ['route', 'Assignment', 'Who gets the next lead, and why. Try a country and see.', route('assignment.show'), true],
             ['bell', 'Alerts', 'Who is told when a lead arrives or nobody answers, and where.', route('alerts.edit'), true],
             ['sliders', 'Scoring rules', 'How a lead becomes hot, warm or cold.', route('scoring.index'), true],
-            ['user', 'Owners', 'Who receives leads, and for which regions.', route('owners.index'), true],
+            ['user', 'Lead owners', 'The people leads are given to, and for which countries.', route('owners.index'), true],
             ['board', 'Pipeline stages', 'The steps a deal moves through.', route('pipeline.edit'), $manage],
         ]],
         ['Your team and plan', [

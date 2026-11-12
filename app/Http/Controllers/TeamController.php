@@ -53,7 +53,7 @@ class TeamController extends Controller
         $team->delete();
         app(RecordVisibility::class)->flush();
 
-        return back()->with('status', "Team deleted. {$members} ".\Illuminate\Support\Str::plural('owner profile', $members).($members === 1 ? ' is' : ' are').' now in no team.');
+        return back()->with('status', "Team deleted. {$members} ".\Illuminate\Support\Str::plural('lead owner', $members).($members === 1 ? ' is' : ' are').' now in no team.');
     }
 
     public function assign(Request $request, Owner $owner): RedirectResponse

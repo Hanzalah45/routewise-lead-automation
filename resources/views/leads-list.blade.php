@@ -30,7 +30,7 @@
         </div>
     </header>
 
-    @if ($unlinked ?? false)<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Your login is not linked to an owner profile, so you only see leads you entered yourself. Ask an admin to link it under Owners.</p>@elseif ($accessRestricted ?? false)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">You see the leads assigned to you and the ones you entered. Managers and admins see all leads.</p>@endif
+    @if ($unlinked ?? false)<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Your login is not linked to a lead owner profile, so you only see leads you entered yourself. Ask an admin to link it under Owners.</p>@elseif ($accessRestricted ?? false)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">You see the leads assigned to you and the ones you entered. Managers and admins see all leads.</p>@endif
 
     <form method="get" action="{{ route('leads.list') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8">
         <div class="relative min-w-[220px] flex-1 md:max-w-xs">

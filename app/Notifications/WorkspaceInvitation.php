@@ -21,7 +21,7 @@ class WorkspaceInvitation extends Notification
         return (new MailMessage)
             ->subject("You are invited to {$this->workspace->name} on ".config('app.name'))
             ->greeting('Hello,')
-            ->line("{$this->inviterName} invited you to join {$this->workspace->name} as ".$this->role.'.')
+            ->line("{$this->inviterName} invited you to join {$this->workspace->name} as ".\App\Support\Roles::label($this->role).'.')
             ->action('Review the invitation', route('invitations.show', $this->token))
             ->line('The link works for '.\App\Models\Invitation::VALID_DAYS.' days and only for this email address. If you did not expect this, ignore the message.');
     }

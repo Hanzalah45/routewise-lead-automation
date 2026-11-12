@@ -156,7 +156,7 @@ class RecordAccessTest extends TestCase
     public function test_a_member_without_an_owner_profile_sees_only_what_they_entered(): void
     {
         $carl = User::factory()->agent()->create(['name' => 'Carl Unlinked']);
-        $this->actingAs($carl)->get('/leads/list')->assertOk()->assertDontSee('Anaslead')->assertDontSee('Benslead')->assertSee('not linked to an owner profile');
+        $this->actingAs($carl)->get('/leads/list')->assertOk()->assertDontSee('Anaslead')->assertDontSee('Benslead')->assertSee('not linked to a lead owner profile');
 
         $this->actingAs($carl)->post('/leads', ['name' => 'Mine Entered', 'email' => 'mine@entered.example', 'owner_id' => $this->ownerBen->id])->assertRedirect();
         $mine = Lead::where('email', 'mine@entered.example')->firstOrFail();

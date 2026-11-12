@@ -362,6 +362,18 @@ class CustomRolesTest extends TestCase
         $this->assertNotContains($unmatched->id, $ids);
     }
 
+    public function test_the_top_role_is_called_account_owner_so_it_is_never_mixed_up_with_a_lead_owner(): void
+    {
+        $this->assertSame(['Account owner', 'Admin', 'Manager', 'Member', 'Viewer', ''], array_map(fn ($r) => \App\Support\Roles::label($r), ['owner', 'admin', 'manager', 'member', 'viewer', null]));
+
+        $owner = User::factory()->create();
+        $this->workspace->addMember($owner, 'owner');
+        $page = $this->actingAs($owner)->get('/team')->assertOk();
+        $page->assertSee('Account owner')->assertSee('Lead owners')->assertSee('Who can sign in to');
+        $this->actingAs($this->admin)->get('/owners')->assertOk()->assertSee('Lead owners')->assertSee('is not the same as someone who can sign in')->assertSee('Add lead owner');
+        $this->actingAs($this->admin)->get('/settings')->assertOk()->assertSee('Lead owners');
+    }
+
     public function test_the_roles_page_reads_well_on_a_fresh_workspace(): void
     {
         $this->actingAs($this->admin)->get('/settings/roles')->assertOk()

@@ -11,7 +11,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Teams</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Group owner profiles. When access is set to the team, a member sees the leads of everyone in their team.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Group lead owners. When access is set to the team, a member sees the leads of everyone in their team.</p>
     </header>
     @if ($scope !== 'team')<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Teams do not limit what people see right now: members see {{ $scope === 'own' ? 'only their own leads' : 'every lead' }}. Choose "Their own and their team's leads" in <a href="{{ route('workspace.edit') }}" class="font-medium underline">Workspace settings</a>.</p>@endif
 
@@ -26,7 +26,7 @@
                             <button type="submit" class="{{ $btn }}">Rename</button>
                         </form>
                         <span class="text-[13px] text-ink-3">{{ $t->owners_count }} {{ $t->owners_count === 1 ? 'owner' : 'owners' }}</span>
-                        <x-ui.confirm-delete :action="route('teams.destroy', $t)" message="Its owner profiles stay, in no team." label="Delete" confirm="Yes, delete team"/>
+                        <x-ui.confirm-delete :action="route('teams.destroy', $t)" message="Its lead owners stay, in no team." label="Delete" confirm="Yes, delete team"/>
                     </li>
                 @empty
                     <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No teams yet.</li>
@@ -58,7 +58,7 @@
                     </li>
                 @endforeach
             </ul>
-            <x-ui.pager :page="$owners" noun="owner profiles"/>
+            <x-ui.pager :page="$owners" noun="lead owners"/>
         </section>
     </div>
 </div>
