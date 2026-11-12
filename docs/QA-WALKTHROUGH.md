@@ -58,6 +58,12 @@ Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not chan
 | 35 | CSV import preview | The preview table was cramped at a medium window. | Column widths fixed so every column is readable. |
 | 36 | CSV import: reply clocks | An imported list of past customers got "Reply due in 3 hours" clocks and would have alerted the owners about every row. | Imports are quiet by default: no reply timer, no instant reply, no alerts. A box on the mapping page ("Start the reply timer and tell the owners") turns them on for fresh leads. |
 | 37 | CSV import result | "Failed" sounded like the product broke when rows just had missing or invalid details. | Now "Not imported (missing or invalid details)" and "Skipped (already leads)". |
+| 38 | Deal page, no amount | "Not set" appeared twice (a big figure and a chip). | One chip: "Amount not set". |
+| 39 | Edit deal | The stage hint said "A new deal starts in the first open stage" even when editing; "Reason for losing" showed on a new deal. | Edit says moving to Won or Lost closes the deal; the reason field only shows when editing. |
+| 40 | Scoring rules | A wrong value said "Points must be between -100 and 100" without saying which rule. | The rule is named and its field marked; the top says "Fix the rules marked below". |
+| 41 | Pipeline stages, medium window | Percent label and arrow buttons wrapped onto extra lines. | Each stage fits on one row. |
+| 42 | Today with a search | "Live · updated" wrapped and crowded the counts; "first replies sent today" ignored the search without saying so. | Own line at medium width; label says "(all leads)" while filtering. |
+| 43 | Sole owner demoting themselves | Message said "owner" while the role is called "Account owner". | Uses "account owner". |
 
 ## Still open
 
