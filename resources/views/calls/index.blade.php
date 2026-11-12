@@ -13,11 +13,11 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Scorecards and call rules</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Calls your phone system reported. A call joins a lead only when exactly one lead has that number. The everyday call screen is <a href="{{ route('calls.focus') }}" class="text-accent hover:underline">Calls</a>.</p>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Calls and call rules</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">The calls your phone system reported, how each one went, and the rules for following up on missed calls. A call joins a lead only when exactly one lead has that number. For the day-to-day list, open <a href="{{ route('calls.focus') }}" class="text-accent hover:underline">Recent calls</a>.</p>
     </header>
     @if (! \App\Services\Calls\ZoomConnection::isConnected())
-        <p class="mx-5 mb-3 shrink-0 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">No phone system is connected, so no new calls arrive here. <a href="{{ route('integrations.index') }}#zoom" class="font-medium underline">See Integrations</a>.</p>
+        <p class="mx-5 mb-3 shrink-0 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">No phone system is connected yet, so there are no calls to show. If you use Zoom Phone, <a href="{{ route('integrations.index') }}#zoom" class="font-medium underline">connect it under Integrations</a>. If you do not, you can ignore this page: the Call button on each lead still opens your own phone.</p>
     @endif
 
     <nav class="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-5 py-3 md:px-8" aria-label="Which calls">

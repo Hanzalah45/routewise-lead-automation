@@ -19,12 +19,17 @@
         ['Calls', route('calls.focus'), 'calls*', 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z'],
         ['Settings', route('settings.hub'), 'settings*', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'],
     ];
+    // "Calls" is in the menu only for a workspace that has a phone system connected or has calls on record (or while the person is on a
+    // calls page). For everyone else it was an empty screen in a place of honour; Settings still lists it, under "Connect your tools".
+    $showCalls = \App\Services\Calls\ZoomConnection::isConnected() || request()->is('calls*')
+        || \Illuminate\Support\Facades\Cache::remember('nav-calls:'.(app(\App\Support\CurrentWorkspace::class)->id() ?? 0), app()->environment('testing') ? 0 : 60, fn () => \App\Models\CallRecord::exists());
+    $nav = array_values(array_filter($nav, fn ($item) => $item[0] !== 'Calls' || $showCalls));
     $user = auth()->user();
 @endphp
 <body class="min-h-dvh bg-canvas text-ink" x-data="shell">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-[14px] focus:font-medium focus:text-ink focus:shadow-pop">Skip to the main content</a>
 <div class="flex min-h-dvh md:h-dvh md:overflow-hidden">
-    {{-- Sidebar: six places, nothing else --}}
+    {{-- Sidebar: five or six places, nothing else --}}
     <aside class="nav-aside hidden md:flex w-[220px] min-h-0 shrink-0 flex-col px-3 py-4" aria-label="Main">
         <div class="flex shrink-0 items-start justify-between pb-5">
         <a href="{{ route('today') }}" class="flex items-center gap-2 px-2">
@@ -114,7 +119,7 @@
             @yield('content')
         </main>
         {{-- Phone: the same six places as a bottom bar with big tap targets --}}
-        <nav class="sticky bottom-0 z-20 grid grid-cols-6 border-t border-line bg-surface/95 backdrop-blur md:hidden pb-[env(safe-area-inset-bottom)]" aria-label="Main">
+        <nav class="sticky bottom-0 z-20 grid {{ count($nav) === 6 ? 'grid-cols-6' : 'grid-cols-5' }} border-t border-line bg-surface/95 backdrop-blur md:hidden pb-[env(safe-area-inset-bottom)]" aria-label="Main">
             @foreach ($nav as [$label, $href, $match, $icon])
                 @php($on = request()->routeIs($match) || request()->is($match))
                 <a href="{{ $href }}" class="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium {{ $on ? 'text-accent' : 'text-ink-3' }}">

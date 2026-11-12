@@ -27,6 +27,24 @@ class KeyboardAndRtlTest extends TestCase
         }
     }
 
+    public function test_calls_is_in_the_menu_only_when_a_phone_system_is_connected_or_calls_exist(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $menu = fn () => $this->actingAs($admin)->get('/today')->assertOk()->getContent();
+        $callsLink = 'href="'.route('calls.focus').'"';
+
+        $html = $menu();
+        $this->assertStringNotContainsString($callsLink, $html, 'no phone system and no calls: the menu has no empty Calls place');
+        $this->assertStringContainsString('grid-cols-5', $html, 'the phone bar has five places, not a gap');
+        $this->actingAs($admin)->get('/settings')->assertOk()->assertSee('Calls from your phone system');
+        $this->actingAs($admin)->get('/calls')->assertOk()->assertSee('Calls and call rules')->assertSee('No phone system is connected yet')->assertSee('still opens your own phone')->assertSee($callsLink, false);
+
+        \App\Models\CallRecord::create(['provider' => 'zoom', 'provider_call_id' => 'c1', 'direction' => 'inbound', 'status' => 'ended', 'match_state' => 'none', 'started_at' => now()]);
+        $html = $menu();
+        $this->assertStringContainsString($callsLink, $html, 'once a call exists, Calls is back');
+        $this->assertStringContainsString('grid-cols-6', $html);
+    }
+
     public function test_the_delete_question_closes_with_escape(): void
     {
         $admin = User::factory()->admin()->create();

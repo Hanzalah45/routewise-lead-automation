@@ -22,6 +22,7 @@
     $groups = [
         ['Connect your tools', [
             ['plug', 'Integrations', 'Phone, WhatsApp, email and Slack.', route('integrations.index'), true],
+            ['plug', 'Calls', 'Calls from your phone system, call scorecards and call rules.', route('calls.index'), true],
             ['globe', 'Lead sources', 'Where your leads come from, and their addresses.', route('sources.index'), true],
             ['down', 'Deliveries', 'Every request that reached Routewise, including ones it turned away.', route('deliveries.index'), true],
             ['send', 'Outbox', 'Messages and alerts Routewise sent or tried to send.', route('outbox.index'), true],

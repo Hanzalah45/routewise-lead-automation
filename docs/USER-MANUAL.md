@@ -67,7 +67,8 @@ Everyone who is waiting for a first reply, with the time left, most urgent first
 - **Pipeline**: your deals as columns (New, Qualified, Proposal, Negotiation, Won, Lost). Move a deal with the menu on its card.
   A lead that arrives becomes a contact, a company and a deal once, with no duplicates.
 - **Inbox**: WhatsApp and email replies from customers, once those are connected (part 7).
-- **Calls**: calls reported by your phone system, once Zoom Phone is connected. Empty until then.
+- **Calls**: calls reported by your phone system. It appears in the menu only once Zoom Phone is connected or calls exist; until
+  then it is under *Settings, Calls*. You do not need it to call leads: the **Call** button on a lead opens your own phone.
 
 ## 5. The rules Routewise follows
 

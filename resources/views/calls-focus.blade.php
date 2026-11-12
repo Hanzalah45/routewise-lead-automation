@@ -27,7 +27,7 @@
     </header>
 
     @unless ($connected)
-        <p class="mx-5 mb-2 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-ink md:mx-8">No phone system is connected, so no new calls arrive here. <a class="font-medium underline" href="{{ route('integrations.index') }}#zoom">Connect one in Settings</a>.</p>
+        <p class="mx-5 mb-2 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-ink md:mx-8">No phone system is connected yet, so there are no calls to show. If you do not use Zoom Phone you can ignore this page: the Call button on each lead still opens your own phone. <a class="font-medium underline" href="{{ route('integrations.index') }}#zoom">Connect one in Settings</a>.</p>
     @endunless
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
