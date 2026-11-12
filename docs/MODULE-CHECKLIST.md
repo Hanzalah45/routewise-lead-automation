@@ -176,3 +176,23 @@ and layer mode, pushing leads into the client's own HubSpot, Pipedrive or Sheet 
 Honest limit of this list: it holds everything found in six vendor pages, four independent CRM checklists, three assistants' rounds and the code.
 No list can prove that nothing is missing. The final test is the first pilots: after each one, add whatever the client asked for that is not here.
 Missed-call text-back is NOT listed on the official Workiz or Housecall Pro pages; only third-party blogs say they have it, so it is not proven that buyers expect it.
+
+## L. Parity floor (added 13 Nov 2026 from `docs/CRM-FEATURE-MATRIX.md`)
+Features that nearly every one of 37 competing products has, so a buyer will expect them. None is a new product direction; all are small.
+Proposed order, after the pilot gate (owner decides). Status words as above.
+| # | Feature (client wording) | Who has it | Routewise now | Notes |
+|---|---|---|---|---|
+| L1 | **Saved replies** (text and email templates) | nearly all | **MISSING** (was promised inside #4) | build first; smallest and most used |
+| L2 | **Tags, saved filters, one search box** | Close, Capsule, Follow Up Boss, Salesmate, LeadSquared | **MISSING** | search box small; filters need tags |
+| L3 | **30-day trash and undo** | Capsule (30 days) | **MISSING** | deletes today are permanent after a confirmation |
+| L4 | **Delete or export one person's data on request** | privacy laws; Close, Freshsales, Folk | PARTIAL (account export exists) | **CHECK before the first pilot** (legal) |
+| L5 | **Your own fields** and **hand over in one click** | nearly all | **PLAN #5** | as in the plain-words table |
+| L6 | **Comments and @mention a teammate** | Capsule, Folk, Close, monday | **MISSING** (notes only) | |
+| L7 | **Each person's alert settings** (quiet hours, which alerts); holidays in business hours | Jobber, Kommo | PARTIAL | **CHECK** |
+| L8 | **Calendar sync** (Google, Outlook) and an **installable phone app** (PWA) | most | MISSING / mobile web only | with #9 for sync |
+| L9 | **Text your customers** (two-way SMS, real phone line) | Close, Freshsales, Follow Up Boss, Podium, GoHighLevel | **PLAN #6** | Floor in US and UK |
+| L10 | **No double entries** (duplicate merge) | HubSpot Pro, Close, Folk, Salesmate | PARTIAL; merge **PLAN #10** | |
+| L11 | **Layer mode**: push leads into the client's own HubSpot, Pipedrive or Google Sheet | n/a | PARTIAL (generic gateway) | **PLAN after #4**; Zendesk Sell users must move by 31 Aug 2027 |
+
+Open owner decisions from the matrix (not built, not planned): website chat widget, email open tracking (conflicts with the honest-state rule), an AI assistant that answers customers, a free tier.
+Deliberately not chased: marketing campaigns, landing pages, automatic email sequences, quotes and invoices, inventory, tickets, projects, custom objects, territories, a marketplace, an ERP suite.
