@@ -5,7 +5,7 @@
 @php($tw = $tw ?? false)
 @if(\App\Support\CallSettings::embeddedDialer() && \App\Services\Calls\ZoomConnection::isConnected() && auth()->user()->canAct())
 <style>
-.zdial { position: fixed; right: 16px; bottom: 16px; z-index: 1040; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.zdial { position: fixed; inset-inline-end: 16px; bottom: 16px; z-index: 1040; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .zdial-panel { width: 360px; max-width: calc(100vw - 32px); border-radius: 12px; overflow: hidden; }
 @if(! $tw).zdial-panel { background: #fff; border: 1px solid #d9dee8; box-shadow: 0 12px 32px rgba(10, 23, 51, .18); }@endif
 .zdial:not(.open) .zdial-panel { position: absolute; left: -9999px; top: 0; visibility: hidden; }

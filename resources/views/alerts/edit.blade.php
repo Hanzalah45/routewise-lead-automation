@@ -69,7 +69,7 @@
                         @php($pickedOwners = $old ? array_map('intval', (array) old("{$key}.owners", [])) : $p['owners'])
                         @php($pickedNames = $members->whereIn('id', $pickedUsers)->pluck('name')->merge($handlers->whereIn('id', $pickedOwners)->pluck('name'))->values()->all())
                         @php($pickedLabel = count($pickedNames) === 0 ? 'Choose people' : (count($pickedNames) <= 2 ? implode(', ', $pickedNames) : $pickedNames[0].' and '.(count($pickedNames) - 1).' more'))
-                        <div class="relative mt-4 max-w-sm" x-data="peoplePicker" @click.outside="close" @keydown.escape="close" @change="recount">
+                        <div class="relative mt-4 max-w-sm" x-data="peoplePicker" @click.outside="close" @keydown.escape="escape" @change="recount">
                             <span id="people-{{ $key }}" class="mb-1.5 block text-[13px] font-medium text-ink-2">Also email these people</span>
                             @if ($members->isEmpty() && $handlers->isEmpty())
                                 <p class="text-[12.5px] text-ink-3">Nobody else is in this workspace yet. Invite people under People and roles, or add owners on the Owners page.</p>

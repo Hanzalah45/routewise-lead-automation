@@ -287,7 +287,12 @@ Alpine.data('zoneGuess', () => ({
 
 /** "Keep it" in a delete or cancel question: closes the little question again without doing anything. */
 Alpine.data('closer', () => ({
-    close() { this.$el.removeAttribute('open'); },
+    // Closing puts the keyboard back on the button that opened the question, so Escape or "Keep it" never loses the place.
+    close() {
+        const summary = this.$el.querySelector('summary');
+        this.$el.removeAttribute('open');
+        if (summary) summary.focus();
+    },
 }));
 
 Alpine.data('busyForm', () => ({
@@ -380,6 +385,12 @@ Alpine.data('peoplePicker', () => ({
     init() { this.recount(); },
     toggle() { this.open = !this.open; },
     close() { this.open = false; },
+    // Escape closes the list and puts the keyboard back on the button, so the person keeps their place.
+    escape() {
+        if (!this.open) return;
+        this.open = false;
+        this.$el.querySelector('button')?.focus();
+    },
     recount() {
         const ticked = [...this.$el.querySelectorAll('input[type=checkbox]:checked')];
         this.count = ticked.length;

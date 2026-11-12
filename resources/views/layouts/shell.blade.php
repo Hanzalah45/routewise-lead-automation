@@ -22,6 +22,7 @@
     $user = auth()->user();
 @endphp
 <body class="min-h-dvh bg-canvas text-ink" x-data="shell">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-[14px] focus:font-medium focus:text-ink focus:shadow-pop">Skip to the main content</a>
 <div class="flex min-h-dvh md:h-dvh md:overflow-hidden">
     {{-- Sidebar: six places, nothing else --}}
     <aside class="nav-aside hidden md:flex w-[220px] min-h-0 shrink-0 flex-col px-3 py-4" aria-label="Main">
@@ -107,7 +108,7 @@
             @endforeach
         </div>
         @endif
-        <main class="sheet-glow flex min-h-dvh flex-1 flex-col md:min-h-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:shadow-pop">
+        <main id="main" tabindex="-1" class="sheet-glow focus:outline-none flex min-h-dvh flex-1 flex-col md:min-h-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:shadow-pop">
             @if (config('routewise.public_demo'))<p class="shrink-0 border-b border-line bg-accent-soft px-5 py-2 text-[13px] text-ink-2 md:px-8" role="note"><strong class="text-ink">Public demo.</strong> Synthetic data only. The CRM is a bundled mock, notifications are only recorded, and the data resets daily. You are signed in as an agent, so owner, rule and secret settings are read-only.</p>@endif
             @include('partials.trial-banner', ['tw' => true])
             @yield('content')
