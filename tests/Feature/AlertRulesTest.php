@@ -1,0 +1,196 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Lead;
+use App\Models\OutboxMessage;
+use App\Models\Setting;
+use App\Models\User;
+use App\Services\Engage\SlaService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Tests\Support\SetsUpRoutewise;
+use Tests\TestCase;
+
+/** Who is alerted, and where, at each step: the defaults, the saved choices, and what they do to real leads. */
+class AlertRulesTest extends TestCase
+{
+    use RefreshDatabase, SetsUpRoutewise;
+
+    private User $admin;
+    private User $agent;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2026-11-03 10:00:00');
+        $this->seedScoring();
+        $this->owner('Sam Ortega');
+        $this->owner('Dan Cole');
+        $this->admin = User::factory()->admin()->create();
+        $this->agent = User::factory()->agent()->create(['name' => 'Jonas Weber']);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function lead(): Lead
+    {
+        $this->webhook($this->source(), $this->goodLead())->assertCreated();
+
+        return Lead::latest('id')->firstOrFail();
+    }
+
+    private function payload(array $override = []): array
+    {
+        return array_replace_recursive([
+            'arrived' => ['assignee' => 1, 'slack' => 'hot'],
+            'missed_first' => ['assignee' => 1, 'manager' => 1, 'slack' => 'all'],
+            'missed_second' => ['manager' => 1, 'slack' => 'all'],
+            'reassign' => 1,
+        ], $override);
+    }
+
+    private function save(array $override = []): void
+    {
+        $this->actingAs($this->admin)->put('/alerts', $this->payload($override))->assertRedirect('/alerts')->assertSessionHas('status');
+    }
+
+    private function miss(int $minutes = 6): void
+    {
+        Carbon::setTestNow(now()->addMinutes($minutes));
+        app(SlaService::class)->checkDue();
+    }
+
+    private function mails(string $to): int
+    {
+        return OutboxMessage::where('channel', 'email')->where('recipient', $to)->count();
+    }
+
+    public function test_with_nothing_saved_the_alerts_are_what_they_always_were(): void
+    {
+        $lead = $this->lead();
+
+        $this->assertSame(1, OutboxMessage::where('channel', 'slack')->where('recipient', '#sales-hot-leads')->count());
+        $this->assertSame(1, $this->mails($lead->owner->email));
+        $this->assertSame(0, $this->mails('manager@routewise.test'));
+    }
+
+    public function test_a_saved_plan_decides_who_is_told_when_a_lead_arrives(): void
+    {
+        $this->save(['arrived' => ['assignee' => 0, 'manager' => 1, 'users' => [$this->agent->id], 'slack' => 'off']]);
+        $lead = $this->lead();
+
+        $this->assertSame(0, $this->mails($lead->owner->email), 'the owner was switched off');
+        $this->assertSame(1, $this->mails('manager@routewise.test'));
+        $this->assertSame(1, $this->mails($this->agent->email));
+        $this->assertSame(0, OutboxMessage::where('channel', 'slack')->count());
+        $this->assertStringContainsString("was assigned to {$lead->owner->name}", OutboxMessage::where('recipient', $this->agent->email)->value('body'));
+    }
+
+    public function test_slack_can_be_told_about_every_new_lead(): void
+    {
+        $this->save(['arrived' => ['slack' => 'all']]);
+        $this->lead();
+
+        $this->assertSame(1, OutboxMessage::where('channel', 'slack')->count());
+    }
+
+    public function test_one_person_listed_twice_gets_one_email(): void
+    {
+        Setting::put('sla.manager_email', $this->agent->email);
+        $this->save(['arrived' => ['assignee' => 0, 'manager' => 1, 'users' => [$this->agent->id], 'slack' => 'off']]);
+        $this->lead();
+
+        $this->assertSame(1, $this->mails($this->agent->email));
+    }
+
+    public function test_switching_reassign_off_keeps_the_lead_with_its_owner_and_still_alerts(): void
+    {
+        $this->save(['reassign' => 0, 'missed_first' => ['previous' => 1]]);
+        $lead = $this->lead();
+        $owner = $lead->owner_id;
+        $this->miss();
+
+        $lead->refresh();
+        $this->assertSame([$owner, 'breached', 1], [$lead->owner_id, $lead->sla_status, $lead->escalation_level]);
+        $this->assertStringContainsString('switched off', $lead->events->firstWhere('type', 'escalated')->message);
+        $this->assertSame(1, OutboxMessage::where('subject', 'like', 'No first contact yet%')->count());
+        $this->assertSame(0, OutboxMessage::where('subject', 'like', 'Escalated lead%')->count());
+        $this->assertSame(0, OutboxMessage::where('subject', 'like', 'Lead moved away%')->count());
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'SLA missed%')->count());
+    }
+
+    public function test_the_previous_owner_can_be_told_when_the_lead_moves(): void
+    {
+        $this->save(['missed_first' => ['previous' => 1]]);
+        $lead = $this->lead();
+        $first = $lead->owner;
+        $this->miss();
+
+        $this->assertNotSame($first->id, $lead->refresh()->owner_id);
+        $this->assertSame(1, OutboxMessage::where('recipient', $first->email)->where('subject', 'like', 'Lead moved away%')->count());
+    }
+
+    public function test_the_second_miss_goes_where_it_was_sent(): void
+    {
+        $this->save(['missed_second' => ['manager' => 0, 'users' => [$this->agent->id], 'slack' => 'off']]);
+        $this->lead();
+        $this->miss();
+        $this->miss(120);
+
+        $this->assertSame(1, OutboxMessage::where('recipient', $this->agent->email)->where('subject', 'like', 'Still unanswered%')->count());
+        $this->assertSame(0, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Still unanswered%')->count());
+        $this->assertSame(0, OutboxMessage::where('channel', 'slack')->where('subject', 'like', 'Still unanswered%')->count());
+    }
+
+    public function test_everyone_can_read_the_page_and_only_admins_can_change_it(): void
+    {
+        $this->actingAs($this->agent)->get('/alerts')->assertOk()->assertSee('Read-only')->assertSee('Step 1: A new lead arrives');
+        $this->actingAs($this->agent)->put('/alerts', $this->payload())->assertForbidden();
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertDontSee('Read-only')->assertSee('Right now:')->assertSee('Save alerts');
+    }
+
+    public function test_the_settings_hub_links_to_the_page(): void
+    {
+        $this->actingAs($this->admin)->get('/settings')->assertOk()->assertSee('/alerts', false);
+    }
+
+    public function test_a_person_outside_the_workspace_or_a_wrong_choice_is_refused(): void
+    {
+        $other = $this->makeWorkspace();
+        $stranger = $this->inWorkspace($other, fn () => User::factory()->agent()->create());
+
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['arrived' => ['users' => [$stranger->id]]]))->assertSessionHasErrors('arrived.users.0');
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['missed_first' => ['slack' => 'hot']]))->assertSessionHasErrors('missed_first.slack');
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['arrived' => ['users' => ['x']]]))->assertSessionHasErrors('arrived.users.0');
+    }
+
+    public function test_a_page_summary_reads_in_plain_words(): void
+    {
+        $this->save(['arrived' => ['assignee' => 1, 'manager' => 1, 'users' => [$this->agent->id], 'slack' => 'hot']]);
+
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()
+            ->assertSee('An email goes to the assigned owner, the manager address and Jonas Weber.', false)
+            ->assertSee('Hot leads are also posted to Slack.');
+    }
+
+    public function test_the_owners_list_flags_a_person_with_no_login(): void
+    {
+        $this->owner('Linked Lena')->update(['user_id' => $this->agent->id]);
+
+        $html = $this->actingAs($this->admin)->get('/owners')->assertOk()->assertSee('No login linked')->getContent();
+
+        $this->assertSame(2, substr_count($html, 'No login linked'), 'Sam and Dan only, not the linked person');
+    }
+
+    public function test_a_step_with_nothing_ticked_says_so(): void
+    {
+        $this->save(['missed_second' => ['manager' => 0, 'slack' => 'off']]);
+
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('Nobody is alerted at this step.');
+    }
+}

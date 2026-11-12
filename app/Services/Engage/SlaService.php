@@ -3,7 +3,6 @@
 namespace App\Services\Engage;
 
 use App\Models\Lead;
-use App\Models\OutboxMessage;
 use App\Services\Crm\CrmException;
 use App\Services\Crm\CrmGateway;
 use App\Services\Leads\LeadRouter;
@@ -28,6 +27,7 @@ class SlaService
         private readonly EngageSettings $settings,
         private readonly SlaClock $clock,
         private readonly LeadRouter $router,
+        private readonly AlertDispatcher $alerts,
     ) {}
 
     private function crm(): CrmGateway
@@ -104,7 +104,8 @@ class SlaService
         $minutes = $this->minutesFor($lead);
         $lead->record('sla_breached', ($previous?->name ?? 'The owner')." did not make first contact within {$minutes} minute".($minutes === 1 ? '' : 's').'.');
 
-        $choice = $this->router->choose($lead, array_filter([$previous?->id]));
+        $reassignOn = $this->settings->reassignOnMiss();
+        $choice = $reassignOn ? $this->router->choose($lead, array_filter([$previous?->id])) : ['owner' => null, 'reason' => ''];
         $newOwner = $choice['owner'];
         $window = $this->settings->secondLevelMinutes();
         $next = $this->clock->dueAt($now, $window);
@@ -114,21 +115,19 @@ class SlaService
         if ($newOwner) {
             $lead->record('escalated', "Reassigned from {$previous?->name} to {$newOwner->name} ({$choice['reason']}) with {$window} minutes to respond.");
             $this->updateCrmOwner($lead);
-            $this->alert($lead, "#sales-escalations", "SLA missed: {$lead->fullName()} reassigned to {$newOwner->name}", "{$previous?->name} did not respond in time. {$newOwner->name} now owns the lead and has {$window} minutes.");
-            $this->email($lead, $newOwner->email, "Escalated lead for you: {$lead->fullName()}", "{$lead->fullName()} was waiting for first contact and has been reassigned to you. Please respond within {$window} minutes.");
+        } elseif (! $reassignOn) {
+            $lead->record('escalated', "Reassigning is switched off, so {$previous?->name} keeps the lead and has {$window} more minutes. The alerts chosen under Alerts were recorded.");
         } else {
             $lead->record('escalated', "No other owner is available, so the manager was alerted. The current owner has {$window} more minutes.");
-            $this->alert($lead, '#sales-escalations', "SLA missed, nobody to reassign to: {$lead->fullName()}", "{$previous?->name} did not respond in time and no other owner has capacity.");
         }
-        $this->email($lead, $this->settings->managerEmail(), "SLA missed: {$lead->fullName()}", "{$lead->fullName()} ({$lead->tier}) had no first contact within {$minutes} minutes. ".($newOwner ? "Reassigned to {$newOwner->name}." : 'Nobody else was available.'));
+        $this->alerts->missedFirst($lead->refresh(), $previous, $newOwner, $minutes, $window, $reassignOn);
     }
 
     private function managerEscalation(Lead $lead, Carbon $now): void
     {
         $lead->update(['escalation_level' => 2, 'first_response_due_at' => null, 'escalated_at' => $now]);
-        $lead->record('escalated_manager', "Still no first contact after the second deadline. The manager was alerted again; the lead stays with {$lead->owner?->name}.");
-        $this->alert($lead, '#sales-escalations', "Still unanswered: {$lead->fullName()}", "No first contact after two deadlines. Owner: {$lead->owner?->name}.");
-        $this->email($lead, $this->settings->managerEmail(), "Still unanswered: {$lead->fullName()}", "{$lead->fullName()} has had no first contact after two deadlines. Please step in.");
+        $lead->record('escalated_manager', "Still no first contact after the second deadline. The alerts chosen for this step were sent again; the lead stays with {$lead->owner?->name}.");
+        $this->alerts->missedSecond($lead);
     }
 
     private function updateCrmOwner(Lead $lead): void
@@ -144,13 +143,4 @@ class SlaService
         }
     }
 
-    private function alert(Lead $lead, string $channel, string $subject, string $body): void
-    {
-        OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'slack', 'recipient' => $channel, 'subject' => $subject, 'body' => $body]);
-    }
-
-    private function email(Lead $lead, string $to, string $subject, string $body): void
-    {
-        OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $to, 'subject' => $subject, 'body' => $body]);
-    }
 }

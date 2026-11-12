@@ -22,6 +22,12 @@ class EngageSettings
         return $this->int('sla.second_level_minutes', (int) config('routewise.sla.second_level_minutes'));
     }
 
+    /** At the first missed deadline, move the lead to the next best owner (the default), or leave it with its owner and only alert. */
+    public function reassignOnMiss(): bool
+    {
+        return (bool) ((int) (Setting::get('sla.reassign_on_miss') ?? 1));
+    }
+
     public function managerEmail(): string
     {
         return (string) (Setting::get('sla.manager_email') ?: config('routewise.sla.manager_email'));

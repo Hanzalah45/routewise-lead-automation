@@ -1,0 +1,103 @@
+@extends('layouts.shell')
+@section('title', 'Alerts')
+
+@php
+    $admin = auth()->user()->isAdmin();
+    $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
+    $box = 'flex cursor-pointer items-start gap-2.5 text-[14px]';
+    $chk = 'mt-0.5 size-4 shrink-0 accent-[var(--accent)]';
+    $old = session()->hasOldInput();
+    $slackLabels = ['off' => 'Do not post to Slack', 'hot' => 'Post hot leads only', 'all' => 'Post every one'];
+    $assigneeLabel = [
+        'arrived' => 'The owner the lead was assigned to',
+        'missed_first' => $reassign ? 'The owner the lead moves to' : 'The owner who still has the lead (a reminder)',
+        'missed_second' => 'The owner who still has the lead',
+    ];
+@endphp
+
+@section('content')
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Alerts</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Choose who is told, and where, when a lead arrives and when nobody answers it. Each step below says in plain words what will happen.</p>
+    </header>
+    @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can change the alerts.</p>@endunless
+    @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">Not saved. {{ $errors->first() }}</p>@endif
+    @if (! $emailOn || ! $slackOn)
+        <div class="mx-5 mb-3 grid gap-1 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">
+            @unless ($emailOn)<p>Email sending is not set up yet, so email alerts are recorded in the <a href="{{ route('outbox.index') }}" class="underline">Outbox</a> but not sent.</p>@endunless
+            @unless ($slackOn)<p>Slack is not connected, so Slack posts are skipped.</p>@endunless
+            <p>Set them up under <a href="{{ route('integrations.index') }}" class="underline">Integrations</a>.</p>
+        </div>
+    @endif
+
+    <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
+        <form method="post" action="{{ route('alerts.update') }}" novalidate class="min-w-0 flex-1">
+            @csrf @method('PUT')
+            <fieldset @disabled(! $admin) class="m-0 min-w-0 border-0 p-0">
+                @foreach ($events as $key => $title)
+                    @php($p = $plans[$key])
+                    <section class="@if (! $loop->first) border-t border-line @endif px-5 py-6 md:px-8" aria-labelledby="alert-{{ $key }}">
+                        <h2 id="alert-{{ $key }}" class="{{ $h }}">Step {{ $loop->iteration }}: {{ $title }}</h2>
+                        <p class="mt-2 max-w-2xl rounded-xl bg-surface-3 px-4 py-2.5 text-[13.5px] text-ink-2"><b class="font-medium text-ink">Right now:</b> {{ $summaries[$key] }}</p>
+
+                        <div class="mt-4 grid max-w-3xl gap-3">
+                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[assignee]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.assignee") : $p['assignee'])><span>Email {{ strtolower($assigneeLabel[$key]) }}</span></label>
+                            @if ($key === 'missed_first')
+                                <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[previous]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.previous") : $p['previous'])><span>Email the previous owner<span class="block text-[12.5px] text-ink-3">Only when the lead is moved away from them.</span></span></label>
+                            @endif
+                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[manager]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.manager") : $p['manager'])><span>Email the manager address<span class="block text-[12.5px] text-ink-3">{{ $manager }}. Change it on the <a href="{{ route('engage.settings') }}" class="underline">Response time</a> page.</span></span></label>
+                        </div>
+
+                        <fieldset class="mt-4 min-w-0 max-w-3xl border-0 p-0">
+                            <legend class="mb-1.5 text-[13px] font-medium text-ink-2">Also email these people</legend>
+                            @if ($members->isEmpty())
+                                <p class="text-[12.5px] text-ink-3">Nobody else has joined this workspace yet.</p>
+                            @else
+                                <div class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                                    @foreach ($members as $m)
+                                        <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[users][]" value="{{ $m->id }}" class="{{ $chk }}" @checked($old ? in_array((string) $m->id, array_map('strval', (array) old("{$key}.users", [])), true) : in_array($m->id, $p['users'], true))><span class="min-w-0 break-words">{{ $m->name }}<span class="block text-[12.5px] text-ink-3">{{ ucfirst($m->role) }}</span></span></label>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </fieldset>
+
+                        <div class="mt-4 max-w-sm">
+                            <label for="{{ $key }}-slack" class="mb-1.5 block text-[13px] font-medium text-ink-2">Slack</label>
+                            <select id="{{ $key }}-slack" name="{{ $key }}[slack]" @if ($errors->has("{$key}.slack")) aria-invalid="true" @endif class="h-11 w-full rounded-xl border bg-surface px-3 text-[14.5px] outline-none transition focus:border-accent {{ $errors->has("{$key}.slack") ? 'border-late' : 'border-line' }}">
+                                @foreach (\App\Services\Engage\AlertPlan::slackChoices($key) as $choice)
+                                    <option value="{{ $choice }}" @selected($old ? old("{$key}.slack") === $choice : $p['slack'] === $choice)>{{ $slackLabels[$choice] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        @if ($key === 'missed_first')
+                            <div class="mt-5 max-w-3xl border-t border-line pt-4">
+                                <label class="{{ $box }}"><input type="hidden" name="reassign" value="0"><input type="checkbox" name="reassign" value="1" class="{{ $chk }}" @checked($old ? old('reassign') : $reassign)><span>Move the lead to the next best owner<span class="block text-[12.5px] text-ink-3">Switch this off to keep the lead with the same owner and only send the alerts above. A lead is never moved twice.</span></span></label>
+                            </div>
+                        @endif
+                    </section>
+                @endforeach
+
+                @if ($admin)
+                    <div class="flex items-center gap-4 border-t border-line px-5 py-5 md:px-8">
+                        <button type="submit" class="h-11 rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Save alerts</button>
+                        <p class="text-[12.5px] text-ink-3">Every alert is also listed in the <a href="{{ route('outbox.index') }}" class="underline">Outbox</a>.</p>
+                    </div>
+                @endif
+            </fieldset>
+        </form>
+
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[380px] lg:border-s lg:border-t-0 lg:px-6" aria-label="How alerts work">
+            <h2 class="{{ $h }}">How alerts work</h2>
+            <ol class="mt-4 grid list-decimal gap-3 ps-5 text-[13.5px] text-ink-2">
+                <li>A lead arrives and Routewise picks an owner for it. Step 1 decides who is told.</li>
+                <li>The owner has the deadline from <a href="{{ route('engage.settings') }}" class="underline">Response time</a> to make first contact. The automatic WhatsApp reply does not count. Only a person does.</li>
+                <li>Deadline missed: step 2 decides who is told, and whether the lead moves to the next best owner.</li>
+                <li>Missed again: step 3 decides who is told. The lead stays where it is.</li>
+            </ol>
+            <p class="mt-6 border-t border-line pt-4 text-[12.5px] text-ink-3">Who gets the lead in the first place is set on the <a href="{{ route('owners.index') }}" class="underline">Owners</a> page: country, customer type, then whoever has the fewest leads today.</p>
+        </aside>
+    </div>
+</div>
+@endsection

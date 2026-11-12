@@ -16,6 +16,7 @@
         'building' => 'M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2',
         'lock' => 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
         'chev' => 'm9 6 6 6-6 6',
+        'bell' => 'M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8ZM10 21h4',
     ];
     $groups = [
         ['Connect your tools', [
@@ -26,6 +27,7 @@
         ]],
         ['How leads are handled', [
             ['clock', 'Response time', 'How fast a first reply is expected, and what happens when it is missed.', route('engage.settings'), true],
+            ['bell', 'Alerts', 'Who is told when a lead arrives or nobody answers, and where.', route('alerts.edit'), true],
             ['sliders', 'Scoring rules', 'How a lead becomes hot, warm or cold.', route('scoring.index'), true],
             ['user', 'Owners', 'Who receives leads, and for which regions.', route('owners.index'), true],
             ['board', 'Pipeline stages', 'The steps a deal moves through.', route('pipeline.edit'), $manage],

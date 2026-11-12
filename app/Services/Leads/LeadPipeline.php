@@ -131,22 +131,9 @@ class LeadPipeline
             ->orderBy('id')->first();
     }
 
-    /** Records the notifications a real deployment would send. Nothing is sent from this application. */
+    /** Records the alerts the workspace chose for a new lead (see Alerts in settings). The delivery job turns them into real email and Slack posts. */
     private function notify(Lead $lead): void
     {
-        if ($lead->tier === 'hot') {
-            OutboxMessage::create([
-                'lead_id' => $lead->id, 'channel' => 'slack', 'recipient' => '#sales-hot-leads',
-                'subject' => "Hot lead: {$lead->fullName()}".($lead->company ? " ({$lead->company})" : ''),
-                'body' => "Score {$lead->score}. ".($lead->owner ? "Routed to {$lead->owner->name}." : 'Unassigned.').' '.Str::limit((string) $lead->message, 160),
-            ]);
-        }
-        if ($lead->owner) {
-            OutboxMessage::create([
-                'lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $lead->owner->email,
-                'subject' => "New {$lead->tier} lead assigned: {$lead->fullName()}",
-                'body' => "{$lead->fullName()} ".($lead->company ? "from {$lead->company} " : '')."was assigned to you (score {$lead->score}).",
-            ]);
-        }
+        app(\App\Services\Engage\AlertDispatcher::class)->arrived($lead);
     }
 }

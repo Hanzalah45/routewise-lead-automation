@@ -82,7 +82,7 @@
                 <li><b class="text-ink">Missed again:</b> the manager is alerted a second time. A lead is never reassigned twice.</li>
                 <li>A late contact still counts as contact, but the lead keeps its "missed" mark so reports stay honest.</li>
             </ol>
-            <p class="mt-6 border-t border-line pt-4 text-[12.5px] text-ink-3">Checked every minute, and also whenever someone uses the app.</p>
+            <p class="mt-6 border-t border-line pt-4 text-[12.5px] text-ink-3">Checked every minute, and also whenever someone uses the app. Who is told at each step, and whether the lead moves, is set under <a href="{{ route('alerts.edit') }}" class="underline">Alerts</a>.</p>
         </aside>
     </div>
 </div>

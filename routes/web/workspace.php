@@ -138,6 +138,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
 
     // Configuration pages are readable by every role (viewers see how things are set up) ...
     Route::get('/response-sla', [EngageSettingsController::class, 'edit'])->name('engage.settings');
+    Route::get('/alerts', [\App\Http\Controllers\AlertSettingsController::class, 'edit'])->name('alerts.edit');
     Route::get('/owners', [OwnerController::class, 'index'])->name('owners.index');
     Route::get('/scoring', [ScoringController::class, 'index'])->name('scoring.index');
     Route::post('/scoring/simulate', [ScoringController::class, 'simulate'])->middleware('throttle:60,1')->name('scoring.simulate');   // calculates only, changes nothing
@@ -164,6 +165,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     });
     Route::middleware('can:manage')->group(function () {
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
+        Route::put('/alerts', [\App\Http\Controllers\AlertSettingsController::class, 'update'])->name('alerts.update');
 
         Route::post('/settings/integrations/inbound-email', [IntegrationController::class, 'connectInboundEmail'])->middleware('throttle:10,1')->name('integrations.inbound.connect');
         Route::delete('/settings/integrations/inbound-email', [IntegrationController::class, 'disconnectInboundEmail'])->name('integrations.inbound.disconnect');
