@@ -66,6 +66,8 @@ Thank you.</pre>
                         <span class="text-[13px] text-ink-3">{{ number_format($s->leads_count) }} {{ $s->leads_count === 1 ? 'lead' : 'leads' }} · {{ $s->last_used_at ? 'last used '.$s->last_used_at->diffForHumans() : 'never used' }}</span>
                     </div>
 
+                    <p class="mt-3 text-[13px] text-ink-2">Website form: <b class="font-medium">{{ $s->form_enabled ? 'on' : 'off' }}</b> · <a href="{{ route('sources.connect', $s) }}" class="font-medium text-accent underline">{{ $s->form_enabled ? 'Manage the website form' : 'Set up a website form' }}</a></p>
+
                     <p class="mt-4 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Address to send leads to</p>
                     <div class="mt-1.5 flex items-center gap-2" x-data="copyBtn" data-target="ep-{{ $s->id }}">
                         <code id="ep-{{ $s->id }}" class="min-w-0 flex-1 break-all rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink">POST {{ $base }}/{{ $s->slug }}</code>

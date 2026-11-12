@@ -81,6 +81,7 @@ class LeadPipeline
                 'job_title' => $n['job_title'], 'country' => $n['country'], 'message' => $n['message'],
                 'consent' => $n['consent'],
                 'raw_payload' => $payload,
+                'attribution' => Attribution::from($payload),
                 'email_normalized' => $n['email_normalized'], 'phone_e164' => $n['phone_e164'],
                 'company_domain' => $n['company_domain'], 'is_free_email' => $n['is_free_email'],
                 'score' => $result['score'], 'score_breakdown' => $result['breakdown'], 'tier' => $result['tier'],

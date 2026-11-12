@@ -108,5 +108,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute((int) config('routewise.webhook_rate_limit_per_minute'))
             ->by(($request->route('source') ?? 'unknown').'|'.$request->ip()));
+
+        // A public form: one visitor may send a few messages a minute, and one form is capped overall so a flood cannot fill a workspace.
+        RateLimiter::for('form', fn (Request $request) => [
+            Limit::perMinute(6)->by('form-ip|'.($request->route('slug') ?? 'unknown').'|'.$request->ip()),
+            Limit::perMinute(120)->by('form-all|'.($request->route('slug') ?? 'unknown')),
+        ]);
     }
 }

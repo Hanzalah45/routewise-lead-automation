@@ -30,3 +30,6 @@ Route::middleware(CanonicalUrl::class)->group(function () {
         Route::get("/{$slug}", [PageController::class, 'show'])->defaults('page', $slug)->name("site.{$slug}");
     }
 });
+
+// The hosted "thank you" page a website form sends a visitor to when the site has no thank-you page of its own.
+Route::get('/f/{slug}/thanks', [\App\Http\Controllers\Api\FormController::class, 'thanks'])->where('slug', '[a-z0-9\-]+')->name('forms.thanks');

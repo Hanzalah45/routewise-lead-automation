@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Route;
 // Inbound lead webhook: POST /api/v1/webhooks/{source}, signed with that source's secret.
 Route::post('/v1/webhooks/{source}', WebhookController::class)->middleware('throttle:webhooks')->name('webhooks.receive');
 
+// The public website form of a source (no signature: guarded by an allowed-websites list, a trap field and a rate limit).
+Route::options('/v1/forms/{slug}', [\App\Http\Controllers\Api\FormController::class, 'preflight'])->where('slug', '[a-z0-9\-]+');
+Route::post('/v1/forms/{slug}', [\App\Http\Controllers\Api\FormController::class, 'submit'])->where('slug', '[a-z0-9\-]+')->middleware('throttle:form')->name('forms.submit');
+
 // Zoom Phone call events for one workspace; the key in the address picks the workspace, that workspace's Secret Token signs the request.
 Route::post('/v1/zoom/webhook/{key}', ZoomWebhookController::class)->middleware('throttle:webhooks')->name('zoom.webhook');
 Route::post('/v1/billing/stripe/webhook', \App\Http\Controllers\Api\StripeWebhookController::class)->middleware('throttle:webhooks')->name('billing.stripe.webhook');

@@ -147,6 +147,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/scoring', [ScoringController::class, 'index'])->name('scoring.index');
     Route::post('/scoring/simulate', [ScoringController::class, 'simulate'])->middleware('throttle:60,1')->name('scoring.simulate');   // calculates only, changes nothing
     Route::get('/sources', [SourceController::class, 'index'])->name('sources.index');
+    Route::get('/sources/{source}/connect', [\App\Http\Controllers\SourceConnectController::class, 'show'])->whereNumber('source')->name('sources.connect');
     Route::get('/settings/integrations', [IntegrationController::class, 'index'])->name('integrations.index');
     Route::get('/mock-crm', [MockCrmAdminController::class, 'index'])->name('mock-crm.index');
 
@@ -200,6 +201,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/sources/{source}/toggle', [SourceController::class, 'toggle'])->name('sources.toggle');
         Route::delete('/sources/{source}', [SourceController::class, 'destroy'])->whereNumber('source')->name('sources.destroy');
         Route::post('/sources/{source}/test', [SourceController::class, 'test'])->middleware('throttle:20,1')->name('sources.test');
+        Route::put('/sources/{source}/form', [\App\Http\Controllers\SourceConnectController::class, 'saveForm'])->whereNumber('source')->name('sources.form.save');
+        Route::post('/sources/{source}/form-test', [\App\Http\Controllers\SourceConnectController::class, 'testForm'])->middleware('throttle:20,1')->whereNumber('source')->name('sources.form.test');
 
         Route::get('/pipeline', [PipelineController::class, 'edit'])->name('pipeline.edit');
         Route::put('/pipeline', [PipelineController::class, 'update'])->name('pipeline.update');

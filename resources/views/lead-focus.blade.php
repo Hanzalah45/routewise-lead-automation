@@ -165,6 +165,17 @@
                 @endforeach
             </dl>
 
+            @if (! empty($lead->attribution))
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Where it came from</h2>
+            <dl class="mt-3 grid gap-2.5 text-[13px]">
+                @foreach (\App\Services\Leads\Attribution::FIELDS as $key => $text)
+                    @if (! empty($lead->attribution[$key]))
+                        <div><dt class="text-[12px] text-ink-3">{{ $text }}</dt><dd class="break-words">{{ $lead->attribution[$key] }}</dd></div>
+                    @endif
+                @endforeach
+            </dl>
+            @endif
+
             @if ($reasons->isNotEmpty())
             <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Why {{ $lead->score }}</h2>
             <ul class="mt-3 grid gap-2.5 text-[13px] text-ink-2">

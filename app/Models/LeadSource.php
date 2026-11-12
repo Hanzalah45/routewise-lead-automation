@@ -14,7 +14,42 @@ class LeadSource extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean', 'last_used_at' => 'datetime'];
+        return ['active' => 'boolean', 'form_enabled' => 'boolean', 'last_used_at' => 'datetime', 'last_failed_at' => 'datetime'];
+    }
+
+    /** Website hosts the public form may be posted from (one per line in the settings), lower case, without "www.". Empty means any website. */
+    public function allowedHosts(): array
+    {
+        return collect(preg_split('/[\r\n,]+/', (string) $this->allowed_origins) ?: [])
+            ->map(fn ($line) => $this->hostOf(trim($line)))->filter()->unique()->values()->all();
+    }
+
+    /** True when the form may be posted from the page that sent this request. A request with no Origin and no Referer only passes when no list is set. */
+    public function originAllowed(?string $origin, ?string $referer): bool
+    {
+        $allowed = $this->allowedHosts();
+        if ($allowed === []) {
+            return true;
+        }
+        $host = $this->hostOf((string) ($origin ?: $referer));
+
+        return $host !== null && in_array($host, $allowed, true);
+    }
+
+    private function hostOf(string $url): ?string
+    {
+        if ($url === '') {
+            return null;
+        }
+        $host = parse_url(str_contains($url, '://') ? $url : 'https://'.$url, PHP_URL_HOST);
+
+        return $host ? preg_replace('/^www\./', '', mb_strtolower($host)) : null;
+    }
+
+    /** The public address a website form posts to. */
+    public function formUrl(): string
+    {
+        return url('/api/v1/forms/'.$this->slug);
     }
 
     /** This workspace's hidden source for leads a person types in. It has no webhook (it is inactive), so nobody can post to it. */

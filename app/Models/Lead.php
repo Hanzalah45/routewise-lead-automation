@@ -52,6 +52,7 @@ class Lead extends Model
     {
         return [
             'raw_payload' => 'array',
+            'attribution' => 'array',
             'score_breakdown' => 'array',
             'consent' => 'boolean',
             'is_free_email' => 'boolean',

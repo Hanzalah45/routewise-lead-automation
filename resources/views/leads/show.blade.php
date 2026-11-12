@@ -66,6 +66,7 @@
                     <dt class="text-ink-3">Country</dt><dd>{!! $lead->country ? e(\App\Support\Countries::all()[strtoupper($lead->country)] ?? $lead->country) : $none !!}</dd>
                     <dt class="text-ink-3">Consent</dt><dd>@if ($lead->consent === true)<span class="{{ $chip }} bg-ok-soft text-ok">Given</span>@elseif ($lead->consent === false)<span class="{{ $chip }} bg-late-soft text-late">Refused</span>@else<span class="{{ $chip }} bg-surface-3 text-ink-2">Not stated</span>@endif</dd>
                     <dt class="text-ink-3">Source</dt><dd>{{ $lead->source?->name }} @if ($lead->external_id)<span class="clock ms-1 break-all text-[12.5px] text-ink-3">{{ $lead->external_id }}</span>@endif</dd>
+                    @if (! empty($lead->attribution))<dt class="text-ink-3">Came from</dt><dd class="min-w-0 break-words">{{ collect(\App\Services\Leads\Attribution::FIELDS)->map(fn ($t, $k) => ! empty($lead->attribution[$k]) ? $t.': '.$lead->attribution[$k] : null)->filter()->implode(' · ') }}</dd>@endif
                     <dt class="text-ink-3">Received</dt><dd>{{ app(\App\Support\WorkspaceTime::class)->show($lead->received_at, 'D j M Y, H:i:s') }} <span class="text-ink-3">({{ $lead->received_at->diffForHumans() }})</span></dd>
                 </dl>
                 @if ($lead->message)
