@@ -65,7 +65,7 @@ class LeadListQuery
         if ($sla = $f['sla'] ?? null) {
             match ($sla) {
                 'breached' => $q->where('sla_status', 'breached'),
-                'open' => $q->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached']),
+                'open' => $q->whereNull('closed_at')->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached']),
                 'fast' => $q->where('fast_track', true),
                 default => null,
             };

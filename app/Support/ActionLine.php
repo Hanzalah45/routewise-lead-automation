@@ -19,6 +19,9 @@ class ActionLine
         $action = $lead->phone ? 'Call' : 'Email';
         $ownership = $owner ? "{$owner} owns this lead." : 'Nobody owns this lead yet.';
 
+        if ($lead->isClosed()) {
+            return "{$first} is closed: ".(Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'finished').'. Reopen it if the conversation starts again.';
+        }
         if ($lead->first_response_at !== null) {
             // "ago", never "before": a time measured against the moment of reading, not against some other event.
             return "{$first} was answered ".$lead->first_response_at->diffForHumans($now, ['syntax' => CarbonInterface::DIFF_RELATIVE_TO_NOW]).'.';

@@ -22,7 +22,7 @@ class LeadFocusController extends Controller
 
         // SlaService clears the deadline after the second escalation; the lead is then the most overdue of all.
         $due = $lead->first_response_due_at ?? ($lead->first_response_at === null && (int) $lead->escalation_level >= 2 ? ($lead->escalated_at ?? $lead->received_at) : null);
-        $waiting = $lead->first_response_at === null && $due !== null;
+        $waiting = $lead->first_response_at === null && $due !== null && ! $lead->isClosed();
 
         $feed = $lead->events()->reorder('id', 'desc')->limit($feedSize)->get()->map(fn ($e) => $e->type === 'note' ? [
             'kind' => 'note',
@@ -61,6 +61,7 @@ class LeadFocusController extends Controller
             'feedTotal' => $feedTotal,
             'feedSize' => $feedSize,
             'followUps' => $followUps,
+            'hasChase' => $lead->followUps()->where('status', 'open')->where('stops_on_reply', true)->exists(),
             'timeZone' => app(\App\Support\WorkspaceTime::class)->zone(),
             'action' => $lead->phone ? 'Call' : 'Email',
             'href' => $lead->phone ? 'tel:'.preg_replace('/[^\d+]/', '', (string) ($lead->phone_e164 ?: $lead->phone)) : 'mailto:'.$lead->email,

@@ -21,7 +21,7 @@ class Tenancy
     /** Workspaces with a first-response deadline that has passed. */
     public static function withDueSla(int $limit = 25): array
     {
-        return Lead::withoutGlobalScope('workspace')->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached'])
+        return Lead::withoutGlobalScope('workspace')->whereNull('closed_at')->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached'])
             ->whereNotNull('first_response_due_at')->where('first_response_due_at', '<=', now())
             ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
     }

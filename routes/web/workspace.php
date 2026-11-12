@@ -81,6 +81,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
         Route::post('/temperature', [LeadController::class, 'temperature'])->name('temperature');
         Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');
+        Route::post('/chase', [\App\Http\Controllers\LeadLifecycleController::class, 'chase'])->middleware('throttle:30,1')->name('chase');
+        Route::post('/close', [\App\Http\Controllers\LeadLifecycleController::class, 'close'])->middleware('throttle:30,1')->name('close');
+        Route::post('/reopen', [\App\Http\Controllers\LeadLifecycleController::class, 'reopen'])->middleware('throttle:30,1')->name('reopen');
         Route::post('/requalify', [LeadController::class, 'requalify'])->middleware('throttle:30,1')->name('requalify');
         Route::post('/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('message');
         Route::post('/simulate-reply', [LeadController::class, 'simulateReply'])->middleware('throttle:30,1')->name('simulate-reply');

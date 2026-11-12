@@ -30,7 +30,7 @@ class TodayController extends Controller
         $base = Lead::query()->visible()->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD]);
 
         // Waiting = nobody has replied and there is a deadline, or the lead escalated twice (SlaService then clears the deadline: the most overdue of all).
-        $waiting = (clone $base)->whereNull('first_response_at')
+        $waiting = (clone $base)->whereNull('closed_at')->whereNull('first_response_at')
             ->where(fn ($q) => $q->whereNotNull('first_response_due_at')->orWhere('escalation_level', '>=', 2));
         $waitingTotal = (clone $waiting)->count();
 

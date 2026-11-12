@@ -13,6 +13,7 @@
         ['late', 'Answered late', 'bg-warn', 'A person made first contact after the deadline.'],
         ['waiting_late', 'Waiting, past the deadline', 'bg-late', 'Nobody has made first contact and the deadline has passed.'],
         ['waiting_ok', 'Waiting, still in time', 'bg-accent', 'Nobody has made first contact yet; the deadline has not passed.'],
+        ['closed_unanswered', 'Closed without a reply', 'bg-surface-3', 'Someone closed the lead before anyone made first contact. The reason is on the lead.'],
         ['untracked', 'No deadline running', 'bg-ink-3', 'For example a lead typed in by hand.'],
     ];
     $money = fn ($cents, $cur) => \App\Support\Money::format($cents, $cur);

@@ -68,6 +68,9 @@ class SendMondayReport extends Command
         if ($s['waiting_ok'] > 0) {
             $lines[] = "- {$s['waiting_ok']} are waiting and still in time.";
         }
+        if ($s['closed_unanswered'] > 0) {
+            $lines[] = "- {$s['closed_unanswered']} were closed without anyone replying.";
+        }
         if ($s['untracked'] > 0) {
             $lines[] = "- {$s['untracked']} had no reply deadline running.";
         }

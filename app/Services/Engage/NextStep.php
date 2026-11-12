@@ -24,7 +24,7 @@ class NextStep
     /** One sentence, or null when a person has already made first contact (or there is no clock). */
     public function next(Lead $lead): ?string
     {
-        if ($lead->first_response_at !== null || $lead->sla_status === 'none') {
+        if ($lead->first_response_at !== null || $lead->sla_status === 'none' || $lead->isClosed()) {
             return null;
         }
         $holder = $lead->owner?->name;

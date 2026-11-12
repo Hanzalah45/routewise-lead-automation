@@ -16,10 +16,14 @@ class ScheduleFollowUp
 
     public function __construct(private readonly WorkspaceTime $time) {}
 
-    public function handle(Lead $lead, string $kind, Carbon $dueAt, ?string $note, User $actor): FollowUp
+    /** @param  array<string,mixed>  $extra  more columns for the follow-up, for example chase_id and stops_on_reply */
+    public function handle(Lead $lead, string $kind, Carbon $dueAt, ?string $note, User $actor, array $extra = []): FollowUp
     {
         if (in_array($lead->status, [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD], true)) {
             throw RuleViolation::because('This lead is '.$lead->status.', so nothing can be scheduled for it.');
+        }
+        if ($lead->isClosed()) {
+            throw RuleViolation::because('This lead is closed. Reopen it to plan a follow-up.');
         }
 
         $existing = FollowUp::where('lead_id', $lead->id)->where('status', 'open')->where('kind', $kind)->where('due_at', $dueAt)->first();
@@ -32,7 +36,7 @@ class ScheduleFollowUp
 
         $followUp = FollowUp::create([
             'lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => $actor->id, 'kind' => $kind, 'due_at' => $dueAt, 'note' => $note ?: null,
-        ]);
+        ] + $extra);
         $lead->record('followup_scheduled', "{$actor->name} scheduled a ".strtolower(FollowUp::KINDS[$kind]).' for '.$this->time->show($dueAt).'.'.($note ? " Note: {$note}" : ''), ['follow_up' => $followUp->uuid, 'due_at' => $dueAt->toIso8601String()]);
 
         return $followUp;

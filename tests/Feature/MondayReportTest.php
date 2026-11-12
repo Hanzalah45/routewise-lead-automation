@@ -74,7 +74,7 @@ class MondayReportTest extends TestCase
 
         $r = $this->report();
 
-        $this->assertSame(['in_time' => 2, 'late' => 1, 'waiting_late' => 1, 'waiting_ok' => 1, 'untracked' => 1], $r['states']);
+        $this->assertSame(['in_time' => 2, 'late' => 1, 'waiting_late' => 1, 'waiting_ok' => 1, 'closed_unanswered' => 0, 'untracked' => 1], $r['states']);
         $this->assertSame(6, $r['total']);
         $this->assertSame(6, array_sum($r['states']), 'the states always add up to the total');
 

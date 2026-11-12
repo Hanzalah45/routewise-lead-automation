@@ -38,7 +38,7 @@ class LeakageReport
         $states = $this->states($base()->where('received_at', '>=', $since));
         $summary = app(SlaMetrics::class)->summarise($base()->where('received_at', '>=', $since));
 
-        $overdueNow = $base()->whereNull('first_response_at')->where(fn ($q) => $q->where('sla_status', 'breached')->orWhere(fn ($w) => $w->whereNull('first_response_due_at')->where('escalation_level', '>=', 2)));
+        $overdueNow = $base()->whereNull('closed_at')->whereNull('first_response_at')->where(fn ($q) => $q->where('sla_status', 'breached')->orWhere(fn ($w) => $w->whereNull('first_response_due_at')->where('escalation_level', '>=', 2)));
         $needsAttention = (clone $overdueNow)->with(['owner', 'source'])->orderBy('received_at')->limit(10)->get();
 
         $noNext = $this->noNextStep($base(), $since);
@@ -66,15 +66,16 @@ class LeakageReport
         $row = $leads->toBase()->selectRaw(implode(', ', [
             SqlDialect::countIf("first_response_at IS NOT NULL AND sla_status = 'met'").' as in_time',
             SqlDialect::countIf("first_response_at IS NOT NULL AND sla_status = 'breached'").' as late',
-            SqlDialect::countIf("first_response_at IS NULL AND (sla_status = 'breached' OR (first_response_due_at IS NULL AND escalation_level >= 2))").' as waiting_late',
-            SqlDialect::countIf("first_response_at IS NULL AND sla_status = 'pending'").' as waiting_ok',
+            SqlDialect::countIf("first_response_at IS NULL AND closed_at IS NULL AND (sla_status = 'breached' OR (first_response_due_at IS NULL AND escalation_level >= 2))").' as waiting_late',
+            SqlDialect::countIf("first_response_at IS NULL AND closed_at IS NULL AND sla_status = 'pending'").' as waiting_ok',
+            SqlDialect::countIf('first_response_at IS NULL AND closed_at IS NOT NULL').' as closed_unanswered',
             'COUNT(*) as everything',
         ]))->first();
-        $counted = (int) $row->in_time + (int) $row->late + (int) $row->waiting_late + (int) $row->waiting_ok;
+        $counted = (int) $row->in_time + (int) $row->late + (int) $row->waiting_late + (int) $row->waiting_ok + (int) $row->closed_unanswered;
 
         return [
             'in_time' => (int) $row->in_time, 'late' => (int) $row->late, 'waiting_late' => (int) $row->waiting_late,
-            'waiting_ok' => (int) $row->waiting_ok, 'untracked' => max(0, (int) $row->everything - $counted),
+            'waiting_ok' => (int) $row->waiting_ok, 'closed_unanswered' => (int) $row->closed_unanswered, 'untracked' => max(0, (int) $row->everything - $counted),
         ];
     }
 
@@ -85,7 +86,7 @@ class LeakageReport
             'owner_id', 'COUNT(*) as total',
             SqlDialect::countIf("first_response_at IS NOT NULL AND sla_status = 'met'").' as in_time',
             SqlDialect::countIf("first_response_at IS NOT NULL AND sla_status = 'breached'").' as late',
-            SqlDialect::countIf("first_response_at IS NULL AND (sla_status = 'breached' OR (first_response_due_at IS NULL AND escalation_level >= 2))").' as waiting_late',
+            SqlDialect::countIf("first_response_at IS NULL AND closed_at IS NULL AND (sla_status = 'breached' OR (first_response_due_at IS NULL AND escalation_level >= 2))").' as waiting_late',
         ]))->get();
         $names = Owner::whereIn('id', $rows->pluck('owner_id')->filter())->pluck('name', 'id');
 
@@ -104,12 +105,7 @@ class LeakageReport
      */
     private function noNextStep($base, $since): array
     {
-        $cut = now()->subDays(self::NO_NEXT_STEP_DAYS);
-        $q = $base->whereNotNull('first_response_at')->where('received_at', '>=', $since->copy()->min(now()->subDays(30)))
-            ->whereNotExists(fn ($s) => $s->from('follow_ups')->whereColumn('follow_ups.lead_id', 'leads.id')->where('follow_ups.status', 'open'))
-            ->whereNotExists(fn ($s) => $s->from('meetings')->whereColumn('meetings.lead_id', 'leads.id')->where('meetings.status', 'scheduled')->where('meetings.starts_at', '>=', now()))
-            ->whereNotExists(fn ($s) => $s->from('lead_events')->whereColumn('lead_events.lead_id', 'leads.id')->where('lead_events.created_at', '>=', $cut))
-            ->whereNotExists(fn ($s) => $s->from('deals')->whereColumn('deals.uuid', 'leads.crm_deal_id')->whereIn('deals.status', ['won', 'lost']));
+        $q = \App\Queries\NoNextStep::apply($base->where('received_at', '>=', $since->copy()->min(now()->subDays(30))), self::NO_NEXT_STEP_DAYS);
 
         return ['total' => (int) (clone $q)->count(), 'leads' => (clone $q)->with('owner')->orderBy('first_response_at')->limit(10)->get()];
     }

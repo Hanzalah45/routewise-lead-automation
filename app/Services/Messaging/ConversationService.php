@@ -74,6 +74,7 @@ class ConversationService
             'status' => 'received', 'sender' => $lead->fullName(), 'external_id' => $externalId,
         ]);
         $lead->record('customer_replied', 'The lead replied on WhatsApp: '.Str::limit($body, 110));
+        \App\Services\FollowUps\ChaseStopper::onReply($lead, 'WhatsApp');
 
         $replies = $lead->messages()->where('direction', 'in')->pluck('body')->all();
         $this->qualifier->qualify($lead->refresh(), $replies);
@@ -100,6 +101,7 @@ class ConversationService
             'status' => 'received', 'sender' => $lead->fullName(), 'reply_to' => $from, 'external_id' => $externalId,
         ]);
         $lead->record('customer_replied', 'The lead replied by email'.($subject ? ": {$subject}" : '.').' '.Str::limit(trim($body), 90), ['channel' => 'email']);
+        \App\Services\FollowUps\ChaseStopper::onReply($lead, 'email');
 
         if (! app(\App\Services\Engage\HandoverDetector::class)->check($lead->refresh(), $body) && $lead->owner) {
             OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $lead->owner->email, 'subject' => "{$lead->fullName()} replied by email", 'body' => Str::limit(trim($body), 200)]);

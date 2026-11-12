@@ -19,7 +19,7 @@ class SlaMetrics
 
         // "Overdue now" is about today, whenever the lead arrived; "escalated" is counted by when it was escalated, not when the lead was received.
         $open = fn () => Lead::visible()->when($sourceId, fn ($q) => $q->where('lead_source_id', $sourceId));
-        $summary['open_breached'] = $open()->where('sla_status', 'breached')->whereNull('first_response_at')->count();
+        $summary['open_breached'] = $open()->whereNull('closed_at')->where('sla_status', 'breached')->whereNull('first_response_at')->count();
         $summary['escalated'] = $open()->where('escalated_at', '>=', $since)->count();
 
         return $summary;
@@ -40,8 +40,8 @@ class SlaMetrics
             SqlDialect::countIf('first_response_at IS NOT NULL').' as contacted',
             SqlDialect::countIf("sla_status = 'met'").' as met',
             SqlDialect::countIf("sla_status = 'breached'").' as breached',
-            SqlDialect::countIf("sla_status = 'breached' AND first_response_at IS NULL").' as open_breached',
-            SqlDialect::countIf("sla_status = 'pending' AND first_response_at IS NULL").' as pending',
+            SqlDialect::countIf("sla_status = 'breached' AND first_response_at IS NULL AND closed_at IS NULL").' as open_breached',
+            SqlDialect::countIf("sla_status = 'pending' AND first_response_at IS NULL AND closed_at IS NULL").' as pending',
             SqlDialect::countIf('escalation_level >= 1').' as escalated',
         ]))->first();
 

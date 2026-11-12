@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Actions\Leads;
+
+use App\Exceptions\RuleViolation;
+use App\Models\Lead;
+use App\Models\User;
+
+/** Takes a lead back into the work. Its history stays; follow-ups cancelled when it was closed stay cancelled, so a new next step has to be planned. */
+class ReopenLead
+{
+    public function handle(Lead $lead, User $actor): Lead
+    {
+        if (! $lead->isClosed()) {
+            throw RuleViolation::because('This lead is not closed.');
+        }
+        $was = Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'closed';
+        $lead->update(['closed_at' => null, 'closed_reason' => null, 'closed_by' => null]);
+        $lead->record('lead_reopened', "{$actor->name} reopened this lead (it was closed: {$was}).");
+
+        return $lead->refresh();
+    }
+}

@@ -16,6 +16,8 @@ Schedule::command('sla:check')->everyMinute()->withoutOverlapping();
 Schedule::command('sources:watch')->hourly()->withoutOverlapping();
 // The Monday report: runs every hour and sends only on Monday morning in each workspace's own time, once a week.
 Schedule::command('report:monday')->hourly()->withoutOverlapping();
+// Every morning in each workspace's own time: owners are told which leads they contacted but gave no next step.
+Schedule::command('leads:next-steps')->hourly()->withoutOverlapping();
 // Planned follow-ups: remind the owner when one falls due, tell the manager when it is still open an hour later.
 Schedule::command('followups:check')->everyMinute()->withoutOverlapping();
 

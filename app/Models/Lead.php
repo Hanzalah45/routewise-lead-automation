@@ -12,6 +12,21 @@ class Lead extends Model
 
     public const TEMPERATURES = ['hot', 'warm', 'cold'];
 
+    /** Why a lead is closed, in the words a person picks. A closed lead stops its reply clock, its reminders and the "no next step" lists. */
+    public const CLOSE_REASONS = [
+        'customer' => 'Became a customer',
+        'not_interested' => 'Not interested',
+        'no_reply' => 'Tried several times, no reply',
+        'bought_elsewhere' => 'Went to someone else',
+        'wrong_contact' => 'Wrong number or not a real enquiry',
+        'other' => 'Another reason',
+    ];
+
+    public function isClosed(): bool
+    {
+        return $this->closed_at !== null;
+    }
+
     /** What people should see as the lead's temperature: the person's choice if there is one, otherwise the calculated tier. */
     /** Only the leads the signed-in person may read (everything for owners, admins, managers and viewers). See RecordVisibility. */
     public function scopeVisible(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
@@ -53,6 +68,7 @@ class Lead extends Model
         return [
             'raw_payload' => 'array',
             'attribution' => 'array',
+            'closed_at' => 'datetime',
             'score_breakdown' => 'array',
             'consent' => 'boolean',
             'is_free_email' => 'boolean',

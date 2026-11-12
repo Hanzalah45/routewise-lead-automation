@@ -87,7 +87,7 @@ class SlaService
     public function checkDue(?Carbon $now = null, int $limit = 50): int
     {
         $now ??= now();
-        $due = Lead::with(['owner', 'source'])->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached'])
+        $due = Lead::with(['owner', 'source'])->whereNull('closed_at')->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached'])
             ->whereNotNull('first_response_due_at')->where('first_response_due_at', '<=', $now)
             ->whereNotIn('status', self::NOT_COUNTED)->orderBy('first_response_due_at')->limit($limit)->get();
 

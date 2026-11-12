@@ -38,7 +38,7 @@ class FollowUpBoard
     /** Leads someone has made contact with, that are still being worked, and have no open follow-up. */
     public function withoutNextAction(): Builder
     {
-        return Lead::visible()->with('owner')
+        return Lead::visible()->with('owner')->whereNull('closed_at')
             ->whereNotNull('first_response_at')
             ->whereIn('status', [Lead::STATUS_SYNCED, Lead::STATUS_ROUTED, Lead::STATUS_RETRYING])
             ->whereDoesntHave('followUps', fn ($f) => $f->where('status', 'open'))

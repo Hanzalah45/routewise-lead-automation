@@ -42,6 +42,7 @@
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ ucfirst((string) $lead->tier) }} · score {{ $lead->score }}</span>
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $lead->source?->name ?? 'Direct' }}</span>
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $lead->owner?->name ?? 'Unassigned' }}</span>
+                    @if ($lead->isClosed())<span class="rounded-full bg-surface-3 px-2.5 py-1 font-medium text-ink-2">Closed · {{ \App\Models\Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'closed' }}</span>@endif
                     @if ($localTime)<span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $localTime }} there · estimated</span>@endif
                 </div>
             </div>
@@ -55,10 +56,12 @@
                 </div>
             @endif
             <div class="flex w-full flex-wrap items-center gap-x-5 gap-y-3 xl:w-auto">
+                @if ($lead->isClosed())@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="flex-1 sm:flex-none">@csrf<button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Reopen this lead</button></form>@endcan @else
                 <a href="{{ $href }}" class="inline-flex h-12 flex-1 items-center justify-center gap-2 sm:flex-none rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $action === 'Call' ? $ic['phone'] : $ic['mail'] }}"/></svg>
                     {{ $action }} now
                 </a>
+                @endif
                 @if ($action === 'Call' && $lead->email)<a href="mailto:{{ $lead->email }}" class="text-[14px] font-medium text-ink-2 transition hover:text-accent">Email</a>@endif
                 @if ($waLink)<a href="{{ $waLink }}" target="_blank" rel="noopener" class="text-[14px] font-medium text-ink-2 transition hover:text-accent">WhatsApp</a>@endif
                 @can('act') @if ($waiting) <a href="#record-contact" x-data="openTarget" data-target="record-contact" @click.prevent="go" class="text-[14px] font-medium text-accent transition hover:underline lg:hidden">Already contacted? Record it</a> @endif @endcan
@@ -112,6 +115,13 @@
         </section>
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this lead">
+            @if ($lead->isClosed())
+            <div class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" role="status">
+                <p class="text-[14px] font-medium">Closed: {{ \App\Models\Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'closed' }}</p>
+                <p class="mt-0.5 text-[12.5px] text-ink-3">{{ $lead->closed_by ? 'By '.$lead->closed_by.', ' : '' }}{{ $lead->closed_at->diffForHumans() }}. Its reminders are cancelled and it is out of the waiting lists.</p>
+                @can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="mt-3">@csrf<button type="submit" class="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-[13.5px] font-medium transition hover:bg-surface-3">Reopen this lead</button></form>@endcan
+            </div>
+            @endif
             @can('act')
             @if ($waiting)
             <details id="record-contact" class="mb-8 rounded-2xl border border-line bg-surface">
@@ -139,6 +149,10 @@
                     </li>
                 @endforeach
             </ul>
+            @elseif ($lead->isClosed())
+            <p class="mt-3 text-[13.5px] text-ink-3">Nothing planned: this lead is closed.</p>
+            @elseif ($lead->first_response_at !== null)
+            <p class="mt-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[13.5px] text-warn" role="status"><b class="font-medium">No next step is planned.</b> Someone made first contact {{ $lead->first_response_at->diffForHumans() }}. Plan a follow-up below, or close the lead if it is finished.</p>
             @else
             <p class="mt-3 text-[13.5px] text-ink-3">Nothing planned yet.</p>
             @endif
@@ -156,6 +170,36 @@
                 <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Add follow-up</button>
                 <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
             </form>
+            @endcan
+
+            @can('act')
+            @unless ($lead->isClosed())
+            @if (! $hasChase)
+            <form method="post" action="{{ route('leads.chase', $lead->uuid) }}" class="mt-6 grid gap-2.5 rounded-2xl border border-line p-3.5" aria-label="Plan a chase">
+                @csrf
+                <p class="text-[13.5px] font-medium">Chase them if they go quiet</p>
+                <p class="text-[12.5px] text-ink-3">Plans reminders for you. Routewise sends nothing. If the customer replies, the rest of the chase is cancelled by itself.</p>
+                <label class="text-[12.5px] font-medium text-ink-2" for="ch-preset">When <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <select id="ch-preset" name="preset" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Actions\FollowUps\PlanChase::PRESETS as $k => $p)<option value="{{ $k }}">{{ $p['label'] }}</option>@endforeach</select>
+                <label class="text-[12.5px] font-medium text-ink-2" for="ch-kind">How <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <select id="ch-kind" name="kind" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Actions\FollowUps\PlanChase::KINDS as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select>
+                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Plan the chase</button>
+            </form>
+            @endif
+
+            <details id="close-lead" class="mt-4 rounded-2xl border border-line bg-surface">
+                <summary class="flex h-11 cursor-pointer list-none items-center px-4 text-[14px] font-medium">Close this lead</summary>
+                <form method="post" action="{{ route('leads.close', $lead->uuid) }}" class="grid gap-2.5 border-t border-line p-4">
+                    @csrf
+                    <p class="text-[12.5px] text-ink-3">A closed lead stops its reminders and leaves the "no next step" lists. You can reopen it later.</p>
+                    <label class="text-[12.5px] font-medium text-ink-2" for="cl-reason">Why? <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                    <select id="cl-reason" name="reason" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Models\Lead::CLOSE_REASONS as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select>
+                    <label class="text-[12.5px] font-medium text-ink-2" for="cl-note">Note (optional)</label>
+                    <input id="cl-note" name="note" maxlength="300" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]">
+                    <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Close the lead</button>
+                </form>
+            </details>
+            @endunless
             @endcan
 
             <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>

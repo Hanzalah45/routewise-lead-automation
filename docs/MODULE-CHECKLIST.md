@@ -51,8 +51,8 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Module | Who has it | Routewise |
 |---|---|---|
 | Follow-up tasks and reminders | all | **BUILT** |
-| Forced next action on every open lead | not seen | **PLAN #4** |
-| Automated follow-ups: quote, job, invoice | Jobber (all three, verified) | **PLAN #4** (human-sent, stops on reply) |
+| Forced next action on every open lead | not seen | **BUILT** (13 Nov, `docs/NEXT-STEPS.md`): close with a reason, gap warning, daily owner email |
+| Automated follow-ups: quote, job, invoice | Jobber (all three, verified) | **BUILT** as a human-sent "chase" of reminders that stops when the customer replies (13 Nov) |
 | Automation builder | Workiz "Automations" (verified) | **PARTIAL**: 3 triggers, 4 actions; add "lead replied" and "no reply after N hours" triggers LATER |
 | Missed-call text-back | official Workiz and Housecall Pro pages do NOT list it; third-party blogs claim it | **PLAN #7** (needs #6) |
 | Appointment reminders (SMS, email) | Jobber, Pabau, Cliniko, ServiceM8 (verified) | **PLAN #9** |
