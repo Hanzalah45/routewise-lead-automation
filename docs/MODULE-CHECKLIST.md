@@ -117,7 +117,62 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | QuickBooks, Xero | Jobber, Housecall Pro, ServiceM8 (verified) | **NO** |
 | Demo mode and sample data | | **BUILT** |
 
+## K. Small daily-use things (found by walking one lead from arrival to won, and by checking four independent CRM checklists)
+Checked against OnePageCRM (33 features), NetHunt (15), GCORS and Salesforce checklists on 13 Nov 2026.
+| Module | Why a client cares | Routewise |
+|---|---|---|
+| Search across everything in one box | "Where is that person?" | **MISSING** (each list has its own search), add **LATER but small** |
+| Saved filters or segments ("hot leads this week") | daily use | **MISSING**, with tags LATER |
+| Trash and undo for deleted records | a delete by mistake | **MISSING**: records are deleted for good after a confirmation; add a 30-day trash, **PLAN small** |
+| Comments and @mention a teammate on a lead | "Ask Sara to call this one" | **MISSING** (notes only), LATER |
+| Each person's own alert settings (quiet hours, which alerts) | staff are not woken at night | **PARTIAL** (owner-level alerts only), **CHECK** |
+| Do-not-contact and blocklist for a number or email | a customer who asked to stop | **PARTIAL** (WhatsApp STOP for staff, held leads without consent), **CHECK** for leads |
+| Delete or export one person's data on request | privacy law | **MISSING**, **CHECK before the first pilot** |
+| Click-to-call from a record | OnePageCRM, others | **BUILT** (Zoom dialer) |
+| Spam handling | | **BUILT** (spam status) |
+| Win rate, deal cycle time, stalled deals, lead sources that close | owner questions | **PARTIAL** (pipeline report, sources report); stalled deals belong in the leakage report #2; **CHECK** win rate by source |
+| Calendar view of meetings and tasks | "what is today" | **PARTIAL** (lists and a Today queue, no calendar grid), LATER |
+| Two-way email sync with the person's own mailbox | OnePageCRM, GCORS | **PARTIAL** (inbox through an inbound address), LATER |
+| Push leads to the client's own CRM or sheet ("layer mode") | clients who keep HubSpot or Pipedrive | **PARTIAL**: a generic outbound CRM gateway exists, no ready HubSpot, Pipedrive or Sheets connector; **PLAN after #4** |
+| Import from another CRM's export | switching | **BUILT** (CSV or Excel with column matching) |
+| Renamable pipeline stages, win or loss reasons | customization floor | **BUILT** |
+| Encrypted nightly backup and weekly restore drill | "free regular backups" | **BUILT** (runs once the operator sets a passphrase) |
+| Beginner-friendly screens, demo data, user manual | adoption | **BUILT** |
+| Vendor support for clients (guide, help channel, onboarding call) | Salesforce, OnePageCRM | **PARTIAL** (user manual, onboarding); a support channel and the setup call are an operating task, **CHECK** |
+| Data enrichment (fill in company details) | NetHunt | **NO** (we do not sell a lead database) |
+| Email sequences and marketing campaigns | OnePageCRM, NetHunt | **NO** (decision: no mass or cold email); human-sent follow-ups instead (#4) |
+| Route planning, bookkeeping, sales quotes | OnePageCRM | **NO** |
+| Social posting, AI through an API (MCP) | OnePageCRM, NetHunt | LATER |
+| Custom object types | GCORS | **NO** |
+
+## Plain words for clients
+Names a client understands, each with one sentence of what it does for them. Use these on the website, in emails and inside the product.
+| Module | Name for the client | One sentence |
+|---|---|---|
+| #1 lead capture | **Every enquiry lands here** | Leads from your website form, Facebook and Instagram ads and Google ads arrive in one list, and you are told if a connection breaks. |
+| #1 integration health | **Connection watch** | If your form, WhatsApp or email stops sending leads, you get an alert the same day. |
+| #2 leakage report | **Monday report** | Which enquiries were missed, which were answered late, and which are still waiting, with the proof. |
+| #3 auto-logging | **Nothing to type** | Calls, WhatsApp and emails are saved on the lead by themselves. |
+| #4 forced next action | **Always a next step** | Every open lead has an owner and a date. If the customer replies, the reminders stop. |
+| #5 custom fields | **Your own fields** | Add the details your business needs, for example service type or postcode. |
+| #5 bulk reassign | **Hand over in one click** | When someone is sick or leaves, move all their leads to another person together. |
+| #6 two-way SMS | **Text your customers** | Send and receive normal text messages from the same screen. |
+| #7 missed-call text-back | **Missed call, instant message** | If nobody picks up, the caller gets a message at once asking how you can help. |
+| #8 review request | **Ask for a review** | After a job is won, send a Google review link. |
+| #9 booking | **Let them pick a time** | A link where the customer chooses a slot, plus a reminder and a follow-up if they do not show up. |
+| #10 duplicates | **No double entries** | The same person is recognised and merged. |
+| built: reply clocks | **Reply timer** | Every new lead shows how long it has waited and when it becomes late. |
+| built: owners and round-robin | **Fair sharing** | New leads go to the next free person, with a limit on how many each can hold. |
+| built: escalation | **Late lead alert** | If nobody answers in time, the lead moves to someone else and the manager is told. |
+| built: reply speed check | **How fast do you reply?** | Upload a list of old leads and see how long people waited. |
+
 ## What this check added to the plan
 Saved reply templates (small, with #4), ad and click id capture (with #1), appointment reminders (with #9), holidays in business hours (check),
 data deletion and full export (check), multi-location (check), extra automation triggers (later), attachments on a lead (later).
+From the daily-use pass (section K): a 30-day trash with undo (small, plan it), data deletion on request (check before the first pilot),
+do-not-contact for leads (check), per-person alert settings (check), one global search box (later), saved filters (later), comments and @mentions (later),
+and layer mode, pushing leads into the client's own HubSpot, Pipedrive or Sheet (plan after #4).
+
+Honest limit of this list: it holds everything found in six vendor pages, four independent CRM checklists, three assistants' rounds and the code.
+No list can prove that nothing is missing. The final test is the first pilots: after each one, add whatever the client asked for that is not here.
 Missed-call text-back is NOT listed on the official Workiz or Housecall Pro pages; only third-party blogs say they have it, so it is not proven that buyers expect it.
