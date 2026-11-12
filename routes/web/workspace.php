@@ -54,6 +54,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::middleware('can:act')->group(function () {
         Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');
         Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:60,1')->name('leads.store');
+        Route::get('/leads/reply-check', [\App\Http\Controllers\LeadAuditController::class, 'index'])->name('leads.audit');
+        Route::post('/leads/reply-check', [\App\Http\Controllers\LeadAuditController::class, 'store'])->middleware('throttle:10,1')->name('leads.audit.store');
+        Route::get('/leads/reply-check/{audit}', [\App\Http\Controllers\LeadAuditController::class, 'show'])->name('leads.audit.show');
         Route::get('/leads/import', [LeadImportController::class, 'index'])->name('leads.import');
         Route::post('/leads/import', [LeadImportController::class, 'store'])->middleware('throttle:10,1')->name('leads.import.store');
         Route::get('/leads/import/{import}', [LeadImportController::class, 'show'])->name('leads.import.show');

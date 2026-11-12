@@ -14,6 +14,7 @@
         <a href="{{ route('leads.index') }}" class="-my-3 inline-block py-3 text-[13px] text-ink-3 transition hover:text-ink"><svg viewBox="0 0 24 24" class="me-1 inline size-3.5 -translate-y-px rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All leads</a>
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Import or export leads</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Bring leads in from a file, with a preview before anything is saved. Owners, admins and managers can also download leads.</p>
+        <p class="mt-2 max-w-2xl text-[14px] text-ink-2">Only want to know how fast your team replies? <a href="{{ route('leads.audit') }}" class="font-medium text-accent underline">Check reply speed from a file</a>, without importing anything.</p>
     </header>
 
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
