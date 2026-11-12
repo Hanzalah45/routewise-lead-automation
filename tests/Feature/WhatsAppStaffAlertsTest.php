@@ -27,6 +27,7 @@ class WhatsAppStaffAlertsTest extends TestCase
     private User $agent;
     private Owner $sam;
     private Owner $dan;
+    private ?int $queuedLeadId = null;
 
     protected function setUp(): void
     {
@@ -288,7 +289,25 @@ class WhatsAppStaffAlertsTest extends TestCase
 
     private function queued(Owner $o, string $text = 'Elena Fischer (Acme) was assigned to you (score 82).'): OutboxMessage
     {
-        return OutboxMessage::create(['channel' => 'whatsapp', 'recipient' => $o->whatsapp_e164, 'subject' => 'WhatsApp alert for '.$o->name, 'body' => $text]);
+        $this->queuedLeadId ??= $this->lead()->id;   // a real alert belongs to a lead; a test press does not
+
+        return OutboxMessage::create(['lead_id' => $this->queuedLeadId, 'channel' => 'whatsapp', 'recipient' => $o->whatsapp_e164, 'subject' => 'WhatsApp alert for '.$o->name, 'body' => $text]);
+    }
+
+    public function test_a_test_alert_does_not_use_up_the_daily_limit(): void
+    {
+        $this->ready();
+        $this->allow($this->sam);
+        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.X']]], 200)]);
+        foreach (range(1, 25) as $i) {   // 25 test presses: none belongs to a lead
+            $row = OutboxMessage::create(['channel' => 'whatsapp', 'recipient' => $this->sam->whatsapp_e164, 'subject' => 'Test alert', 'body' => 'This is a test alert']);
+            $this->assertSame('sent', app(OutboxDelivery::class)->deliverNow($row));
+        }
+        $real = $this->queued($this->sam, 'Elena Fischer was assigned to you');
+
+        app(OutboxDelivery::class)->run(50);
+
+        $this->assertSame('sent', $real->refresh()->status, 'a real lead alert still goes out after many test presses');
     }
 
     public function test_the_alert_goes_out_as_the_approved_template_from_the_customers_own_number(): void

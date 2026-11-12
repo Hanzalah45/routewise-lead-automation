@@ -102,7 +102,8 @@ class OutboxDelivery
             return $this->finish($row, 'skipped', "{$owner->name} has not allowed WhatsApp alerts, or wrote STOP. Email was used.");
         }
         $limit = (int) config('routewise.whatsapp_alerts_per_person_per_day', 20);
-        $today = OutboxMessage::where('channel', 'whatsapp')->where('recipient', $row->recipient)->where('status', 'sent')
+        // Only real lead alerts count towards the limit: a "Send a test alert" press has no lead and must not use it up.
+        $today = OutboxMessage::where('channel', 'whatsapp')->where('recipient', $row->recipient)->where('status', 'sent')->whereNotNull('lead_id')
             ->where('sent_at', '>=', app(\App\Support\WorkspaceTime::class)->startOfToday())->count();
         if ($today >= $limit) {
             return $this->finish($row, 'skipped', "{$owner->name} already got {$limit} WhatsApp alerts today, the daily limit. Email was used.");
