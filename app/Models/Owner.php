@@ -12,7 +12,13 @@ class Owner extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'away_until' => 'datetime'];
+    }
+
+    /** On leave right now: gets no new leads until the moment passes. A paused person (active = false) is a different, permanent switch. */
+    public function isAway(?\Illuminate\Support\Carbon $at = null): bool
+    {
+        return $this->away_until !== null && $this->away_until->greaterThan($at ?? now());
     }
 
     public function leads()

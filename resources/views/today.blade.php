@@ -79,6 +79,14 @@
             </div>
         </header>
 
+        @if ($alertProblems !== [])
+            <div class="mx-5 mb-3 grid gap-0.5 rounded-xl bg-warn-soft px-4 py-2 text-[13px] text-warn md:mx-8" role="status">
+                @foreach ($alertProblems as $problem)
+                    <p>@if ($loop->first)<b class="font-medium">Alerts are not going out the way you set them.</b> @endif{{ $problem['text'] }} <a href="{{ $problem['href'] }}" class="font-medium underline">{{ $problem['link'] }}</a></p>
+                @endforeach
+            </div>
+        @endif
+
         <div x-show="hasNotice" x-cloak class="mx-5 mb-3 flex items-center gap-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="status"><span class="flex-1" x-text="notice"></span><button type="button" @click="dismissNotice" class="font-medium underline">Dismiss</button></div>
                 <div x-data="filterBox" data-open="{{ $filtering ? 1 : 0 }}">
             <div class="px-5 pb-3 md:hidden"><button type="button" @click="toggle" class="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-[13.5px] font-medium text-ink-2" x-text="buttonLabel">Filters</button>@if ($filtering)<span class="ms-3 text-[13px] text-ink-3">Showing {{ number_format($matchTotal) }} of {{ number_format($waitingTotal) }}</span>@endif</div>

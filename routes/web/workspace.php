@@ -139,6 +139,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     // Configuration pages are readable by every role (viewers see how things are set up) ...
     Route::get('/response-sla', [EngageSettingsController::class, 'edit'])->name('engage.settings');
     Route::get('/alerts', [\App\Http\Controllers\AlertSettingsController::class, 'edit'])->name('alerts.edit');
+    Route::get('/assignment', [\App\Http\Controllers\AssignmentController::class, 'show'])->name('assignment.show');
     Route::get('/owners', [OwnerController::class, 'index'])->name('owners.index');
     Route::get('/scoring', [ScoringController::class, 'index'])->name('scoring.index');
     Route::post('/scoring/simulate', [ScoringController::class, 'simulate'])->middleware('throttle:60,1')->name('scoring.simulate');   // calculates only, changes nothing
@@ -183,6 +184,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/owners/new', [OwnerController::class, 'create'])->name('owners.create');
         Route::get('/owners/{owner}/edit', [OwnerController::class, 'edit'])->name('owners.edit');
         Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');
+        Route::put('/owners/catch-all', [OwnerController::class, 'catchAll'])->name('owners.catchall');   // before {owner}, or "catch-all" would be read as an owner
         Route::put('/owners/{owner}', [OwnerController::class, 'update'])->name('owners.update');
 
         Route::put('/scoring', [ScoringController::class, 'update'])->name('scoring.update');

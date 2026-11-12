@@ -19,6 +19,7 @@
         @error('segments')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
     </fieldset>
     <x-ui.f-input name="capacity_per_day" label="Leads per day" type="number" :value="$owner->capacity_per_day" required min="1" max="500" hint="How many new leads this person can take in a day (1 to 500)."/>
+    <x-ui.f-input name="away_until" label="Away until" type="datetime-local" :value="$owner->away_until ? app(\App\Support\WorkspaceTime::class)->input($owner->away_until) : ''" hint="Leave empty if this person is working. While they are away they get no new leads, and leads they already hold stay with them. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}."/>
     @if (config('routewise.crm.driver') !== 'native')<x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it. Leave empty with the built-in CRM."/>@endif
     <x-ui.f-select name="user_id" label="Linked login" wide hint="The sign-in this person uses, so they see their own leads."><option value="">Not linked</option>@foreach ($members as $m)<option value="{{ $m->id }}" @selected((string) old('user_id', $owner->user_id) === (string) $m->id) @disabled(($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id)>{{ $m->name }} ({{ $m->email }})@if (($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id) is linked to {{ $linked[$m->id] }}@endif</option>@endforeach</x-ui.f-select>
     @if ($owner->exists)

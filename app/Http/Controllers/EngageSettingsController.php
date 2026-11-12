@@ -19,6 +19,7 @@ class EngageSettingsController extends Controller
             'second' => $settings->secondLevelMinutes(),
             'manager' => $settings->managerEmail(),
             'hours' => $settings->businessHours(),
+            'closed' => implode("\n", $settings->closedDates()),
             'autoReply' => $settings->autoReplyEnabled(),
             'brand' => $settings->brand(),
         ]);
@@ -45,6 +46,19 @@ class EngageSettingsController extends Controller
             return back()->withInput()->withErrors(['hours_days' => 'Pick at least one working day, or switch business hours off.']);
         }
 
+        // Closed days: one date per line (commas and spaces also work), each as YYYY-MM-DD and a real calendar day.
+        $closed = [];
+        foreach (preg_split('/[\s,;]+/', trim((string) $request->input('closed_dates', '')), -1, PREG_SPLIT_NO_EMPTY) as $day) {
+            if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $m) || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                return back()->withInput()->withErrors(['closed_dates' => "“{$day}” is not a date. Write each closed day as YYYY-MM-DD, for example 2026-12-25."]);
+            }
+            $closed[$day] = $day;
+        }
+        if (count($closed) > 120) {
+            return back()->withInput()->withErrors(['closed_dates' => 'That is more than 120 closed days. Keep this list to the days that matter this year.']);
+        }
+        ksort($closed);
+
         $settings->save([
             'sla.minutes.hot' => $data['minutes_hot'], 'sla.minutes.warm' => $data['minutes_warm'], 'sla.minutes.cold' => $data['minutes_cold'],
             'sla.fast_track_minutes' => $data['fast_track_minutes'], 'sla.second_level_minutes' => $data['second_level_minutes'],
@@ -52,6 +66,7 @@ class EngageSettingsController extends Controller
             'sla.hours.enabled' => $request->boolean('hours_enabled') ? 1 : 0,
             'sla.hours.start' => $data['hours_start'], 'sla.hours.end' => $data['hours_end'],
             'sla.hours.days' => implode(',', $data['hours_days'] ?? []), 'sla.hours.timezone' => $data['hours_timezone'],
+            'sla.closed_dates' => implode(',', $closed),
             'messaging.auto_reply' => $request->boolean('auto_reply') ? 1 : 0, 'messaging.brand' => $data['brand'],
         ]);
 

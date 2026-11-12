@@ -53,6 +53,9 @@
                         </div>
                         @error('hours_days')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
                     </fieldset>
+                    <div class="mt-5 grid max-w-3xl gap-5">
+                        <x-ui.f-area name="closed_dates" label="Closed days (holidays)" :value="$closed" rows="3" placeholder="2026-12-25" hint="One date per line, written YYYY-MM-DD. On these days no minutes count towards a deadline, even on a working weekday. Only used when business hours are switched on."/>
+                    </div>
                 </section>
 
                 <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Instant reply">

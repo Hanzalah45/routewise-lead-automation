@@ -23,10 +23,11 @@ class SlaClock
         $tz = $hours['timezone'];
         $cursor = $from->copy()->setTimezone($tz);
         $remaining = max(0, $minutes);
+        $closed = $this->settings->closedDates();
 
-        for ($guard = 0; $guard < 21; $guard++) {
+        for ($guard = 0; $guard < 60; $guard++) {   // long enough to cross a fortnight of holidays
             [$open, $close] = [$this->at($cursor, $hours['start']), $this->at($cursor, $hours['end'])];
-            $working = in_array($cursor->dayOfWeekIso, $hours['days'], true) && $close->greaterThan($open);
+            $working = in_array($cursor->dayOfWeekIso, $hours['days'], true) && $close->greaterThan($open) && ! in_array($cursor->format('Y-m-d'), $closed, true);
 
             if ($working && $cursor->lessThan($open)) {
                 $cursor = $open->copy();

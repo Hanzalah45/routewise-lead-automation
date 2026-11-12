@@ -83,6 +83,8 @@ class TodayController extends Controller
             'overdue' => (clone $matching)->where($overdueSql)->count(),
             'contactedToday' => (clone $base)->where('first_response_at', '>=', $now->copy()->setTimezone(app(\App\Support\WorkspaceTime::class)->zone())->startOfDay()->utc())->count(),
             'firstName' => explode(' ', trim((string) $user->name))[0] ?: 'there',
+            // Only people who can fix alert delivery are shown the problem: it is theirs to act on.
+            'alertProblems' => $user->can('manage') ? app(\App\Services\Engage\AlertHealth::class)->problems() : [],
         ]);
     }
 

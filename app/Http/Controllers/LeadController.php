@@ -43,8 +43,12 @@ class LeadController extends Controller
         $lead->setRelation('events', $newest('events'));
         $lead->setRelation('messages', $newest('messages'));
 
+        $step = app(\App\Services\Engage\NextStep::class);
+
         return view('leads.show', [
             'lead' => $lead,
+            'whyOwner' => $step->why($lead),
+            'nextStep' => $step->next($lead),
             'historySize' => $size,
             'eventsTotal' => $lead->events()->count(),
             'messagesTotal' => $lead->messages()->count(),

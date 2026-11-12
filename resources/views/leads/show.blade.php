@@ -151,6 +151,7 @@
                         <p class="text-[13px] text-ink-2">The manager has been alerted. Contact the lead to close this.</p>
                     @endif
                     @if ($lead->escalation_level >= 1)<p class="mt-2 text-[12.5px] text-ink-3">Escalated {{ $lead->escalated_at?->diffForHumans() }} (level {{ $lead->escalation_level }}).</p>@endif
+                    @if ($nextStep)<p class="mt-2 rounded-lg bg-surface-3 px-3 py-2 text-[12.5px] text-ink-2"><b class="font-medium text-ink">What happens next.</b> {{ $nextStep }} <a href="{{ route('alerts.edit') }}" class="underline">Change this</a></p>@endif
                     @unless ($lead->first_response_at)
                         <form method="post" action="{{ route('leads.contacted', $lead) }}" class="mt-3 grid gap-2 sm:grid-cols-[110px_1fr]">@csrf
                             <label class="sr-only" for="ct-channel">How you made contact</label>
@@ -188,6 +189,7 @@
                 @else
                     <p class="mt-3 text-[14px]">{{ $lead->owner?->name ?? 'Unassigned' }}</p>
                 @endif
+                @if ($whyOwner)<p class="mt-2 text-[12.5px] text-ink-3"><b class="font-medium text-ink-2">Why.</b> {{ $whyOwner }} <a href="{{ route('assignment.show') }}" class="underline">How leads are assigned</a></p>@endif
                 <dl class="mt-4 grid gap-x-4 gap-y-2 text-[13.5px] sm:grid-cols-[90px_1fr]">
                     <dt class="text-ink-3">Contact</dt><dd class="min-w-0 break-words">@if ($crmContact)<a href="{{ route('contacts.show', $crmContact) }}" class="text-accent hover:underline">{{ $crmContact->fullName() }}</a> <span class="text-ink-3">in your CRM</span>@elseif ($lead->crm_contact_id)<span class="clock break-all">{{ $lead->crm_contact_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>
                     <dt class="text-ink-3">Deal</dt><dd class="min-w-0 break-words">@if ($crmDeal)<a href="{{ route('deals.show', $crmDeal) }}" class="text-accent hover:underline">{{ $crmDeal->name }}</a> <span class="text-ink-3">({{ $crmDeal->stage->name ?? '' }})</span>@elseif ($lead->crm_deal_id)<span class="clock break-all">{{ $lead->crm_deal_id }}</span>@else<span class="text-ink-3">Not created</span>@endif</dd>

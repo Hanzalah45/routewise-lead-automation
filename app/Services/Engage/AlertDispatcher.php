@@ -51,6 +51,11 @@ class AlertDispatcher
             $this->email($lead, $to, $subject, $others, $r, $label);
         }
 
+        // A lead nobody could take must not wait in silence, whatever was ticked: the manager address is always told.
+        if (! $owner) {
+            $this->email($lead, $this->settings->managerEmail(), "New lead waiting for an owner: {$lead->fullName()}", "{$lead->fullName()} {$from}arrived and nobody was available to take it (score {$lead->score}). Open Routewise and give it to someone.", $r, 'the manager address (nobody was available)');
+        }
+
         return $r;
     }
 

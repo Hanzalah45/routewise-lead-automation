@@ -48,6 +48,12 @@ class EngageSettings
         ];
     }
 
+    /** @return list<string> days (Y-m-d) the business is closed (holidays): no working minutes count on them, even on a working weekday */
+    public function closedDates(): array
+    {
+        return array_values(array_filter(array_map('trim', explode(',', (string) Setting::get('sla.closed_dates')))));
+    }
+
     public function autoReplyEnabled(): bool
     {
         return (bool) ((int) (Setting::get('messaging.auto_reply') ?? (int) config('routewise.messaging.auto_reply')));

@@ -11,7 +11,7 @@
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Owners</h1>
-            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">The people who can receive new leads. Routewise picks by country, then by customer type, then the person with the fewest leads today.</p>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">The people who can receive new leads. Routewise picks by country, then by customer type, then the person with the fewest leads today. <a href="{{ route('assignment.show') }}" class="underline">See how and try it</a>.</p>
         </div>
         @if ($admin)
             <a href="{{ route('owners.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add owner</a>
@@ -35,6 +35,19 @@
         @endforeach
     @endcan
 
+    <form method="post" action="{{ route('owners.catchall') }}" novalidate class="mx-5 mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface-2 p-4 md:mx-8" x-data="busyForm" @submit="start" data-busy="Saving…">@csrf @method('PUT')
+        <div class="min-w-0 flex-1 basis-72">
+            <label for="catch_all" class="block text-[13px] font-medium text-ink-2">If nobody is available, give the lead to</label>
+            <p id="catch_all-hint" class="mt-0.5 text-[12.5px] text-ink-3">Used when nobody covers the country, or everyone is away, paused or full. Leave it empty and the lead stays unassigned. Either way the manager address is told.</p>
+            @error('owner_id')<p class="mt-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
+        </div>
+        <select id="catch_all" name="owner_id" aria-describedby="catch_all-hint" @disabled(! $admin) class="h-11 w-full rounded-xl border border-line bg-surface px-3 text-[14.5px] outline-none transition focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60 sm:w-56">
+            <option value="">Nobody (leave unassigned)</option>
+            @foreach ($assignable as $ao)<option value="{{ $ao->id }}" @selected((int) old('owner_id', $catchAll) === $ao->id)>{{ $ao->name }}</option>@endforeach
+        </select>
+        @if ($admin)<button type="submit" class="{{ $btn }} h-11 w-full justify-center sm:w-auto">Save</button>@endif
+    </form>
+
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
         <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true">
             <span class="min-w-0 flex-1">Owner</span><span class="hidden w-40 shrink-0 lg:block">Regions</span><span class="hidden w-32 shrink-0 lg:block">Segments</span><span class="w-44 shrink-0">Leads today (limit)</span><span class="w-28 shrink-0 text-end">Last 7 days</span>@if ($admin)<span class="w-16 shrink-0"></span>@endif
@@ -45,7 +58,7 @@
                 <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3.5 md:px-8 {{ $o->active ? '' : 'opacity-60' }}">
                     <span class="av av-{{ crc32($o->name) % 6 }} grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold">{{ $o->initials() }}</span>
                     <span class="min-w-0 flex-1 basis-48">
-                        <span class="flex items-center gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $o->name }}</span>@unless ($o->active)<span class="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">Paused</span>@endunless @if (! $o->user_id)<span class="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2" title="This person has no login linked. Alerts reach their email only, and they cannot see their own leads in Routewise. Link a login with Edit.">No login linked</span>@endif</span>
+                        <span class="flex items-center gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $o->name }}</span>@unless ($o->active)<span class="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">Paused</span>@endunless @if ($o->active && $o->isAway())<span class="shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-[12px] font-medium text-warn">Away until {{ app(\App\Support\WorkspaceTime::class)->show($o->away_until, 'j M, H:i') }}</span>@endif @if (! $o->user_id)<span class="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2" title="This person has no login linked. Alerts reach their email only, and they cannot see their own leads in Routewise. Link a login with Edit.">No login linked</span>@endif</span>
                         <span class="block truncate text-[13px] text-ink-3">{{ $o->email }}</span>
                     </span>
                     <span class="hidden w-40 shrink-0 flex-wrap gap-1 lg:flex">@forelse ($o->regionList() as $r)<span title="{{ $r }}" class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">{{ \App\Support\Countries::all()[$r] ?? $r }}</span>@empty<span class="text-[13px] text-ink-3">Anywhere</span>@endforelse</span>
