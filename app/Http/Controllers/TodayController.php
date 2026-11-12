@@ -85,6 +85,8 @@ class TodayController extends Controller
             'firstName' => explode(' ', trim((string) $user->name))[0] ?: 'there',
             // Only people who can fix alert delivery are shown the problem: it is theirs to act on.
             'alertProblems' => $user->can('manage') ? app(\App\Services\Engage\AlertHealth::class)->problems() : [],
+            // A workspace that still holds the practice leads says so where the person lands, with the way out.
+            'hasSample' => $user->can('manage') && app(\App\Services\Onboarding\SampleData::class)->exists(),
         ]);
     }
 

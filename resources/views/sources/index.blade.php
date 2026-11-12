@@ -25,6 +25,36 @@
 
     @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can create sources, rotate secrets or send test leads.</p>@endunless
 
+    {{-- For the person who is not a developer: the five ways a lead can get in, in plain words. The technical details are below. --}}
+    <section class="mx-5 mb-4 rounded-2xl border border-line bg-surface p-5 md:mx-8" aria-label="How to get your leads in">
+        <h2 class="text-[16px] font-semibold">How do I get my leads in?</h2>
+        <p class="mt-1 max-w-2xl text-[13.5px] text-ink-2">Pick what fits you. You can use more than one, and nothing here needs you to write code yourself.</p>
+        <ul class="mt-4 grid gap-4 md:grid-cols-2" role="list">
+            <li><p class="text-[14px] font-medium">I have a website form</p><p class="mt-0.5 text-[13px] text-ink-3">Send the note below to whoever looks after your website. They connect the form once, and every enquiry then lands here by itself.</p></li>
+            <li><p class="text-[14px] font-medium">I use Zapier, Make or a similar tool</p><p class="mt-0.5 text-[13px] text-ink-3">Add a "Webhooks" step, paste the address and secret from the source below, and send the person's name, email or phone and message.</p></li>
+            <li><p class="text-[14px] font-medium">I get enquiries one at a time</p><p class="mt-0.5 text-[13px] text-ink-3"><a href="{{ route('leads.create') }}" class="font-medium text-accent underline">Add a lead by hand</a>. It is scored, given an owner and a reply deadline like any other.</p></li>
+            <li><p class="text-[14px] font-medium">I already have a spreadsheet</p><p class="mt-0.5 text-[13px] text-ink-3"><a href="{{ route('leads.import') }}" class="font-medium text-accent underline">Import it as a CSV file</a>. You see what will happen before anything is saved.</p></li>
+        </ul>
+        @if (! $first)
+            <p class="mt-5 rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-ink-2" role="note"><b class="font-medium text-ink">Start here:</b> create your first source in the box called "New source" (give it a name like "Website enquiry form"). A ready-made note for your web developer then appears in this space.</p>
+        @else
+            <p class="mt-5 text-[13px] font-medium">Note to send to your web developer</p>
+            <div class="mt-1.5" x-data="copyBtn" data-target="dev-note">
+                <pre id="dev-note" class="whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-4 text-[13px] leading-5 text-ink-2">Hello,
+
+Please connect our website enquiry form to Routewise, so each new enquiry is sent there the moment it is submitted.
+
+Send a signed POST request to: {{ $base }}/{{ $slug }}
+Fields: name, email or phone (one is required), company, message, consent.
+The signing steps, the secret and ready-made examples (curl, Node.js, PHP) are on this page: {{ url()->current() }}
+
+Thank you.</pre>
+                <button type="button" class="{{ $copy }} mt-2" x-on:click="copy" aria-label="Copy the note for your web developer"><span x-text="label">Copy the note</span></button>
+            </div>
+            <p class="mt-2 text-[12.5px] text-ink-3">Your developer needs to be able to sign in here to see the secret, or you can send it to them yourself: it is shown once when a source is created.</p>
+        @endif
+    </section>
+
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
         <div class="min-w-0 flex-1">
             <h2 class="px-5 pt-5 pb-2 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3 md:px-8">Sources · {{ $sources->count() }}</h2>

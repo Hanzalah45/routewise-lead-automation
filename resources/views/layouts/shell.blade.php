@@ -99,7 +99,7 @@
             $flash = collect(['status' => ['bg-ok-soft text-ok', 'status'], 'notice' => ['bg-accent-soft text-accent', 'status'], 'error' => ['bg-late-soft text-late', 'alert']])->filter(fn ($v, $k) => $flashText[$k]);
         ?>
         @if ($flash->isNotEmpty())
-        <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4" x-data="flash" data-ms="{{ $flash->has('error') ? 0 : 6000 }}">
+        <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4" x-data="flash" data-ms="{{ $flash->has('error') || session('invite_link') ? 0 : 6000 }}">
             @foreach ($flash as $key => [$tone, $role])
                 <div x-show="shown" role="{{ $role }}" class="pointer-events-auto flex max-w-xl items-start gap-3 rounded-xl border border-line px-4 py-3 text-[13.5px] font-medium shadow-pop {{ $tone }}">
                     <span class="flex-1">{{ $flashText[$key] }}</span>

@@ -1,0 +1,496 @@
+commit 21a12daffc2f9fcaadff7c1c22d771f60d7adca3
+Author: Hanzalah45 <hanzalasohail8@gmail.com>
+Date:   Thu Nov 12 12:50:15 2026 +0500
+
+    Phase 4: custom roles (lite)
+    
+    A workspace makes its own roles on top of viewer, member or manager
+    (never admin or owner): which leads they read (own, team, all) and four
+    switches (export, review calls, delete, reassign). Enforced in
+    Permissions and RecordVisibility; given on the People page; a role in
+    use cannot be deleted; a role change moves its people; every change is
+    audit-logged. Plain roles behave exactly as before.
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+diff --git a/app/Actions/Team/ChangeMemberRole.php b/app/Actions/Team/ChangeMemberRole.php
+index 2cbd9ee..b46120c 100644
+--- a/app/Actions/Team/ChangeMemberRole.php
++++ b/app/Actions/Team/ChangeMemberRole.php
+@@ -10,7 +10,8 @@
+ 
+ class ChangeMemberRole
+ {
+-    public function handle(Workspace $workspace, User $actor, int $membershipId, string $role): void
++    /** @param  ?int  $customRoleId  a custom role of this workspace; then $role is ignored and the role it sits on is used */
++    public function handle(Workspace $workspace, User $actor, int $membershipId, string $role, ?int $customRoleId = null): void
+     {
+         $target = $workspace->memberships()->where('status', 'active')->findOrFail($membershipId);
+ 
+@@ -21,8 +22,18 @@ public function handle(Workspace $workspace, User $actor, int $membershipId, str
+             throw RuleViolation::because('A workspace needs at least one owner. Make someone else an owner first.');
+         }
+ 
+-        $before = $target->role;
+-        $target->update(['role' => $role]);
+-        AuditLog::record('member.role_changed', $actor, $target, ['user_id' => $target->user_id, 'from' => $before, 'to' => $role]);
++        $custom = null;
++        if ($customRoleId !== null) {
++            $custom = \App\Models\CustomRole::findOrFail($customRoleId);   // scoped to this workspace: another workspace's role answers 404
++            $role = $custom->base_role;
++            if (Workspace::ROLE_RANK[$role] > $actor->rank()) {
++                throw new AuthorizationException('You cannot give a role that sits above yours.');
++            }
++        }
++
++        $before = $target->customRole?->name ?? $target->role;
++        $target->update(['role' => $role, 'custom_role_id' => $custom?->id]);
++        \App\Support\Access::flush();
++        AuditLog::record('member.role_changed', $actor, $target, ['user_id' => $target->user_id, 'from' => $before, 'to' => $custom?->name ?? $role]);
+     }
+ }
+diff --git a/app/Http/Controllers/MemberController.php b/app/Http/Controllers/MemberController.php
+index f0d9ef9..b003bba 100644
+--- a/app/Http/Controllers/MemberController.php
++++ b/app/Http/Controllers/MemberController.php
+@@ -32,6 +32,7 @@ public function index(Request $request, TeamDirectory $team): View
+             'members' => $team->members($workspace),
+             'invitations' => $team->invitations($workspace),
+             'assignable' => Roles::assignableBy($rank),
++            'customRoles' => \App\Models\CustomRole::whereIn('base_role', Roles::assignableBy($rank))->orderBy('name')->get(),
+             'myRank' => $rank,
+         ]);
+     }
+@@ -56,7 +57,7 @@ public function revokeInvitation(Request $request, int $invitation, RevokeInvita
+ 
+     public function updateRole(ChangeRoleRequest $request, int $member, ChangeMemberRole $change): RedirectResponse
+     {
+-        $change->handle($this->current->require(), $request->user(), $member, $request->validated('role'));
++        $change->handle($this->current->require(), $request->user(), $member, $request->validated('role'), $request->customRoleId());
+ 
+         return back()->with('status', 'Role updated.');
+     }
+diff --git a/app/Http/Controllers/RoleController.php b/app/Http/Controllers/RoleController.php
+new file mode 100644
+index 0000000..0004796
+--- /dev/null
++++ b/app/Http/Controllers/RoleController.php
+@@ -0,0 +1,96 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Models\AuditLog;
++use App\Models\CustomRole;
++use App\Support\Access;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Request;
++use Illuminate\Validation\Rule;
++use Illuminate\Validation\ValidationException;
++use Illuminate\View\View;
++
++/** The workspace's own roles. Admins and owners only (route-level "manage" gate). A role never sits above manager. */
++class RoleController extends Controller
++{
++    public function index(): View
++    {
++        return view('roles.index', [
++            'roles' => CustomRole::withCount(['memberships as people' => fn ($q) => $q->where('status', 'active')])->orderBy('name')->get(),
++            'full' => CustomRole::count() >= CustomRole::MAX_PER_WORKSPACE,
++        ]);
++    }
++
++    public function edit(CustomRole $role): View
++    {
++        return view('roles.edit', ['role' => $role, 'people' => $role->memberships()->where('status', 'active')->count()]);
++    }
++
++    public function store(Request $request): RedirectResponse
++    {
++        if (CustomRole::count() >= CustomRole::MAX_PER_WORKSPACE) {
++            return back()->with('error', 'A workspace can have at most '.CustomRole::MAX_PER_WORKSPACE.' custom roles.');
++        }
++        $role = CustomRole::create($this->validated($request));
++        AuditLog::record('role.created', $request->user(), $role, ['name' => $role->name, 'base' => $role->base_role]);
++
++        return redirect()->route('roles.index')->with('status', "Role \"{$role->name}\" created. Give it to someone on the People page.");
++    }
++
++    public function update(Request $request, CustomRole $role): RedirectResponse
++    {
++        $data = $this->validated($request, $role);
++        \Illuminate\Support\Facades\DB::transaction(function () use ($role, $data) {
++            $role->update($data);
++            // The people who have this role keep the role it sits on in step with it.
++            $role->memberships()->where('role', '!=', $role->base_role)->update(['role' => $role->base_role]);
++        });
++        Access::flush();
++        AuditLog::record('role.updated', $request->user(), $role, ['name' => $role->name, 'base' => $role->base_role, 'scope' => $role->scope]);
++
++        return redirect()->route('roles.index')->with('status', "Role \"{$role->name}\" saved. It applies to its people straight away.");
++    }
++
++    public function destroy(Request $request, CustomRole $role): RedirectResponse
++    {
++        $people = $role->memberships()->where('status', 'active')->count();
++        if ($people > 0) {
++            return back()->with('error', "{$people} ".($people === 1 ? 'person has' : 'people have')." the role \"{$role->name}\". Give them another role on the People page first.");
++        }
++        $role->memberships()->update(['custom_role_id' => null]);   // people who left keep nothing behind
++        AuditLog::record('role.deleted', $request->user(), $role, ['name' => $role->name]);
++        $role->delete();
++        Access::flush();
++
++        return redirect()->route('roles.index')->with('status', "Role \"{$role->name}\" deleted.");
++    }
++
++    /** @return array<string,mixed> */
++    private function validated(Request $request, ?CustomRole $except = null): array
++    {
++        $data = $request->validate([
++            'name' => ['required', 'string', 'min:2', 'max:40'],
++            'base_role' => ['required', Rule::in(array_keys(CustomRole::BASES))],
++            'scope' => ['required', Rule::in(array_keys(CustomRole::SCOPES))],
++        ], ['base_role.in' => 'Choose viewer, member or manager.', 'scope.in' => 'Choose which leads this role can read.'], ['base_role' => 'starting role', 'scope' => 'leads they can read']);
++
++        $data['name'] = trim($data['name']);
++        if (CustomRole::where('name', $data['name'])->when($except, fn ($q) => $q->where('id', '!=', $except->id))->exists()) {
++            throw ValidationException::withMessages(['name' => 'You already have a role with this name.']);
++        }
++        if (in_array(mb_strtolower($data['name']), \App\Models\Workspace::ROLES, true)) {
++            throw ValidationException::withMessages(['name' => 'That name is one of the built-in roles. Choose a different name.']);
++        }
++
++        foreach (array_keys(CustomRole::SWITCHES) as $switch) {
++            $data[$switch] = $request->boolean($switch);
++        }
++        // A viewer cannot change anything, so switches that change things stay off whatever was sent.
++        if ($data['base_role'] === 'viewer') {
++            $data['can_review'] = $data['can_delete'] = $data['can_reassign'] = false;
++        }
++
++        return $data;
++    }
++}
+diff --git a/app/Http/Requests/Team/ChangeRoleRequest.php b/app/Http/Requests/Team/ChangeRoleRequest.php
+index 9d42751..6c27ee4 100644
+--- a/app/Http/Requests/Team/ChangeRoleRequest.php
++++ b/app/Http/Requests/Team/ChangeRoleRequest.php
+@@ -2,14 +2,26 @@
+ 
+ namespace App\Http\Requests\Team;
+ 
++use App\Models\CustomRole;
+ use App\Support\Roles;
+ use Illuminate\Foundation\Http\FormRequest;
+ use Illuminate\Validation\Rule;
+ 
++/** "role" is a built-in role, or "custom:ID" for one of this workspace's own roles. */
+ class ChangeRoleRequest extends FormRequest
+ {
+     public function rules(): array
+     {
+-        return ['role' => ['required', Rule::in(Roles::assignableBy($this->user()->rank()))]];
++        $custom = CustomRole::pluck('id')->map(fn ($id) => "custom:{$id}")->all();
++
++        return ['role' => ['required', Rule::in([...Roles::assignableBy($this->user()->rank()), ...$custom])]];
++    }
++
++    /** The custom role id when one was chosen. */
++    public function customRoleId(): ?int
++    {
++        $role = (string) $this->validated('role');
++
++        return str_starts_with($role, 'custom:') ? (int) substr($role, 7) : null;
+     }
+ }
+diff --git a/app/Models/CustomRole.php b/app/Models/CustomRole.php
+new file mode 100644
+index 0000000..5914e5e
+--- /dev/null
++++ b/app/Models/CustomRole.php
+@@ -0,0 +1,38 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\HasMany;
++
++/**
++ * A workspace's own role: a name, a built-in role it sits on (viewer, member or manager; never admin or owner, so nobody can be given
++ * settings or team power by a custom role), four switches and the records a person may read.
++ */
++class CustomRole extends Model
++{
++    use \App\Models\Concerns\BelongsToWorkspace;
++
++    public const MAX_PER_WORKSPACE = 20;
++    public const BASES = ['viewer' => 'Viewer: can read, cannot change anything', 'member' => 'Member: works leads', 'manager' => 'Manager: member, plus exports and call review'];
++    public const SCOPES = ['own' => 'Only their own leads', 'team' => "Their own and their team's leads", 'all' => 'Every lead'];
++    /** The switches, in the order they are shown. */
++    public const SWITCHES = [
++        'can_export' => ['Export records', 'Download leads and contacts as a CSV file.'],
++        'can_review' => ['Review calls and place unmatched messages', 'Open the call review queue and decide where unmatched messages go.'],
++        'can_delete' => ['Delete any record they can read', 'Without this a person can only delete what they created or own.'],
++        'can_reassign' => ['Give leads to other people', 'Choose a different owner for a lead.'],
++    ];
++
++    protected $guarded = [];
++
++    protected function casts(): array
++    {
++        return ['can_export' => 'boolean', 'can_review' => 'boolean', 'can_delete' => 'boolean', 'can_reassign' => 'boolean'];
++    }
++
++    public function memberships(): HasMany
++    {
++        return $this->hasMany(WorkspaceUser::class, 'custom_role_id');
++    }
++}
+diff --git a/app/Models/Workspace.php b/app/Models/Workspace.php
+index 0319509..2af954b 100644
+--- a/app/Models/Workspace.php
++++ b/app/Models/Workspace.php
+@@ -93,7 +93,7 @@ public function addMember(User $user, string $role, ?User $invitedBy = null): Wo
+     {
+         abort_unless(in_array($role, self::ROLES, true), 422, 'Unknown role.');
+ 
+-        return $this->memberships()->updateOrCreate(['user_id' => $user->id], ['role' => $role, 'status' => 'active', 'invited_by' => $invitedBy?->id]);
++        return $this->memberships()->updateOrCreate(['user_id' => $user->id], ['role' => $role, 'custom_role_id' => null, 'status' => 'active', 'invited_by' => $invitedBy?->id]);   // a person who comes back never keeps an old custom role
+     }
+ 
+     public function membershipOf(User $user): ?WorkspaceUser
+diff --git a/app/Models/WorkspaceUser.php b/app/Models/WorkspaceUser.php
+index eacf20d..088bb23 100644
+--- a/app/Models/WorkspaceUser.php
++++ b/app/Models/WorkspaceUser.php
+@@ -17,6 +17,11 @@ public function workspace(): BelongsTo
+         return $this->belongsTo(Workspace::class);
+     }
+ 
++    public function customRole(): BelongsTo
++    {
++        return $this->belongsTo(CustomRole::class, 'custom_role_id')->withoutGlobalScope('workspace');
++    }
++
+     public function user(): BelongsTo
+     {
+         return $this->belongsTo(User::class);
+diff --git a/app/Providers/AppServiceProvider.php b/app/Providers/AppServiceProvider.php
+index f924a39..305b017 100644
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -27,6 +27,7 @@ public function register(): void
+     {
+         $this->app->singleton(\App\Support\CurrentWorkspace::class);
+         $this->app->singleton(\App\Support\RecordVisibility::class);
++        $this->app->singleton(\App\Support\Access::class);
+ 
+         $this->app->bind(CrmGateway::class, fn () => \App\Services\Crm\CrmConnection::gateway());   // this workspace's own CRM, else the Mock CRM
+ 
+diff --git a/app/Queries/TeamDirectory.php b/app/Queries/TeamDirectory.php
+index 36c253b..d1c6a1e 100644
+--- a/app/Queries/TeamDirectory.php
++++ b/app/Queries/TeamDirectory.php
+@@ -10,7 +10,7 @@ class TeamDirectory
+ {
+     public function members(Workspace $workspace): Collection
+     {
+-        return $workspace->memberships()->where('status', 'active')->with('user')
++        return $workspace->memberships()->where('status', 'active')->with(['user', 'customRole'])
+             ->orderByRaw("case role when 'owner' then 0 when 'admin' then 1 when 'manager' then 2 when 'member' then 3 else 4 end")
+             ->orderBy('id')->get();
+     }
+diff --git a/app/Support/Access.php b/app/Support/Access.php
+new file mode 100644
+index 0000000..fb15519
+--- /dev/null
++++ b/app/Support/Access.php
+@@ -0,0 +1,45 @@
++<?php
++
++namespace App\Support;
++
++use App\Models\CustomRole;
++use App\Models\User;
++use App\Models\WorkspaceUser;
++
++/**
++ * The custom role (if any) a person has in the workspace being acted for. Looked up once per request: this is a singleton of the
++ * container, so a new request (or a new test) always starts empty, and a role change calls flush().
++ */
++final class Access
++{
++    /** @var array<string,?CustomRole> */
++    private array $cache = [];
++
++    public static function customRole(?User $user = null): ?CustomRole
++    {
++        return app(self::class)->lookup($user);
++    }
++
++    public static function flush(): void
++    {
++        app(self::class)->cache = [];
++    }
++
++    private function lookup(?User $user): ?CustomRole
++    {
++        $user ??= auth()->user();
++        $workspaceId = app(CurrentWorkspace::class)->id();
++        if (! $user || ! $workspaceId) {
++            return null;
++        }
++
++        return $this->cache["{$workspaceId}:{$user->id}"] ??= $this->find($user, $workspaceId);
++    }
++
++    private function find(User $user, int $workspaceId): ?CustomRole
++    {
++        $id = WorkspaceUser::where('workspace_id', $workspaceId)->where('user_id', $user->id)->where('status', 'active')->value('custom_role_id');
++
++        return $id ? CustomRole::withoutGlobalScope('workspace')->where('workspace_id', $workspaceId)->find($id) : null;
++    }
++}
+diff --git a/app/Support/Permissions.php b/app/Support/Permissions.php
+index 873af50..2515444 100644
+--- a/app/Support/Permissions.php
++++ b/app/Support/Permissions.php
+@@ -31,6 +31,12 @@ public static function save(string $key, string $role): void
+ 
+     public static function allows(User $user, string $key): bool
+     {
++        // A person with a custom role gets exactly what that role's switch says, in either direction.
++        $custom = Access::customRole($user);
++        if ($custom && array_key_exists($key, self::KEYS)) {
++            return (bool) $custom->{"can_{$key}"};
++        }
++
+         return $user->rank() >= Workspace::ROLE_RANK[self::minRole($key)];
+     }
+ }
+diff --git a/app/Support/RecordVisibility.php b/app/Support/RecordVisibility.php
+index 9a8d68b..e2a7ae9 100644
+--- a/app/Support/RecordVisibility.php
++++ b/app/Support/RecordVisibility.php
+@@ -38,7 +38,21 @@ public function restricted(?User $user = null): bool
+             return false;
+         }
+ 
+-        return $user->roleIn($workspace) === 'member' && in_array($this->memberScope(), ['own', 'team'], true);
++        return in_array($this->scopeFor($user), ['own', 'team'], true);
++    }
++
++    /** What this person may read: their custom role's own setting, else for a member the workspace setting, else everything. */
++    public function scopeFor(?User $user = null): string
++    {
++        $user ??= auth()->user();
++        if (! $user) {
++            return 'all';
++        }
++        if ($custom = Access::customRole($user)) {
++            return $custom->scope;
++        }
++
++        return $user->roleIn($this->current->get()) === 'member' ? $this->memberScope() : 'all';
+     }
+ 
+     public function memberScope(): string
+@@ -53,7 +67,11 @@ public function canDelete($record, ?User $user = null): bool
+         if (! $user) {
+             return false;
+         }
+-        if ($user->rank($this->current->get()) >= Workspace::ROLE_RANK['manager']) {
++        if ($custom = Access::customRole($user)) {
++            if ($custom->can_delete) {
++                return true;
++            }
++        } elseif ($user->rank($this->current->get()) >= Workspace::ROLE_RANK['manager']) {
+             return true;
+         }
+ 
+@@ -67,6 +85,9 @@ public function canReassign(?User $user = null): bool
+         if (! $user) {
+             return false;
+         }
++        if ($custom = Access::customRole($user)) {
++            return $custom->can_reassign;
++        }
+         if ($user->roleIn($this->current->get()) !== 'member') {
+             return $user->rank($this->current->get()) >= Workspace::ROLE_RANK['manager'];
+         }
+@@ -111,7 +132,7 @@ public function apply(Builder $query, string $table = 'leads'): Builder
+         $owner = $this->ownerId();
+         $me = auth()->id();
+ 
+-        $teamOwners = $this->memberScope() === 'team' ? $this->teamOwnerIds() : [];
++        $teamOwners = $this->scopeFor() === 'team' ? $this->teamOwnerIds() : [];
+ 
+         return $query->where(function ($w) use ($owner, $me, $table, $teamOwners) {
+             $w->where("{$table}.created_by", $me);
+diff --git a/database/migrations/2026_11_27_000001_add_custom_roles.php b/database/migrations/2026_11_27_000001_add_custom_roles.php
+new file mode 100644
+index 0000000..c8b1b5a
+--- /dev/null
++++ b/database/migrations/2026_11_27_000001_add_custom_roles.php
+@@ -0,0 +1,42 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        // A custom role is a named preset that sits on one of the built-in roles (viewer, member or manager, never admin or owner).
++        // The membership keeps the built-in role in `role`, so everything that already checks ranks keeps working; the custom role only
++        // switches a few named permissions and the records a person may read.
++        Schema::create('custom_roles', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
++            $table->string('name', 40);
++            $table->string('base_role', 10);
++            $table->boolean('can_export')->default(false);
++            $table->boolean('can_review')->default(false);
++            $table->boolean('can_delete')->default(false);
++            $table->boolean('can_reassign')->default(false);
++            $table->string('scope', 5)->default('own');   // own | team | all
++            $table->timestamps();
++            $table->unique(['workspace_id', 'name']);
++        });
++
++        Schema::table('workspace_user', function (Blueprint $table) {
++            $table->unsignedBigInteger('custom_role_id')->nullable()->after('role');
++            $table->index('custom_role_id');
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::table('workspace_user', function (Blueprint $table) {
++            $table->dropIndex(['custom_role_id']);
++            $table->dropColumn('custom_role_id');
++        });
++        Schema::dropIfExists('custom_roles');
++    }
++};
+diff --git a/routes/web/workspace.php b/routes/web/workspace.php
+index f1390cb..f80ca5a 100644
+--- a/routes/web/workspace.php
++++ b/routes/web/workspace.php
+@@ -230,6 +230,12 @@
+         Route::put('/team/members/{member}', [MemberController::class, 'updateRole'])->whereNumber('member')->name('members.role');
+         Route::delete('/team/members/{member}', [MemberController::class, 'remove'])->whereNumber('member')->name('members.remove');
+ 
++        Route::get('/settings/roles', [\App\Http\Controllers\RoleController::class, 'index'])->name('roles.index');
++        Route::get('/settings/roles/{role}/edit', [\App\Http\Controllers\RoleController::class, 'edit'])->whereNumber('role')->name('roles.edit');
++        Route::post('/settings/roles', [\App\Http\Controllers\RoleController::class, 'store'])->middleware('throttle:30,1')->name('roles.store');
++        Route::put('/settings/roles/{role}', [\App\Http\Controllers\RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
++        Route::delete('/settings/roles/{role}', [\App\Http\Controllers\RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
++
+         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
+     });
+ 

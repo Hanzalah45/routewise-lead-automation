@@ -52,7 +52,7 @@
             <li class="hot"><div class="t">00:00</div><h3>Received</h3><p>A signed request from the website form. The signature and timestamp are checked and duplicates are linked.</p></li>
             <li class="hot"><div class="t">00:01</div><h3>Scored</h3><p>Company email, senior title and buying words add points. The result is a tier, with the reasons attached.</p></li>
             <li><div class="t">00:02</div><h3>Routed</h3><p>An owner is chosen by region, segment and daily capacity. A buying-intent lead gets a five-minute fast-track deadline.</p></li>
-            <li class="late"><div class="t">00:07</div><h3>Missed, then escalated</h3><p>No first contact: the lead moves to the next best owner and the record keeps the miss. The manager alert is written to the app's outbox; nothing is emailed or posted to Slack yet.</p></li>
+            <li class="late"><div class="t">00:07</div><h3>Missed, then escalated</h3><p>No first contact: the lead moves to the next best owner and the record keeps the miss. The people you chose are told by email, and by Slack or WhatsApp where you have connected them; every alert is also listed in the app's outbox.</p></li>
         </ol>
         <p class="fine mt-4">The sequence follows the product's default deadlines; every deadline, rule and working-hours window can be changed.</p>
     </div>

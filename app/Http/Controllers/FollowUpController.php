@@ -21,11 +21,15 @@ class FollowUpController extends Controller
 {
     public function index(Request $request, FollowUpBoard $board, WorkspaceTime $time): View
     {
-        $tab = array_key_exists((string) $request->query('tab'), FollowUpBoard::TABS) ? (string) $request->query('tab') : 'overdue';
+        $counts = $board->counts($time->zone());
+        // With no tab chosen, open the first one that has something in it (overdue, then today, then upcoming), so a person who just
+        // planned a follow-up sees it instead of an empty "Overdue" list.
+        $tab = array_key_exists((string) $request->query('tab'), FollowUpBoard::TABS) ? (string) $request->query('tab')
+            : collect(['overdue', 'today', 'upcoming'])->first(fn ($t) => $counts[$t] > 0, 'overdue');
         $query = $tab === 'none' ? $board->withoutNextAction() : $board->followUps($tab, $time->zone());
 
         return view('followups.index', [
-            'tab' => $tab, 'tabs' => FollowUpBoard::TABS, 'counts' => $board->counts($time->zone()),
+            'tab' => $tab, 'tabs' => FollowUpBoard::TABS, 'counts' => $counts,
             'rows' => \App\Support\Paging::guard($query->paginate(\App\Support\Paging::size())->withQueryString()), 'time' => $time, 'grace' => FollowUpMonitor::graceMinutes(),
         ]);
     }

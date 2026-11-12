@@ -1,0 +1,69 @@
+# Routewise: first-day walkthrough as a new, non-technical customer
+
+Date: 12 November 2026. Method: a brand-new person (a dental clinic owner, "Priya Sharma") used the product in a real browser from the
+public website to answering her first lead, with no knowledge of how it works. Every screen was read for words, layout, errors and
+what happens when something is left empty or filled in wrongly. Then the same journey was written as an automated test
+(`tests/Feature/UserJourneyTest.php`) so it is checked on every change.
+
+Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not changed yet (with the reason).
+
+## What worked well
+
+- The website says in one sentence what the product does, and "Start free trial" is the obvious button.
+- Sign-up says what it will cost (nothing, no card) and each mistake has its own plain message.
+- "Check your email" page is clear and offers "Send the link again" and "Use a different account".
+- Today shows who is waiting, how long is left, and what to do (Call / Email). A first reply is recorded in two clicks.
+- The lead page says in a sentence what to do next, and why the lead belongs to the owner it is with.
+- Empty pages (Inbox, Calls, Pipeline) explain themselves instead of showing a blank screen.
+- Settings is grouped by what you are trying to do, and Sign out is there.
+
+## Fixed in this round
+
+| # | Where | What a new person experienced | Change |
+|---|-------|-------------------------------|--------|
+| 1 | First lead | The first lead went to "Sample Owner One" (a made-up person) and the alert email to a made-up address: Priya was told nothing. With no practice leads, a lead would land with nobody at all. | The person who signs up is now the first owner, the backup owner, and the address told when a deadline is missed. |
+| 2 | Lead page | After answering, the page said "Alex was answered 1 second before." (before what?) | Now "was answered 1 minute ago." |
+| 3 | Lead page, Activity | A first contact made in time had a red warning triangle, like a problem. | Shown as a normal, green message. |
+| 4 | Today | A brand-new person saw "Alerts are not going out the way you set them" before setting anything: alarming and confusing. | Now "Some alerts cannot reach anyone yet." with the same link to fix it. |
+| 5 | Today | Practice leads looked like real ones, and the way to remove them was at the bottom of Workspace settings. | A note on Today says they are practice leads, that alerts for them go to made-up people, and links straight to "Remove sample data". |
+| 6 | Lead sources | The page was only for programmers (signatures, status codes 201/401/403, curl). A clinic owner could not tell how to connect a website form. | A plain-English box on top: the four ways to get leads in, and a ready-to-send note for the web developer with the address filled in. With no source yet it says "Start here". |
+| 7 | Team, invitation | With no email service, the invitation link appeared in a message that disappeared after 6 seconds and was shown nowhere else. | The message now stays until it is closed. |
+| 8 | Follow-ups | The page opened on "Overdue", which is empty for a new person, so the follow-up she had just planned seemed lost. | Opens on the first tab that has something (Overdue, then Due today, then Upcoming). |
+| 9 | Keyboard | No way to skip the menu; Escape did not close the delete question or the people list. | Skip link; Escape closes both and keeps the keyboard where it was. (Earlier round.) |
+| 10 | Today on a small screen | Between phone and laptop width clicking a lead only highlighted it; the side panel that opens it is hidden there, so a lead could not be opened. | The lead's name is a real link on every width. |
+| 11 | Send test lead | The message was "Test lead accepted (HTTP 201): scored 80, status synced." | "Test lead received. It scored 80, so it is rated hot. It is on your Leads list..." and a plain refusal message. |
+| 12 | Onboarding | Time zone was a list of codes (Asia/Karachi) and country had no explanation. | Zones read "Asia / Karachi (UTC+05:00)"; country says it decides how phone numbers are read. |
+| 13 | Leads list | An answered lead still wore the "Fast track" tag. | Fast track shows only while waiting; an answered lead shows a green "Answered". |
+| 14 | Website home | Claimed "nothing is emailed or posted to Slack yet", which is no longer true. | Now says the chosen people are told by email, and by Slack or WhatsApp where connected. |
+
+## Still open
+
+Severity: **High** blocks or misleads a new customer; **Medium** slows them down; **Low** polish.
+
+| # | Sev. | Where | Problem | Why it is not changed yet / suggested change |
+|---|------|-------|---------|----------------------------------------------|
+| A | High | Email | No email is sent anywhere until a real mail service is connected: verification, password reset and invitations all depend on it. A real new customer would be stuck at "Check your email". | Needs the owner's mail account (SendGrid, Mailgun, SES or SMTP). Nothing to change in code. |
+| C | High | Website (public pages) | Still no mention of WhatsApp alerts, custom roles or the alert chain, and heavy jargon (signed request, tier, escalation, intake). (The one false claim was corrected, see 14.) | The website redesign and its SEO text are the last item in the plan and need the owner's approval. |
+| D | Medium | Integrations | Every card is written for a technical person: "Phone number ID", "Utility template", "Server-to-Server OAuth", "Webhook address". No steps with screenshots, no test button for email. | Needs step-by-step help pages (one per tool) and a "send me a test email" button. |
+| E | Medium | Integrations | Shows operator details to the customer ("Mail service: log", "Delivers to inboxes: No"). In a hosted product the customer should not see how the server is set up. | Decide who manages email: Routewise (hide this) or the customer (explain it). |
+| F | Medium | Words | "Owner" means three things: the person leads are given to (Owners page), a login role (Owner), and the person who owns the workspace. "Owners", "People", "Teams" and "Custom roles" sound alike. | Rename the Owners page to "Lead handlers" or "Sales people", or add a short explanation at the top of each. The manual explains it. |
+| I | Medium | Calls | The menu has "Calls" for everyone, but the page ("Call scorecards and call rules") is empty unless Zoom Phone is connected, and mixes settings with the list. | Hide or rename until a phone system is connected; split settings into their own page. |
+| K | Low | Sign-out | On Today the Sign out button is an icon only. | Add a tooltip or move into a small account menu. Settings already has a clear "Sign out". |
+| L | Low | Config | The default manager address in the server config is the made-up manager@routewise.test. New workspaces now save their owner's own address, so only a server with no workspace setting is affected. | Set a real address in the server environment before launch. |
+| M | Low | Plans | Prices shown (49 and 129 USD a month) are drafts, and the refund rule is only an idea. | Owner decision. |
+
+## What was not tested
+
+- A real email arriving, WhatsApp and Slack delivery, and live Stripe (no credentials yet).
+- Right-to-left text in Arabic or Hebrew (only the layout was mirrored, with English text).
+- A real screen reader (keyboard and structure were checked, not spoken output).
+- The public website pages other than the home page, pricing, terms and privacy.
+- Very large accounts (thousands of leads) in a browser.
+
+## Automated checks that now guard this journey
+
+- `UserJourneyTest`: website, sign-up, email confirmation, setup, source, signed lead, owner told, answer, note, follow-up, alerts, invitation,
+  custom role, plan page, export, every settings page, audit log, sign out and back in (86+ assertions).
+- `KeyboardAndRtlTest`: skip link, Escape, no fixed left/right styles in the app.
+- `AccountLifecycleTest`: first owner, practice leads banner, plain sources page, invitation link.
+- The existing suite (all other features), run before every commit.

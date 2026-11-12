@@ -30,7 +30,8 @@ class LeadFocusController extends Controller
             'at' => $e->created_at,
             'meta' => 'Note by '.($e->meta['by'] ?? 'a teammate'),
         ] : [
-            'kind' => preg_match('/\b(escalat\w*|deadline|first contact)\b/i', (string) $e->message) ? 'alert' : 'event',
+            // A first contact made in time is good news, so it is shown as a sent message, not as a warning.
+            'kind' => preg_match('/made first contact.*within the deadline/i', (string) $e->message) ? 'out' : (preg_match('/\b(escalat\w*|deadline|first contact)\b/i', (string) $e->message) ? 'alert' : 'event'),
             'text' => \App\Support\HumanEvent::text((string) $e->message),
             'at' => $e->created_at,
         ])->concat($lead->messages()->reorder('id', 'desc')->limit($feedSize)->get()->map(fn ($m) => [

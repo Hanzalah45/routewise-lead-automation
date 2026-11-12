@@ -79,10 +79,13 @@
             </div>
         </header>
 
+        @if ($hasSample)
+            <p class="mx-5 mb-3 rounded-xl bg-accent-soft px-4 py-2 text-[13px] text-ink-2 md:mx-8" role="note"><b class="font-medium text-ink">You are looking at practice leads.</b> They let you explore Routewise and never reach your real customers. Alerts for them go to made-up people. <a href="{{ route('workspace.edit') }}#sample-data" class="font-medium text-accent underline">Remove them when you are ready</a>.</p>
+        @endif
         @if ($alertProblems !== [])
             <div class="mx-5 mb-3 grid gap-0.5 rounded-xl bg-warn-soft px-4 py-2 text-[13px] text-warn md:mx-8" role="status">
                 @foreach ($alertProblems as $problem)
-                    <p>@if ($loop->first)<b class="font-medium">Alerts are not going out the way you set them.</b> @endif{{ $problem['text'] }} <a href="{{ $problem['href'] }}" class="font-medium underline">{{ $problem['link'] }}</a></p>
+                    <p>@if ($loop->first)<b class="font-medium">Some alerts cannot reach anyone yet.</b> @endif{{ $problem['text'] }} <a href="{{ $problem['href'] }}" class="font-medium underline">{{ $problem['link'] }}</a></p>
                 @endforeach
             </div>
         @endif
@@ -145,7 +148,8 @@
                         <span class="av av-{{ $r['hue'] }} hidden size-9 shrink-0 place-items-center rounded-full text-[12px] font-semibold sm:grid">{{ $r['initials'] }}</span>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
-                                <span class="break-words text-[15px] font-semibold md:truncate">{{ $r['name'] }}</span>
+                                {{-- A real link on every width: on screens too narrow for the side panel it is the only way to open the lead. --}}
+                                <a href="{{ $r['url'] }}" @click.stop class="break-words text-[15px] font-semibold hover:underline md:truncate">{{ $r['name'] }}</a>
                                 @if ($r['person'])<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[12px] font-medium text-late">Needs a person</span>@endif
                             </div>
                             <div class="truncate text-[13.5px] text-ink-2">{{ $r['want'] }}</div>

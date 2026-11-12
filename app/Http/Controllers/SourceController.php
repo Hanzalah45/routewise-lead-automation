@@ -92,9 +92,9 @@ class SourceController extends Controller
         if ($response->getStatusCode() === 201 && isset($json['id'])) {
             $lead = \App\Models\Lead::where('uuid', $json['id'])->first();
 
-            return redirect()->route('leads.show', $lead)->with('status', "Test lead accepted (HTTP 201): scored {$json['score']}, status {$json['status']}.");
+            return redirect()->route('leads.show', $lead)->with('status', "Test lead received. It scored {$json['score']}, so it is rated ".($lead->tier ?? 'new').'. It is on your Leads list and counts like any other lead, so mark it as spam if you do not want it.');
         }
 
-        return redirect()->route('sources.index')->with('error', 'Test lead was refused (HTTP '.$response->getStatusCode().'): '.($json['error'] ?? 'unknown error').'.');
+        return redirect()->route('sources.index')->with('error', 'The test lead was not accepted ('.($json['error'] ?? 'unknown reason').'). Nothing was saved.');
     }
 }

@@ -20,7 +20,8 @@ class ActionLine
         $ownership = $owner ? "{$owner} owns this lead." : 'Nobody owns this lead yet.';
 
         if ($lead->first_response_at !== null) {
-            return "{$first} was answered ".$lead->first_response_at->diffForHumans($now).'.';
+            // "ago", never "before": a time measured against the moment of reading, not against some other event.
+            return "{$first} was answered ".$lead->first_response_at->diffForHumans($now, ['syntax' => CarbonInterface::DIFF_RELATIVE_TO_NOW]).'.';
         }
         if ($due === null) {
             return "{$first} has not been contacted yet. {$ownership} {$action} when you can.";

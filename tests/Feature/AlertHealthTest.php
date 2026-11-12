@@ -44,20 +44,20 @@ class AlertHealthTest extends TestCase
     public function test_an_admin_is_told_on_today_that_email_alerts_are_not_being_sent(): void
     {
         $this->actingAs($this->admin)->get('/today')->assertOk()
-            ->assertSee('Alerts are not going out the way you set them.')
+            ->assertSee('Some alerts cannot reach anyone yet.')
             ->assertSee('Email alerts are not being sent')->assertSee('Set up email');
     }
 
     public function test_a_member_is_not_shown_the_banner_because_it_is_not_theirs_to_fix(): void
     {
-        $this->actingAs($this->agent)->get('/today')->assertOk()->assertDontSee('Alerts are not going out the way you set them.');
+        $this->actingAs($this->agent)->get('/today')->assertOk()->assertDontSee('Some alerts cannot reach anyone yet.');
     }
 
     public function test_once_email_can_be_sent_and_nothing_failed_the_banner_goes(): void
     {
         config(['mail.default' => 'smtp']);
 
-        $this->actingAs($this->admin)->get('/today')->assertOk()->assertDontSee('Alerts are not going out the way you set them.');
+        $this->actingAs($this->admin)->get('/today')->assertOk()->assertDontSee('Some alerts cannot reach anyone yet.');
     }
 
     public function test_failed_alerts_are_counted_with_a_link_to_them(): void

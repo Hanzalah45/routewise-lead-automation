@@ -51,6 +51,11 @@ class WorkspaceFactory
                 \App\Models\Setting::put(\App\Support\RecordVisibility::SCOPE_KEY, 'own');   // a new workspace starts with members seeing their own leads
                 \App\Models\Setting::put(\App\Support\RecordVisibility::REASSIGN_KEY, '0');
                 \App\Models\Setting::put('messaging.auto_reply', '0');   // nothing is sent to a customer's leads until an admin has connected a provider and switched it on
+                // The person who signs up is the first owner of leads, the backup owner when no rule fits, and the address that is told when a
+                // deadline is missed. Without this a new workspace is one where the first real lead lands with nobody and no alert reaches anyone.
+                $me = \App\Models\Owner::create(['name' => $owner->name, 'email' => $owner->email, 'user_id' => $owner->id, 'capacity_per_day' => 20, 'active' => true]);
+                \App\Models\Setting::put('routing.fallback_owner_id', (string) $me->id);
+                \App\Models\Setting::put('sla.manager_email', $owner->email);
                 AuditLog::record('workspace.created', $owner, $workspace, ['trial_days' => $trialDays], $workspace);
                 if ($withSampleData) {
                     $this->sample->load();

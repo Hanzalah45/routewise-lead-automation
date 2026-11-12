@@ -166,8 +166,53 @@ class AccountLifecycleTest extends TestCase
         $this->get('/today')->assertSee('trial has ended');
         $this->get('/leads/list')->assertSee('trial has ended');
         $this->post('/owners', ['name' => 'New', 'email' => 'n@x.example', 'capacity_per_day' => 5])->assertSessionHas('error');
-        $this->assertSame(0, $this->inWorkspace($workspace, fn () => \App\Models\Owner::count()));
+        $this->assertSame(1, $this->inWorkspace($workspace, fn () => \App\Models\Owner::count()), 'only the person who signed up; the refused owner was not added');
         $this->put('/workspace', ['name' => 'Renamed', 'country' => 'PK', 'timezone' => 'Asia/Karachi', 'business_type' => 'agency'])->assertSessionHas('status');   // account management stays possible
+    }
+
+    public function test_the_person_who_signs_up_is_the_first_owner_of_leads_the_backup_owner_and_the_manager_address(): void
+    {
+        $user = User::factory()->create(['name' => 'Priya Sharma', 'email' => 'priya@clinic.example']);
+        $this->actingAs($user)->post('/onboarding', $this->workspaceInput());
+        $workspace = Workspace::firstOrFail();
+
+        $this->inWorkspace($workspace, function () use ($user) {
+            $me = \App\Models\Owner::firstOrFail();
+            $this->assertSame(['Priya Sharma', 'priya@clinic.example', $user->id, true], [$me->name, $me->email, $me->user_id, $me->active]);
+            $this->assertSame((string) $me->id, \App\Models\Setting::get('routing.fallback_owner_id'), 'a lead no rule fits goes to them, not to nobody');
+            $this->assertSame('priya@clinic.example', app(\App\Services\Engage\EngageSettings::class)->managerEmail());
+        });
+    }
+
+    public function test_a_workspace_with_practice_leads_says_so_on_today_and_the_way_out_works(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post('/onboarding', $this->workspaceInput() + ['sample_data' => '1']);
+
+        $this->get('/today')->assertOk()->assertSee('You are looking at practice leads')->assertSee('/workspace#sample-data', false);
+        $this->get('/workspace')->assertOk()->assertSee('id="sample-data"', false);
+        $this->delete('/workspace/sample-data')->assertSessionHas('status');
+        $this->get('/today')->assertOk()->assertDontSee('You are looking at practice leads');
+    }
+
+    public function test_the_sources_page_starts_with_plain_steps_for_someone_who_is_not_a_developer(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post('/onboarding', $this->workspaceInput() + ['sample_data' => '1']);
+
+        $this->get('/sources')->assertOk()->assertSee('How do I get my leads in?')->assertSee('Note to send to your web developer')
+            ->assertSee('Add a lead by hand')->assertSee('Import it as a CSV file')->assertSee('/api/v1/webhooks/sample-', false);
+    }
+
+    public function test_an_invitation_link_stays_on_screen_until_it_is_closed_when_no_email_can_be_sent(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post('/onboarding', $this->workspaceInput());
+
+        $html = $this->from('/team')->followingRedirects()->post('/team/invitations', ['email' => 'dr.amit@example.test', 'role' => 'member'])->assertOk()->getContent();
+
+        $this->assertStringContainsString('/invitations/', $html);
+        $this->assertStringContainsString('data-ms="0"', $html, 'a link that is shown once must not vanish after a few seconds');
     }
 
     public function test_forgot_password_answers_the_same_for_known_and_unknown_addresses(): void

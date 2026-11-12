@@ -1,0 +1,565 @@
+diff --git a/app/Http/Controllers/AlertSettingsController.php b/app/Http/Controllers/AlertSettingsController.php
+index 5a4eb41..73d19fe 100644
+--- a/app/Http/Controllers/AlertSettingsController.php
++++ b/app/Http/Controllers/AlertSettingsController.php
+@@ -33,6 +33,7 @@ public function edit(AlertPlan $alerts, EngageSettings $settings): View
+             'events' => AlertPlan::TITLES, 'plans' => $plans, 'summaries' => $summaries, 'members' => $members, 'handlers' => $handlers,
+             'reassign' => $reassign, 'manager' => $settings->managerEmail(),
+             'slackOn' => SlackConnection::isConnected(), 'emailOn' => SendLeadEmail::delivers(),
++            'waReady' => \App\Services\Messaging\WhatsAppConnection::alertsReady(),
+             'problems' => $this->problems($plans, $members, \App\Models\Owner::where('active', true)->pluck('id')->all(), $settings->managerEmail()),
+             'recent' => $this->recent(),
+         ]);
+@@ -87,6 +88,7 @@ public function update(Request $request, AlertPlan $alerts, EngageSettings $sett
+             $rules["{$event}.users.*"] = ['integer', Rule::in($ids)];
+             $rules["{$event}.owners"] = ['nullable', 'array', 'max:50'];
+             $rules["{$event}.owners.*"] = ['integer', Rule::in($ownerIds)];
++            $rules["{$event}.whatsapp"] = ['nullable', 'boolean'];
+             $messages["{$event}.slack.in"] = "Choose what Slack should do when {$title}.";
+             $messages["{$event}.users.*.in"] = 'Pick only people who are active members of this workspace.';
+             $messages["{$event}.owners.*.in"] = 'Pick only owners who are active in this workspace.';
+@@ -108,7 +110,7 @@ public function update(Request $request, AlertPlan $alerts, EngageSettings $sett
+                 $alerts->save($event, [
+                     'assignee' => $request->boolean("{$event}.assignee"), 'previous' => $request->boolean("{$event}.previous"),
+                     'manager' => $request->boolean("{$event}.manager"), 'users' => (array) $request->input("{$event}.users", []), 'owners' => (array) $request->input("{$event}.owners", []),
+-                    'slack' => (string) $request->input("{$event}.slack"),
++                    'slack' => (string) $request->input("{$event}.slack"), 'whatsapp' => $request->boolean("{$event}.whatsapp"),
+                 ]);
+             }
+             $settings->save(['sla.reassign_on_miss' => ($request->has('reassign') ? $request->boolean('reassign') : $settings->reassignOnMiss()) ? 1 : 0]);
+diff --git a/app/Http/Controllers/Api/WhatsAppWebhookController.php b/app/Http/Controllers/Api/WhatsAppWebhookController.php
+index a1f23f1..bb6af01 100644
+--- a/app/Http/Controllers/Api/WhatsAppWebhookController.php
++++ b/app/Http/Controllers/Api/WhatsAppWebhookController.php
+@@ -101,6 +101,19 @@ private function storeIncoming(array $incoming, ConversationService $conversatio
+             return false;   // Meta redelivers; each message is stored once
+         }
+ 
++        // A team member who wrote STOP to the alerts: from now on no WhatsApp alert is sent to them. It is not a lead's message.
++        if (in_array(mb_strtolower(trim($text, " \t\n\r.!")), ['stop', 'stop all', 'unsubscribe'], true)) {
++            $member = \App\Models\Owner::where('whatsapp_e164', '+'.$from)->first();
++            if ($member) {
++                if ($member->whatsapp_opted_out_at === null) {
++                    $member->update(['whatsapp_opted_out_at' => now()]);
++                    \App\Models\AuditLog::record('owner.whatsapp_stop', null, $member, ['owner' => $member->name]);
++                }
++
++                return false;
++            }
++        }
++
+         $lead = Lead::where('phone_e164', '+'.$from)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->latest('id')->first();
+         if (! $lead) {
+             // No lead has this number: a person decides, so the message is parked in the inbox instead of being lost.
+diff --git a/app/Http/Controllers/IntegrationController.php b/app/Http/Controllers/IntegrationController.php
+index 48db74f..38f991b 100644
+--- a/app/Http/Controllers/IntegrationController.php
++++ b/app/Http/Controllers/IntegrationController.php
+@@ -33,6 +33,23 @@ public function connectWhatsApp(ConnectWhatsAppRequest $request): RedirectRespon
+         return redirect()->route('integrations.index')->with('status', 'WhatsApp credentials saved. They have not been checked against Meta.');
+     }
+ 
++    /** The approved template alerts to your own team use. Empty switches WhatsApp alerts off. Needs a connected number to be useful, but can be saved first. */
++    public function saveWhatsAppAlertTemplate(Request $request): RedirectResponse
++    {
++        $data = $request->validate([
++            'alert_template' => ['nullable', 'regex:/^[a-z0-9_]{1,512}$/'],
++            'alert_language' => ['nullable', 'regex:/^[a-z]{2}(_[A-Z]{2})?$/'],
++        ], [
++            'alert_template.regex' => 'A template name uses lower-case letters, digits and underscores, as in Meta\'s template list.',
++            'alert_language.regex' => 'Use the code Meta shows for the template, like en or en_US.',
++        ]);
++        WhatsAppConnection::saveAlertTemplate($data['alert_template'] ?? null, ($data['alert_language'] ?? null) ?: 'en');
++        AuditLog::record('integration.whatsapp_alert_template', $request->user(), null, ['template' => $data['alert_template'] ?? null]);
++
++        return redirect()->route('integrations.index')->with('status', filled($data['alert_template'] ?? null)
++            ? 'Alert template saved. It has not been checked against Meta.' : 'WhatsApp alerts to your team are switched off.');
++    }
++
+     public function disconnectWhatsApp(Request $request): RedirectResponse
+     {
+         WhatsAppConnection::disconnect();
+diff --git a/app/Http/Controllers/OwnerController.php b/app/Http/Controllers/OwnerController.php
+index 316c705..cfedad1 100644
+--- a/app/Http/Controllers/OwnerController.php
++++ b/app/Http/Controllers/OwnerController.php
+@@ -115,6 +115,8 @@ private function validated(Request $request, ?Owner $owner = null): array
+             'capacity_per_day' => ['required', 'integer', 'min:1', 'max:500'],
+             'crm_owner_id' => ['nullable', 'string', 'max:60'],
+             'away_until' => ['nullable', 'date_format:Y-m-d\TH:i'],
++            'whatsapp_number' => ['nullable', 'string', 'max:30'],
++            'whatsapp_allowed' => ['nullable', 'boolean'],
+             // The login this owner profile belongs to: an active member of this workspace, and each login links to at most one profile.
+             'user_id' => ['nullable', Rule::exists('workspace_user', 'user_id')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->where('status', 'active'), Rule::unique('owners', 'user_id')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->ignore($owner?->id)],
+         ], ['regions.regex' => 'Use two-letter country codes separated by commas, for example US, CA.', 'segments.regex' => 'Use enterprise, smb, or both separated by a comma.', 'user_id.unique' => 'That login is already linked to another owner profile.', 'user_id.exists' => 'Choose an active member of this workspace.', 'email.unique' => 'There is already an owner with this email.', 'capacity_per_day.min' => 'Leads per day must be at least 1.', 'capacity_per_day.max' => 'Leads per day can be at most 500.'], ['name' => 'owner name', 'capacity_per_day' => 'leads per day', 'crm_owner_id' => 'CRM owner id', 'user_id' => 'linked login']);
+@@ -140,7 +142,64 @@ private function validated(Request $request, ?Owner $owner = null): array
+             $data['away_until'] = $away;
+         }
+ 
+-        return $data;
++        $whatsapp = $this->whatsappFields($request, $owner, $data);   // also removes the two form-only keys from $data
++
++        return $data + $whatsapp;
++    }
++
++    /**
++     * WhatsApp alerts for this person: a number (kept in international form) and, separately, the permission to use it. Permission is
++     * recorded with who ticked it and when. A different number needs its own permission, un-ticking withdraws it, and a person who wrote
++     * STOP stays switched off until the box is ticked again.
++     *
++     * @return array<string,mixed>
++     */
++    private function whatsappFields(Request $request, ?Owner $owner, array &$data): array
++    {
++        $raw = trim((string) ($data['whatsapp_number'] ?? ''));
++        $ticked = $request->boolean('whatsapp_allowed');
++        unset($data['whatsapp_number'], $data['whatsapp_allowed']);
++
++        $none = ['whatsapp_e164' => null, 'whatsapp_consent_at' => null, 'whatsapp_consent_by' => null, 'whatsapp_opted_out_at' => null];
++        if ($raw === '') {
++            return $none;
++        }
++        $e164 = app(\App\Services\Leads\LeadNormalizer::class)->phoneE164($raw, app(\App\Support\CurrentWorkspace::class)->get()?->country);
++        if ($e164 === null) {
++            throw \Illuminate\Validation\ValidationException::withMessages(['whatsapp_number' => 'Write the number with its country code, for example +971 4 555 0188.']);
++        }
++        if (Owner::where('whatsapp_e164', $e164)->when($owner, fn ($q) => $q->where('id', '!=', $owner->id))->exists()) {
++            throw \Illuminate\Validation\ValidationException::withMessages(['whatsapp_number' => 'Another owner already uses this WhatsApp number.']);
++        }
++
++        $same = $owner !== null && $owner->whatsapp_e164 === $e164;
++        $out = ['whatsapp_e164' => $e164, 'whatsapp_consent_at' => null, 'whatsapp_consent_by' => null, 'whatsapp_opted_out_at' => $same ? $owner->whatsapp_opted_out_at : null];
++        if ($ticked) {
++            $keep = $same && $owner->whatsapp_consent_at !== null && $owner->whatsapp_opted_out_at === null;
++            $out['whatsapp_consent_at'] = $keep ? $owner->whatsapp_consent_at : now();
++            $out['whatsapp_consent_by'] = $keep ? $owner->whatsapp_consent_by : $request->user()?->id;
++            $out['whatsapp_opted_out_at'] = null;   // ticking again is the way back after STOP
++        }
++
++        return $out;
++    }
++
++    /** Sends one test alert to this person's WhatsApp so the number can be checked before a real lead needs it. Admins only. */
++    public function whatsappTest(Request $request, Owner $owner, \App\Services\Notifications\OutboxDelivery $delivery): RedirectResponse
++    {
++        if (! $owner->canGetWhatsAppAlerts()) {
++            return back()->with('error', "{$owner->name} has not allowed WhatsApp alerts yet, or wrote STOP. Tick the box and save first.");
++        }
++        if (! \App\Services\Messaging\WhatsAppConnection::alertsReady()) {
++            return back()->with('error', 'Connect WhatsApp and save the alert template under Integrations first.');
++        }
++        $row = \App\Models\OutboxMessage::create(['channel' => 'whatsapp', 'recipient' => $owner->whatsapp_e164, 'subject' => "Test alert for {$owner->name}", 'body' => 'This is a test alert. If you can read it, alerts to this number work']);
++        $status = $delivery->deliverNow($row);
++        \App\Models\AuditLog::record('owner.whatsapp_test', $request->user(), $owner, ['status' => $status]);
++
++        return $status === 'sent'
++            ? back()->with('status', "Test alert sent to {$owner->name}'s WhatsApp. Ask them to check.")
++            : back()->with('error', 'The test alert was not sent: '.($row->refresh()->error ?: 'WhatsApp did not accept it.'));
+     }
+ 
+     private function clean(?string $value, bool $upper): ?string
+diff --git a/app/Models/Owner.php b/app/Models/Owner.php
+index 826862b..f0be768 100644
+--- a/app/Models/Owner.php
++++ b/app/Models/Owner.php
+@@ -12,7 +12,13 @@ class Owner extends Model
+ 
+     protected function casts(): array
+     {
+-        return ['active' => 'boolean', 'away_until' => 'datetime'];
++        return ['active' => 'boolean', 'away_until' => 'datetime', 'whatsapp_consent_at' => 'datetime', 'whatsapp_opted_out_at' => 'datetime'];
++    }
++
++    /** Has a number, was allowed to be messaged, and has not written STOP. Without all three, no WhatsApp alert is ever sent. */
++    public function canGetWhatsAppAlerts(): bool
++    {
++        return filled($this->whatsapp_e164) && $this->whatsapp_consent_at !== null && $this->whatsapp_opted_out_at === null;
+     }
+ 
+     /** On leave right now: gets no new leads until the moment passes. A paused person (active = false) is a different, permanent switch. */
+diff --git a/app/Services/Engage/AlertDispatcher.php b/app/Services/Engage/AlertDispatcher.php
+index 6e07f1b..d38f6e3 100644
+--- a/app/Services/Engage/AlertDispatcher.php
++++ b/app/Services/Engage/AlertDispatcher.php
+@@ -5,6 +5,7 @@
+ use App\Models\Lead;
+ use App\Models\Owner;
+ use App\Models\OutboxMessage;
++use App\Services\Messaging\WhatsAppConnection;
+ use App\Support\CurrentWorkspace;
+ use Illuminate\Support\Str;
+ 
+@@ -50,6 +51,12 @@ public function arrived(Lead $lead): array
+         foreach ($this->extra($p) as $label => $to) {
+             $this->email($lead, $to, $subject, $others, $r, $label);
+         }
++        if ($p['whatsapp']) {
++            if ($p['assignee'] && $owner) {
++                $this->whatsapp($lead, $owner, "{$lead->fullName()} {$from}was assigned to you (score {$lead->score}).", $r);
++            }
++            $this->whatsappNamed($lead, $p, $others, $r);
++        }
+ 
+         // A lead nobody could take must not wait in silence, whatever was ticked: the manager address is always told.
+         if (! $owner) {
+@@ -103,6 +110,18 @@ public function missedFirst(Lead $lead, ?Owner $previous, ?Owner $newOwner, int
+         foreach ($this->extra($p) as $label => $to) {
+             $this->email($lead, $to, $subject, $body, $r, $label);
+         }
++        if ($p['whatsapp']) {
++            $holder = $newOwner ?? $previous;
++            if ($p['assignee'] && $holder) {
++                $this->whatsapp($lead, $holder, $newOwner
++                    ? "{$lead->fullName()} was waiting for first contact and has been reassigned to you. Please respond within {$window} minutes."
++                    : "{$lead->fullName()} has had no first contact within {$minutes} minutes. Please respond within {$window} minutes.", $r);
++            }
++            if ($p['previous'] && $newOwner && $previous) {
++                $this->whatsapp($lead, $previous, "{$lead->fullName()} had no first contact within {$minutes} minutes and was moved to {$newOwner->name}.", $r);
++            }
++            $this->whatsappNamed($lead, $p, $body, $r);
++        }
+ 
+         return $this->safetyNet($lead, $r, $subject, $body);
+     }
+@@ -126,6 +145,12 @@ public function missedSecond(Lead $lead): array
+         foreach ($this->extra($p) as $label => $to) {
+             $this->email($lead, $to, $subject, $body, $r, $label);
+         }
++        if ($p['whatsapp']) {
++            if ($p['assignee'] && $lead->owner) {
++                $this->whatsapp($lead, $lead->owner, "{$lead->fullName()} has had no first contact after two deadlines. Please respond now.", $r);
++            }
++            $this->whatsappNamed($lead, $p, $body, $r);
++        }
+ 
+         return $this->safetyNet($lead, $r, $subject, $body);
+     }
+@@ -189,6 +214,56 @@ private function people(array $plan): array
+         return $out;
+     }
+ 
++    /**
++     * Queues a WhatsApp alert for one person, only if WhatsApp alerts are really set up and this person allowed them. The sending job
++     * checks all of it again, so a person who wrote STOP in between still gets nothing. Once per person per moment.
++     */
++    private function whatsapp(Lead $lead, Owner $owner, string $text, array &$r): void
++    {
++        if (isset($r['waSeen'][$owner->id])) {
++            return;
++        }
++        $r['waSeen'][$owner->id] = true;
++        if (! WhatsAppConnection::alertsReady()) {
++            $this->skip($r, 'WhatsApp alerts are not set up (connect WhatsApp and name the alert template)');
++
++            return;
++        }
++        if (! $owner->canGetWhatsAppAlerts()) {
++            $this->skip($r, "{$owner->name} has not allowed WhatsApp alerts");
++
++            return;
++        }
++        $subject = "WhatsApp alert for {$owner->name}: ".Str::limit($text, 80);
++        if ($this->already($lead, 'whatsapp', (string) $owner->whatsapp_e164, $subject)) {
++            return;
++        }
++        OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'recipient' => $owner->whatsapp_e164, 'subject' => $subject, 'body' => $text]);
++        $r['told'][] = "{$owner->name} (WhatsApp)";
++    }
++
++    /** The named owners, and the owners behind the named logins, each once. */
++    private function whatsappNamed(Lead $lead, array $plan, string $text, array &$r): void
++    {
++        $owners = collect();
++        if ($plan['owners'] !== []) {
++            $owners = $owners->merge(Owner::where('active', true)->whereIn('id', $plan['owners'])->get());
++        }
++        if ($plan['users'] !== []) {
++            $owners = $owners->merge(Owner::where('active', true)->whereIn('user_id', $plan['users'])->get());
++        }
++        foreach ($owners->unique('id') as $o) {
++            $this->whatsapp($lead, $o, $text, $r);
++        }
++    }
++
++    private function skip(array &$r, string $why): void
++    {
++        if (! in_array($why, $r['skipped'], true)) {
++            $r['skipped'][] = $why;
++        }
++    }
++
+     private function slack(Lead $lead, string $channel, string $subject, string $body, array &$r): void
+     {
+         if ($this->already($lead, 'slack', $channel, $subject)) {
+diff --git a/app/Services/Engage/AlertPlan.php b/app/Services/Engage/AlertPlan.php
+index 3370954..a9a828f 100644
+--- a/app/Services/Engage/AlertPlan.php
++++ b/app/Services/Engage/AlertPlan.php
+@@ -23,13 +23,13 @@ class AlertPlan
+         'missed_second' => 'Still no answer after the second deadline',
+     ];
+ 
+-    /** @return array{assignee:bool,previous:bool,manager:bool,users:list<int>,owners:list<int>,slack:string} */
++    /** @return array{assignee:bool,previous:bool,manager:bool,users:list<int>,owners:list<int>,slack:string,whatsapp:bool} */
+     public static function defaults(string $event): array
+     {
+         return match ($event) {
+-            'arrived' => ['assignee' => true, 'previous' => false, 'manager' => false, 'users' => [], 'owners' => [], 'slack' => 'hot'],
+-            'missed_first' => ['assignee' => true, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all'],
+-            default => ['assignee' => false, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all'],
++            'arrived' => ['assignee' => true, 'previous' => false, 'manager' => false, 'users' => [], 'owners' => [], 'slack' => 'hot', 'whatsapp' => false],
++            'missed_first' => ['assignee' => true, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all', 'whatsapp' => false],
++            default => ['assignee' => false, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all', 'whatsapp' => false],
+         };
+     }
+ 
+@@ -56,6 +56,7 @@ public function get(string $event): array
+             'users' => array_values(array_unique(array_filter(array_map('intval', (array) ($stored['users'] ?? [])), fn ($i) => $i > 0))),
+             'owners' => array_values(array_unique(array_filter(array_map('intval', (array) ($stored['owners'] ?? [])), fn ($i) => $i > 0))),
+             'slack' => in_array($stored['slack'] ?? null, self::slackChoices($event), true) ? $stored['slack'] : $d['slack'],
++            'whatsapp' => (bool) ($stored['whatsapp'] ?? false),
+         ];
+     }
+ 
+@@ -69,6 +70,7 @@ public function save(string $event, array $plan): void
+             'users' => array_values(array_unique(array_map('intval', (array) ($plan['users'] ?? [])))),
+             'owners' => array_values(array_unique(array_map('intval', (array) ($plan['owners'] ?? [])))),
+             'slack' => in_array($plan['slack'] ?? null, self::slackChoices($event), true) ? $plan['slack'] : 'off',
++            'whatsapp' => (bool) ($plan['whatsapp'] ?? false),
+         ]));
+     }
+ 
+@@ -99,6 +101,9 @@ public function summary(string $event, array $plan, array $names, bool $reassign
+         if ($who !== []) {
+             $parts[] = 'An email goes to '.$this->join($who).'.';
+         }
++        if (! empty($plan['whatsapp'])) {
++            $parts[] = 'Owners who allowed it also get it on WhatsApp.';
++        }
+         $also = $who === [] ? '' : 'also ';
+         $parts[] = match ($plan['slack']) {
+             'hot' => "Hot leads are {$also}posted to Slack.",
+diff --git a/app/Services/Messaging/WhatsAppConnection.php b/app/Services/Messaging/WhatsAppConnection.php
+index 684da31..b3aee7e 100644
+--- a/app/Services/Messaging/WhatsAppConnection.php
++++ b/app/Services/Messaging/WhatsAppConnection.php
+@@ -45,6 +45,32 @@ public static function template(): ?array
+         return filled($name) ? ['name' => $name, 'language' => Setting::get('whatsapp.template_language') ?: 'en'] : null;
+     }
+ 
++    /**
++     * The one template used for alerts to your own team. Create it in Meta as a UTILITY template with exactly this text and this name
++     * in the language chosen below; Routewise fills the two blanks. Meta approves it, usually within hours.
++     */
++    public const ALERT_TEMPLATE_TEXT = 'Hello {{1}}, Routewise alert: {{2}}. Please open Routewise to respond.';
++
++    /** @return array{name:string,language:string}|null */
++    public static function alertTemplate(): ?array
++    {
++        $name = Setting::get('whatsapp.alert_template');
++
++        return filled($name) ? ['name' => $name, 'language' => Setting::get('whatsapp.alert_template_language') ?: 'en'] : null;
++    }
++
++    public static function saveAlertTemplate(?string $name, string $language = 'en'): void
++    {
++        Setting::put('whatsapp.alert_template', filled($name) ? $name : null);
++        Setting::put('whatsapp.alert_template_language', filled($name) ? $language : null);
++    }
++
++    /** True when alerts to team members can really be sent: the number is connected and an approved alert template is named. */
++    public static function alertsReady(): bool
++    {
++        return self::isConnected() && self::alertTemplate() !== null;
++    }
++
+     /** @throws \DomainException when another workspace already uses this phone number id */
+     public static function save(string $phoneNumberId, string $token, ?string $template = null, string $language = 'en'): void
+     {
+@@ -86,7 +112,7 @@ private static function proveOwnership(string $phoneNumberId, string $token): vo
+ 
+     public static function disconnect(): void
+     {
+-        foreach (['whatsapp.phone_number_id', 'whatsapp.token', 'whatsapp.template', 'whatsapp.template_language'] as $key) {
++        foreach (['whatsapp.phone_number_id', 'whatsapp.token', 'whatsapp.template', 'whatsapp.template_language', 'whatsapp.alert_template', 'whatsapp.alert_template_language'] as $key) {
+             Setting::put($key, null);
+         }
+     }
+diff --git a/app/Services/Notifications/OutboxDelivery.php b/app/Services/Notifications/OutboxDelivery.php
+index 0400320..c55cec6 100644
+--- a/app/Services/Notifications/OutboxDelivery.php
++++ b/app/Services/Notifications/OutboxDelivery.php
+@@ -5,6 +5,8 @@
+ use App\Actions\Leads\SendLeadEmail;
+ use App\Mail\NotificationEmail;
+ use App\Models\OutboxMessage;
++use App\Services\Messaging\WhatsAppConnection;
++use App\Services\Messaging\WhatsAppStaffSender;
+ use Illuminate\Support\Facades\Http;
+ use Illuminate\Support\Facades\Mail;
+ 
+@@ -13,7 +15,8 @@
+  *  sent     the mail service or Slack accepted it (that is not proof a person read it);
+  *  skipped  nothing could carry it (the mail service does not deliver, or no Slack webhook is saved): said so, never retried silently;
+  *  failed   the service refused it three times, with the reason.
+- * Slack and email are the only channels. WhatsApp group alerts are not offered: the WhatsApp Cloud API does not post to ordinary groups.
++ * Email, Slack and WhatsApp to a team member's own number are the channels. WhatsApp group alerts are not offered: the Cloud API does not post
++ * to ordinary groups. A WhatsApp alert is only ever sent to a person who allowed it, from the workspace's own connected number.
+  */
+ class OutboxDelivery
+ {
+@@ -31,6 +34,12 @@ public function run(int $limit = 50): array
+         return $counts;
+     }
+ 
++    /** Delivers one row right now (for a test button) and says how it ended: sent, skipped, failed, or pending (will be retried). */
++    public function deliverNow(OutboxMessage $row): string
++    {
++        return $this->deliver($row);
++    }
++
+     private function deliver(OutboxMessage $row): string
+     {
+         if (config('routewise.public_demo')) {
+@@ -68,9 +77,42 @@ private function deliver(OutboxMessage $row): string
+             }
+         }
+ 
++        if ($row->channel === 'whatsapp') {
++            return $this->deliverWhatsApp($row);
++        }
++
+         return $this->finish($row, 'skipped', 'This channel cannot be delivered.');
+     }
+ 
++    /**
++     * A WhatsApp alert to a team member. Everything is checked again at the moment of sending, because the row may have waited:
++     * the number must still be connected with an alert template, the person must still have allowed it and not written STOP, and
++     * nobody gets more than the daily limit.
++     */
++    private function deliverWhatsApp(OutboxMessage $row): string
++    {
++        if (! WhatsAppConnection::alertsReady()) {
++            return $this->finish($row, 'skipped', 'WhatsApp is not connected with an alert template, so this was not sent.');
++        }
++        $owner = \App\Models\Owner::where('whatsapp_e164', $row->recipient)->first();
++        if (! $owner) {
++            return $this->finish($row, 'skipped', 'No team member has this WhatsApp number any more.');
++        }
++        if (! $owner->canGetWhatsAppAlerts()) {
++            return $this->finish($row, 'skipped', "{$owner->name} has not allowed WhatsApp alerts, or wrote STOP. Email was used.");
++        }
++        $limit = (int) config('routewise.whatsapp_alerts_per_person_per_day', 20);
++        $today = OutboxMessage::where('channel', 'whatsapp')->where('recipient', $row->recipient)->where('status', 'sent')
++            ->where('sent_at', '>=', app(\App\Support\WorkspaceTime::class)->startOfToday())->count();
++        if ($today >= $limit) {
++            return $this->finish($row, 'skipped', "{$owner->name} already got {$limit} WhatsApp alerts today, the daily limit. Email was used.");
++        }
++
++        $result = app(WhatsAppStaffSender::class)->send((string) $row->recipient, explode(' ', trim($owner->name))[0] ?: $owner->name, (string) $row->body);
++
++        return $result['status'] === 'sent' ? $this->finish($row, 'sent') : $this->retry($row, (string) $result['error']);
++    }
++
+     private function retry(OutboxMessage $row, string $error): string
+     {
+         $row->attempts++;
+diff --git a/routes/web/workspace.php b/routes/web/workspace.php
+index 9e9d297..f1390cb 100644
+--- a/routes/web/workspace.php
++++ b/routes/web/workspace.php
+@@ -181,9 +181,11 @@
+         Route::delete('/settings/integrations/zoom/api', [IntegrationController::class, 'disconnectZoomApi'])->name('integrations.zoom.api.remove');
+         Route::post('/settings/integrations/whatsapp', [IntegrationController::class, 'connectWhatsApp'])->middleware('throttle:10,1')->name('integrations.whatsapp.connect');
+         Route::delete('/settings/integrations/whatsapp', [IntegrationController::class, 'disconnectWhatsApp'])->name('integrations.whatsapp.disconnect');
++        Route::post('/settings/integrations/whatsapp/alert-template', [IntegrationController::class, 'saveWhatsAppAlertTemplate'])->middleware('throttle:10,1')->name('integrations.whatsapp.alert');
+         Route::get('/owners/new', [OwnerController::class, 'create'])->name('owners.create');
+         Route::get('/owners/{owner}/edit', [OwnerController::class, 'edit'])->name('owners.edit');
+         Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');
++        Route::put('/owners/{owner}/whatsapp-test', [OwnerController::class, 'whatsappTest'])->middleware('throttle:10,1')->whereNumber('owner')->name('owners.whatsapp.test');
+         Route::put('/owners/catch-all', [OwnerController::class, 'catchAll'])->name('owners.catchall');   // before {owner}, or "catch-all" would be read as an owner
+         Route::put('/owners/{owner}', [OwnerController::class, 'update'])->name('owners.update');
+ 
+=== NEW FILE app/Services/Messaging/WhatsAppStaffSender.php
+<?php
+
+namespace App\Services\Messaging;
+
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Sends the one approved alert template to a team member's own number, from the workspace's own connected WhatsApp number (so Meta
+ * bills the customer, never Routewise). Callers decide WHO may be messaged; this only sends.
+ *
+ * Built from Meta's public documentation and tested with faked responses. NOT run against a live WhatsApp Business account.
+ */
+class WhatsAppStaffSender
+{
+    /** @return array{status:string,external_id:?string,error:?string} status is sent or failed */
+    public function send(string $toE164, string $firstName, string $text): array
+    {
+        $template = WhatsAppConnection::alertTemplate();
+        $token = WhatsAppConnection::token();
+        $phoneNumberId = WhatsAppConnection::phoneNumberId();
+        $to = ltrim($toE164, '+');
+        if (! $template || ! $token || ! $phoneNumberId || $to === '') {
+            return ['status' => 'failed', 'external_id' => null, 'error' => 'WhatsApp alerts are not set up: connect WhatsApp and name the alert template under Integrations.'];
+        }
+
+        $payload = [
+            'messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'template',
+            'template' => ['name' => $template['name'], 'language' => ['code' => $template['language']], 'components' => [['type' => 'body', 'parameters' => [
+                ['type' => 'text', 'text' => $this->param($firstName, 60)],
+                ['type' => 'text', 'text' => rtrim($this->param($text, 400), '. ')],   // the template adds its own full stop after this value
+            ]]]],
+        ];
+
+        try {
+            $response = Http::withToken($token)->acceptJson()->timeout(8)->post(rtrim((string) config('routewise.whatsapp.api_url', 'https://graph.facebook.com/v21.0'), '/')."/{$phoneNumberId}/messages", $payload);
+        } catch (ConnectionException) {
+            return ['status' => 'failed', 'external_id' => null, 'error' => 'Could not reach WhatsApp (connection failed or timed out).'];
+        }
+
+        if (! $response->successful()) {
+            return ['status' => 'failed', 'external_id' => null, 'error' => 'WhatsApp refused the alert: '.mb_substr((string) ($response->json('error.message') ?? "HTTP {$response->status()}"), 0, 200)];
+        }
+
+        return ['status' => 'sent', 'external_id' => $response->json('messages.0.id'), 'error' => null];
+    }
+
+    /** Meta rejects template values with new lines, tabs or runs of spaces, and over-long values; lead names and messages come from outside. */
+    private function param(string $value, int $max): string
+    {
+        $clean = trim((string) preg_replace('/\s+/u', ' ', $value));
+
+        return mb_substr($clean === '' ? '-' : $clean, 0, $max);
+    }
+}
+=== NEW FILE database/migrations/2026_11_26_000001_add_owner_whatsapp.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('owners', function (Blueprint $table) {
+            // A person's own WhatsApp number for alerts. They only ever get one while consent is recorded: who ticked it, and when.
+            $table->string('whatsapp_e164', 20)->nullable()->after('email');
+            $table->timestamp('whatsapp_consent_at')->nullable()->after('whatsapp_e164');
+            $table->unsignedBigInteger('whatsapp_consent_by')->nullable()->after('whatsapp_consent_at');
+            $table->timestamp('whatsapp_opted_out_at')->nullable()->after('whatsapp_consent_by');   // they wrote STOP: no more alerts until allowed again
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('owners', function (Blueprint $table) {
+            $table->dropColumn(['whatsapp_e164', 'whatsapp_consent_at', 'whatsapp_consent_by', 'whatsapp_opted_out_at']);
+        });
+    }
+};

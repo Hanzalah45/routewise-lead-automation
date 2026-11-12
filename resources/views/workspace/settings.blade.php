@@ -21,7 +21,7 @@
                 <form method="post" action="{{ route('workspace.update') }}" novalidate class="mt-4 grid max-w-2xl gap-5 sm:grid-cols-2">@csrf @method('PUT')
                     <div class="sm:col-span-2"><x-ui.f-input name="name" label="Name" required minlength="2" maxlength="120" :value="$workspace->name" hint="Shown to your team and in messages. Up to 120 characters."/></div>
                     <x-ui.f-select name="country" label="Country" required>@if (! old('country', $workspace->country))<option value="">Choose a country</option>@endif @foreach ($countries as $code => $text)<option value="{{ $code }}" @selected(old('country', $workspace->country) === $code)>{{ $text }}</option>@endforeach</x-ui.f-select>
-                    <x-ui.f-select name="timezone" label="Time zone" required x-data="zoneGuess" :data-chosen="$workspace->timezone ? '1' : '0'" hint="Used for every time you see in Routewise, and for business hours unless you set another zone under Response time.">@foreach ($timezones as $tz)<option value="{{ $tz }}" @selected(old('timezone', $workspace->timezone) === $tz)>{{ $tz }}</option>@endforeach</x-ui.f-select>
+                    <x-ui.f-select name="timezone" label="Time zone" required x-data="zoneGuess" :data-chosen="$workspace->timezone ? '1' : '0'" hint="Used for every time you see in Routewise, and for business hours unless you set another zone under Response time.">@foreach ($timezones as $tz)<option value="{{ $tz }}" @selected(old('timezone', $workspace->timezone) === $tz)>{{ str_replace(['_', '/'], [' ', ' / '], $tz) }} (UTC{{ now($tz)->format('P') }})</option>@endforeach</x-ui.f-select>
                     <div class="sm:col-span-2"><x-ui.f-select name="business_type" label="Business type" required>@if (! old('business_type', $workspace->business_type))<option value="">Choose a business type</option>@endif @foreach (\App\Models\Workspace::BUSINESS_TYPES as $k => $text)<option value="{{ $k }}" @selected(old('business_type', $workspace->business_type) === $k)>{{ $text }}</option>@endforeach</x-ui.f-select></div>
                     <div class="flex items-center gap-4 sm:col-span-2"><button type="submit" class="{{ $main }}">Save details</button><p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p></div>
                 </form>
@@ -65,7 +65,7 @@
             </div>
 
             @if ($hasSample)
-                <h2 class="{{ $h }} mt-8">Sample data</h2>
+                <h2 id="sample-data" class="{{ $h }} mt-8">Sample data</h2>
                 <p class="mt-3 text-[13.5px] text-ink-2">This workspace contains sample leads (their ids start with <span class="clock">sample-</span>). Real leads are never touched.</p>
                 <div class="mt-3"><x-ui.confirm-delete :action="route('workspace.sample.remove')" message="Only the sample leads and sample owners are removed." label="Remove sample data" confirm="Yes, remove sample data"/></div>
             @endif
