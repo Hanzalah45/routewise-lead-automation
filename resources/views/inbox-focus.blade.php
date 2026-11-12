@@ -14,7 +14,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col md:flex-row">
     {{-- The people who wrote --}}
-    <section class="{{ $chosen && $tab !== 'unmatched' ? 'hidden md:flex' : 'flex' }} min-h-0 w-full shrink-0 flex-col border-line md:w-[360px] md:border-e" aria-label="Conversations">
+    <section class="{{ $chosen && $tab !== 'unmatched' ? 'hidden xl:flex' : 'flex' }} min-h-0 w-full shrink-0 flex-col border-line xl:w-[360px] xl:border-e" aria-label="Conversations">
         <header class="px-5 pt-6 pb-3 md:px-6">
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Inbox</h1>
             <nav class="mt-4 flex gap-1 text-[13px]" aria-label="Filter">
@@ -80,7 +80,7 @@
     </section>
 
     {{-- The conversation --}}
-    <section class="{{ $chosen ? 'flex' : 'hidden md:flex' }} min-h-0 min-w-0 flex-1 flex-col" aria-label="Conversation">
+    <section class="{{ $chosen ? 'flex' : 'hidden xl:flex' }} min-h-0 min-w-0 flex-1 flex-col" aria-label="Conversation">
         @if ($tab === 'unmatched')
             <div class="min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-8">
                 <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Could not be matched</h2>
@@ -108,7 +108,7 @@
             </div>
         @elseif ($lead)
             <header class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-5 py-5 md:px-8">
-                <a href="{{ route('inbox.focus', ['tab' => $tab]) }}" class="-ms-1 grid size-10 shrink-0 place-items-center rounded-xl text-ink-2 hover:bg-surface-3 md:hidden" aria-label="Back to the list"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a>
+                <a href="{{ route('inbox.focus', ['tab' => $tab]) }}" class="-ms-1 grid size-10 shrink-0 place-items-center rounded-xl text-ink-2 hover:bg-surface-3 xl:hidden" aria-label="Back to the list"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a>
                 <span class="av av-{{ $hue($lead) }} grid size-11 shrink-0 place-items-center rounded-full text-[14px] font-semibold">{{ $initials($lead) }}</span>
                 <div class="min-w-0 flex-1">
                     <h2 class="truncate text-[20px] font-semibold tracking-[-0.01em]">{{ $lead->fullName() }}</h2>
@@ -129,7 +129,8 @@
                             <div class="max-w-[82%]">
                                 @if ($m->subject)<p class="mb-1 text-[12.5px] font-medium text-ink-2 {{ $in ? '' : 'text-end' }}">{{ $m->subject }}</p>@endif
                                 <div class="whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[14.5px] leading-relaxed {{ $in ? 'rounded-es-md bg-surface-3 text-ink' : 'rounded-ee-md bg-accent-soft text-ink' }}">{{ $m->body }}</div>
-                                <p class="mt-1 text-[12px] text-ink-3 {{ $in ? '' : 'text-end' }}">{{ $in ? $lead->first_name ?: 'Them' : ($m->sender ?: 'You') }} · {{ $m->channel === 'email' ? 'Email' : 'WhatsApp' }} · {{ $m->created_at->diffForHumans() }}</p>
+                                @php($st = \App\Support\MessageStates::describe($m))
+                                <p class="mt-1 text-[12px] {{ $st['problem'] ? 'font-medium text-late' : 'text-ink-3' }} {{ $in ? '' : 'text-end' }}">{{ \App\Support\MessageStates::line($m) }} · {{ $m->created_at->diffForHumans() }}</p>
                             </div>
                         </li>
                     @endforeach

@@ -34,12 +34,18 @@ class LeadFocusController extends Controller
             'kind' => preg_match('/made first contact.*within the deadline/i', (string) $e->message) ? 'out' : (preg_match('/\b(escalat\w*|deadline|first contact)\b/i', (string) $e->message) ? 'alert' : 'event'),
             'text' => \App\Support\HumanEvent::text((string) $e->message),
             'at' => $e->created_at,
-        ])->concat($lead->messages()->reorder('id', 'desc')->limit($feedSize)->get()->map(fn ($m) => [
-            'kind' => $m->direction === 'in' ? 'in' : 'out',
-            'text' => (string) $m->body,
-            'at' => $m->created_at,
-            'meta' => ucfirst((string) $m->channel),
-        ]))->sortByDesc('at')->take($feedSize)->values();
+        ])->concat($lead->messages()->reorder('id', 'desc')->limit($feedSize)->get()->map(function ($m) {
+            $d = \App\Support\MessageStates::describe($m);
+
+            return [
+                // A message that did not go out is an alert, never a green "sent" bubble.
+                'kind' => $m->direction === 'in' ? 'in' : ($d['problem'] ? 'alert' : 'out'),
+                'text' => (string) $m->body,
+                'at' => $m->created_at,
+                'meta' => \App\Support\MessageStates::line($m),
+                'auto' => $d['automatic'],
+            ];
+        }))->sortByDesc('at')->take($feedSize)->values();
 
         $followUps = $lead->followUps()->where('status', 'open')->orderBy('due_at')->limit(5)->get();
         $zone = TodayController::ZONES[strtoupper((string) $lead->country)] ?? null;

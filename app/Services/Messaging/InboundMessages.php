@@ -35,6 +35,12 @@ class InboundMessages
         }
 
         $subject = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags((string) ($payload['subject'] ?? '')))), 0, 190) ?: null;
+
+        // Written BY one of the team (copied to the Routewise address from their own mailbox): it is a message TO a customer, not from one.
+        if ($staff = $this->staffNamed($from)) {
+            return $this->staffEmail($staff, $from, $payload, $subject, $body, $id);
+        }
+
         $leads = Lead::where('email_normalized', $from)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->limit(2)->get();
         if ($leads->count() === 1) {
             $this->conversations->recordInboundEmail($leads->first(), $from, $subject, $body, $id);
@@ -43,6 +49,70 @@ class InboundMessages
         }
 
         return $this->park('email', $from, $subject, $body, $id, $leads->isEmpty() ? 'none' : 'ambiguous');
+    }
+
+    /** The name of the team member (or lead owner) whose email address this is in the current workspace, or null for anyone else. */
+    private function staffNamed(string $address): ?string
+    {
+        $user = app(\App\Support\CurrentWorkspace::class)->get()?->users()->whereRaw('lower(users.email) = ?', [$address])->first();
+        if ($user) {
+            return $user->name;
+        }
+
+        return \App\Models\Owner::whereRaw('lower(email) = ?', [$address])->value('name');
+    }
+
+    /**
+     * A team member's own email to a customer, copied to the Routewise address (BCC). Each recipient who is exactly one open lead gets it on their
+     * timeline as an email from that person, and the first one counts as first contact. Recipients who are not leads are ignored. Nothing is guessed:
+     * a recipient that matches two leads is left alone.
+     */
+    private function staffEmail(string $staff, string $from, array $payload, ?string $subject, string $body, ?string $id): string
+    {
+        $recipients = collect([...$this->addresses($payload['to'] ?? null), ...$this->addresses($payload['cc'] ?? null)])->unique()->reject(fn ($a) => $a === $from || $this->staffNamed($a))->take(20);
+        $normalizer = app(\App\Services\Leads\LeadNormalizer::class);
+        $stored = 0;
+
+        foreach ($recipients as $address) {
+            $leads = Lead::where('email_normalized', $normalizer->canonicalEmail($address))->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->limit(2)->get();
+            if ($leads->count() !== 1) {
+                continue;
+            }
+            $lead = $leads->first();
+            $messageId = $id ? mb_substr($id, 0, 170).'#'.$lead->id : null;
+            if ($messageId && Message::where('channel', 'email')->where('external_id', $messageId)->exists()) {
+                continue;
+            }
+
+            try {
+                Message::create([
+                    'lead_id' => $lead->id, 'direction' => 'out', 'channel' => 'email', 'kind' => 'manual', 'subject' => $subject, 'reply_to' => $from,
+                    'body' => Str::limit(trim($body), 5000, ''), 'status' => 'sent', 'sender' => $staff, 'external_id' => $messageId,
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                continue;
+            }
+            $lead->record('email_sent', "{$staff} emailed {$address}".($subject ? ": {$subject}" : '.').' (copied from their own mailbox)', ['channel' => 'email', 'copied' => true]);
+            app(\App\Services\Engage\SlaService::class)->markContacted($lead->refresh(), $staff, 'email', 'sent an email from their own mailbox');
+            \App\Services\Engage\HandoverDetector::clear($lead->refresh(), $staff);
+            $stored++;
+        }
+
+        return $stored > 0 ? 'logged' : 'ignored';
+    }
+
+    /** @return list<string> every valid address in a "to" or "cc" value: a string, or a list of strings */
+    private function addresses(mixed $value): array
+    {
+        $parts = is_array($value) ? $value : preg_split('/[;,]\s*(?=(?:[^"]*"[^"]*")*[^"]*$)/', (string) $value);
+        $found = [];
+        foreach ($parts as $part) {
+            if (is_string($part) && ($a = InboundEmailConnection::address($part)) !== null) {
+                $found[] = $a;
+            }
+        }
+
+        return $found;
     }
 
     public function park(string $channel, string $from, ?string $subject, string $body, ?string $externalId, string $matchState): string

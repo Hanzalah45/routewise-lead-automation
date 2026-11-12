@@ -41,7 +41,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | WhatsApp inbox and email inbox | Kommo (WhatsApp, Instagram, Telegram; claimed) | **BUILT** (email needs an inbound address) |
 | Two-way SMS | Jobber "Two-Way Text Messaging", ServiceM8 SMS in every plan, Cliniko, Pabau (verified) | **PLAN #6** (needed in US and UK) |
 | Saved reply templates (text and email) | Jobber "Professional Text & Email Templates" (verified) | **MISSING**, add to #4 |
-| Automatic logging of every call, WhatsApp, email | Workiz built-in phone and messages (verified) | **PARTIAL**, **PLAN #3** |
+| Automatic logging of every call, WhatsApp, email | Workiz built-in phone and messages (verified) | **BUILT** (13 Nov, `docs/MESSAGE-LOGGING.md`): honest sent/delivered/read/not-sent labels, team email copied by BCC; a person's own-phone WhatsApp cannot be seen |
 | Voice-note transcription | idea from Gemini | LATER |
 | Instagram or Telegram inbox | Kommo (claimed) | LATER / NO |
 | Internal notes on a lead | all | **BUILT** |

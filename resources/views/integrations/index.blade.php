@@ -69,6 +69,7 @@
                             @if ($inboundUrl)
                                 <p class="mt-5 text-[13px] text-ink-2"><b>For developers:</b> post each customer email here as JSON (<span class="clock">from, subject, text, message_id</span>), signed with the header <span class="clock">X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body</span>:</p>
                                 <p id="inbound-url" class="{{ $mono }} mt-2">{{ $inboundUrl }}</p>
+                                <p class="mt-4 text-[13px] text-ink-2"><b>Emails you write yourself:</b> if the mail service passes on mail sent to one of your own addresses (for example log@yourcompany.com), copy that address (BCC) on any email you send to a customer from your own mailbox. Routewise saves it on that customer's page as an email from you, and the first one counts as first contact. The developer adds the fields <span class="clock">to</span> and <span class="clock">cc</span> to the post. Mail from a team member's address is treated as a message to the customer; everything else is treated as a message from a customer.</p>
                                 <div class="mt-2"><x-ui.confirm-delete :action="route('integrations.inbound.disconnect')" message="This address stops accepting mail." label="Remove" confirm="Yes, remove"/></div>
                             @endif
                         @else
