@@ -230,6 +230,12 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::put('/team/members/{member}', [MemberController::class, 'updateRole'])->whereNumber('member')->name('members.role');
         Route::delete('/team/members/{member}', [MemberController::class, 'remove'])->whereNumber('member')->name('members.remove');
 
+        Route::get('/settings/roles', [\App\Http\Controllers\RoleController::class, 'index'])->name('roles.index');
+        Route::get('/settings/roles/{role}/edit', [\App\Http\Controllers\RoleController::class, 'edit'])->whereNumber('role')->name('roles.edit');
+        Route::post('/settings/roles', [\App\Http\Controllers\RoleController::class, 'store'])->middleware('throttle:30,1')->name('roles.store');
+        Route::put('/settings/roles/{role}', [\App\Http\Controllers\RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
+        Route::delete('/settings/roles/{role}', [\App\Http\Controllers\RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
+
         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
     });
 

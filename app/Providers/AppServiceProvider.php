@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(\App\Support\CurrentWorkspace::class);
         $this->app->singleton(\App\Support\RecordVisibility::class);
+        $this->app->singleton(\App\Support\Access::class);
 
         $this->app->bind(CrmGateway::class, fn () => \App\Services\Crm\CrmConnection::gateway());   // this workspace's own CRM, else the Mock CRM
 

@@ -31,6 +31,12 @@ class Permissions
 
     public static function allows(User $user, string $key): bool
     {
+        // A person with a custom role gets exactly what that role's switch says, in either direction.
+        $custom = Access::customRole($user);
+        if ($custom && array_key_exists($key, self::KEYS)) {
+            return (bool) $custom->{"can_{$key}"};
+        }
+
         return $user->rank() >= Workspace::ROLE_RANK[self::minRole($key)];
     }
 }

@@ -38,7 +38,21 @@ class RecordVisibility
             return false;
         }
 
-        return $user->roleIn($workspace) === 'member' && in_array($this->memberScope(), ['own', 'team'], true);
+        return in_array($this->scopeFor($user), ['own', 'team'], true);
+    }
+
+    /** What this person may read: their custom role's own setting, else for a member the workspace setting, else everything. */
+    public function scopeFor(?User $user = null): string
+    {
+        $user ??= auth()->user();
+        if (! $user) {
+            return 'all';
+        }
+        if ($custom = Access::customRole($user)) {
+            return $custom->scope;
+        }
+
+        return $user->roleIn($this->current->get()) === 'member' ? $this->memberScope() : 'all';
     }
 
     public function memberScope(): string
@@ -53,7 +67,11 @@ class RecordVisibility
         if (! $user) {
             return false;
         }
-        if ($user->rank($this->current->get()) >= Workspace::ROLE_RANK['manager']) {
+        if ($custom = Access::customRole($user)) {
+            if ($custom->can_delete) {
+                return true;
+            }
+        } elseif ($user->rank($this->current->get()) >= Workspace::ROLE_RANK['manager']) {
             return true;
         }
 
@@ -66,6 +84,9 @@ class RecordVisibility
         $user ??= auth()->user();
         if (! $user) {
             return false;
+        }
+        if ($custom = Access::customRole($user)) {
+            return $custom->can_reassign;
         }
         if ($user->roleIn($this->current->get()) !== 'member') {
             return $user->rank($this->current->get()) >= Workspace::ROLE_RANK['manager'];
@@ -111,7 +132,7 @@ class RecordVisibility
         $owner = $this->ownerId();
         $me = auth()->id();
 
-        $teamOwners = $this->memberScope() === 'team' ? $this->teamOwnerIds() : [];
+        $teamOwners = $this->scopeFor() === 'team' ? $this->teamOwnerIds() : [];
 
         return $query->where(function ($w) use ($owner, $me, $table, $teamOwners) {
             $w->where("{$table}.created_by", $me);

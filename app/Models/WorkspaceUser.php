@@ -17,6 +17,11 @@ class WorkspaceUser extends Model
         return $this->belongsTo(Workspace::class);
     }
 
+    public function customRole(): BelongsTo
+    {
+        return $this->belongsTo(CustomRole::class, 'custom_role_id')->withoutGlobalScope('workspace');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

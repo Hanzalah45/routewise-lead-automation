@@ -93,7 +93,7 @@ class Workspace extends Model
     {
         abort_unless(in_array($role, self::ROLES, true), 422, 'Unknown role.');
 
-        return $this->memberships()->updateOrCreate(['user_id' => $user->id], ['role' => $role, 'status' => 'active', 'invited_by' => $invitedBy?->id]);
+        return $this->memberships()->updateOrCreate(['user_id' => $user->id], ['role' => $role, 'custom_role_id' => null, 'status' => 'active', 'invited_by' => $invitedBy?->id]);   // a person who comes back never keeps an old custom role
     }
 
     public function membershipOf(User $user): ?WorkspaceUser

@@ -10,7 +10,8 @@ use Illuminate\Auth\Access\AuthorizationException;
 
 class ChangeMemberRole
 {
-    public function handle(Workspace $workspace, User $actor, int $membershipId, string $role): void
+    /** @param  ?int  $customRoleId  a custom role of this workspace; then $role is ignored and the role it sits on is used */
+    public function handle(Workspace $workspace, User $actor, int $membershipId, string $role, ?int $customRoleId = null): void
     {
         $target = $workspace->memberships()->where('status', 'active')->findOrFail($membershipId);
 
@@ -21,8 +22,18 @@ class ChangeMemberRole
             throw RuleViolation::because('A workspace needs at least one owner. Make someone else an owner first.');
         }
 
-        $before = $target->role;
-        $target->update(['role' => $role]);
-        AuditLog::record('member.role_changed', $actor, $target, ['user_id' => $target->user_id, 'from' => $before, 'to' => $role]);
+        $custom = null;
+        if ($customRoleId !== null) {
+            $custom = \App\Models\CustomRole::findOrFail($customRoleId);   // scoped to this workspace: another workspace's role answers 404
+            $role = $custom->base_role;
+            if (Workspace::ROLE_RANK[$role] > $actor->rank()) {
+                throw new AuthorizationException('You cannot give a role that sits above yours.');
+            }
+        }
+
+        $before = $target->customRole?->name ?? $target->role;
+        $target->update(['role' => $role, 'custom_role_id' => $custom?->id]);
+        \App\Support\Access::flush();
+        AuditLog::record('member.role_changed', $actor, $target, ['user_id' => $target->user_id, 'from' => $before, 'to' => $custom?->name ?? $role]);
     }
 }

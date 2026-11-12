@@ -28,11 +28,11 @@
                         @if ($m->rank() <= $myRank)
                             <form method="post" action="{{ route('members.role', $m->id) }}" class="flex items-center gap-2">@csrf @method('PUT')
                                 <label class="sr-only" for="role-{{ $m->id }}">Role of {{ $m->user->name }}</label>
-                                <select id="role-{{ $m->id }}" name="role" class="{{ $field }}">@foreach ($assignable as $role)<option value="{{ $role }}" @selected($m->role === $role)>{{ ucfirst($role) }}</option>@endforeach</select>
+                                <select id="role-{{ $m->id }}" name="role" class="{{ $field }}">@foreach ($assignable as $role)<option value="{{ $role }}" @selected(! $m->custom_role_id && $m->role === $role)>{{ ucfirst($role) }}</option>@endforeach @if ($customRoles->isNotEmpty())<optgroup label="Custom roles">@foreach ($customRoles as $c)<option value="custom:{{ $c->id }}" @selected($m->custom_role_id === $c->id)>{{ $c->name }}</option>@endforeach</optgroup>@endif</select>
                                 <button type="submit" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Save role of {{ $m->user->name }}">Save</button>
                             </form>
                         @else
-                            <span class="rounded-full bg-surface-3 px-2.5 py-1 text-[12.5px] font-medium text-ink-2">{{ ucfirst($m->role) }}</span>
+                            <span class="rounded-full bg-surface-3 px-2.5 py-1 text-[12.5px] font-medium text-ink-2">{{ $m->customRole?->name ?? ucfirst($m->role) }}</span>
                         @endif
                         @if ($m->user_id !== $me->id && $m->rank() <= $myRank)
                             <x-ui.confirm-delete :action="route('members.remove', $m->id)" :message="$m->user->name.' will lose access to this workspace immediately.'" label="Remove" confirm="Yes, remove"/>
@@ -66,6 +66,8 @@
                 <x-ui.f-select name="role" label="Role" required>@foreach ($assignable as $role)<option value="{{ $role }}" @selected(old('role', 'member') === $role)>{{ ucfirst($role) }}</option>@endforeach</x-ui.f-select>
                 <button type="submit" class="h-11 rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Send invitation</button>
             </form>
+
+            <p class="mt-3 text-[12.5px] text-ink-3">Want a role of your own, like "Sales rep"? Make one under <a href="{{ route('roles.index') }}" class="font-medium underline">Custom roles</a>, then give it to a person here after they join.</p>
 
             <h2 class="mt-8 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">What each role can do</h2>
             <dl class="mt-3 grid gap-3 text-[13px]">

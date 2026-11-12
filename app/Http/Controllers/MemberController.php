@@ -32,6 +32,7 @@ class MemberController extends Controller
             'members' => $team->members($workspace),
             'invitations' => $team->invitations($workspace),
             'assignable' => Roles::assignableBy($rank),
+            'customRoles' => \App\Models\CustomRole::whereIn('base_role', Roles::assignableBy($rank))->orderBy('name')->get(),
             'myRank' => $rank,
         ]);
     }
@@ -56,7 +57,7 @@ class MemberController extends Controller
 
     public function updateRole(ChangeRoleRequest $request, int $member, ChangeMemberRole $change): RedirectResponse
     {
-        $change->handle($this->current->require(), $request->user(), $member, $request->validated('role'));
+        $change->handle($this->current->require(), $request->user(), $member, $request->validated('role'), $request->customRoleId());
 
         return back()->with('status', 'Role updated.');
     }

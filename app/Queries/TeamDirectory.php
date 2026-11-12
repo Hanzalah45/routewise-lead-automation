@@ -10,7 +10,7 @@ class TeamDirectory
 {
     public function members(Workspace $workspace): Collection
     {
-        return $workspace->memberships()->where('status', 'active')->with('user')
+        return $workspace->memberships()->where('status', 'active')->with(['user', 'customRole'])
             ->orderByRaw("case role when 'owner' then 0 when 'admin' then 1 when 'manager' then 2 when 'member' then 3 else 4 end")
             ->orderBy('id')->get();
     }
