@@ -70,12 +70,14 @@
                     <span class="block truncate text-[13px] font-medium">{{ $user->name }}</span>
                     <span class="block truncate text-[11.5px] text-ink-3">{{ $user->email }}</span>
                 </span>
-                <form method="post" action="{{ route('logout') }}" class="ms-auto shrink-0">@csrf
-                    <button type="submit" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Sign out" title="Sign out">
-                        <svg viewBox="0 0 24 24" class="size-4 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg>
-                    </button>
-                </form>
             </div>
+            {{-- Written out, like "Dark mode" above it: an icon alone is easy to miss for someone who has never used the product. --}}
+            <form method="post" action="{{ route('logout') }}" class="px-1">@csrf
+                <button type="submit" class="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 hover:text-ink">
+                    <svg viewBox="0 0 24 24" class="size-[17px] text-ink-3 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg>
+                    Sign out
+                </button>
+            </form>
         </div>
     </aside>
 

@@ -45,6 +45,15 @@ class KeyboardAndRtlTest extends TestCase
         $this->assertStringContainsString('grid-cols-6', $html);
     }
 
+    public function test_sign_out_is_written_out_in_the_menu_and_on_the_settings_page(): void
+    {
+        $user = User::factory()->admin()->create();
+
+        $today = $this->actingAs($user)->get('/today')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<button type="submit"[^>]*>\s*<svg[^>]*>.*?<\/svg>\s*Sign out\s*<\/button>/s', $today, 'the wide menu says "Sign out" in words, not only with an icon');
+        $this->actingAs($user)->get('/settings')->assertOk()->assertSee('Sign out');   // where a phone, which has no side menu, finds it
+    }
+
     public function test_the_delete_question_closes_with_escape(): void
     {
         $admin = User::factory()->admin()->create();
