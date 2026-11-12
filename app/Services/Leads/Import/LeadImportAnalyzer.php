@@ -77,10 +77,26 @@ class LeadImportAnalyzer
      * @param  Collection<string,Owner>  $owners  keyed by lower-case email
      * @return array{payload:array<string,mixed>,issues:list<string>,email:?string,phone:?string,temperature:?string,owner:?Owner}
      */
+    /** "Raza, Ahmed" (the way many spreadsheets write it) becomes "Ahmed Raza". Company endings like "Acme, Inc." are left alone. */
+    public static function firstNameFirst(string $name): string
+    {
+        $name = trim($name);
+        if (! preg_match('/^([^,\d]+),\s*([^,\d]+)$/u', $name, $m)) {
+            return $name;
+        }
+        [$last, $first] = [trim($m[1]), trim($m[2])];
+        if (preg_match('/^(inc|llc|ltd|co|corp|pvt|limited|gmbh|llp|plc|sons|and sons)\b\.?$/iu', $first) || str_word_count($last) > 2 || str_word_count($first) > 2) {
+            return $name;
+        }
+
+        return $first.' '.$last;
+    }
+
     public function check(array $data, Collection $owners): array
     {
         $issues = [];
         $name = $data['name'] ?? trim(($data['first_name'] ?? '').' '.($data['last_name'] ?? ''));
+        $name = self::firstNameFirst($name);
         if ($name === '') {
             $issues[] = 'The name is missing.';
         }

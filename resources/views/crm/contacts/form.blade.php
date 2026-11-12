@@ -8,6 +8,8 @@
     <x-ui.f-input name="first_name" autocomplete="off" label="First name" :value="$contact->first_name" maxlength="80"/>
     <x-ui.f-input name="last_name" autocomplete="off" label="Last name" :value="$contact->last_name" maxlength="80"/>
     <x-ui.f-input name="email" label="Email" type="email" autocomplete="off" :value="$contact->email" maxlength="190" hint="Give a first name, a last name or an email address: at least one."/>
+    @php $already = $errors->has('email') && filled(old('email')) ? \App\Models\Contact::where('email', old('email'))->when($contact->exists, fn ($q) => $q->whereKeyNot($contact->getKey()))->first() : null; @endphp
+    @if ($already)<p class="col-span-full -mt-2 text-[13.5px]"><a href="{{ route('contacts.show', $already) }}" class="font-medium text-accent underline">Open {{ $already->fullName() }}</a> <span class="text-ink-3">instead of adding them again.</span></p>@endif
     <x-ui.f-input name="phone" label="Phone" type="tel" inputmode="tel" autocomplete="off" :value="$contact->phone" maxlength="40" hint="With country code, for example +971 4 555 0188."/>
     <x-ui.f-input name="job_title" label="Job title" :value="$contact->job_title" maxlength="120"/>
     <div>

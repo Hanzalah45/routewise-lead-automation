@@ -176,6 +176,15 @@ class UiRealUseTest extends TestCase
         $this->actingAs($this->admin)->get('/today?q=nobody-has-this-name')->assertOk()->assertSee('waiting for a first reply')->assertDontSee('sent today');
     }
 
+    public function test_a_repeated_contact_email_offers_a_link_to_the_contact_that_exists(): void
+    {
+        $existing = \App\Models\Contact::create(['first_name' => 'Sana', 'last_name' => 'Iqbal', 'email' => 'sana@example.test']);
+
+        $page = $this->actingAs($this->admin)->from('/contacts/new')->followingRedirects()->post('/contacts', ['first_name' => 'Sana', 'email' => 'sana@example.test'])->assertOk();
+
+        $page->assertSee('A contact with this email address already exists.')->assertSee('Open Sana Iqbal')->assertSee(route('contacts.show', $existing), false);
+    }
+
     // ------------------------------------------------------------------ the deals board
 
     public function test_deals_can_be_dragged_between_columns_by_people_who_may_change_them(): void

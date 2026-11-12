@@ -66,6 +66,18 @@ class LeadImportExportTest extends TestCase
 
     // ------------------------------------------------------------------ step 1 and 2
 
+    public function test_a_name_written_surname_first_is_turned_around_but_company_names_are_not(): void
+    {
+        $f = [\App\Services\Leads\Import\LeadImportAnalyzer::class, 'firstNameFirst'];
+
+        $this->assertSame('Ahmed Raza', $f('Raza, Ahmed'));
+        $this->assertSame('Ahmed Raza', $f('  Raza ,Ahmed '));
+        $this->assertSame('Acme, Inc.', $f('Acme, Inc.'));
+        $this->assertSame('Ahmed Raza', $f('Ahmed Raza'));
+        $this->assertSame('Smith, Jones, Lee', $f('Smith, Jones, Lee'));
+        $this->assertSame('', $f(''));
+    }
+
     public function test_the_upload_keeps_the_file_and_guesses_the_columns(): void
     {
         $import = $this->upload(['Priya Nair,priya@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo,hot,']);
