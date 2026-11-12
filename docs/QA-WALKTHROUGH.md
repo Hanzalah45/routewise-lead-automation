@@ -55,6 +55,9 @@ Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not chan
 | 32 | Lead page, medium window | "I already contacted them", the most important action after calling, sat under the whole activity list. | A link under the Call button ("Already contacted? Record it") opens it and puts the cursor in it. |
 | 33 | Deal amount | "-500" got "Enter the amount as a number", which is wrong: it is a number. | Says: a positive number, no letters, no minus sign, at most two decimals. |
 | 34 | Response time | Errors read "Minutes hot must be at least 1", and the top of the page repeated the sentence already under the field. | "Hot lead deadline (minutes) must be at least 1." once, under the field. The same repeated banner was removed from Alerts and Pipeline stages. |
+| 35 | CSV import preview | The preview table was cramped at a medium window. | Column widths fixed so every column is readable. |
+| 36 | CSV import: reply clocks | An imported list of past customers got "Reply due in 3 hours" clocks and would have alerted the owners about every row. | Imports are quiet by default: no reply timer, no instant reply, no alerts. A box on the mapping page ("Start the reply timer and tell the owners") turns them on for fresh leads. |
+| 37 | CSV import result | "Failed" sounded like the product broke when rows just had missing or invalid details. | Now "Not imported (missing or invalid details)" and "Skipped (already leads)". |
 
 ## Still open
 
@@ -85,6 +88,13 @@ wrong token or none is not a hole (Laravel 13 accepts only same-origin browser r
 purpose: "Reason for losing" shows on a new deal form (small, only used for lost deals); the same lead has a quick page and a full page
 by design; scoring words lean to software sales ("pricing", "demo"), so a clinic's "I need a check-up, urgent" is scored cold to warm,
 which needs scoring presets per kind of business (a product decision).
+
+## Round four: import and people
+
+Walked a CSV import end to end at 835 px (upload, column guess, preview with 3 ready / 1 existing / 2 invalid, result). Found and fixed the
+reply-clock problem above. Still open: a name written "Raza, Ahmed" is not turned into "Ahmed Raza"; the duplicate-contact error does not
+link to the existing contact; Won/Lost confirmation while dragging a card and touch dragging are untested. Not yet walked: changing a role,
+revoking an invitation, meetings, inbox reply, editing scoring rules and pipeline stages.
 
 ## What was not tested
 

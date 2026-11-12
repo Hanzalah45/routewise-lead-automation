@@ -51,6 +51,7 @@
                         <div><label class="{{ $label }}" for="owner_id">Owner</label><select class="{{ $field }}" id="owner_id" name="owner_id"><option value="">Choose by the routing rules</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) ($options['owner_id'] ?? '') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select><p class="mt-1 text-[12.5px] text-ink-3">An owner email column in the file wins over this.</p></div>
                         <div><label class="{{ $label }}" for="temperature">Temperature</label><select class="{{ $field }}" id="temperature" name="temperature"><option value="">Not set: show the calculated tier</option>@foreach (['hot', 'warm', 'cold'] as $t)<option value="{{ $t }}" @selected(($options['temperature'] ?? null) === $t)>{{ ucfirst($t) }}</option>@endforeach</select></div>
                     </div>
+                    <label class="mt-4 flex cursor-pointer items-start gap-2.5 text-[14px]"><input type="checkbox" name="start_clock" value="1" class="mt-1 size-4 accent-[var(--accent)]" @checked(! empty($options['start_clock']))><span>Start the reply timer and tell the owners<span class="block text-[12.5px] text-ink-3">Leave this off for a list of past customers or leads someone is already handling: nobody is alerted and nothing shows as overdue. Turn it on for fresh leads that are still waiting for a first reply.</span></span></label>
                 </section>
             </div>
         </div>

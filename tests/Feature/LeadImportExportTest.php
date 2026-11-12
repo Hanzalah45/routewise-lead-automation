@@ -170,6 +170,38 @@ class LeadImportExportTest extends TestCase
         Storage::disk('local')->assertMissing($import->path);   // the uploaded file holds personal data and is removed once done
     }
 
+    public function test_an_imported_list_starts_no_reply_clock_and_sends_no_alerts_unless_the_person_asks(): void
+    {
+        $rows = ['Old Customer,old@customer.example,+971 4 555 0111,Old Co,AE,Bought last year,,', 'Another One,another@customer.example,,,,,,'];
+
+        $this->runImport($rows);   // the default: a list of past customers
+
+        $this->assertSame(2, Lead::count());
+        foreach (Lead::all() as $lead) {
+            $this->assertNotNull($lead->owner_id, 'still scored and given an owner');
+            $this->assertNull($lead->first_response_due_at, "{$lead->email}: no reply deadline");
+            $this->assertFalse($lead->awaitingFirstResponse(), 'it does not show as waiting or overdue');
+        }
+        $this->assertSame(0, \App\Models\OutboxMessage::count(), 'nobody is told about 2 old customers');
+    }
+
+    public function test_the_person_can_say_the_imported_leads_are_fresh_and_waiting_for_a_reply(): void
+    {
+        $this->runImport(['Fresh Lead,fresh@lead.example,+971 4 555 0222,Fresh Co,AE,Wants a quote,,'], ['start_clock' => '1']);
+
+        $lead = Lead::where('email', 'fresh@lead.example')->firstOrFail();
+        $this->assertNotNull($lead->first_response_due_at);
+        $this->assertTrue($lead->awaitingFirstResponse());
+        $this->assertGreaterThan(0, \App\Models\OutboxMessage::count(), 'the owner is told, as for any new lead');
+    }
+
+    public function test_the_mapping_page_offers_the_choice_in_plain_words(): void
+    {
+        $import = $this->upload(['Priya Nair,priya@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo,hot,']);
+
+        $this->actingAs($this->member)->get("/leads/import/{$import->uuid}/map")->assertOk()->assertSee('Start the reply timer and tell the owners')->assertSee('past customers');
+    }
+
     public function test_the_problems_file_lists_every_row_that_was_not_created_with_its_reason_and_neutralises_formulas(): void
     {
         $import = $this->runImport([

@@ -55,6 +55,7 @@ class LeadImportRunner
             $defaultOwner = null;
         }
         $defaultTemperature = $options['temperature'] ?? null;
+        $live = (bool) ($options['start_clock'] ?? false);   // an imported list is not "waiting for a first reply" unless the person says it is
         $source = LeadSource::import();
         $owners = $this->analyzer->owners();
         $path = Storage::disk('local')->path($import->path);
@@ -99,7 +100,7 @@ class LeadImportRunner
                     $problem('failed', 'The monthly lead limit of your plan is reached.');
                 } else {
                     try {
-                        $lead = $this->create($source, $c, $externalId, $import, $actor, $mayAssign ? ($c['owner'] ?? $defaultOwner) : null, $c['temperature'] ?? $defaultTemperature);
+                        $lead = $this->create($source, $c, $externalId, $import, $actor, $mayAssign ? ($c['owner'] ?? $defaultOwner) : null, $c['temperature'] ?? $defaultTemperature, $live);
                         $counts['created']++;
                         if ($lead->status === Lead::STATUS_DUPLICATE) {
                             $problem('created', "Saved as a linked duplicate of lead #{$lead->duplicate_of_id}.");
@@ -138,9 +139,9 @@ class LeadImportRunner
     }
 
     /** @param  array<string,mixed>  $c */
-    private function create(LeadSource $source, array $c, string $externalId, LeadImport $import, $actor, ?Owner $owner, ?string $temperature): Lead
+    private function create(LeadSource $source, array $c, string $externalId, LeadImport $import, $actor, ?Owner $owner, ?string $temperature, bool $live = false): Lead
     {
-        $lead = $this->pipeline->ingest($source, $c['payload'], $externalId);
+        $lead = $this->pipeline->ingest($source, $c['payload'], $externalId, $live);
         $lead->update(['created_by' => $actor->id]);
         $lead->record('imported', "Imported from {$import->filename} by {$actor->name}.");
 

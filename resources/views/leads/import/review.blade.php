@@ -28,16 +28,16 @@
     <div class="grid shrink-0 border-t border-line xl:grid-cols-[1.4fr_1fr]">
         <section class="min-w-0 xl:border-e xl:border-line" aria-label="How the first rows will look">
             <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">How the first rows will look</h2>
-            <div class="overflow-x-auto"><table class="w-full min-w-[560px] text-[13.5px]">
+            <div class="overflow-x-auto"><table class="w-full min-w-[780px] text-[13.5px]">
                 <thead><tr class="border-y border-line bg-surface-2"><th class="{{ $th }} ps-5 md:ps-8">Line</th><th class="{{ $th }}">Name</th><th class="{{ $th }}">Email or phone</th><th class="{{ $th }}">Owner</th><th class="{{ $th }}">Temperature</th><th class="{{ $th }} pe-5 md:pe-8">Check</th></tr></thead>
                 <tbody>@foreach ($a['sample'] as $r)
                     <tr class="border-b border-line align-top">
                         <td class="clock px-3 py-3 ps-5 text-ink-3 md:ps-8">{{ $r['line'] }}</td>
                         <td class="px-3 py-3">{{ $r['name'] ?: 'No name' }}<span class="block text-[12px] text-ink-3">{{ $r['company'] }}</span></td>
-                        <td class="px-3 py-3 break-all">{{ $r['email'] ?: ($r['phone'] ?: 'None') }}</td>
+                        <td class="min-w-[12rem] px-3 py-3 [overflow-wrap:anywhere]">{{ $r['email'] ?: ($r['phone'] ?: 'None') }}</td>
                         <td class="px-3 py-3">{{ $r['owner'] ?? ($owner?->name ?? 'By routing rules') }}</td>
                         <td class="px-3 py-3">{{ ucfirst($r['temperature'] ?? ($import->options['temperature'] ?? '')) ?: 'Not set' }}</td>
-                        <td class="px-3 py-3 pe-5 md:pe-8">@if ($r['problem'])<span class="text-[13px] text-late">{{ $r['problem'] }}</span>@else<span class="rounded-full bg-ok-soft px-2 py-0.5 text-[12px] font-medium text-ok">Ready</span>@endif</td>
+                        <td class="px-3 py-3 pe-5 md:pe-8">@if ($r['problem'])<span class="block min-w-[10rem] text-[13px] text-late">{{ $r['problem'] }}</span>@else<span class="rounded-full bg-ok-soft px-2 py-0.5 text-[12px] font-medium text-ok">Ready</span>@endif</td>
                     </tr>
                 @endforeach</tbody>
             </table></div>

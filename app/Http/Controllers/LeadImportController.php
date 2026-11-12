@@ -60,7 +60,7 @@ class LeadImportController extends Controller
 
         $import->forceFill([
             'mapping' => $request->mapping(),
-            'options' => ['duplicates' => $request->validated('duplicates'), 'owner_id' => $request->validated('owner_id'), 'temperature' => $request->validated('temperature')],
+            'options' => ['duplicates' => $request->validated('duplicates'), 'owner_id' => $request->validated('owner_id'), 'temperature' => $request->validated('temperature'), 'start_clock' => $request->boolean('start_clock')],
             'status' => 'mapped',
         ])->save();
         $import->forceFill(['analysis' => $analyzer->analyse($import)])->save();

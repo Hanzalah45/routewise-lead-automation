@@ -22,8 +22,8 @@
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-5 md:px-8">
         <x-ui.stat label="Created">{{ number_format($import->created_count) }}</x-ui.stat>
         <x-ui.stat label="Updated">{{ number_format($import->updated_count) }}</x-ui.stat>
-        <x-ui.stat label="Skipped">{{ number_format($import->skipped_count) }}</x-ui.stat>
-        <x-ui.stat label="Failed" :alert="$import->failed_count > 0">{{ number_format($import->failed_count) }}</x-ui.stat>
+        <x-ui.stat label="Skipped (already leads)">{{ number_format($import->skipped_count) }}</x-ui.stat>
+        <x-ui.stat label="Not imported (missing or invalid details)" :alert="$import->failed_count > 0">{{ number_format($import->failed_count) }}</x-ui.stat>
         <x-ui.stat label="Rows in the file">{{ number_format($import->total_rows) }}</x-ui.stat>
     </div>
 

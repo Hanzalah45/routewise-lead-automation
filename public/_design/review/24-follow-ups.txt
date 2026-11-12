@@ -1,0 +1,4 @@
+SCREEN: follow-ups
+
+ <div> <header> <h1>Follow-ups</h1> <p>What people promised to do next, and what slipped. Only leads you may read are listed.</p> </header> <nav aria-label="Follow-up lists"> <a href="http://127.0.0.1:8000/follow-ups?tab=overdue">Overdue<span>0</span></a> <a href="http://127.0.0.1:8000/follow-ups?tab=today">Due today<span>0</span></a> <a href="http://127.0.0.1:8000/follow-ups?tab=upcoming">Upcoming<span>0</span></a> <a href="http://127.0.0.1:8000/follow-ups?tab=none">No next action<span>0</span></a> <a href="http://127.0.0.1:8000/follow-ups?tab=done">Done<span>0</span></a> </nav> <div> <ul role="list"> <li><p>Nothing is overdue.</p></li> </ul> <p>The scheduler reminds the owner when a follow-up falls due and tells the manager if it is still open 60 minutes later. Both are recorded in the outbox; nothing is emailed or posted to Slack yet.</p> </div>
+</div> 

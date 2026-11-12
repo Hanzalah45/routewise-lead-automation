@@ -22,6 +22,7 @@ class MapLeadImportRequest extends FormRequest
             'duplicates' => ['required', Rule::in(array_keys(LeadImport::POLICIES))],
             'owner_id' => ['nullable', $this->inWorkspace('owners')],
             'temperature' => ['nullable', Rule::in(Lead::TEMPERATURES)],
+            'start_clock' => ['nullable', 'boolean'],
         ];
     }
 

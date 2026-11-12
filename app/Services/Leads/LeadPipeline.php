@@ -30,7 +30,8 @@ class LeadPipeline
      * Stores, scores and routes the lead in one transaction. Then, outside it (these steps may call outside services and
      * must never undo a stored lead): read the message, start the first-response clock, send the instant reply.
      */
-    public function ingest(LeadSource $source, array $payload, ?string $externalId = null): Lead
+    /** @param  bool  $live  false for leads that are not waiting for a first reply (an old customer list): no reply clock, no instant reply, no "new lead" alerts */
+    public function ingest(LeadSource $source, array $payload, ?string $externalId = null, bool $live = true): Lead
     {
         // Two submissions from the same person arriving at the same moment are handled one after the other, so the second one finds the first
         // (and is marked a duplicate) instead of both being stored as new, routed and sent to the CRM twice.
@@ -39,19 +40,21 @@ class LeadPipeline
         if ($person) {
             $lock = \Illuminate\Support\Facades\Cache::lock('intake:'.(app(\App\Support\CurrentWorkspace::class)->id() ?? 0).':'.sha1((string) $person), 20);
             try {
-                $lead = $lock->block(10, fn () => $this->store($source, $payload, $externalId));
+                $lead = $lock->block(10, fn () => $this->store($source, $payload, $externalId, $live));
             } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
-                $lead = $this->store($source, $payload, $externalId);   // never lose a lead because a lock was slow
+                $lead = $this->store($source, $payload, $externalId, $live);   // never lose a lead because a lock was slow
             }
         } else {
-            $lead = $this->store($source, $payload, $externalId);
+            $lead = $this->store($source, $payload, $externalId, $live);
         }
 
         if ($lead->status === Lead::STATUS_ROUTED) {
             try {
                 $this->qualifier->qualify($lead);
-                $this->sla->start($lead->refresh());
-                if ($source->isWebhook()) {   // a person typed this lead in, so no automatic first message goes out
+                if ($live) {
+                    $this->sla->start($lead->refresh());
+                }
+                if ($live && $source->isWebhook()) {   // a person typed this lead in, so no automatic first message goes out
                     $this->conversations->autoReply($lead->refresh()->load('owner'));
                 }
             } catch (\Throwable $e) {
@@ -63,9 +66,9 @@ class LeadPipeline
         return $lead->refresh();
     }
 
-    private function store(LeadSource $source, array $payload, ?string $externalId): Lead
+    private function store(LeadSource $source, array $payload, ?string $externalId, bool $live = true): Lead
     {
-        return DB::transaction(function () use ($source, $payload, $externalId) {
+        return DB::transaction(function () use ($source, $payload, $externalId, $live) {
             $n = $this->normalizer->normalise($payload);
             $result = $this->scorer->score($n);
 
@@ -114,7 +117,9 @@ class LeadPipeline
             $lead->update(['owner_id' => $choice['owner']?->id, 'status' => Lead::STATUS_ROUTED, 'routed_at' => now()]);
             $lead->record($choice['owner'] ? 'routed' : 'unassigned', $choice['reason']);
 
-            $this->notify($lead->refresh());
+            if ($live) {
+                $this->notify($lead->refresh());
+            }
 
             return $lead;
         });
