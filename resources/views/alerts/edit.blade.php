@@ -103,6 +103,11 @@
                             <p class="mt-1.5 text-[12.5px] text-ink-3">{{ $slackOn ? 'Posts go to the Slack channel you linked under Integrations.' : 'Slack is not connected yet. Your choice is saved and used once you connect it under Integrations.' }}</p>
                         </div>
 
+                        <div class="mt-3 max-w-3xl">
+                            @unless ($waReady)@if ($p['whatsapp'])<input type="hidden" name="{{ $key }}[whatsapp]" value="1">@endif @endunless
+                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[whatsapp]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.whatsapp") : $p['whatsapp']) @disabled(! $waReady)><span>Also send on WhatsApp to owners who allowed it<span class="block text-[12.5px] text-ink-3">{{ $waReady ? 'Each owner is set on the Owners page. Meta charges your WhatsApp Business account for each alert; Routewise adds nothing. Nobody gets more than 20 a day.' : 'Not available yet: connect WhatsApp and save the alert template under Integrations.' }}</span></span></label>
+                        </div>
+
                         @if ($key === 'missed_first')
                             <div class="mt-5 max-w-3xl border-t border-line pt-4">
                                 <label class="{{ $box }}"><input type="hidden" name="reassign" value="0"><input type="checkbox" name="reassign" value="1" class="{{ $chk }}" @checked($old ? old('reassign') : $reassign)><span>Move the lead to the next best owner<span class="block text-[12.5px] text-ink-3">Switch this off to keep the lead with the same owner and only send the alerts above. A lead is never moved twice.</span></span></label>

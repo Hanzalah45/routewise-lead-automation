@@ -23,13 +23,13 @@ class AlertPlan
         'missed_second' => 'Still no answer after the second deadline',
     ];
 
-    /** @return array{assignee:bool,previous:bool,manager:bool,users:list<int>,owners:list<int>,slack:string} */
+    /** @return array{assignee:bool,previous:bool,manager:bool,users:list<int>,owners:list<int>,slack:string,whatsapp:bool} */
     public static function defaults(string $event): array
     {
         return match ($event) {
-            'arrived' => ['assignee' => true, 'previous' => false, 'manager' => false, 'users' => [], 'owners' => [], 'slack' => 'hot'],
-            'missed_first' => ['assignee' => true, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all'],
-            default => ['assignee' => false, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all'],
+            'arrived' => ['assignee' => true, 'previous' => false, 'manager' => false, 'users' => [], 'owners' => [], 'slack' => 'hot', 'whatsapp' => false],
+            'missed_first' => ['assignee' => true, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all', 'whatsapp' => false],
+            default => ['assignee' => false, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all', 'whatsapp' => false],
         };
     }
 
@@ -56,6 +56,7 @@ class AlertPlan
             'users' => array_values(array_unique(array_filter(array_map('intval', (array) ($stored['users'] ?? [])), fn ($i) => $i > 0))),
             'owners' => array_values(array_unique(array_filter(array_map('intval', (array) ($stored['owners'] ?? [])), fn ($i) => $i > 0))),
             'slack' => in_array($stored['slack'] ?? null, self::slackChoices($event), true) ? $stored['slack'] : $d['slack'],
+            'whatsapp' => (bool) ($stored['whatsapp'] ?? false),
         ];
     }
 
@@ -69,6 +70,7 @@ class AlertPlan
             'users' => array_values(array_unique(array_map('intval', (array) ($plan['users'] ?? [])))),
             'owners' => array_values(array_unique(array_map('intval', (array) ($plan['owners'] ?? [])))),
             'slack' => in_array($plan['slack'] ?? null, self::slackChoices($event), true) ? $plan['slack'] : 'off',
+            'whatsapp' => (bool) ($plan['whatsapp'] ?? false),
         ]));
     }
 
@@ -98,6 +100,9 @@ class AlertPlan
         $parts = [];
         if ($who !== []) {
             $parts[] = 'An email goes to '.$this->join($who).'.';
+        }
+        if (! empty($plan['whatsapp'])) {
+            $parts[] = 'Owners who allowed it also get it on WhatsApp.';
         }
         $also = $who === [] ? '' : 'also ';
         $parts[] = match ($plan['slack']) {

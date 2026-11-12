@@ -181,9 +181,11 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::delete('/settings/integrations/zoom/api', [IntegrationController::class, 'disconnectZoomApi'])->name('integrations.zoom.api.remove');
         Route::post('/settings/integrations/whatsapp', [IntegrationController::class, 'connectWhatsApp'])->middleware('throttle:10,1')->name('integrations.whatsapp.connect');
         Route::delete('/settings/integrations/whatsapp', [IntegrationController::class, 'disconnectWhatsApp'])->name('integrations.whatsapp.disconnect');
+        Route::post('/settings/integrations/whatsapp/alert-template', [IntegrationController::class, 'saveWhatsAppAlertTemplate'])->middleware('throttle:10,1')->name('integrations.whatsapp.alert');
         Route::get('/owners/new', [OwnerController::class, 'create'])->name('owners.create');
         Route::get('/owners/{owner}/edit', [OwnerController::class, 'edit'])->name('owners.edit');
         Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');
+        Route::put('/owners/{owner}/whatsapp-test', [OwnerController::class, 'whatsappTest'])->middleware('throttle:10,1')->whereNumber('owner')->name('owners.whatsapp.test');
         Route::put('/owners/catch-all', [OwnerController::class, 'catchAll'])->name('owners.catchall');   // before {owner}, or "catch-all" would be read as an owner
         Route::put('/owners/{owner}', [OwnerController::class, 'update'])->name('owners.update');
 

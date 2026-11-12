@@ -117,6 +117,19 @@
                                 <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace credentials' : 'Save credentials' }}</button></div>
                             </form>
                             @if ($i['state'] === 'connected')<div class="mt-3"><x-ui.confirm-delete :action="route('integrations.whatsapp.disconnect')" message="Messages will only be recorded, not sent." label="Disconnect" confirm="Yes, disconnect"/></div>@endif
+
+                            @php($alertTemplate = \App\Services\Messaging\WhatsAppConnection::alertTemplate())
+                            <div class="mt-6 border-t border-line pt-5">
+                                <h3 class="text-[13.5px] font-semibold">WhatsApp alerts to your own team</h3>
+                                <p class="mt-1 text-[13px] text-ink-3">Lets an alert reach an owner on their own WhatsApp (turn it on for a person on the Owners page, and per step on the Alerts page). WhatsApp only allows a message you start yourself if it uses a template Meta approved, so create this one in Meta first as a <b class="font-medium text-ink-2">Utility</b> template, in the language below, with exactly this text:</p>
+                                <div class="mt-2 flex flex-wrap items-center gap-3" x-data="copyBtn" data-target="wa-alert-text"><p id="wa-alert-text" class="{{ $mono }} min-w-0 flex-1 break-words">{{ \App\Services\Messaging\WhatsAppConnection::ALERT_TEMPLATE_TEXT }}</p><button type="button" @click="copy" class="{{ $btn ?? 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-3' }}" x-text="label">Copy</button></div>
+                                <p class="mt-2 text-[12.5px] text-ink-3">@{{1}} is the person's first name and @{{2}} is the alert. Meta bills each alert to your own WhatsApp Business account, and Routewise adds nothing. Nobody gets more than 20 a day.</p>
+                                <form method="post" action="{{ route('integrations.whatsapp.alert') }}" autocomplete="off" novalidate class="mt-4 grid gap-4 sm:grid-cols-2">@csrf
+                                    <x-ui.f-input name="alert_template" id="wa-alert-template" label="Alert template name" maxlength="512" pattern="[a-z0-9_]+" :value="$alertTemplate['name'] ?? ''" hint="The name Meta shows once it is approved. Leave empty to switch WhatsApp alerts off."/>
+                                    <x-ui.f-input name="alert_language" id="wa-alert-lang" label="Alert template language" maxlength="5" placeholder="en_US" :value="$alertTemplate['language'] ?? ''" hint="The code Meta shows, like en or en_US."/>
+                                    <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">Save alert template</button></div>
+                                </form>
+                            </div>
                             <p class="mt-4 text-[13px] text-ink-3">Webhook address for Meta's app settings:</p>
                             <p class="{{ $mono }} mt-1.5">{{ $webhookUrl }}</p>
                         @else

@@ -45,6 +45,32 @@ class WhatsAppConnection
         return filled($name) ? ['name' => $name, 'language' => Setting::get('whatsapp.template_language') ?: 'en'] : null;
     }
 
+    /**
+     * The one template used for alerts to your own team. Create it in Meta as a UTILITY template with exactly this text and this name
+     * in the language chosen below; Routewise fills the two blanks. Meta approves it, usually within hours.
+     */
+    public const ALERT_TEMPLATE_TEXT = 'Hello {{1}}, Routewise alert: {{2}}. Please open Routewise to respond.';
+
+    /** @return array{name:string,language:string}|null */
+    public static function alertTemplate(): ?array
+    {
+        $name = Setting::get('whatsapp.alert_template');
+
+        return filled($name) ? ['name' => $name, 'language' => Setting::get('whatsapp.alert_template_language') ?: 'en'] : null;
+    }
+
+    public static function saveAlertTemplate(?string $name, string $language = 'en'): void
+    {
+        Setting::put('whatsapp.alert_template', filled($name) ? $name : null);
+        Setting::put('whatsapp.alert_template_language', filled($name) ? $language : null);
+    }
+
+    /** True when alerts to team members can really be sent: the number is connected and an approved alert template is named. */
+    public static function alertsReady(): bool
+    {
+        return self::isConnected() && self::alertTemplate() !== null;
+    }
+
     /** @throws \DomainException when another workspace already uses this phone number id */
     public static function save(string $phoneNumberId, string $token, ?string $template = null, string $language = 'en'): void
     {
@@ -86,7 +112,7 @@ class WhatsAppConnection
 
     public static function disconnect(): void
     {
-        foreach (['whatsapp.phone_number_id', 'whatsapp.token', 'whatsapp.template', 'whatsapp.template_language'] as $key) {
+        foreach (['whatsapp.phone_number_id', 'whatsapp.token', 'whatsapp.template', 'whatsapp.template_language', 'whatsapp.alert_template', 'whatsapp.alert_template_language'] as $key) {
             Setting::put($key, null);
         }
     }

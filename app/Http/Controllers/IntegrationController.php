@@ -33,6 +33,23 @@ class IntegrationController extends Controller
         return redirect()->route('integrations.index')->with('status', 'WhatsApp credentials saved. They have not been checked against Meta.');
     }
 
+    /** The approved template alerts to your own team use. Empty switches WhatsApp alerts off. Needs a connected number to be useful, but can be saved first. */
+    public function saveWhatsAppAlertTemplate(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'alert_template' => ['nullable', 'regex:/^[a-z0-9_]{1,512}$/'],
+            'alert_language' => ['nullable', 'regex:/^[a-z]{2}(_[A-Z]{2})?$/'],
+        ], [
+            'alert_template.regex' => 'A template name uses lower-case letters, digits and underscores, as in Meta\'s template list.',
+            'alert_language.regex' => 'Use the code Meta shows for the template, like en or en_US.',
+        ]);
+        WhatsAppConnection::saveAlertTemplate($data['alert_template'] ?? null, ($data['alert_language'] ?? null) ?: 'en');
+        AuditLog::record('integration.whatsapp_alert_template', $request->user(), null, ['template' => $data['alert_template'] ?? null]);
+
+        return redirect()->route('integrations.index')->with('status', filled($data['alert_template'] ?? null)
+            ? 'Alert template saved. It has not been checked against Meta.' : 'WhatsApp alerts to your team are switched off.');
+    }
+
     public function disconnectWhatsApp(Request $request): RedirectResponse
     {
         WhatsAppConnection::disconnect();

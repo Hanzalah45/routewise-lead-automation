@@ -22,6 +22,25 @@
     <x-ui.f-input name="away_until" label="Away until" type="datetime-local" :value="$owner->away_until ? app(\App\Support\WorkspaceTime::class)->input($owner->away_until) : ''" hint="Leave empty if this person is working. While they are away they get no new leads, and leads they already hold stay with them. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}."/>
     @if (config('routewise.crm.driver') !== 'native')<x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it. Leave empty with the built-in CRM."/>@endif
     <x-ui.f-select name="user_id" label="Linked login" wide hint="The sign-in this person uses, so they see their own leads."><option value="">Not linked</option>@foreach ($members as $m)<option value="{{ $m->id }}" @selected((string) old('user_id', $owner->user_id) === (string) $m->id) @disabled(($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id)>{{ $m->name }} ({{ $m->email }})@if (($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id) is linked to {{ $linked[$m->id] }}@endif</option>@endforeach</x-ui.f-select>
+    <div class="sm:col-span-2 border-t border-line pt-5" id="whatsapp-alerts">
+        <h2 class="text-[13.5px] font-semibold">WhatsApp alerts (optional)</h2>
+        <p class="mt-1 text-[12.5px] text-ink-3">Besides email, this person can get an alert on their own WhatsApp when a lead is assigned or goes unanswered. You switch it on per step on the <a href="{{ route('alerts.edit') }}" class="underline">Alerts</a> page. Meta charges your WhatsApp Business account for each one.</p>
+    </div>
+    <x-ui.f-input name="whatsapp_number" label="WhatsApp number" type="tel" inputmode="tel" autocomplete="off" :value="$owner->whatsapp_e164" placeholder="+971 4 555 0188" maxlength="30" hint="Their own number, with the country code. Leave empty for email only."/>
+    <div class="sm:col-span-2">
+        <label class="flex min-h-11 items-start gap-3 text-[14px] md:min-h-0"><input type="checkbox" name="whatsapp_allowed" value="1" @checked(old('whatsapp_allowed', $owner->canGetWhatsAppAlerts() ? 1 : 0)) class="mt-1 size-4 accent-[var(--color-accent)]"><span>This person has agreed to get alerts on WhatsApp<span class="mt-0.5 block text-[12.5px] text-ink-3">Tick only if they said yes. Alerts are never sent without this. They can write STOP in WhatsApp at any time to stop them.</span></span></label>
+        @if ($owner->exists && $owner->whatsapp_opted_out_at)
+            <p class="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-[12.5px] font-medium text-warn" role="status">{{ $owner->name }} wrote STOP on {{ app(\App\Support\WorkspaceTime::class)->show($owner->whatsapp_opted_out_at, 'j M Y, H:i') }}. No WhatsApp alerts are sent. Tick the box again, once they agree, to switch them back on.</p>
+        @elseif ($owner->exists && $owner->whatsapp_consent_at)
+            <p class="mt-2 text-[12.5px] text-ink-3">Allowed on {{ app(\App\Support\WorkspaceTime::class)->show($owner->whatsapp_consent_at, 'j M Y') }}@if ($owner->whatsapp_consent_by) by {{ \App\Models\User::find($owner->whatsapp_consent_by)?->name ?? 'a former admin' }}@endif.</p>
+        @endif
+        @unless (\App\Services\Messaging\WhatsAppConnection::alertsReady())
+            <p class="mt-2 text-[12.5px] text-ink-3">WhatsApp is not connected with an alert template yet, so for now this person gets email only. Set it up under <a href="{{ route('integrations.index') }}" class="underline">Integrations</a>.</p>
+        @endunless
+        @if ($owner->exists && $owner->canGetWhatsAppAlerts() && \App\Services\Messaging\WhatsAppConnection::alertsReady())
+            <p class="mt-3"><button type="submit" formaction="{{ route('owners.whatsapp.test', $owner) }}" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Send a test alert</button> <span class="ms-2 text-[12.5px] text-ink-3">Sends one message to the saved number.</span></p>
+        @endif
+    </div>
     @if ($owner->exists)
     <div class="sm:col-span-2">
         <label class="flex items-start gap-3 text-[14px]"><input type="hidden" name="active" value="0"><input type="checkbox" name="active" value="1" @checked(old('active', $owner->active)) class="mt-1 size-4 accent-[var(--color-accent)]"><span>Receives new leads<span class="mt-0.5 block text-[12.5px] text-ink-3">Turn this off to pause the person. Leads they already hold stay with them until you hand them over.</span></span></label>

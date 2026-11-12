@@ -5,6 +5,7 @@ namespace App\Services\Engage;
 use App\Models\Lead;
 use App\Models\Owner;
 use App\Models\OutboxMessage;
+use App\Services\Messaging\WhatsAppConnection;
 use App\Support\CurrentWorkspace;
 use Illuminate\Support\Str;
 
@@ -49,6 +50,12 @@ class AlertDispatcher
             : "{$lead->fullName()} {$from}is waiting for an owner (score {$lead->score}).";
         foreach ($this->extra($p) as $label => $to) {
             $this->email($lead, $to, $subject, $others, $r, $label);
+        }
+        if ($p['whatsapp']) {
+            if ($p['assignee'] && $owner) {
+                $this->whatsapp($lead, $owner, "{$lead->fullName()} {$from}was assigned to you (score {$lead->score}).", $r);
+            }
+            $this->whatsappNamed($lead, $p, $others, $r);
         }
 
         // A lead nobody could take must not wait in silence, whatever was ticked: the manager address is always told.
@@ -103,6 +110,18 @@ class AlertDispatcher
         foreach ($this->extra($p) as $label => $to) {
             $this->email($lead, $to, $subject, $body, $r, $label);
         }
+        if ($p['whatsapp']) {
+            $holder = $newOwner ?? $previous;
+            if ($p['assignee'] && $holder) {
+                $this->whatsapp($lead, $holder, $newOwner
+                    ? "{$lead->fullName()} was waiting for first contact and has been reassigned to you. Please respond within {$window} minutes."
+                    : "{$lead->fullName()} has had no first contact within {$minutes} minutes. Please respond within {$window} minutes.", $r);
+            }
+            if ($p['previous'] && $newOwner && $previous) {
+                $this->whatsapp($lead, $previous, "{$lead->fullName()} had no first contact within {$minutes} minutes and was moved to {$newOwner->name}.", $r);
+            }
+            $this->whatsappNamed($lead, $p, $body, $r);
+        }
 
         return $this->safetyNet($lead, $r, $subject, $body);
     }
@@ -125,6 +144,12 @@ class AlertDispatcher
         $body = "{$lead->fullName()} has had no first contact after two deadlines. Please step in.";
         foreach ($this->extra($p) as $label => $to) {
             $this->email($lead, $to, $subject, $body, $r, $label);
+        }
+        if ($p['whatsapp']) {
+            if ($p['assignee'] && $lead->owner) {
+                $this->whatsapp($lead, $lead->owner, "{$lead->fullName()} has had no first contact after two deadlines. Please respond now.", $r);
+            }
+            $this->whatsappNamed($lead, $p, $body, $r);
         }
 
         return $this->safetyNet($lead, $r, $subject, $body);
@@ -187,6 +212,56 @@ class AlertDispatcher
         }
 
         return $out;
+    }
+
+    /**
+     * Queues a WhatsApp alert for one person, only if WhatsApp alerts are really set up and this person allowed them. The sending job
+     * checks all of it again, so a person who wrote STOP in between still gets nothing. Once per person per moment.
+     */
+    private function whatsapp(Lead $lead, Owner $owner, string $text, array &$r): void
+    {
+        if (isset($r['waSeen'][$owner->id])) {
+            return;
+        }
+        $r['waSeen'][$owner->id] = true;
+        if (! WhatsAppConnection::alertsReady()) {
+            $this->skip($r, 'WhatsApp alerts are not set up (connect WhatsApp and name the alert template)');
+
+            return;
+        }
+        if (! $owner->canGetWhatsAppAlerts()) {
+            $this->skip($r, "{$owner->name} has not allowed WhatsApp alerts");
+
+            return;
+        }
+        $subject = "WhatsApp alert for {$owner->name}: ".Str::limit($text, 80);
+        if ($this->already($lead, 'whatsapp', (string) $owner->whatsapp_e164, $subject)) {
+            return;
+        }
+        OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'recipient' => $owner->whatsapp_e164, 'subject' => $subject, 'body' => $text]);
+        $r['told'][] = "{$owner->name} (WhatsApp)";
+    }
+
+    /** The named owners, and the owners behind the named logins, each once. */
+    private function whatsappNamed(Lead $lead, array $plan, string $text, array &$r): void
+    {
+        $owners = collect();
+        if ($plan['owners'] !== []) {
+            $owners = $owners->merge(Owner::where('active', true)->whereIn('id', $plan['owners'])->get());
+        }
+        if ($plan['users'] !== []) {
+            $owners = $owners->merge(Owner::where('active', true)->whereIn('user_id', $plan['users'])->get());
+        }
+        foreach ($owners->unique('id') as $o) {
+            $this->whatsapp($lead, $o, $text, $r);
+        }
+    }
+
+    private function skip(array &$r, string $why): void
+    {
+        if (! in_array($why, $r['skipped'], true)) {
+            $r['skipped'][] = $why;
+        }
     }
 
     private function slack(Lead $lead, string $channel, string $subject, string $body, array &$r): void

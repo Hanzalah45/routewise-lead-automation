@@ -12,7 +12,13 @@ class Owner extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean', 'away_until' => 'datetime'];
+        return ['active' => 'boolean', 'away_until' => 'datetime', 'whatsapp_consent_at' => 'datetime', 'whatsapp_opted_out_at' => 'datetime'];
+    }
+
+    /** Has a number, was allowed to be messaged, and has not written STOP. Without all three, no WhatsApp alert is ever sent. */
+    public function canGetWhatsAppAlerts(): bool
+    {
+        return filled($this->whatsapp_e164) && $this->whatsapp_consent_at !== null && $this->whatsapp_opted_out_at === null;
     }
 
     /** On leave right now: gets no new leads until the moment passes. A paused person (active = false) is a different, permanent switch. */

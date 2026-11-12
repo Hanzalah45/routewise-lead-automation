@@ -101,6 +101,19 @@ class WhatsAppWebhookController extends Controller
             return false;   // Meta redelivers; each message is stored once
         }
 
+        // A team member who wrote STOP to the alerts: from now on no WhatsApp alert is sent to them. It is not a lead's message.
+        if (in_array(mb_strtolower(trim($text, " \t\n\r.!")), ['stop', 'stop all', 'unsubscribe'], true)) {
+            $member = \App\Models\Owner::where('whatsapp_e164', '+'.$from)->first();
+            if ($member) {
+                if ($member->whatsapp_opted_out_at === null) {
+                    $member->update(['whatsapp_opted_out_at' => now()]);
+                    \App\Models\AuditLog::record('owner.whatsapp_stop', null, $member, ['owner' => $member->name]);
+                }
+
+                return false;
+            }
+        }
+
         $lead = Lead::where('phone_e164', '+'.$from)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->latest('id')->first();
         if (! $lead) {
             // No lead has this number: a person decides, so the message is parked in the inbox instead of being lost.

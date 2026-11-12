@@ -33,6 +33,7 @@ class AlertSettingsController extends Controller
             'events' => AlertPlan::TITLES, 'plans' => $plans, 'summaries' => $summaries, 'members' => $members, 'handlers' => $handlers,
             'reassign' => $reassign, 'manager' => $settings->managerEmail(),
             'slackOn' => SlackConnection::isConnected(), 'emailOn' => SendLeadEmail::delivers(),
+            'waReady' => \App\Services\Messaging\WhatsAppConnection::alertsReady(),
             'problems' => $this->problems($plans, $members, \App\Models\Owner::where('active', true)->pluck('id')->all(), $settings->managerEmail()),
             'recent' => $this->recent(),
         ]);
@@ -87,6 +88,7 @@ class AlertSettingsController extends Controller
             $rules["{$event}.users.*"] = ['integer', Rule::in($ids)];
             $rules["{$event}.owners"] = ['nullable', 'array', 'max:50'];
             $rules["{$event}.owners.*"] = ['integer', Rule::in($ownerIds)];
+            $rules["{$event}.whatsapp"] = ['nullable', 'boolean'];
             $messages["{$event}.slack.in"] = "Choose what Slack should do when {$title}.";
             $messages["{$event}.users.*.in"] = 'Pick only people who are active members of this workspace.';
             $messages["{$event}.owners.*.in"] = 'Pick only owners who are active in this workspace.';
@@ -108,7 +110,7 @@ class AlertSettingsController extends Controller
                 $alerts->save($event, [
                     'assignee' => $request->boolean("{$event}.assignee"), 'previous' => $request->boolean("{$event}.previous"),
                     'manager' => $request->boolean("{$event}.manager"), 'users' => (array) $request->input("{$event}.users", []), 'owners' => (array) $request->input("{$event}.owners", []),
-                    'slack' => (string) $request->input("{$event}.slack"),
+                    'slack' => (string) $request->input("{$event}.slack"), 'whatsapp' => $request->boolean("{$event}.whatsapp"),
                 ]);
             }
             $settings->save(['sla.reassign_on_miss' => ($request->has('reassign') ? $request->boolean('reassign') : $settings->reassignOnMiss()) ? 1 : 0]);
