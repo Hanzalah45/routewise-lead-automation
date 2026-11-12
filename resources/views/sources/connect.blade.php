@@ -14,7 +14,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <a href="{{ route('sources.index') }}" class="-my-3 inline-block py-3 text-[13px] text-ink-3 transition hover:text-ink">&larr; Lead sources</a>
+        <a href="{{ route('sources.index') }}" class="-my-3 inline-block py-3 text-[13px] text-ink-3 transition hover:text-ink"><span class="inline-block rtl:rotate-180" aria-hidden="true">&larr;</span> Lead sources</a>
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Connect {{ $source->name }}</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Every enquiry from this source lands in Routewise the moment it is sent, with the person owning it and the reply timer running.</p>
     </header>

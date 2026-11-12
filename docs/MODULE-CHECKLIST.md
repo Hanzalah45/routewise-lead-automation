@@ -85,7 +85,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 ## H. Reporting
 | Module | Who has it | Routewise |
 |---|---|---|
-| Owner leakage report with honest states | not seen | **PLAN #2** |
+| Owner leakage report with honest states | not seen | **BUILT** (13 Nov: "Monday report" page at Settings, and a weekly email on Monday morning in the workspace time) |
 | Calls report, sources report, pipeline report | Housecall Pro dashboards, Cliniko channel reports (verified) | **BUILT** |
 | AI call insights | Housecall Pro "Analyst AI", Workiz "AI Call Insights" (verified) | **PARTIAL** (Zoom call summaries) |
 | Job profitability, financial reports | Jobber, Housecall Pro | **NO** |

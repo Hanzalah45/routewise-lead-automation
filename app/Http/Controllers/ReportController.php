@@ -11,6 +11,14 @@ use Illuminate\View\View;
 
 class ReportController extends Controller
 {
+    /** The Monday report: where enquiries went missing, with the leads to open and the people to ask. */
+    public function leakage(Request $request, \App\Services\Engage\LeakageReport $report): View
+    {
+        $days = in_array((int) $request->query('days'), [7, 14, 30], true) ? (int) $request->query('days') : 7;
+
+        return view('reports.leakage', ['r' => $report->build($days)]);
+    }
+
     /** Which source brings leads that are worth chasing, and how fast each one gets answered. */
     public function sources(Request $request, SlaMetrics $metrics): View
     {

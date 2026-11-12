@@ -97,7 +97,7 @@ class FormController extends Controller
         }
 
         $validator = Validator::make($payload, [
-            'email' => ['nullable', 'string', 'max:254', 'email:rfc'],
+            'email' => ['nullable', 'string', 'max:254', 'email:rfc', 'regex:/@[^@\s]+\.[^@\s.]{2,}$/'],   // a person typing "name@gmail" has forgotten the ".com"
             'phone' => ['nullable', 'string', 'max:40'],
             'first_name' => ['nullable', 'string', 'max:80'], 'last_name' => ['nullable', 'string', 'max:80'],
             'name' => ['nullable', 'string', 'max:160'], 'company' => ['nullable', 'string', 'max:160'],
@@ -105,6 +105,7 @@ class FormController extends Controller
             'message' => ['nullable', 'string', 'max:5000'],
         ], [
             'email.email' => 'Please enter a valid email address.',
+            'email.regex' => 'Please check your email address. It should look like name@example.com.',
             '*.max' => 'One of the fields is too long.',
         ]);
         $validator->after(function ($v) use ($payload) {
@@ -153,7 +154,10 @@ class FormController extends Controller
             return redirect()->route('forms.thanks', $src->slug, 303)->withHeaders($headers);
         }
 
-        return response()->view('forms.result', ['ok' => false, 'message' => $message], $status)->withHeaders($headers + ['X-Robots-Tag' => 'noindex']);
+        $referer = (string) $request->headers->get('Referer');
+        $back = in_array(parse_url($referer, PHP_URL_SCHEME), ['http', 'https'], true) ? $referer : null;   // only a real web address, never a script
+
+        return response()->view('forms.result', ['ok' => false, 'message' => $message, 'back' => $back], $status)->withHeaders($headers + ['X-Robots-Tag' => 'noindex']);
     }
 
     /** The "after sending, go to" address must be on a website the owner listed; with no list, only the site the form was posted from. */

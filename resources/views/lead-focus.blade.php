@@ -69,6 +69,12 @@
     {{-- Activity first, the facts beside it --}}
     <div class="flex min-h-0 flex-1 flex-col border-t border-line lg:flex-row">
         <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="Activity">
+            @if (filled($lead->message))
+                <figure class="mb-5 max-w-2xl rounded-2xl bg-surface-2 px-4 py-3.5" aria-label="What {{ $lead->first_name ?: 'the customer' }} wrote">
+                    <figcaption class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">What {{ $lead->first_name ?: 'the customer' }} wrote</figcaption>
+                    <blockquote class="mt-1.5 whitespace-pre-line break-words text-[14.5px] leading-relaxed text-ink">{{ $lead->message }}</blockquote>
+                </figure>
+            @endif
             @can('act')
             <form method="post" action="{{ route('leads.note', $lead->uuid) }}" class="max-w-2xl rounded-2xl border border-line bg-surface p-3 focus-within:border-accent">
                 @csrf

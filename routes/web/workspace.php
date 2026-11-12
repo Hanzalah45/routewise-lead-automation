@@ -135,6 +135,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/automations', [AutomationController::class, 'index'])->name('automations.index');
     Route::get('/reports/pipeline', PipelineReportController::class)->middleware('throttle:30,1')->name('reports.pipeline');
     Route::get('/reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
+    Route::get('/reports/missed-leads', [ReportController::class, 'leakage'])->middleware('throttle:30,1')->name('reports.leakage');
     Route::get('/coaching', [\App\Http\Controllers\CoachingController::class, 'index'])->name('coaching.index');
     Route::get('/deliveries', [LogController::class, 'deliveries'])->name('deliveries.index');
     Route::get('/outbox', [LogController::class, 'outbox'])->name('outbox.index');

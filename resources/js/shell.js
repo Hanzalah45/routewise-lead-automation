@@ -493,7 +493,7 @@ Alpine.data('openTarget', () => ({
         if (!el) return;
         el.open = true;
         el.scrollIntoView({ block: 'center' });
-        const first = el.querySelector('select, input, textarea');
+        const first = el.querySelector('select, input:not([type=hidden]), textarea');   // not the hidden security field, which cannot take the cursor
         if (first) first.focus({ preventScroll: true });
     },
 }));

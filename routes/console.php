@@ -14,6 +14,8 @@ Schedule::command('leads:sync-pending')->everyMinute()->withoutOverlapping();
 Schedule::command('sla:check')->everyMinute()->withoutOverlapping();
 // Connection watch: tell admins when a lead source is broken or has gone quiet (a silent failure would make the missed-lead report lie).
 Schedule::command('sources:watch')->hourly()->withoutOverlapping();
+// The Monday report: runs every hour and sends only on Monday morning in each workspace's own time, once a week.
+Schedule::command('report:monday')->hourly()->withoutOverlapping();
 // Planned follow-ups: remind the owner when one falls due, tell the manager when it is still open an hour later.
 Schedule::command('followups:check')->everyMinute()->withoutOverlapping();
 

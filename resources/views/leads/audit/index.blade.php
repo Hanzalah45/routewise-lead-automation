@@ -9,7 +9,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <a href="{{ route('leads.import') }}" class="-my-3 inline-block py-3 text-[13px] text-ink-3 transition hover:text-ink">&larr; Import or export leads</a>
+        <a href="{{ route('leads.import') }}" class="-my-3 inline-block py-3 text-[13px] text-ink-3 transition hover:text-ink"><span class="inline-block rtl:rotate-180" aria-hidden="true">&larr;</span> Import or export leads</a>
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">How fast do you reply?</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Upload a file of past leads. You get how long people waited for a first reply, how many were never answered, and who waited longest. Nothing is saved as a lead and nobody is contacted.</p>
     </header>

@@ -136,6 +136,18 @@ class UiRealUseTest extends TestCase
         $this->actingAs($this->admin)->post('/deals', ['name' => 'Braces', 'amount' => '-500', 'currency' => 'USD'])->assertSessionHasErrors(['amount' => 'Enter the amount as a positive number, for example 12500 or 12,500.50: no letters, no minus sign, at most two decimals. Commas and spaces are fine.']);
     }
 
+    public function test_the_lead_page_shows_what_the_customer_wrote_and_escapes_it(): void
+    {
+        $lead = $this->aLead();
+        $lead->update(['message' => "Need AC service on Friday evening\n<script>alert(1)</script>"]);
+
+        $html = $this->actingAs($this->admin)->get("/leads/{$lead->uuid}/focus")->assertOk()->assertSee('wrote')->assertSee('Need AC service on Friday evening')->getContent();
+
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+        $lead->update(['message' => null]);
+        $this->actingAs($this->admin)->get("/leads/{$lead->uuid}/focus")->assertOk()->assertDontSee('<blockquote', false);
+    }
+
     public function test_a_waiting_lead_has_a_quick_way_to_record_the_first_contact_on_a_smaller_window(): void
     {
         $lead = $this->aLead();

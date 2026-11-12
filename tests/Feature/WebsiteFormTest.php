@@ -81,7 +81,18 @@ class WebsiteFormTest extends TestCase
         $this->formJson(['name' => 'No Contact'])->assertStatus(422)->assertJsonPath('ok', false)->assertJsonPath('message', 'Please give an email address or a phone number so we can reply.');
         $this->formJson(['name' => 'Bad', 'email' => 'not-an-email'])->assertStatus(422)->assertJsonPath('message', 'Please enter a valid email address.');
         $this->formPost(['name' => 'Bad', 'email' => 'nope'])->assertStatus(422)->assertSee('Your message was not sent')->assertSee('Please enter a valid email address.');
-        $this->assertSame(0, Lead::count());
+        $this->formJson(['name' => 'Typo', 'email' => 'typo.person@gmail'])->assertStatus(422)->assertJsonPath('message', 'Please check your email address. It should look like name@example.com.');
+        $this->formJson(['name' => 'Fine', 'email' => 'first.last+tag@sub.example.co.uk'])->assertCreated();
+        $this->assertSame(1, Lead::count(), 'only the valid one was stored');
+    }
+
+    public function test_the_error_page_links_back_only_to_a_real_web_address(): void
+    {
+        $with = $this->formPost(['name' => 'x', 'email' => 'nope'], ['HTTP_REFERER' => 'https://acme.example/contact']);
+        $with->assertStatus(422)->assertSee('Go back and try again')->assertSee('https://acme.example/contact', false);
+
+        $evil = $this->formPost(['name' => 'x', 'email' => 'nope'], ['HTTP_REFERER' => 'javascript:alert(1)']);
+        $evil->assertStatus(422)->assertDontSee('javascript:', false)->assertSee("browser's back button", false);
     }
 
     public function test_a_robot_that_fills_the_hidden_field_is_told_it_worked_and_the_lead_is_kept_as_spam(): void
