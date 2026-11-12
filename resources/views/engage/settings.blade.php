@@ -16,7 +16,6 @@
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">How quickly a person must make first contact, what happens when they do not, and the instant reply a lead receives.</p>
     </header>
     @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can change the response rules.</p>@endunless
-    @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">Not saved. {{ $errors->first() }}</p>@endif
 
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
         <form method="post" action="{{ route('engage.update') }}" novalidate class="min-w-0 flex-1">

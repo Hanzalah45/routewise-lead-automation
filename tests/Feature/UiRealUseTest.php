@@ -97,6 +97,55 @@ class UiRealUseTest extends TestCase
         $this->assertStringNotContainsString('data-validation="1"', $page->getContent());
     }
 
+    // ------------------------------------------------------------------ everyday scenarios
+
+    public function test_a_second_entry_of_the_same_person_is_news_not_an_error(): void
+    {
+        $this->actingAs($this->admin)->post('/leads', ['name' => 'Zainab Malik', 'email' => 'zainab@example.test'])->assertSessionHas('status');
+        $second = $this->actingAs($this->admin)->post('/leads', ['name' => 'Zainab M.', 'email' => 'Zainab@Example.test']);
+
+        $second->assertSessionHas('notice')->assertSessionMissing('error');
+    }
+
+    public function test_a_refused_follow_up_marks_its_field_so_the_page_can_bring_it_into_view(): void
+    {
+        $lead = $this->aLead();
+        $page = $this->actingAs($this->admin)->from("/leads/{$lead->uuid}")->followingRedirects()
+            ->post("/leads/{$lead->uuid}/follow-ups", ['kind' => 'call', 'due_at' => '2020-01-01T09:00'])->assertOk()->getContent();
+
+        $this->assertStringContainsString('Choose a time in the future', $page);
+        $this->assertMatchesRegularExpression('/aria-invalid="true"\s+id="fu-due"/', $page);
+
+        $empty = $this->actingAs($this->admin)->from("/leads/{$lead->uuid}")->followingRedirects()->post("/leads/{$lead->uuid}/follow-ups", ['due_at' => now()->addDay()->format('Y-m-d\TH:i')])->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/aria-invalid="true"\s+id="fu-kind"/', $empty);
+    }
+
+    public function test_an_error_names_the_field_the_person_filled_in(): void
+    {
+        $base = ['minutes_hot' => 5, 'minutes_warm' => 30, 'minutes_cold' => 240, 'fast_track_minutes' => 5, 'second_level_minutes' => 15, 'manager_email' => 'm@acme.example',
+            'hours_start' => '09:00', 'hours_end' => '18:00', 'hours_timezone' => 'UTC', 'brand' => 'Acme'];
+
+        $page = $this->actingAs($this->admin)->from('/response-sla')->followingRedirects()->put('/response-sla', ['minutes_hot' => 0] + $base)->assertOk();
+
+        $page->assertSee('Hot lead deadline (minutes) must be at least 1.')->assertDontSee('Minutes hot');
+        $this->assertSame(1, substr_count($page->getContent(), 'Not saved.'), 'said once at the top, not twice');
+    }
+
+    public function test_the_deal_amount_message_covers_minus_signs_and_decimals(): void
+    {
+        $this->actingAs($this->admin)->post('/deals', ['name' => 'Braces', 'amount' => '-500', 'currency' => 'USD'])->assertSessionHasErrors(['amount' => 'Enter the amount as a positive number, for example 12500 or 12,500.50: no letters, no minus sign, at most two decimals. Commas and spaces are fine.']);
+    }
+
+    public function test_a_waiting_lead_has_a_quick_way_to_record_the_first_contact_on_a_smaller_window(): void
+    {
+        $lead = $this->aLead();
+        $html = $this->actingAs($this->admin)->get("/leads/{$lead->uuid}/focus")->assertOk()->getContent();
+
+        $this->assertStringContainsString('Already contacted? Record it', $html);
+        $this->assertStringContainsString('id="record-contact"', $html);
+        $this->assertStringContainsString('xl:flex-row', $html, 'the header stacks below the wide layout, so the name is not squeezed beside the clock');
+    }
+
     // ------------------------------------------------------------------ the deals board
 
     public function test_deals_can_be_dragged_between_columns_by_people_who_may_change_them(): void

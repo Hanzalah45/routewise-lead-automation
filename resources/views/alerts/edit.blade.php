@@ -20,7 +20,6 @@
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Choose who is told, and where, when a lead arrives and when nobody answers it.</p>
     </header>
     @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can change the alerts.</p>@endunless
-    @if ($errors->any())<p class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">Not saved. {{ $errors->first() }}</p>@endif
     @if (! $emailOn || ! $slackOn)
         <div class="mx-5 mb-3 grid gap-1 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">
             <p class="font-medium">Not sending yet. Your choices are saved, but:</p>

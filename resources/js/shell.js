@@ -226,10 +226,14 @@ Alpine.data('flash', () => ({
     shown: true,
     init() {
         // "Not saved. Email is required." is dropped when the form already says the same under its own field: one message, in one place.
-        if (document.querySelector('[aria-invalid="true"]')) {
-            this.$el.querySelectorAll('[data-validation="1"]').forEach((el) => el.remove());
-            if (!this.$el.querySelector('[role]')) { this.shown = false; return; }
-        }
+        // A page whose fields are not marked invalid (older forms) still prints the same sentence under the field: that counts too.
+        const saidBelow = (el) => {
+            const text = el.textContent.trim().replace(/^Not saved\.\s*/, '').replace(/\s+/g, ' ');
+            return [...document.querySelectorAll('main p, main span, main div')].some((n) => !this.$el.contains(n) && n.children.length === 0 && n.textContent.trim().replace(/\s+/g, ' ') === text);
+        };
+        const marked = document.querySelector('[aria-invalid="true"]');
+        this.$el.querySelectorAll('[data-validation="1"]').forEach((el) => { if (marked || saidBelow(el)) el.remove(); });
+        if (!this.$el.querySelector('[role]')) { this.shown = false; return; }
         const ms = Number(this.$el.dataset.ms);
         if (ms > 0) setTimeout(() => (this.shown = false), ms);
     },
@@ -482,6 +486,18 @@ Alpine.data('dealBoard', () => ({
     },
 }));
 
+/** A link that opens a closed section further down the page (a <details>), brings it into view and puts the cursor in it. */
+Alpine.data('openTarget', () => ({
+    go() {
+        const el = document.getElementById(this.$el.dataset.target);
+        if (!el) return;
+        el.open = true;
+        el.scrollIntoView({ block: 'center' });
+        const first = el.querySelector('select, input, textarea');
+        if (first) first.focus({ preventScroll: true });
+    },
+}));
+
 /** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
 Alpine.data('autoSubmit', () => ({
     timer: null,
@@ -559,3 +575,13 @@ Alpine.data('leadRow', () => ({
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// A form that was refused reloads the page from the top. When the form is far down (a follow-up under a long lead page), the person would
+// not see what is wrong, so the first field with a problem is brought into view and given the cursor.
+document.addEventListener('DOMContentLoaded', () => {
+    if (location.hash) return;   // someone followed a link to a part of the page: leave them there
+    const bad = document.querySelector('[aria-invalid="true"], input.border-late, select.border-late, textarea.border-late');
+    if (!bad) return;
+    bad.scrollIntoView({ block: 'center' });
+    try { bad.focus({ preventScroll: true }); } catch (e) { /* not focusable: it is in view, that is enough */ }
+});

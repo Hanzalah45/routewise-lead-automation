@@ -82,7 +82,7 @@ class LeadController extends Controller
             default => 'Lead created.',
         };
 
-        return redirect()->route('leads.show', $lead)->with($lead->status === Lead::STATUS_ROUTED || $lead->status === Lead::STATUS_SYNCED ? 'status' : 'error', $note);
+        return redirect()->route('leads.show', $lead)->with($lead->status === Lead::STATUS_ROUTED || $lead->status === Lead::STATUS_SYNCED ? 'status' : 'notice', $note);   // a duplicate or a held lead is news, not a failure: no red box
     }
 
     /** A person sets or clears the Hot/Warm/Cold label. The score and the calculated tier are not touched. */

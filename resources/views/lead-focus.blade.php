@@ -31,8 +31,8 @@
     </div>
 
     {{-- Header: the person, the one sentence, the clock, the one action --}}
-    <header class="flex flex-col gap-6 border-t border-line px-5 pt-7 pb-6 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-10 md:px-8">
-        <div class="flex w-full min-w-0 gap-5 md:max-w-2xl md:flex-1">
+    <header class="flex flex-col gap-6 border-t border-line px-5 pt-7 pb-6 md:px-8 xl:flex-row xl:flex-wrap xl:items-start xl:justify-between xl:gap-x-10">
+        <div class="flex w-full min-w-0 gap-5 xl:max-w-2xl xl:flex-1">
             <span class="av av-{{ $hue }} hidden size-[64px] shrink-0 place-items-center rounded-full text-[20px] font-semibold sm:grid">{{ $initials }}</span>
             <div class="min-w-0">
                 <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em] md:text-[32px] md:leading-[38px]">{{ $lead->fullName() }}</h1>
@@ -47,20 +47,21 @@
             </div>
         </div>
 
-        <div class="flex w-full flex-col items-start gap-4 md:w-auto md:items-end">
+        <div class="flex w-full flex-col items-start gap-4 xl:w-auto xl:items-end">
             @if ($waiting)
-                <div x-data="focusClock" data-due="{{ $dueMs }}" class="md:text-end">
+                <div x-data="focusClock" data-due="{{ $dueMs }}" class="xl:text-end">
                     <div :class="captionClass" x-text="caption"></div>
                     <div :class="clockClass" x-text="label"></div>
                 </div>
             @endif
-            <div class="flex w-full flex-wrap items-center gap-x-5 gap-y-3 md:w-auto">
-                <a href="{{ $href }}" class="inline-flex h-12 flex-1 items-center justify-center gap-2 md:flex-none rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
+            <div class="flex w-full flex-wrap items-center gap-x-5 gap-y-3 xl:w-auto">
+                <a href="{{ $href }}" class="inline-flex h-12 flex-1 items-center justify-center gap-2 sm:flex-none rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $action === 'Call' ? $ic['phone'] : $ic['mail'] }}"/></svg>
                     {{ $action }} now
                 </a>
                 @if ($action === 'Call' && $lead->email)<a href="mailto:{{ $lead->email }}" class="text-[14px] font-medium text-ink-2 transition hover:text-accent">Email</a>@endif
                 @if ($waLink)<a href="{{ $waLink }}" target="_blank" rel="noopener" class="text-[14px] font-medium text-ink-2 transition hover:text-accent">WhatsApp</a>@endif
+                @can('act') @if ($waiting) <a href="#record-contact" x-data="openTarget" data-target="record-contact" @click.prevent="go" class="text-[14px] font-medium text-accent transition hover:underline lg:hidden">Already contacted? Record it</a> @endif @endcan
             </div>
         </div>
     </header>
@@ -107,7 +108,7 @@
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this lead">
             @can('act')
             @if ($waiting)
-            <details class="mb-8 rounded-2xl border border-line bg-surface">
+            <details id="record-contact" class="mb-8 rounded-2xl border border-line bg-surface">
                 <summary class="flex h-11 cursor-pointer list-none items-center px-4 text-[14px] font-medium">I already contacted them</summary>
                 <form method="post" action="{{ route('leads.contacted', $lead->uuid) }}" class="grid gap-3 border-t border-line p-4">
                     @csrf

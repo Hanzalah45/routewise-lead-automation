@@ -49,6 +49,12 @@ Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not chan
 | 26 | Menu | The sign-out icon was cut off by a long email address. | Written "Sign out" row (see 18); the full email is a tooltip. |
 | 27 | Pipeline | A deal card could not be dragged to another column; only its small menu moved it, and the notice did not say which deal moved. | Cards drag between columns (the menu stays for keyboards and phones, and the question before a deal is closed as won or lost still applies). The notice says: Moved "Northbeam Logistics - inbound lead" to Qualified. |
 | 28 | Lead owners | The "backup owner" form crashed (500) when sent a list instead of one choice. | Refused with a message. Found by the new sweep below. |
+| 29 | Adding a lead twice | The second entry of the same person showed a red error box ("This person already exists...") though nothing failed. | Shown as a plain notice; the same goes for a lead held back for consent. |
+| 30 | Forms far down a page | A refused follow-up reloaded the page at the top, with the form far below, so the person did not see what was wrong. | The first field with a problem is scrolled into view and given the cursor, on every page. The follow-up fields now say what is wrong under themselves. |
+| 31 | Lead page, medium window | The name, the one-line summary and the chips were squeezed into a narrow strip beside the clock ("Zainab / Malik"). | Below the wide layout the header stacks: name, then clock and buttons. |
+| 32 | Lead page, medium window | "I already contacted them", the most important action after calling, sat under the whole activity list. | A link under the Call button ("Already contacted? Record it") opens it and puts the cursor in it. |
+| 33 | Deal amount | "-500" got "Enter the amount as a number", which is wrong: it is a number. | Says: a positive number, no letters, no minus sign, at most two decimals. |
+| 34 | Response time | Errors read "Minutes hot must be at least 1", and the top of the page repeated the sentence already under the field. | "Hot lead deadline (minutes) must be at least 1." once, under the field. The same repeated banner was removed from Alerts and Pipeline stages. |
 
 ## Still open
 
@@ -68,6 +74,17 @@ The first round used a wide window. Round two used the size most people actually
 every form. New automated checks: `UiRealUseTest` (search without Enter, no empty export, columns, messages, drag and drop) and
 `BadInputNeverCrashesTest`, which sends every signed-in form empty, 9,000 characters long, as markup, and as lists where text is expected,
 as an owner, a member and a viewer, against real records and missing ones (about 1,400 requests): none may answer 500.
+
+## Round three: everyday scenarios
+
+Walked in a browser on a 835 px window: sign in again after the session ended (it returns to the page that was asked for), a wrong
+password, adding a lead (empty, wrong email and phone, valid, the same person twice), a follow-up in the past, a deal with a bad amount,
+a contact with an email that exists, a lead owner with bad country codes and capacity 0, the response-time page with bad numbers, a page
+that does not exist, and a form sent with a wrong security token. Checked and fine: every message was plain and kept what was typed; a
+wrong token or none is not a hole (Laravel 13 accepts only same-origin browser requests and refuses cross-site ones). Left alone on
+purpose: "Reason for losing" shows on a new deal form (small, only used for lost deals); the same lead has a quick page and a full page
+by design; scoring words lean to software sales ("pricing", "demo"), so a clinic's "I need a check-up, urgent" is scored cold to warm,
+which needs scoring presets per kind of business (a product decision).
 
 ## What was not tested
 

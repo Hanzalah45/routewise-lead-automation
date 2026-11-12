@@ -41,6 +41,11 @@ class EngageSettingsController extends Controller
             'minutes_warm.gte' => 'The warm deadline cannot be shorter than the hot one.',
             'minutes_cold.gte' => 'The cold deadline cannot be shorter than the warm one.',
             'fast_track_minutes.lte' => 'The fast-track deadline cannot be longer than the hot one.',
+        ], [
+            // what a person sees in an error is the name of the field they filled in, not the name of the setting
+            'minutes_hot' => 'hot lead deadline (minutes)', 'minutes_warm' => 'warm lead deadline (minutes)', 'minutes_cold' => 'cold lead deadline (minutes)',
+            'fast_track_minutes' => 'fast-track deadline (minutes)', 'second_level_minutes' => 'second deadline (minutes)', 'manager_email' => 'manager email address',
+            'hours_start' => 'start of the working day', 'hours_end' => 'end of the working day', 'hours_timezone' => 'working hours time zone', 'brand' => 'name used in messages', 'closed_dates' => 'closed days',
         ]);
 
         if ($request->boolean('hours_enabled') && empty($data['hours_days'])) {

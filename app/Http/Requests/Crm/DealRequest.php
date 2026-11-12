@@ -46,7 +46,7 @@ class DealRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'amount.regex' => 'Enter the amount as a number, for example 12500 or 12,500.50. Commas and spaces are fine.',
+            'amount.regex' => 'Enter the amount as a positive number, for example 12500 or 12,500.50: no letters, no minus sign, at most two decimals. Commas and spaces are fine.',
             'expected_close_on.date_format' => 'Enter the expected close date as year-month-day, for example 2026-12-31.',
             'expected_close_on.after' => 'Choose an expected close date after the year 2000.',
             'expected_close_on.before' => 'Choose an expected close date before the year 2100.',
