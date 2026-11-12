@@ -17,6 +17,7 @@ class RoleController extends Controller
     public function index(): View
     {
         return view('roles.index', [
+            'planAllows' => app(\App\Services\Billing\Entitlements::class)->allows('custom_roles'),
             'roles' => CustomRole::withCount(['memberships as people' => fn ($q) => $q->where('status', 'active')])->orderBy('name')->get(),
             'full' => CustomRole::count() >= CustomRole::MAX_PER_WORKSPACE,
         ]);
@@ -24,11 +25,16 @@ class RoleController extends Controller
 
     public function edit(CustomRole $role): View
     {
+        abort_unless(app(\App\Services\Billing\Entitlements::class)->allows('custom_roles'), 403, 'Editing custom roles is not part of your plan.');
+
         return view('roles.edit', ['role' => $role, 'people' => $role->memberships()->where('status', 'active')->count()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        if ($blocked = $this->planBlock()) {
+            return $blocked;
+        }
         if (CustomRole::count() >= CustomRole::MAX_PER_WORKSPACE) {
             return back()->with('error', 'A workspace can have at most '.CustomRole::MAX_PER_WORKSPACE.' custom roles.');
         }
@@ -40,6 +46,9 @@ class RoleController extends Controller
 
     public function update(Request $request, CustomRole $role): RedirectResponse
     {
+        if ($blocked = $this->planBlock()) {
+            return $blocked;
+        }
         $data = $this->validated($request, $role);
         \Illuminate\Support\Facades\DB::transaction(function () use ($role, $data) {
             $role->update($data);
@@ -64,6 +73,13 @@ class RoleController extends Controller
         Access::flush();
 
         return redirect()->route('roles.index')->with('status', "Role \"{$role->name}\" deleted.");
+    }
+
+    /** Making or changing roles is part of Growth. Roles that already exist keep working and can be given or deleted on any plan. */
+    private function planBlock(): ?RedirectResponse
+    {
+        return app(\App\Services\Billing\Entitlements::class)->allows('custom_roles')
+            ? null : back()->with('error', 'Custom roles are not part of your plan. They are included in Growth: see Plan and usage.');
     }
 
     /** @return array<string,mixed> */

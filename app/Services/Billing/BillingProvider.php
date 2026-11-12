@@ -17,12 +17,12 @@ interface BillingProvider
     /** Whether a customer can buy anything online right now. */
     public function canCheckout(): bool;
 
-    /** Whether this plan can be bought online right now (the provider has a price for it). */
-    public function canBuy(string $planKey): bool;
+    /** Whether this plan can be bought online right now, monthly ("month") or yearly ("year"): the provider has a price for it. */
+    public function canBuy(string $planKey, string $interval = 'month'): bool;
 
     /** @return string the provider's checkout URL to redirect the customer to
      *  @throws \App\Exceptions\RuleViolation when checkout is not possible */
-    public function startCheckout(Workspace $workspace, string $planKey, User $by): string;
+    public function startCheckout(Workspace $workspace, string $planKey, User $by, string $interval = 'month'): string;
 
     /** Whether the workspace has a billing account the customer can manage (cards, invoices, cancelling) on the provider's page. */
     public function canManage(Workspace $workspace): bool;

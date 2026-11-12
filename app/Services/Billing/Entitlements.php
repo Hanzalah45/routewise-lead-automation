@@ -29,6 +29,12 @@ class Entitlements
         return config("plans.plans.{$workspace->plan}") ?? config('plans.plans.expired');
     }
 
+    /** Whether the plan includes a feature (see "feature_labels" in config/plans.php). A feature a plan does not list is not included. */
+    public function allows(string $feature, ?Workspace $workspace = null): bool
+    {
+        return (bool) ($this->plan($workspace)['features'][$feature] ?? false);
+    }
+
     /** @return int|null null means unlimited */
     public function limit(string $key, ?Workspace $workspace = null): ?int
     {

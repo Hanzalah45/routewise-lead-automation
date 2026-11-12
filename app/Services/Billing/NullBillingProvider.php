@@ -19,12 +19,12 @@ class NullBillingProvider implements BillingProvider
         return false;
     }
 
-    public function canBuy(string $planKey): bool
+    public function canBuy(string $planKey, string $interval = 'month'): bool
     {
         return false;
     }
 
-    public function startCheckout(Workspace $workspace, string $planKey, User $by): string
+    public function startCheckout(Workspace $workspace, string $planKey, User $by, string $interval = 'month'): string
     {
         throw RuleViolation::because('Online payment is not available yet. Contact us to arrange a plan.');
     }

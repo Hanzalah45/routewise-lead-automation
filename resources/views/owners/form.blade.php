@@ -35,7 +35,7 @@
             <p class="mt-2 text-[12.5px] text-ink-3">Allowed on {{ app(\App\Support\WorkspaceTime::class)->show($owner->whatsapp_consent_at, 'j M Y') }}@if ($owner->whatsapp_consent_by) by {{ \App\Models\User::find($owner->whatsapp_consent_by)?->name ?? 'a former admin' }}@endif.</p>
         @endif
         @unless (\App\Services\Messaging\WhatsAppConnection::alertsReady())
-            <p class="mt-2 text-[12.5px] text-ink-3">WhatsApp is not connected with an alert template yet, so for now this person gets email only. Set it up under <a href="{{ route('integrations.index') }}" class="underline">Integrations</a>.</p>
+            <p class="mt-2 text-[12.5px] text-ink-3">@if (\App\Services\Messaging\WhatsAppConnection::planAllows())WhatsApp is not connected with an alert template yet, so for now this person gets email only. Set it up under <a href="{{ route('integrations.index') }}" class="underline">Integrations</a>.@else WhatsApp alerts are not part of your plan, so this person gets email only. They are included in Growth: see <a href="{{ route('billing.show') }}" class="underline">Plan and usage</a>.@endif</p>
         @endunless
         @if ($owner->exists && $owner->canGetWhatsAppAlerts() && \App\Services\Messaging\WhatsAppConnection::alertsReady())
             <p class="mt-3"><button type="submit" formaction="{{ route('owners.whatsapp.test', $owner) }}" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Send a test alert</button> <span class="ms-2 text-[12.5px] text-ink-3">Sends one message to the saved number.</span></p>

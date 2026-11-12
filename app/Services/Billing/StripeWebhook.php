@@ -115,7 +115,7 @@ class StripeWebhook
         }
         $existing = Subscription::where('workspace_id', $workspace->id)->first();
         Subscription::updateOrCreate(['workspace_id' => $workspace->id], [
-            'plan_key' => $plan, 'status' => 'active', 'provider' => 'stripe', 'provider_reference' => $o['subscription'] ?? null, 'provider_customer' => $o['customer'] ?? null,
+            'plan_key' => $plan, 'billing_interval' => ($o['metadata']['interval'] ?? null) === 'year' ? 'year' : 'month', 'status' => 'active', 'provider' => 'stripe', 'provider_reference' => $o['subscription'] ?? null, 'provider_customer' => $o['customer'] ?? null,
             // Stripe's invoice event sets the exact end; until it arrives the plan runs for two days so nothing is stranded.
             'current_period_ends_at' => $existing?->provider === 'stripe' && $existing->current_period_ends_at?->isFuture() ? $existing->current_period_ends_at : now()->addDays(2), 'canceled_at' => null,
         ]);
@@ -148,8 +148,10 @@ class StripeWebhook
     private function updated(Workspace $workspace, array $o): void
     {
         $sub = Subscription::where('workspace_id', $workspace->id)->firstOrFail();
-        $plan = StripeBillingProvider::planForPrice($o['items']['data'][0]['price']['id'] ?? null);
-        $changes = ['canceled_at' => ! empty($o['cancel_at_period_end']) ? ($sub->canceled_at ?? now()) : null];
+        $priceId = $o['items']['data'][0]['price']['id'] ?? null;
+        $plan = StripeBillingProvider::planForPrice($priceId);
+        $interval = StripeBillingProvider::intervalForPrice($priceId);
+        $changes = ($interval ? ['billing_interval' => $interval] : []) + ['canceled_at' => ! empty($o['cancel_at_period_end']) ? ($sub->canceled_at ?? now()) : null];
         if ($plan && $plan !== $sub->plan_key) {
             $changes['plan_key'] = $plan;
             $workspace->forceFill(['plan' => $plan])->save();

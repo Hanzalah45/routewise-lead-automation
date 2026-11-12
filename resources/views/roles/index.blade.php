@@ -28,7 +28,7 @@
                             <p class="mt-1 text-[12.5px] text-ink-3">{{ $r->people }} {{ $r->people === 1 ? 'person has' : 'people have' }} this role.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <a href="{{ route('roles.edit', $r) }}" class="{{ $btn }}" aria-label="Edit the role {{ $r->name }}">Edit</a>
+                            @if ($planAllows)<a href="{{ route('roles.edit', $r) }}" class="{{ $btn }}" aria-label="Edit the role {{ $r->name }}">Edit</a>@endif
                             <x-ui.confirm-delete :action="route('roles.destroy', $r)" :message="$r->people > 0 ? 'People still have this role. Give them another role first.' : 'This role will be deleted.'" label="Delete" confirm="Yes, delete role"/>
                         </div>
                     </li>
@@ -40,7 +40,9 @@
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[400px] lg:border-s lg:border-t-0 lg:px-6" aria-label="New role">
             <h2 class="{{ $h }}">New role</h2>
-            @if ($full)
+            @if (! $planAllows)
+                <p class="mt-3 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="note">Making and changing custom roles is included in the Growth plan. Roles you already have keep working. See <a href="{{ route('billing.show') }}" class="font-medium underline">Plan and usage</a>.</p>
+            @elseif ($full)
                 <p class="mt-3 text-[13.5px] text-ink-2">You have reached the limit of {{ \App\Models\CustomRole::MAX_PER_WORKSPACE }} custom roles. Delete one you no longer use to add another.</p>
             @else
                 <form method="post" action="{{ route('roles.store') }}" novalidate class="mt-4 grid gap-4">@csrf

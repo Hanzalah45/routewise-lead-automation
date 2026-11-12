@@ -34,6 +34,7 @@ class AlertSettingsController extends Controller
             'reassign' => $reassign, 'manager' => $settings->managerEmail(),
             'slackOn' => SlackConnection::isConnected(), 'emailOn' => SendLeadEmail::delivers(),
             'waReady' => \App\Services\Messaging\WhatsAppConnection::alertsReady(),
+            'waPlan' => \App\Services\Messaging\WhatsAppConnection::planAllows(),
             'problems' => $this->problems($plans, $members, \App\Models\Owner::where('active', true)->pluck('id')->all(), $settings->managerEmail()),
             'recent' => $this->recent(),
         ]);

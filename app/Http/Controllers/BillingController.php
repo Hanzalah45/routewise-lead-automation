@@ -12,8 +12,9 @@ use Illuminate\View\View;
 /** The workspace's plan, what it allows and how much is used. Admins and owners only (route-level "manage" gate). */
 class BillingController extends Controller
 {
-    public function show(CurrentWorkspace $current, Entitlements $entitlements, BillingManager $billing): View
+    public function show(Request $request, CurrentWorkspace $current, Entitlements $entitlements, BillingManager $billing): View
     {
+        $interval = $request->query('billing') === 'year' ? 'year' : 'month';
         $workspace = $current->require()->load('subscription');
 
         return view('billing.show', [
@@ -22,7 +23,9 @@ class BillingController extends Controller
             'usage' => $entitlements->report($workspace),
             'plans' => collect(config('plans.plans'))->only(['trial', 'starter', 'growth']),
             'canCheckout' => $billing->provider()->canCheckout(),
-            'canBuy' => collect(['starter', 'growth'])->mapWithKeys(fn ($k) => [$k => $billing->provider()->canBuy($k)])->all(),
+            'interval' => $interval,
+            'canBuy' => collect(['starter', 'growth'])->mapWithKeys(fn ($k) => [$k => $billing->provider()->canBuy($k, $interval)])->all(),
+            'featureLabels' => config('plans.feature_labels'),
             'canManage' => $billing->provider()->canManage($workspace),
             'providerName' => $billing->provider()->name(),
         ]);
@@ -38,7 +41,9 @@ class BillingController extends Controller
             return redirect()->route('billing.show')->with('error', 'You already have a subscription. Use "Manage billing" to change plan, card or cancel.');
         }
 
-        return redirect()->away($billing->provider()->startCheckout($current->require(), $plan, $request->user()));
+        $interval = $request->input('billing') === 'year' ? 'year' : 'month';
+
+        return redirect()->away($billing->provider()->startCheckout($current->require(), $plan, $request->user(), $interval));
     }
 
     /** Sends the customer to the provider's own page to update the card, see invoices or cancel. */

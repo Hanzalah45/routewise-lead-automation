@@ -65,10 +65,16 @@ class WhatsAppConnection
         Setting::put('whatsapp.alert_template_language', filled($name) ? $language : null);
     }
 
-    /** True when alerts to team members can really be sent: the number is connected and an approved alert template is named. */
+    /** Whether the workspace's plan includes WhatsApp alerts to the team. */
+    public static function planAllows(): bool
+    {
+        return app(\App\Services\Billing\Entitlements::class)->allows('whatsapp_alerts');
+    }
+
+    /** True when alerts to team members can really be sent: the plan includes them, the number is connected and an approved alert template is named. */
     public static function alertsReady(): bool
     {
-        return self::isConnected() && self::alertTemplate() !== null;
+        return self::planAllows() && self::isConnected() && self::alertTemplate() !== null;
     }
 
     /** @throws \DomainException when another workspace already uses this phone number id */

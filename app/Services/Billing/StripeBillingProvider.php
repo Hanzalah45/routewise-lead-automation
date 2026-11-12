@@ -23,26 +23,35 @@ class StripeBillingProvider implements BillingProvider
 
     public function canCheckout(): bool
     {
-        return filled(config('plans.stripe.secret')) && filled(config('plans.stripe.webhook_secret')) && collect(['starter', 'growth'])->contains(fn ($p) => $this->canBuy($p));
+        return filled(config('plans.stripe.secret')) && filled(config('plans.stripe.webhook_secret')) && collect(['starter', 'growth'])->contains(fn ($p) => $this->canBuy($p) || $this->canBuy($p, 'year'));
     }
 
-    public function canBuy(string $planKey): bool
+    public function canBuy(string $planKey, string $interval = 'month'): bool
     {
-        return filled(config('plans.stripe.secret')) && filled(config('plans.stripe.webhook_secret')) && filled(config("plans.stripe.prices.{$planKey}"));
+        return filled(config('plans.stripe.secret')) && filled(config('plans.stripe.webhook_secret')) && filled(self::priceFor($planKey, $interval));
     }
 
-    public function startCheckout(Workspace $workspace, string $planKey, User $by): string
+    /** The Stripe price id for a plan billed monthly ("month") or yearly ("year"); null when none is set. Any other interval is monthly. */
+    public static function priceFor(string $planKey, string $interval = 'month'): ?string
     {
-        if (! $this->canBuy($planKey)) {
+        $id = config($interval === 'year' ? "plans.stripe.prices_annual.{$planKey}" : "plans.stripe.prices.{$planKey}");
+
+        return filled($id) ? (string) $id : null;
+    }
+
+    public function startCheckout(Workspace $workspace, string $planKey, User $by, string $interval = 'month'): string
+    {
+        $interval = $interval === 'year' ? 'year' : 'month';
+        if (! $this->canBuy($planKey, $interval)) {
             throw RuleViolation::because('This plan cannot be bought online yet. Contact us to arrange it.');
         }
         $existing = Subscription::where('workspace_id', $workspace->id)->where('provider', 'stripe')->value('provider_customer');
         $payload = [
             'mode' => 'subscription',
-            'line_items' => [['price' => config("plans.stripe.prices.{$planKey}"), 'quantity' => 1]],
+            'line_items' => [['price' => self::priceFor($planKey, $interval), 'quantity' => 1]],
             'client_reference_id' => $workspace->uuid,
-            'metadata' => ['workspace_uuid' => $workspace->uuid, 'plan' => $planKey],
-            'subscription_data' => ['metadata' => ['workspace_uuid' => $workspace->uuid, 'plan' => $planKey]],
+            'metadata' => ['workspace_uuid' => $workspace->uuid, 'plan' => $planKey, 'interval' => $interval],
+            'subscription_data' => ['metadata' => ['workspace_uuid' => $workspace->uuid, 'plan' => $planKey, 'interval' => $interval]],
             'success_url' => route('billing.show', ['checkout' => 'done']),
             'cancel_url' => route('billing.show', ['checkout' => 'cancelled']),
         ] + ($existing ? ['customer' => $existing] : ['customer_email' => $by->email]);
@@ -77,9 +86,28 @@ class StripeBillingProvider implements BillingProvider
     /** The plan a Stripe price id belongs to, or null. */
     public static function planForPrice(?string $priceId): ?string
     {
-        foreach ((array) config('plans.stripe.prices', []) as $plan => $id) {
+        foreach (['plans.stripe.prices', 'plans.stripe.prices_annual'] as $list) {
+            foreach ((array) config($list, []) as $plan => $id) {
+                if (filled($id) && $id === $priceId) {
+                    return $plan;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** "year" or "month" for a Stripe price id of ours, or null when it is not one of ours. */
+    public static function intervalForPrice(?string $priceId): ?string
+    {
+        foreach ((array) config('plans.stripe.prices_annual', []) as $id) {
             if (filled($id) && $id === $priceId) {
-                return $plan;
+                return 'year';
+            }
+        }
+        foreach ((array) config('plans.stripe.prices', []) as $id) {
+            if (filled($id) && $id === $priceId) {
+                return 'month';
             }
         }
 
