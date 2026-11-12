@@ -68,15 +68,18 @@ class AlertDispatcher
     {
         $p = $this->plan->get('missed_first');
         $prev = $previous?->name ?? 'The owner';
+        $didNot = $previous ? "{$prev} did not respond in time." : 'Nobody had this lead, so nobody could respond.';   // a lead nobody could take has no one to blame
         $r = $this->blank();
 
         if ($p['slack'] === 'all') {
             if ($newOwner) {
-                $this->slack($lead, '#sales-escalations', "Deadline missed: {$lead->fullName()} reassigned to {$newOwner->name}", "{$prev} did not respond in time. {$newOwner->name} now owns the lead and has {$window} minutes.", $r);
+                $this->slack($lead, '#sales-escalations', "Deadline missed: {$lead->fullName()} ".($previous ? 'reassigned' : 'given').' to '.$newOwner->name, "{$didNot} {$newOwner->name} now owns the lead and has {$window} minutes.", $r);
+            } elseif (! $previous) {
+                $this->slack($lead, '#sales-escalations', "Deadline missed, still nobody to take it: {$lead->fullName()}", "{$didNot} Nobody is available yet.", $r);
             } elseif (! $reassignOn) {
-                $this->slack($lead, '#sales-escalations', "Deadline missed: {$lead->fullName()} (not reassigned)", "{$prev} did not respond in time. Reassigning is switched off, so the lead stays with {$prev}, who has {$window} more minutes.", $r);
+                $this->slack($lead, '#sales-escalations', "Deadline missed: {$lead->fullName()} (not reassigned)", "{$didNot} Reassigning is switched off, so the lead stays with {$prev}, who has {$window} more minutes.", $r);
             } else {
-                $this->slack($lead, '#sales-escalations', "Deadline missed, nobody to reassign to: {$lead->fullName()}", "{$prev} did not respond in time and no other owner has capacity.", $r);
+                $this->slack($lead, '#sales-escalations', "Deadline missed, nobody to reassign to: {$lead->fullName()}", "{$didNot} No other owner is available.", $r);
             }
         }
 
@@ -92,7 +95,9 @@ class AlertDispatcher
             $this->email($lead, $previous->email, "Lead moved away from you: {$lead->fullName()}", "{$lead->fullName()} had no first contact within {$minutes} minutes and was moved to {$newOwner->name}.", $r, $previous->name);
         }
 
-        $outcome = $newOwner ? "Reassigned to {$newOwner->name}." : ($reassignOn ? 'Nobody else was available.' : "Reassigning is switched off, so it stays with {$prev}.");
+        $outcome = $newOwner
+            ? ($previous ? 'Reassigned' : 'Given')." to {$newOwner->name}."
+            : (! $previous ? 'Nobody is available yet, so it is still unassigned.' : ($reassignOn ? 'Nobody else was available.' : "Reassigning is switched off, so it stays with {$prev}."));
         $subject = "Deadline missed: {$lead->fullName()}";
         $body = "{$lead->fullName()} ({$lead->tier}) had no first contact within {$minutes} minutes. {$outcome}";
         foreach ($this->extra($p) as $label => $to) {
@@ -110,7 +115,7 @@ class AlertDispatcher
         $r = $this->blank();
 
         if ($p['slack'] === 'all') {
-            $this->slack($lead, '#sales-escalations', "Still unanswered: {$lead->fullName()}", "No first contact after two deadlines. Owner: {$lead->owner?->name}.", $r);
+            $this->slack($lead, '#sales-escalations', "Still unanswered: {$lead->fullName()}", 'No first contact after two deadlines. Owner: '.($lead->owner?->name ?? 'nobody, the lead is unassigned').'.', $r);
         }
 
         $subject = "Still unanswered: {$lead->fullName()}";

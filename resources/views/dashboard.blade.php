@@ -82,7 +82,7 @@
 
     <div class="grid shrink-0 border-t border-line xl:grid-cols-3">
         <section class="min-w-0 xl:border-e xl:border-line" aria-label="Needs attention">
-            <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-2 md:px-8"><div><h2 class="{{ $h }}">Needs attention</h2><p class="mt-1 text-[12.5px] text-ink-3">A person has to look at these</p></div><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="text-[13px] font-medium text-accent hover:underline">View all</a></div>
+            <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-2 md:px-8"><div><h2 class="{{ $h }}">Needs attention</h2><p class="mt-1 text-[12.5px] text-ink-3">A person has to look at these</p></div><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="-my-2.5 py-2.5 text-[13px] font-medium text-accent hover:underline">View all</a></div>
             <ul role="list">
                 @forelse ($attention as $lead)
                     <li class="border-t border-line"><a href="{{ route('leads.show', $lead) }}" class="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-surface-2 md:px-8"><span class="min-w-0"><span class="block truncate text-[14px] font-medium">{{ $lead->fullName() }}</span><span class="block truncate text-[12.5px] text-ink-3">{{ $lead->status === 'held' ? 'No consent to contact' : (\Illuminate\Support\Str::limit(\App\Support\HumanEvent::crmError($lead->last_error), 70) ?: 'Unassigned available') }}</span></span><x-ui.status :status="$lead->status"/></a></li>

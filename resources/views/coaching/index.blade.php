@@ -2,7 +2,7 @@
 @section('title', 'Coaching')
 
 @php
-    $pill = 'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
+    $pill = 'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
     $tone = fn (int $p) => $p >= 75 ? 'bg-ok-soft text-ok' : ($p >= 50 ? 'bg-warn-soft text-warn' : 'bg-late-soft text-late');
     $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3';
 @endphp
@@ -16,7 +16,7 @@
     @if ($canReview)
         <nav class="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-5 py-3 md:px-8" aria-label="View">
             <a href="{{ route('coaching.index') }}" @if ($view === 'all') aria-current="page" @endif class="{{ $pill }} {{ $view === 'all' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">All scorecards</a>
-            <a href="{{ route('coaching.index', ['view' => 'mine']) }}" @if ($view === 'mine') aria-current="page" @endif class="{{ $pill }} {{ $view === 'mine' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">Notes for me @if ($unread > 0)<span class="clock rounded-full bg-late px-1.5 text-[11.5px] text-white" title="Not marked as read yet">{{ $unread }}</span>@endif</a>
+            <a href="{{ route('coaching.index', ['view' => 'mine']) }}" @if ($view === 'mine') aria-current="page" @endif class="{{ $pill }} {{ $view === 'mine' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">Notes for me @if ($unread > 0)<span class="clock rounded-full bg-late px-1.5 text-[11.5px] text-late-ink" title="Not marked as read yet">{{ $unread }}</span>@endif</a>
         </nav>
     @endif
 

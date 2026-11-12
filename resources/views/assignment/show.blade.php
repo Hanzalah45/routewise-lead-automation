@@ -22,11 +22,11 @@
                 <li><b class="font-medium text-ink">Who covers the country.</b> An owner with no countries listed covers anywhere. If nobody covers it, owners who cover anywhere are used.</li>
                 <li><b class="font-medium text-ink">Who handles this kind of customer.</b> Hot leads and senior job titles count as large; the rest as small and mid-size.</li>
                 <li><b class="font-medium text-ink">Fewest leads today.</b> The person with the fewest leads so far today gets it. A tie goes to the one added first.</li>
-                <li><b class="font-medium text-ink">If nobody qualifies.</b> @if ($catchAll)The lead goes to <b class="font-medium text-ink">{{ $catchAll->name }}</b>, the catch-all owner.@else The lead stays unassigned and the manager address is told. You can choose a catch-all owner on the Owners page.@endif</li>
+                <li><b class="font-medium text-ink">If nobody qualifies.</b> @if ($catchAll)The lead goes to <b class="font-medium text-ink">{{ $catchAll->name }}</b>, the backup owner (never someone who is paused or away).@else The lead stays unassigned and the manager address is told. You can choose a backup owner on the Owners page. A lead nobody has still gets a deadline: when it passes, Routewise tries again and tells the manager address.@endif</li>
             </ol>
             <p class="mt-5 text-[13px] text-ink-3">A lead that nobody answers in time moves to the next best owner by the same rules (see <a href="{{ route('alerts.edit') }}" class="underline">Alerts</a>). A manager or admin can also give any lead to someone by hand on its page.</p>
             @if ($canChange)
-                <p class="mt-3 text-[13px] text-ink-3">You can change who takes leads, their countries, daily limits, leave and the catch-all on the <a href="{{ route('owners.index') }}" class="underline">Owners</a> page.</p>
+                <p class="mt-3 text-[13px] text-ink-3">You can change who takes leads, their countries, daily limits, leave and the backup owner on the <a href="{{ route('owners.index') }}" class="underline">Owners</a> page.</p>
             @else
                 <p class="mt-3 text-[13px] text-ink-3">Admins change who takes leads on the <a href="{{ route('owners.index') }}" class="underline">Owners</a> page.</p>
             @endif

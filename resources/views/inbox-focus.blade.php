@@ -21,7 +21,7 @@
                 @foreach (['reply' => 'To reply', 'all' => 'All', 'unmatched' => 'Unmatched'] as $key => $label)
                     @continue($key === 'unmatched' && ! $review)
                     <a href="{{ route('inbox.focus', ['tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif
-                       class="whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition {{ $tab === $key ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink' }}">
+                       class="whitespace-nowrap rounded-lg px-3 py-2.5 font-medium transition md:py-1.5 {{ $tab === $key ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink' }}">
                         {{ $label }} <span class="ms-1 text-ink-3">{{ $counts[$key] }}</span>
                     </a>
                 @endforeach

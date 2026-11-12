@@ -27,19 +27,24 @@ class NextStep
         if ($lead->first_response_at !== null || $lead->sla_status === 'none') {
             return null;
         }
-        $owner = $lead->owner?->name ?? 'the owner';
+        $holder = $lead->owner?->name;
+        $stays = $holder ? "the lead stays with {$holder}" : 'the lead stays unassigned';
         $due = $lead->first_response_due_at ? $this->time->show($lead->first_response_due_at, 'j M, H:i') : null;
         [$userNames, $ownerNames] = $this->names();
         $reassign = $this->settings->reassignOnMiss();
 
-        if ($lead->escalation_level >= 2 || $due === null) {
-            return "Both deadlines have passed. The lead stays with {$owner} until somebody makes contact.";
+        if ($lead->escalation_level >= 2) {
+            return 'Both deadlines have passed. '.ucfirst($stays).' until somebody makes contact.';
+        }
+        if ($due === null) {
+            return 'No deadline is running for this lead. Contact the lead to close it.';
         }
         if ($lead->escalation_level === 1) {
-            return "If nobody makes contact by {$due}: ".$this->plan->summary('missed_second', $this->plan->get('missed_second'), $userNames, false, $ownerNames).' The timer then stops and the lead stays with '.$owner.'.';
+            return "If nobody makes contact by {$due}: ".$this->plan->summary('missed_second', $this->plan->get('missed_second'), $userNames, false, $ownerNames)." The timer then stops and {$stays}.";
         }
 
-        $move = $reassign ? 'the lead moves to the next best owner. ' : "the lead stays with {$owner}. ";
+        // Routewise only TRIES to move it: there may be nobody free, in which case the lead stays where it is and the alerts still go out.
+        $move = (! $holder || $reassign) ? 'Routewise tries to give the lead to the next best owner ('.($holder ? 'it stays with '.$holder.' if nobody is free' : 'it stays unassigned if nobody is free').'). ' : $stays.'. ';
 
         return "If nobody makes contact by {$due}, {$move}".$this->plan->summary('missed_first', $this->plan->get('missed_first'), $userNames, $reassign, $ownerNames);
     }

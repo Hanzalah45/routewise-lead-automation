@@ -22,6 +22,7 @@
     --warn: #8a5a12;
     --warn-soft: #fbf1dc;
     --late: #b02f27;
+    --late-ink: #ffffff;   /* text on a solid late (red) button: white on the dark red, dark on the light red of dark mode */
     --late-soft: #fbe9e7;
     --shadow-pop: 0 1px 2px rgb(29 28 26 / .06), 0 8px 24px -8px rgb(29 28 26 / .12);
 }
@@ -45,6 +46,7 @@
     --warn: #e0a64a;
     --warn-soft: #2e2412;
     --late: #ff7b72;
+    --late-ink: #2b0f0d;
     --late-soft: #321a19;
     --shadow-pop: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -8px rgb(0 0 0 / .6);
 }
@@ -70,6 +72,7 @@
     --color-warn: var(--warn);
     --color-warn-soft: var(--warn-soft);
     --color-late: var(--late);
+    --color-late-ink: var(--late-ink);
     --color-late-soft: var(--late-soft);
     --shadow-pop: var(--shadow-pop);
 }

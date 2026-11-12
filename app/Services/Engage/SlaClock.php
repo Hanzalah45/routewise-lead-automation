@@ -25,7 +25,7 @@ class SlaClock
         $remaining = max(0, $minutes);
         $closed = $this->settings->closedDates();
 
-        for ($guard = 0; $guard < 60; $guard++) {   // long enough to cross a fortnight of holidays
+        for ($guard = 0; $guard < 400; $guard++) {   // far enough to cross the longest allowed list of closed days (120) with weekends to spare
             [$open, $close] = [$this->at($cursor, $hours['start']), $this->at($cursor, $hours['end'])];
             $working = in_array($cursor->dayOfWeekIso, $hours['days'], true) && $close->greaterThan($open) && ! in_array($cursor->format('Y-m-d'), $closed, true);
 

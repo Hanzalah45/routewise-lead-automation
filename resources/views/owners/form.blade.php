@@ -12,8 +12,8 @@
         <input type="hidden" name="segments_form" value="1">
         @php($mine = array_filter(array_map('trim', explode(',', (string) old('segments', $owner->segments)))))
         <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-[14px]">
-            <label class="flex items-center gap-2"><input type="checkbox" name="segments_list[]" value="enterprise" class="size-4 accent-[var(--accent)]" @checked(in_array('enterprise', $mine, true) || in_array('enterprise', (array) old('segments_list', []), true))>Large accounts (hot leads, senior titles)</label>
-            <label class="flex items-center gap-2"><input type="checkbox" name="segments_list[]" value="smb" class="size-4 accent-[var(--accent)]" @checked(in_array('smb', $mine, true) || in_array('smb', (array) old('segments_list', []), true))>Small businesses</label>
+            <label class="flex min-h-11 items-center gap-2 md:min-h-0"><input type="checkbox" name="segments_list[]" value="enterprise" class="size-4 accent-[var(--accent)]" @checked(in_array('enterprise', $mine, true) || in_array('enterprise', (array) old('segments_list', []), true))>Large accounts (hot leads, senior titles)</label>
+            <label class="flex min-h-11 items-center gap-2 md:min-h-0"><input type="checkbox" name="segments_list[]" value="smb" class="size-4 accent-[var(--accent)]" @checked(in_array('smb', $mine, true) || in_array('smb', (array) old('segments_list', []), true))>Small businesses</label>
         </div>
         <p class="mt-1.5 text-[12.5px] text-ink-3">Tick none to take any kind of lead.</p>
         @error('segments')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror

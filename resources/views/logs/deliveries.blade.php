@@ -2,7 +2,7 @@
 @section('title', 'Deliveries')
 
 @php
-    $pill = 'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
+    $pill = 'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
     $outcome = request('outcome');
     $tone = ['accepted' => 'bg-ok-soft text-ok', 'duplicate_delivery' => 'bg-accent-soft text-accent', 'invalid_signature' => 'bg-late-soft text-late', 'expired' => 'bg-late-soft text-late', 'validation_failed' => 'bg-warn-soft text-warn', 'unknown_source' => 'bg-late-soft text-late', 'inactive_source' => 'bg-surface-3 text-ink-2', 'too_large' => 'bg-warn-soft text-warn'];
     $tabs = [null => ['All', $accepted + $rejected], 'accepted' => ['Accepted', $accepted], 'rejected' => ['Rejected', $rejected]];

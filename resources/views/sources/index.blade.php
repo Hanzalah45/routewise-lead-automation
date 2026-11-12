@@ -7,7 +7,7 @@
     $first = $sources->first();
     $slug = $sources->firstWhere('slug', request('example'))?->slug ?? $first?->slug ?? 'website';
     $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50';
-    $copy = 'inline-flex h-8 shrink-0 items-center rounded-lg border border-line-strong px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $copy = 'inline-flex h-9 shrink-0 items-center rounded-lg border border-line-strong px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3';
     $code = 'overflow-x-auto rounded-xl bg-surface-2 p-4 text-[12.5px] leading-5 text-ink-2';
     $samples = [
                 ['curl', 'curl (command line)', "SECRET='whsec_your_secret'\nBODY='{\"name\":\"Ada Lovelace\",\"email\":\"ada@analytical.example\",\"company\":\"Analytical Engines\",\"message\":\"Pricing please\",\"consent\":true}'\nTS=\$(date +%s)\nSIG=\$(printf '%s.%s' \"\$TS\" \"\$BODY\" | openssl dgst -sha256 -hmac \"\$SECRET\" -hex | sed 's/^.* //')\n\ncurl -X POST {$base}/{$slug} \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-Routewise-Signature: t=\$TS,v1=\$SIG\" \\\n  -d \"\$BODY\""],

@@ -63,15 +63,51 @@ class CatchAllTest extends TestCase
         $this->assertStringContainsString('nobody was available', $mail->body);
     }
 
-    public function test_the_catch_all_takes_the_lead_when_everyone_is_away(): void
+    public function test_the_backup_owner_takes_the_lead_when_everyone_else_is_full(): void
+    {
+        Setting::put('routing.fallback_owner_id', (string) $this->dan->id);
+        $this->sam->update(['capacity_per_day' => 1]);
+        $this->dan->update(['capacity_per_day' => 1]);
+        $this->lead();
+        $this->webhook($this->source(), $this->goodLead(['email' => 'second@gmail.com', 'phone' => '+49 30 5550 1310']))->assertCreated();
+
+        $this->webhook($this->source(), $this->goodLead(['email' => 'third@gmail.com', 'phone' => '+49 30 5550 1311']))->assertCreated();
+        $third = Lead::latest('id')->firstOrFail();
+
+        $this->assertSame($this->dan->id, $third->owner_id, 'both were full, so the backup took it');
+        $this->assertStringContainsString('backup owner, Dan Cole', $third->events->firstWhere('type', 'routed')->message);
+        $this->assertSame(0, OutboxMessage::where('subject', 'like', 'New lead waiting for an owner%')->count());
+    }
+
+    public function test_a_backup_owner_who_is_away_is_not_used_and_the_manager_is_told(): void
     {
         Setting::put('routing.fallback_owner_id', (string) $this->dan->id);
         $this->everyoneAway();
         $lead = $this->lead();
 
-        $this->assertSame($this->dan->id, $lead->owner_id);
-        $this->assertStringContainsString('catch-all owner, Dan Cole', $lead->events->firstWhere('type', 'routed')->message);
-        $this->assertSame(0, OutboxMessage::where('subject', 'like', 'New lead waiting for an owner%')->count());
+        $this->assertNull($lead->owner_id);
+        $this->assertSame(1, OutboxMessage::where('subject', 'like', 'New lead waiting for an owner%')->count());
+    }
+
+    public function test_a_backup_owner_who_cannot_work_is_flagged_on_the_owners_page_and_on_today(): void
+    {
+        Setting::put('routing.fallback_owner_id', (string) $this->dan->id);
+        $this->dan->update(['away_until' => now()->addDays(2)]);
+
+        $this->actingAs($this->admin)->get('/owners')->assertOk()->assertSee('Dan Cole is away right now, so this backup is not working');
+        $this->actingAs($this->admin)->get('/today')->assertOk()->assertSee('The backup owner, Dan Cole, is away');
+
+        $this->dan->update(['away_until' => null, 'active' => false]);
+        $this->actingAs($this->admin)->get('/owners')->assertOk()->assertSee('Dan Cole is paused right now');
+    }
+
+    public function test_an_owner_who_is_away_with_waiting_leads_gets_the_hand_over_banner(): void
+    {
+        $lead = $this->lead();
+        $holder = Owner::find($lead->owner_id);
+        $holder->update(['away_until' => now()->addDays(3)]);
+
+        $this->actingAs($this->admin)->get('/owners')->assertOk()->assertSee("{$holder->name}</b> is away until", false)->assertSee('Hand over');
     }
 
     public function test_the_catch_all_covers_a_country_nobody_covers(): void

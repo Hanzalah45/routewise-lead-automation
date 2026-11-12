@@ -33,7 +33,7 @@
                 <form method="post" action="{{ route('workspace.access') }}" novalidate class="mt-4 grid max-w-2xl gap-5">
                     @csrf @method('PUT')
                     <x-ui.f-select name="member_scope" label="A member can see" required hint="Their own leads means the ones assigned to them and the ones they entered. Applies to leads, contacts, companies, deals, the dashboard and the reports. A member must be linked to an owner profile (Owners page) to see what is assigned to them. “Their team’s leads” needs teams: a member whose profile is in no team sees only their own.">@foreach ($inScope as $k => $text)<option value="{{ $k }}" @selected(old('member_scope', $memberScope) === $k)>{{ $text }}</option>@endforeach</x-ui.f-select>
-                    <label class="flex cursor-pointer items-center gap-2.5 text-[14px]"><input type="hidden" name="member_reassign" value="0"><input type="checkbox" name="member_reassign" value="1" class="size-4 accent-[var(--accent)]" @checked(old('member_reassign', $memberReassign))>Members can assign leads to other owners</label>
+                    <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-[14px] md:min-h-0"><input type="hidden" name="member_reassign" value="0"><input type="checkbox" name="member_reassign" value="1" class="size-4 accent-[var(--accent)]" @checked(old('member_reassign', $memberReassign))>Members can assign leads to other owners</label>
                     <div>
                         <h3 class="mb-3 text-[13px] font-medium text-ink-2">Lowest role that may…</h3>
                         <div class="grid gap-4 sm:grid-cols-2">
@@ -43,7 +43,7 @@
                         </div>
                         <p class="mt-3 text-[12.5px] text-ink-3">Members and viewers can never be given these. A change applies at once, whichever screen is used.</p>
                     </div>
-                    <div class="flex items-center gap-4"><button type="submit" class="{{ $main }}">Save access settings</button><a href="{{ route('teams.index') }}" class="text-[13.5px] font-medium text-accent hover:underline">Manage teams</a></div>
+                    <div class="flex items-center gap-4"><button type="submit" class="{{ $main }}">Save access settings</button><a href="{{ route('teams.index') }}" class="-my-2.5 py-2.5 text-[13.5px] font-medium text-accent hover:underline">Manage teams</a></div>
                 </form>
             </section>
         </div>

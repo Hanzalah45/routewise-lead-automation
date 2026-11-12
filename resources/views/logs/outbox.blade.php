@@ -2,7 +2,7 @@
 @section('title', 'Outbox')
 
 @php
-    $pill = 'inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium transition';
+    $pill = 'inline-flex h-9 items-center rounded-full px-3 text-[13px] font-medium transition';
     $channel = request('channel');
     $tone = ['sent' => 'bg-ok-soft text-ok', 'failed' => 'bg-late-soft text-late', 'skipped' => 'bg-warn-soft text-warn', 'pending' => 'bg-accent-soft text-accent'];
     $words = ['sent' => 'Sent', 'failed' => 'Failed', 'skipped' => 'Skipped', 'pending' => 'Waiting to be sent'];
@@ -29,7 +29,7 @@
                     <div class="flex flex-wrap items-baseline justify-between gap-x-3"><span class="truncate text-[14.5px] font-semibold">{{ $m->subject }}</span><span class="shrink-0 text-[12.5px] text-ink-3" title="{{ $m->created_at }}">{{ $m->created_at->diffForHumans() }}</span></div>
                     <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">To <span class="clock break-all text-ink-2">{{ $m->recipient }}</span><span class="rounded-full px-2 py-0.5 text-[12px] font-medium {{ $tone[$m->status] ?? 'bg-surface-3 text-ink-2' }}">{{ $words[$m->status] ?? $m->status }}</span>@if ($m->error)<span>{{ $m->error }}</span>@endif</p>
                     <p class="mt-1.5 whitespace-pre-line break-words text-[13.5px] text-ink-2">{{ $m->body }}</p>
-                    @if ($m->lead)<a href="{{ route('leads.show', $m->lead) }}" class="mt-1.5 inline-block text-[13px] text-accent hover:underline">Open lead</a>@endif
+                    @if ($m->lead)<a href="{{ route('leads.show', $m->lead) }}" class="inline-block py-2.5 text-[13px] text-accent hover:underline">Open lead</a>@endif
                 </div>
             </li>
         @empty

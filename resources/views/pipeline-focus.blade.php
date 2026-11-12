@@ -46,7 +46,7 @@
                 <div class="min-h-0 flex-1 space-y-2.5 overflow-y-auto rounded-2xl bg-surface-2 p-2.5">
                     @forelse ($col['deals'] as $deal)
                         <article class="rise rounded-xl border border-line bg-surface p-3.5 transition hover:border-line-strong" style="--i: {{ min($loop->index, 8) }}">
-                            <a href="{{ route('deals.show', $deal) }}" class="block text-[14px] font-semibold leading-snug hover:text-accent">{{ $deal->name }}</a>
+                            <a href="{{ route('deals.show', $deal) }}" class="-my-2 block py-2 text-[14px] font-semibold leading-snug hover:text-accent">{{ $deal->name }}</a>
                             <p class="mt-1 text-[14px] font-medium">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}@if ($deal->amount_cents !== null) <span class="text-[12px] font-normal text-ink-3">{{ strtolower($deal->amountLabel()) }}</span>@endif</p>
                             <p class="mt-1 truncate text-[12.5px] text-ink-3">{{ $deal->contact?->fullName() ?? 'No contact' }}@if ($deal->company) · {{ $deal->company->name }}@endif</p>
                             <div class="mt-3 flex items-center justify-between gap-2">
@@ -59,7 +59,7 @@
                                     <form method="post" action="{{ route('deals.move', $deal) }}" x-data="stageMove" class="shrink-0">
                                         @csrf
                                         <label class="sr-only" for="mv-{{ $deal->id }}">Move {{ $deal->name }} to</label>
-                                        <select id="mv-{{ $deal->id }}" name="stage_id" title="Move this deal to another stage" @change="move" data-current="{{ $deal->stage_id }}" class="h-7 max-w-[112px] rounded-lg border border-transparent bg-transparent px-1.5 text-[12px] text-ink-3 outline-none transition hover:border-line hover:text-ink focus:border-accent">
+                                        <select id="mv-{{ $deal->id }}" name="stage_id" title="Move this deal to another stage" @change="move" data-current="{{ $deal->stage_id }}" class="h-9 max-w-[112px] rounded-lg border border-transparent md:h-7 bg-transparent px-1.5 text-[12px] text-ink-3 outline-none transition hover:border-line hover:text-ink focus:border-accent">
                                             @foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" data-kind="{{ $s->kind }}" data-name="{{ $s->name }}" @selected($s->id === $deal->stage_id)>{{ $s->id === $deal->stage_id ? $s->name : 'Move to '.$s->name }}</option>@endforeach
                                         </select>
                                     </form>

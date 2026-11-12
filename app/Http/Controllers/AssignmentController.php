@@ -30,13 +30,13 @@ class AssignmentController extends Controller
         $segment = $router->segment($probe);
         $chosenId = $tried ? $choice['owner']?->id : null;   // before anyone tries, the list shows availability only, not a made-up winner
 
-        $load = Lead::whereNotNull('owner_id')->where('routed_at', '>=', now()->startOfDay())->selectRaw('owner_id, count(*) as total')->groupBy('owner_id')->pluck('total', 'owner_id');
-        $rows = Owner::orderBy('name')->orderBy('id')->get()->map(function (Owner $o) use ($country, $segment, $load, $chosenId, $time, $countries, $tried) {
+        $load = Lead::whereNotNull('owner_id')->where('routed_at', '>=', $time->startOfToday())->selectRaw('owner_id, count(*) as total')->groupBy('owner_id')->pluck('total', 'owner_id');
+        $rows = Owner::orderBy('name')->orderBy('id')->get()->map(function (Owner $o) use ($country, $segment, $load, $chosenId, $time, $countries, $tried, $choice) {
             $today = (int) ($load[$o->id] ?? 0);
             $regions = $o->regionList();
             $segments = $o->segmentList();
             [$state, $note] = match (true) {
-                $o->id === $chosenId => ['next', 'Gets the next lead'],
+                $o->id === $chosenId => ['next', 'Gets the next lead'.(str_contains($choice['reason'], 'backup owner') ? ' (as the backup owner)' : '')],
                 ! $o->active => ['out', 'Paused: gets no new leads'],
                 $o->isAway() => ['out', 'Away until '.$time->show($o->away_until, 'j M, H:i')],
                 $today >= $o->capacity_per_day => ['out', "Full today ({$today} of {$o->capacity_per_day})"],

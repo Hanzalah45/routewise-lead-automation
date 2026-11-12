@@ -23,6 +23,13 @@ class AlertHealth
             $out[] = ['text' => 'Email alerts are not being sent: email is not set up, so they only wait in the Outbox.', 'href' => route('integrations.index'), 'link' => 'Set up email'];
         }
 
+        // A backup owner who is paused or away silently stops catching the leads nobody else can take: say so.
+        $router = app(\App\Services\Leads\LeadRouter::class);
+        $backup = $router->configuredCatchAll();
+        if ($backup && ! $router->catchAll()) {
+            $out[] = ['text' => "The backup owner, {$backup->name}, is ".($backup->active ? 'away' : 'paused').', so a lead nobody else can take will stay unassigned.', 'href' => route('owners.index'), 'link' => 'Choose another'];
+        }
+
         $failed = (int) $rows->where('status', 'failed')->sum('total');
         if ($failed > 0) {
             $out[] = ['text' => "{$failed} ".Str::plural('alert', $failed).' could not be sent in the last 24 hours.', 'href' => route('outbox.index'), 'link' => 'See what failed'];

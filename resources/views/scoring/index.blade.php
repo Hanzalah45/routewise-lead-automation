@@ -39,7 +39,7 @@
                             <input id="pts-{{ $rule->id }}" type="number" step="1" min="-100" max="100" name="rules[{{ $rule->id }}][points]" value="{{ old('rules.'.$rule->id.'.points', $rule->points) }}" required @disabled(! $admin) class="clock h-10 w-20 rounded-lg border border-line bg-surface px-2 text-end text-[14px] outline-none focus:border-accent disabled:opacity-60">
                             <span class="text-[12.5px] text-ink-3">points</span>
                         </span>
-                        <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink-2">
+                        <label class="flex min-h-11 cursor-pointer items-center gap-2 text-[13px] text-ink-2 md:min-h-0">
                             <input type="hidden" name="rules[{{ $rule->id }}][active]" value="0">
                             <input type="checkbox" name="rules[{{ $rule->id }}][active]" value="1" @checked(old('rules.'.$rule->id.'.active', $rule->active)) @disabled(! $admin) class="size-4 accent-[var(--accent)]">
                             Used

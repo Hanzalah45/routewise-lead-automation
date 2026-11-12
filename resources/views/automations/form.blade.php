@@ -69,7 +69,7 @@
                 </div>
             </section>
 
-            <label class="flex cursor-pointer items-center gap-2.5 text-[14px]"><input type="checkbox" name="enabled" value="1" class="size-4 accent-[var(--accent)]" @checked(old('enabled', $automation->enabled))>Turned on</label>
+            <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-[14px] md:min-h-0"><input type="checkbox" name="enabled" value="1" class="size-4 accent-[var(--accent)]" @checked(old('enabled', $automation->enabled))>Turned on</label>
         </div>
 
         <p class="mt-6 max-w-4xl text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>

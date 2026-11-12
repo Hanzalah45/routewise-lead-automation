@@ -45,7 +45,9 @@ class SlaService
     /** Starts the first-response clock for a routed lead. $restart resets a clock that is already running. */
     public function start(Lead $lead, ?Carbon $from = null, bool $restart = false): void
     {
-        if (! $lead->owner_id || in_array($lead->status, self::NOT_COUNTED, true)) {
+        // A lead nobody could take gets a clock too: it is the one most likely to be forgotten. When the deadline passes, the router tries
+        // again (someone may be back from leave) and the manager address is told.
+        if (in_array($lead->status, self::NOT_COUNTED, true)) {
             return;
         }
         if (! $restart && $lead->first_response_due_at !== null) {
@@ -60,7 +62,7 @@ class SlaService
         ]);
 
         $why = $lead->fast_track ? 'fast track: buying intent with high urgency' : "{$lead->tier} lead";
-        $lead->record('sla_started', "{$lead->owner?->name} has {$minutes} minute".($minutes === 1 ? '' : 's')." to make first contact ({$why}), due {$due->format('j M, H:i')}.", ['due' => $due->toIso8601String(), 'minutes' => $minutes]);
+        $lead->record('sla_started', ($lead->owner ? "{$lead->owner->name} has" : 'Nobody has this lead yet. It needs').' '.$minutes.' minute'.($minutes === 1 ? '' : 's')." to make first contact ({$why}), due {$due->format('j M, H:i')}.", ['due' => $due->toIso8601String(), 'minutes' => $minutes]);
     }
 
     /** A person records the first real contact (call, WhatsApp, email). Later calls change nothing. */
@@ -120,10 +122,11 @@ class SlaService
     {
         $previous = $lead->owner;
         $minutes = $this->minutesFor($lead);
-        $lead->record('sla_breached', ($previous?->name ?? 'The owner')." did not make first contact within {$minutes} minute".($minutes === 1 ? '' : 's').'.');
+        $lead->record('sla_breached', ($previous ? "{$previous->name} did not make first contact" : 'Nobody made first contact, and nobody had the lead,')." within {$minutes} minute".($minutes === 1 ? '' : 's').'.');
 
         $reassignOn = $this->settings->reassignOnMiss();
-        $choice = $reassignOn ? $this->router->choose($lead, array_filter([$previous?->id])) : ['owner' => null, 'reason' => ''];
+        // The reassign switch is about moving a lead away from the person who has it; a lead nobody has is always offered to the router again.
+        $choice = ($reassignOn || ! $previous) ? $this->router->choose($lead, array_filter([$previous?->id])) : ['owner' => null, 'reason' => ''];
         $newOwner = $choice['owner'];
         $window = $this->settings->secondLevelMinutes();
         $next = $this->clock->dueAt($now, $window);
@@ -134,11 +137,13 @@ class SlaService
             $lead->update(['sla_status' => 'breached', 'escalation_level' => 1, 'escalated_at' => $now, 'first_response_due_at' => $next, 'owner_id' => $newOwner?->id ?? $lead->owner_id]);
 
             if ($newOwner) {
-                $lead->record('escalated', "Reassigned from {$previous?->name} to {$newOwner->name} ({$choice['reason']}) with {$window} minutes to respond.");
+                $lead->record('escalated', ($previous ? "Reassigned from {$previous->name} to {$newOwner->name}" : "Given to {$newOwner->name}")." ({$choice['reason']}) with {$window} minutes to respond.");
+            } elseif (! $previous) {
+                $lead->record('escalated', "Still nobody is available, so the lead stays unassigned. The next deadline is in {$window} minutes.");
             } elseif (! $reassignOn) {
-                $lead->record('escalated', "Reassigning is switched off, so {$previous?->name} keeps the lead and has {$window} more minutes.");
+                $lead->record('escalated', "Reassigning is switched off, so {$previous->name} keeps the lead and has {$window} more minutes.");
             } else {
-                $lead->record('escalated', "No other owner is available, so {$previous?->name} keeps the lead and has {$window} more minutes.");
+                $lead->record('escalated', "No other owner is available, so {$previous->name} keeps the lead and has {$window} more minutes.");
             }
             $this->recordAlerts($lead, $this->alerts->missedFirst($lead->refresh(), $previous, $newOwner, $minutes, $window, $reassignOn));
         });
@@ -150,9 +155,23 @@ class SlaService
 
     private function managerEscalation(Lead $lead, Carbon $now): void
     {
+        // A lead that is STILL nobody's gets one more try: someone may be back from leave, or newly added. They get it with a fresh
+        // deadline, exactly as if it had just arrived.
+        if (! $lead->owner_id && ($choice = $this->router->choose($lead))['owner'] !== null) {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $choice, $now) {
+                $lead->update(['owner_id' => $choice['owner']->id, 'routed_at' => $now]);
+                $lead->record('routed', "Nobody had this lead until now. {$choice['reason']}");
+                $this->start($lead->refresh(), $now, true);
+                $this->alerts->arrived($lead->refresh());
+            });
+            $this->updateCrmOwner($lead);
+
+            return;
+        }
+
         \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $now) {
             $lead->update(['escalation_level' => 2, 'first_response_due_at' => null, 'escalated_at' => $now]);
-            $lead->record('escalated_manager', "Still no first contact after the second deadline. The lead stays with {$lead->owner?->name}.");
+            $lead->record('escalated_manager', 'Still no first contact after the second deadline. '.($lead->owner ? "The lead stays with {$lead->owner->name}." : 'The lead is still unassigned.'));
             $this->recordAlerts($lead, $this->alerts->missedSecond($lead));
         });
     }

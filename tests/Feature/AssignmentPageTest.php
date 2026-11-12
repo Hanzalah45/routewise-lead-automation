@@ -75,7 +75,7 @@ class AssignmentPageTest extends TestCase
         $this->actingAs($this->admin)->get('/assignment?country=DE')->assertOk()->assertSee('Away until')->assertSee('Full today (1 of 1)');
     }
 
-    public function test_when_nobody_qualifies_the_page_says_so_or_names_the_catch_all(): void
+    public function test_when_nobody_qualifies_the_page_says_so_or_names_the_backup_owner(): void
     {
         $this->sam->update(['away_until' => now()->addDay()]);
         $this->dan->update(['away_until' => now()->addDay()]);
@@ -83,7 +83,11 @@ class AssignmentPageTest extends TestCase
         $this->actingAs($this->admin)->get('/assignment?country=DE')->assertOk()->assertSee('Nobody. The lead would stay unassigned.');
 
         Setting::put('routing.fallback_owner_id', (string) $this->sam->id);
-        $this->actingAs($this->admin)->get('/assignment?country=DE')->assertOk()->assertSee('catch-all owner, Sam Ortega');
+        $this->actingAs($this->admin)->get('/assignment?country=DE')->assertOk()->assertSee('Nobody. The lead would stay unassigned.', false);   // the backup owner is away too
+
+        $this->sam->update(['away_until' => null]);   // back at work: Sam covers France only, so Germany falls to the backup
+        $this->dan->update(['active' => false]);
+        $this->actingAs($this->admin)->get('/assignment?country=DE')->assertOk()->assertSee('backup owner, Sam Ortega');
     }
 
     public function test_a_made_up_country_or_kind_is_ignored(): void
@@ -105,7 +109,7 @@ class AssignmentPageTest extends TestCase
 
         $this->actingAs($this->admin)->get("/leads/{$lead->uuid}")->assertOk()
             ->assertSee('Why.')->assertSee('covers DE')->assertSee('How leads are assigned')
-            ->assertSee('What happens next.')->assertSee('If nobody makes contact by')->assertSee('the lead moves to the next best owner')->assertSee('Change this');
+            ->assertSee('What happens next.')->assertSee('If nobody makes contact by')->assertSee('Routewise tries to give the lead to the next best owner')->assertSee('stays with Dan Cole if nobody is free')->assertSee('Change this');
     }
 
     public function test_the_next_step_follows_the_reassign_switch(): void
@@ -113,7 +117,7 @@ class AssignmentPageTest extends TestCase
         Setting::put('sla.reassign_on_miss', '0');
         $lead = $this->lead();
 
-        $this->actingAs($this->admin)->get("/leads/{$lead->uuid}")->assertOk()->assertSee('the lead stays with Dan Cole')->assertDontSee('the lead moves to the next best owner');
+        $this->actingAs($this->admin)->get("/leads/{$lead->uuid}")->assertOk()->assertSee('the lead stays with Dan Cole')->assertDontSee('Routewise tries to give the lead');
     }
 
     public function test_after_the_first_miss_the_sentence_is_about_the_second_deadline(): void

@@ -83,18 +83,20 @@ class EngageUiTest extends TestCase
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/contacted", ['channel' => 'carrier pigeon'])->assertSessionHasErrors('channel');
     }
 
-    public function test_assigning_an_unassigned_lead_starts_the_clock_for_the_new_owner(): void
+    public function test_assigning_an_unassigned_lead_gives_the_new_owner_a_fresh_window(): void
     {
         Owner::query()->update(['active' => false]);
         $lead = $this->lead();
-        $this->assertSame('none', $lead->sla_status);
+        $this->assertSame('pending', $lead->sla_status, 'a lead nobody has still has a clock');
+        $this->assertSame('2026-11-03 10:05:00', $lead->first_response_due_at->format('Y-m-d H:i:s'));
         Owner::query()->update(['active' => true]);
+        Carbon::setTestNow('2026-11-03 10:03:00');
 
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/assign", ['owner_id' => Owner::where('name', 'Dan Cole')->value('id')])->assertRedirect();
 
         $lead->refresh();
         $this->assertSame('pending', $lead->sla_status);
-        $this->assertSame('2026-11-03 10:05:00', $lead->first_response_due_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-11-03 10:08:00', $lead->first_response_due_at->format('Y-m-d H:i:s'), 'five minutes from the moment it was given to Dan');
     }
 
     public function test_reassigning_gives_the_new_owner_a_fresh_window(): void

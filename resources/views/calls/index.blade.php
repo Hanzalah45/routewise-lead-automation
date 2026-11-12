@@ -3,10 +3,10 @@
 
 @php
     $review = auth()->user()->can('review');
-    $pill = 'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
+    $pill = 'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition';
     $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
     $field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:border-accent';
-    $btn = 'inline-flex h-8 items-center rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3';
+    $btn = 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3';
     $hasApi = \App\Services\Calls\ZoomConnection::hasApi();
 @endphp
 

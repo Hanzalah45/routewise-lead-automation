@@ -17,22 +17,28 @@ class OwnerController extends Controller
         $ids = $owners->getCollection()->pluck('id');
 
         // Today, the last 7 days and hot leads for the owners on this page, counted in one pass over the week.
-        $start = now()->startOfDay();
+        $start = app(\App\Support\WorkspaceTime::class)->startOfToday();
         $rows = Lead::visible()->whereIn('owner_id', $ids)->where('routed_at', '>=', now()->subDays(7))->toBase()->groupBy('owner_id')
             ->selectRaw('owner_id, COUNT(*) as week, '.\App\Support\SqlDialect::countIf("routed_at >= '".$start->toDateTimeString()."'").' as today, '.\App\Support\SqlDialect::countIf("tier = 'hot'").' as hot')->get()->keyBy('owner_id');
         $today = $rows->map->today;
         $week = $rows->map->week;
         $hot = $rows->map->hot;
 
-        // Paused owners that still hold leads are warned about on every page, not only the page they happen to sit on.
-        $pausedIds = Owner::where('active', false)->pluck('id');
+        // Paused or away owners that still hold leads are warned about on every page, not only the page they happen to sit on.
+        $pausedIds = Owner::where(fn ($q) => $q->where('active', false)->orWhere('away_until', '>', now()))->pluck('id');
         $held = $pausedIds->isEmpty() ? collect() : Lead::whereIn('owner_id', $pausedIds)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->selectRaw('owner_id, count(*) c')->groupBy('owner_id')->pluck('c', 'owner_id');
 
         return view('owners.index', [
             'owners' => $owners, 'today' => $today, 'week' => $week, 'hot' => $hot, 'held' => $held,
             'paused' => $held->isEmpty() ? collect() : Owner::whereIn('id', $held->keys())->orderBy('name')->get(),
             'assignable' => Owner::where('active', true)->orderBy('name')->get(['id', 'name']),
-            'catchAll' => app(\App\Services\Leads\LeadRouter::class)->catchAll()?->id,
+            'catchAll' => app(\App\Services\Leads\LeadRouter::class)->configuredCatchAll()?->id,
+            'catchAllNote' => (function () {
+                $router = app(\App\Services\Leads\LeadRouter::class);
+                $backup = $router->configuredCatchAll();
+
+                return $backup && ! $router->catchAll() ? "{$backup->name} is ".($backup->active ? 'away' : 'paused').' right now, so this backup is not working. Choose someone else.' : null;
+            })(),
         ]);
     }
 

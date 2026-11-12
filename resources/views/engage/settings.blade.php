@@ -5,7 +5,7 @@
     $admin = auth()->user()->isAdmin();
     $dayNames = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'];
     $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
-    $box = 'flex cursor-pointer items-center gap-2.5 text-[14px]';
+    $box = 'flex min-h-11 cursor-pointer items-center gap-2.5 text-[14px] md:min-h-0';
     $chk = 'size-4 accent-[var(--accent)]';
 @endphp
 

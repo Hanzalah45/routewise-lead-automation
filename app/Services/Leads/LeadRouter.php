@@ -11,7 +11,7 @@ use App\Models\Owner;
  *   2. owners covering the lead's country (an owner with no regions covers anywhere); if none match, owners covering anywhere
  *   3. owners handling the lead's segment (hot leads and senior titles are "enterprise", the rest "smb"); if none match, keep step 2
  *   4. the owner with the fewest leads routed today, ties broken by id (even load, stable order)
- *   5. if nobody qualifies, the catch-all owner (set under Owners), if there is one
+ *   5. if nobody qualifies, the backup owner (set under Owners) if they are active and not away
  */
 class LeadRouter
 {
@@ -26,22 +26,30 @@ class LeadRouter
             return $choice;
         }
 
-        // Nobody matched or everybody is busy: the catch-all person, if one is set, so a lead is never left without a person. It ignores
-        // region, segment, capacity and leave: its whole job is to be the one who takes what nobody else can. A paused person is never chosen.
+        // Nobody matched or everybody is busy: the backup owner, if one is set, so a lead is never left without a person. It ignores region,
+        // customer type and the daily limit: its whole job is to take what nobody else can. A person who is paused or away is never chosen.
         $fallback = $this->catchAll();
         if ($fallback !== null && ! in_array($fallback->id, $exclude, true)) {
-            return ['owner' => $fallback, 'reason' => "{$choice['reason']} The lead went to the catch-all owner, {$fallback->name}."];
+            return ['owner' => $fallback, 'reason' => "{$choice['reason']} The lead went to the backup owner, {$fallback->name}."];
         }
 
-        return $choice;
+        return ['owner' => null, 'reason' => "{$choice['reason']} The lead is unassigned."];
     }
 
-    /** The owner chosen under Owners as the one who takes leads nobody else can, if still active. */
-    public function catchAll(): ?Owner
+    /** The backup owner as chosen under Owners, whether or not they can take a lead right now. */
+    public function configuredCatchAll(): ?Owner
     {
         $id = \App\Models\Setting::get('routing.fallback_owner_id');
 
-        return filled($id) && ctype_digit((string) $id) ? Owner::where('active', true)->find((int) $id) : null;
+        return filled($id) && ctype_digit((string) $id) ? Owner::find((int) $id) : null;
+    }
+
+    /** The backup owner, only if they can really take a lead now: active and not away. */
+    public function catchAll(): ?Owner
+    {
+        $owner = $this->configuredCatchAll();
+
+        return $owner && $owner->active && ! $owner->isAway() ? $owner : null;
     }
 
     /** @return array{owner:?Owner,reason:string} */
@@ -49,14 +57,14 @@ class LeadRouter
     {
         $segment = $this->segment($lead);
 
-        $load = Lead::whereNotNull('owner_id')->where('routed_at', '>=', now()->startOfDay())
+        $load = Lead::whereNotNull('owner_id')->where('routed_at', '>=', app(\App\Support\WorkspaceTime::class)->startOfToday())
             ->selectRaw('owner_id, count(*) as total')->groupBy('owner_id')->pluck('total', 'owner_id');
 
         $pool = Owner::where('active', true)->orderBy('id')->get()
             ->filter(fn (Owner $o) => ! in_array($o->id, $exclude, true) && ! $o->isAway() && ($load[$o->id] ?? 0) < $o->capacity_per_day);
 
         if ($pool->isEmpty()) {
-            return ['owner' => null, 'reason' => 'Nobody is available right now (paused, away, or at the daily limit), so the lead is unassigned.'];
+            return ['owner' => null, 'reason' => 'Nobody is available right now (paused, away, or at the daily limit).'];
         }
 
         $country = $lead->country;
@@ -67,7 +75,7 @@ class LeadRouter
             $regionNote = 'covers any region';
         }
         if ($byRegion->isEmpty()) {
-            return ['owner' => null, 'reason' => 'No owner covers '.($country ?? 'an unknown country').', so the lead is unassigned.'];
+            return ['owner' => null, 'reason' => 'No owner covers '.($country ?? 'an unknown country').'.'];
         }
 
         $bySegment = $byRegion->filter(fn (Owner $o) => $o->segmentList() === [] || in_array($segment, $o->segmentList(), true));

@@ -35,6 +35,7 @@ class EngageSettingsController extends Controller
             'hours_start' => ['required', 'date_format:H:i'], 'hours_end' => ['required', 'date_format:H:i', 'after:hours_start'],
             'hours_days' => ['nullable', 'array'], 'hours_days.*' => ['integer', 'between:1,7'],
             'hours_timezone' => ['required', 'timezone'], 'brand' => ['required', 'string', 'max:60'],
+            'closed_dates' => ['nullable', 'string', 'max:4000'],
         ], [
             'hours_end.after' => 'The end of the working day must be after the start.',
             'minutes_warm.gte' => 'The warm deadline cannot be shorter than the hot one.',

@@ -89,15 +89,39 @@ class SpeedToLeadTest extends TestCase
         $this->assertSame('2026-11-03 10:45:00', $this->coldLead()->first_response_due_at->format('Y-m-d H:i:s'));
     }
 
-    public function test_spam_held_and_unassigned_leads_have_no_clock(): void
+    public function test_spam_and_held_leads_have_no_clock_but_an_unassigned_one_does(): void
     {
         $this->webhook($this->source(), $this->goodLead(['email' => 's@x.example', 'phone' => '+49 30 5550 1301', 'message' => 'We offer SEO services and cheap backlinks. Click here', 'company' => 'Rank Fast']))->assertCreated();
         $this->webhook($this->source(), $this->goodLead(['email' => 'h@x.example', 'phone' => '+49 30 5550 1302', 'consent' => false]))->assertCreated();
         Owner::query()->update(['active' => false]);
         $this->webhook($this->source(), $this->goodLead(['email' => 'u@x.example', 'phone' => '+49 30 5550 1303']))->assertCreated();
 
-        $this->assertSame(['none', 'none', 'none'], Lead::orderBy('id')->pluck('sla_status')->all());
-        $this->assertSame(0, Lead::whereNotNull('first_response_due_at')->count());
+        $this->assertSame(['none', 'none', 'pending'], Lead::orderBy('id')->pluck('sla_status')->all(), 'a lead nobody has is the one most likely to be forgotten, so it has a clock');
+        $this->assertSame(1, Lead::whereNotNull('first_response_due_at')->count());
+        $this->assertStringContainsString('Nobody has this lead yet', Lead::orderBy('id')->get()->last()->events->firstWhere('type', 'sla_started')->message);
+    }
+
+    public function test_an_unassigned_lead_that_passes_its_deadline_is_offered_to_the_router_and_the_manager_is_told(): void
+    {
+        Owner::query()->update(['active' => false]);
+        $lead = $this->lead();
+        $this->assertNull($lead->owner_id);
+
+        $this->later(6);
+        $this->sla()->checkDue();
+        $lead->refresh();
+        $this->assertNull($lead->owner_id, 'still nobody free');
+        $this->assertSame(1, $lead->escalation_level);
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+
+        Owner::query()->update(['active' => true]);   // someone is back
+        $this->later(20);
+        $this->sla()->checkDue();
+
+        $lead->refresh();
+        $this->assertNotNull($lead->owner_id, 'the second pass finds a person');
+        $this->assertSame([0, 'pending'], [$lead->escalation_level, $lead->sla_status], 'and the new person gets a fresh deadline');
+        $this->assertSame(1, OutboxMessage::where('recipient', $lead->owner->email)->where('subject', 'like', 'New %lead assigned%')->count());
     }
 
     // ------------------------------------------------------------------ first contact

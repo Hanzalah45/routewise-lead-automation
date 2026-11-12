@@ -25,6 +25,12 @@ class WorkspaceTime
         return $moment ? $moment->copy()->setTimezone($this->zone())->format($format) : '';
     }
 
+    /** The start of today in the workspace's time zone, as a UTC moment: "leads today" and daily limits reset at the workspace's own midnight. */
+    public function startOfToday(): Carbon
+    {
+        return now($this->zone())->startOfDay()->utc();
+    }
+
     /** The value for an <input type="datetime-local">. */
     public function input(Carbon $moment): string
     {
