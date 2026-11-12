@@ -111,15 +111,19 @@ class AlertDispatcher
         return array_values(array_filter([$plan['manager'] ? $this->settings->managerEmail() : null, ...$this->people($plan)]));
     }
 
-    /** @return list<string> emails of the named people, only those who are still active members of this workspace */
+    /** @return list<string> emails of the named people: logins that are still active members of this workspace, and active owners (who may have no login) */
     private function people(array $plan): array
     {
         $workspace = app(CurrentWorkspace::class)->get();
-        if ($plan['users'] === [] || ! $workspace) {
-            return [];
+        $emails = [];
+        if ($plan['users'] !== [] && $workspace) {
+            $emails = $workspace->users()->whereIn('users.id', $plan['users'])->orderBy('users.id')->pluck('users.email')->all();
+        }
+        if (($plan['owners'] ?? []) !== []) {
+            $emails = [...$emails, ...Owner::where('active', true)->whereIn('id', $plan['owners'])->orderBy('id')->pluck('email')->all()];
         }
 
-        return $workspace->users()->whereIn('users.id', $plan['users'])->orderBy('users.id')->pluck('users.email')->all();
+        return $emails;
     }
 
     private function slack(Lead $lead, string $channel, string $subject, string $body): void

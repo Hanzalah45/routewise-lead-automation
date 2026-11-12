@@ -23,13 +23,13 @@ class AlertPlan
         'missed_second' => 'Still no answer after the second deadline',
     ];
 
-    /** @return array{assignee:bool,previous:bool,manager:bool,users:list<int>,slack:string} */
+    /** @return array{assignee:bool,previous:bool,manager:bool,users:list<int>,owners:list<int>,slack:string} */
     public static function defaults(string $event): array
     {
         return match ($event) {
-            'arrived' => ['assignee' => true, 'previous' => false, 'manager' => false, 'users' => [], 'slack' => 'hot'],
-            'missed_first' => ['assignee' => true, 'previous' => false, 'manager' => true, 'users' => [], 'slack' => 'all'],
-            default => ['assignee' => false, 'previous' => false, 'manager' => true, 'users' => [], 'slack' => 'all'],
+            'arrived' => ['assignee' => true, 'previous' => false, 'manager' => false, 'users' => [], 'owners' => [], 'slack' => 'hot'],
+            'missed_first' => ['assignee' => true, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all'],
+            default => ['assignee' => false, 'previous' => false, 'manager' => true, 'users' => [], 'owners' => [], 'slack' => 'all'],
         };
     }
 
@@ -54,6 +54,7 @@ class AlertPlan
             'previous' => $event === 'missed_first' && (bool) ($stored['previous'] ?? false),
             'manager' => (bool) ($stored['manager'] ?? $d['manager']),
             'users' => array_values(array_unique(array_filter(array_map('intval', (array) ($stored['users'] ?? [])), fn ($i) => $i > 0))),
+            'owners' => array_values(array_unique(array_filter(array_map('intval', (array) ($stored['owners'] ?? [])), fn ($i) => $i > 0))),
             'slack' => in_array($stored['slack'] ?? null, self::slackChoices($event), true) ? $stored['slack'] : $d['slack'],
         ];
     }
@@ -66,12 +67,13 @@ class AlertPlan
             'previous' => $event === 'missed_first' && (bool) ($plan['previous'] ?? false),
             'manager' => (bool) ($plan['manager'] ?? false),
             'users' => array_values(array_unique(array_map('intval', (array) ($plan['users'] ?? [])))),
+            'owners' => array_values(array_unique(array_map('intval', (array) ($plan['owners'] ?? [])))),
             'slack' => in_array($plan['slack'] ?? null, self::slackChoices($event), true) ? $plan['slack'] : 'off',
         ]));
     }
 
     /** One plain sentence per moment, shown above the switches, so the owner reads what will happen instead of decoding checkboxes. */
-    public function summary(string $event, array $plan, array $names, bool $reassign): string
+    public function summary(string $event, array $plan, array $names, bool $reassign, array $ownerNames = []): string
     {
         $who = [];
         if ($plan['assignee']) {
@@ -86,6 +88,11 @@ class AlertPlan
         foreach ($plan['users'] as $id) {
             if (isset($names[$id])) {
                 $who[] = $names[$id];
+            }
+        }
+        foreach ($plan['owners'] as $id) {
+            if (isset($ownerNames[$id])) {
+                $who[] = $ownerNames[$id];
             }
         }
         $parts = [];

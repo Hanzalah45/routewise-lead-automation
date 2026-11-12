@@ -178,6 +178,40 @@ class AlertRulesTest extends TestCase
             ->assertSee('Hot leads are also posted to Slack.');
     }
 
+    public function test_an_owner_with_no_login_can_be_picked_to_be_told(): void
+    {
+        $dan = \App\Models\Owner::where('name', 'Dan Cole')->firstOrFail();
+        $this->save(['arrived' => ['assignee' => 0, 'owners' => [$dan->id], 'slack' => 'off']]);
+
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('Dan Cole')->assertSee('Gets leads, email only')
+            ->assertSee('An email goes to Dan Cole.');
+
+        $lead = $this->lead();
+
+        $this->assertSame(1, $this->mails($dan->email), 'Dan is told once, whether or not the lead is his');
+        if ($lead->owner_id !== $dan->id) {
+            $this->assertSame(0, $this->mails($lead->owner->email), 'the assigned owner was switched off');
+        }
+    }
+
+    public function test_a_paused_owner_or_an_unknown_one_cannot_be_picked(): void
+    {
+        $paused = $this->owner('Paused Pat', null, null, 20, false);
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertDontSee('Paused Pat');
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['arrived' => ['owners' => [$paused->id]]]))->assertSessionHasErrors('arrived.owners.0');
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['arrived' => ['owners' => [999999]]]))->assertSessionHasErrors('arrived.owners.0');
+    }
+
+    public function test_an_owner_who_is_also_a_login_is_listed_once(): void
+    {
+        $this->owner('Jonas Weber')->update(['user_id' => $this->agent->id]);
+
+        $html = $this->actingAs($this->admin)->get('/alerts')->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($html, 'name="arrived[users][]"'), 'the two logins');
+        $this->assertSame(2, substr_count($html, 'name="arrived[owners][]"'), 'Sam and Dan only: Jonas already appears as a login');
+    }
+
     public function test_the_owners_list_flags_a_person_with_no_login(): void
     {
         $this->owner('Linked Lena')->update(['user_id' => $this->agent->id]);

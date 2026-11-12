@@ -51,12 +51,15 @@
 
                         <fieldset class="mt-4 min-w-0 max-w-3xl border-0 p-0">
                             <legend class="mb-1.5 text-[13px] font-medium text-ink-2">Also email these people</legend>
-                            @if ($members->isEmpty())
-                                <p class="text-[12.5px] text-ink-3">Nobody else has joined this workspace yet.</p>
+                            @if ($members->isEmpty() && $handlers->isEmpty())
+                                <p class="text-[12.5px] text-ink-3">Nobody else is in this workspace yet. Invite people under People and roles, or add owners on the Owners page.</p>
                             @else
                                 <div class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
                                     @foreach ($members as $m)
-                                        <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[users][]" value="{{ $m->id }}" class="{{ $chk }}" @checked($old ? in_array((string) $m->id, array_map('strval', (array) old("{$key}.users", [])), true) : in_array($m->id, $p['users'], true))><span class="min-w-0 break-words">{{ $m->name }}<span class="block text-[12.5px] text-ink-3">{{ ucfirst($m->role) }}</span></span></label>
+                                        <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[users][]" value="{{ $m->id }}" class="{{ $chk }}" @checked($old ? in_array((string) $m->id, array_map('strval', (array) old("{$key}.users", [])), true) : in_array($m->id, $p['users'], true))><span class="min-w-0 break-words">{{ $m->name }}<span class="block text-[12.5px] text-ink-3">Signs in as {{ $m->role }}</span></span></label>
+                                    @endforeach
+                                    @foreach ($handlers as $handler)
+                                        <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[owners][]" value="{{ $handler->id }}" class="{{ $chk }}" @checked($old ? in_array((string) $handler->id, array_map('strval', (array) old("{$key}.owners", [])), true) : in_array($handler->id, $p['owners'], true))><span class="min-w-0 break-words">{{ $handler->name }}<span class="block text-[12.5px] text-ink-3">Gets leads, email only</span></span></label>
                                     @endforeach
                                 </div>
                             @endif
