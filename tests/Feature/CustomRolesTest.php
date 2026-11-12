@@ -339,6 +339,29 @@ class CustomRolesTest extends TestCase
         $this->assertFalse(Gate::forUser($member)->allows('export'));
     }
 
+    public function test_a_manager_role_limited_to_own_leads_sees_only_the_calls_of_those_leads(): void
+    {
+        $call = fn (Lead $lead, ?int $leadId = null) => \App\Models\CallRecord::create(['uuid' => (string) Str::uuid(), 'provider' => 'zoom', 'provider_call_id' => 'c'.Str::random(6), 'direction' => 'inbound', 'status' => 'ended',
+            'from_number' => '+442071234567', 'to_number' => '+442079999999', 'match_state' => $leadId ? 'matched' : 'none', 'lead_id' => $leadId, 'started_at' => now()->subMinutes(5)]);
+        $mine = $call($this->leadAna, $this->leadAna->id);
+        $theirs = $call($this->leadBen, $this->leadBen->id);
+        $unmatched = $call($this->leadBen);
+
+        $plain = $this->person('manager', $this->ownerAna);
+        $this->actingAs($plain);
+        $this->assertSame(3, \App\Models\CallRecord::visible()->count(), 'a plain manager still sees every call');
+
+        $limited = $this->give($this->person('manager', $this->owner('Cy Agent')), $this->role('manager', ['scope' => 'own']));
+        $this->ownerAna->update(['user_id' => $limited->id]);
+        app(RecordVisibility::class)->flush();
+        $this->actingAs($limited);
+        $ids = \App\Models\CallRecord::visible()->pluck('id')->all();
+
+        $this->assertSame([$mine->id], $ids);
+        $this->assertNotContains($theirs->id, $ids);
+        $this->assertNotContains($unmatched->id, $ids);
+    }
+
     public function test_the_roles_page_reads_well_on_a_fresh_workspace(): void
     {
         $this->actingAs($this->admin)->get('/settings/roles')->assertOk()

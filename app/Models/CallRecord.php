@@ -75,7 +75,8 @@ class CallRecord extends Model
     public function scopeVisible($query)
     {
         $user = auth()->user();
-        if ($user && $user->rank() >= Workspace::ROLE_RANK['manager']) {
+        // Managers see every call, unless their role limits which leads they may read: then they see the calls of those leads only.
+        if ($user && $user->rank() >= Workspace::ROLE_RANK['manager'] && ! app(\App\Support\RecordVisibility::class)->restricted($user)) {
             return $query;
         }
 
