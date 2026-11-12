@@ -15,24 +15,49 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Integrations</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">What each connection really is. A card says Connected only when credentials are stored, and it says whether the connection was ever proven against the provider.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Connect Routewise to the tools you already use. You do not need all of them: your website form is enough to start. Each card says what you get, how it stands right now, and the steps to connect it. Where a step needs someone technical, you can send them this page.</p>
     </header>
 
     <div class="shrink-0 border-t border-line">
         @foreach ($items as $i)
             <section id="{{ $i['key'] }}" class="border-b border-line px-5 py-6 last:border-0 md:px-8" aria-label="{{ $i['name'] }}">
+                @php($p = $i['plain'])
                 <div class="flex flex-wrap items-center gap-3">
-                    <h2 class="text-[18px] font-semibold">{{ $i['name'] }}</h2>
-                    <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $tone[$i['state']] ?? 'bg-surface-3 text-ink-2' }}">{{ $labels[$i['state']] }}</span>
+                    <h2 class="text-[18px] font-semibold">{{ $p['title'] }}</h2>
+                    <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ ['ok' => 'bg-ok-soft text-ok', 'warn' => 'bg-warn-soft text-warn', 'neutral' => 'bg-surface-3 text-ink-2'][$p['status'][0]] }}">{{ $p['status'][1] }}</span>
                 </div>
-                <p class="mt-2 max-w-3xl text-[14px] text-ink-2">{{ $i['summary'] }}</p>
-                @if ($i['facts'])
-                    <dl class="mt-3 grid max-w-3xl gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[180px_1fr]">@foreach ($i['facts'] as $k => $v)<dt class="text-ink-3">{{ $k }}</dt><dd class="min-w-0 break-words text-ink">{{ $v }}</dd>@endforeach</dl>
+                <p class="mt-2 max-w-3xl text-[14px] text-ink-2"><b class="font-medium text-ink">What you get:</b> {{ $p['gives'] }}</p>
+                <p class="mt-1.5 max-w-3xl text-[14px] text-ink-2"><b class="font-medium text-ink">Right now:</b> {{ $p['now'] }}</p>
+                @if ($p['steps'] !== [])
+                    <p class="mt-3 text-[13px] font-medium text-ink">How to connect it</p>
+                    <ol class="mt-1 grid max-w-3xl list-decimal gap-1.5 ps-5 text-[13.5px] text-ink-2">@foreach ($p['steps'] as $step)<li>{{ $step }}</li>@endforeach</ol>
                 @endif
+                @if ($p['skip'])<p class="mt-3 max-w-3xl text-[13px] text-ink-3">{{ $p['skip'] }}</p>@endif
+                @if ($p['link'])<p class="mt-3"><a href="{{ $p['link'][0] }}" class="{{ $btn }}">{{ $p['link'][1] }}</a></p>@endif
+
                 <details class="mt-3 max-w-3xl" @if ($i['key'] === 'whatsapp' && $errors->any()) open @endif>
-                    <summary class="cursor-pointer text-[13.5px] font-medium text-accent">What you need</summary>
-                    <ul class="mt-2 grid list-disc gap-1 ps-5 text-[13px] text-ink-2">@foreach ($i['needs'] as $n)<li>{{ $n }}</li>@endforeach</ul>
+                    <summary class="cursor-pointer text-[13.5px] font-medium text-accent">Technical details, for whoever sets this up</summary>
+                    <p class="mt-2 text-[13px] text-ink-3">Technical name: {{ $i['name'] }} · {{ $labels[$i['state']] }}</p>
+                    <p class="mt-2 text-[13px] text-ink-2">{{ $i['summary'] }}</p>
+                    @if ($i['facts'])
+                        <dl class="mt-3 grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[180px_1fr]">@foreach ($i['facts'] as $k => $v)<dt class="text-ink-3">{{ $k }}</dt><dd class="min-w-0 break-words text-ink">{{ $v }}</dd>@endforeach</dl>
+                    @endif
+                    <p class="mt-3 text-[13px] font-medium text-ink">What you need</p>
+                    <ul class="mt-1 grid list-disc gap-1 ps-5 text-[13px] text-ink-2">@foreach ($i['needs'] as $n)<li>{{ $n }}</li>@endforeach</ul>
                 </details>
+
+                @if ($i['key'] === 'mail')
+                    <div class="mt-5 max-w-3xl border-t border-line pt-5">
+                        @if ($admin)
+                            <form method="post" action="{{ route('integrations.email.test') }}" class="flex flex-wrap items-center gap-3">@csrf
+                                <button type="submit" class="{{ $btn }}">Send me a test email</button>
+                                <span class="text-[12.5px] text-ink-3">It goes to {{ auth()->user()->email }}. Check your inbox, and your spam folder.</span>
+                            </form>
+                        @else
+                            <p class="text-[13px] text-ink-3">{{ $readonly }}</p>
+                        @endif
+                    </div>
+                @endif
 
                 @if ($i['key'] === 'mailbox')
                     <div class="mt-5 max-w-3xl border-t border-line pt-5">
@@ -121,7 +146,7 @@
                             @php($alertTemplate = \App\Services\Messaging\WhatsAppConnection::alertTemplate())
                             <div class="mt-6 border-t border-line pt-5">
                                 <h3 class="text-[13.5px] font-semibold">WhatsApp alerts to your own team</h3>
-                                <p class="mt-1 text-[13px] text-ink-3">Lets an alert reach an owner on their own WhatsApp (turn it on for a person on the Owners page, and per step on the Alerts page). WhatsApp only allows a message you start yourself if it uses a template Meta approved, so create this one in Meta first as a <b class="font-medium text-ink-2">Utility</b> template, in the language below, with exactly this text:</p>
+                                <p class="mt-1 text-[13px] text-ink-3">Optional. Lets Routewise also tell your own team on WhatsApp when a lead arrives. Each person has to agree first (you tick that on their Owners page), and you choose the steps on the Alerts page. WhatsApp only lets a business start a conversation with a message that Meta has approved, so you need to create one such message in Meta first. In Meta, make a new template of the type <b class="font-medium text-ink-2">Utility</b>, in the language you choose below, with exactly this text, and wait for approval:</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-3" x-data="copyBtn" data-target="wa-alert-text"><p id="wa-alert-text" class="{{ $mono }} min-w-0 flex-1 break-words">{{ \App\Services\Messaging\WhatsAppConnection::ALERT_TEMPLATE_TEXT }}</p><button type="button" @click="copy" class="{{ $btn ?? 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-3' }}" x-text="label">Copy</button></div>
                                 <p class="mt-2 text-[12.5px] text-ink-3">@{{1}} is the person's first name and @{{2}} is the alert. Meta bills each alert to your own WhatsApp Business account, and Routewise adds nothing. Nobody gets more than 20 a day.</p>
                                 <form method="post" action="{{ route('integrations.whatsapp.alert') }}" autocomplete="off" novalidate class="mt-4 grid gap-4 sm:grid-cols-2">@csrf

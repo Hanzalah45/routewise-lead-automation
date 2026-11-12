@@ -181,7 +181,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::delete('/settings/integrations/zoom/api', [IntegrationController::class, 'disconnectZoomApi'])->name('integrations.zoom.api.remove');
         Route::post('/settings/integrations/whatsapp', [IntegrationController::class, 'connectWhatsApp'])->middleware('throttle:10,1')->name('integrations.whatsapp.connect');
         Route::delete('/settings/integrations/whatsapp', [IntegrationController::class, 'disconnectWhatsApp'])->name('integrations.whatsapp.disconnect');
-        Route::post('/settings/integrations/whatsapp/alert-template', [IntegrationController::class, 'saveWhatsAppAlertTemplate'])->middleware('throttle:10,1')->name('integrations.whatsapp.alert');
+        Route::post('/settings/integrations/email/test', [IntegrationController::class, 'testEmail'])->middleware('throttle:5,1')->name('integrations.email.test');
+    Route::post('/settings/integrations/whatsapp/alert-template', [IntegrationController::class, 'saveWhatsAppAlertTemplate'])->middleware('throttle:10,1')->name('integrations.whatsapp.alert');
         Route::get('/owners/new', [OwnerController::class, 'create'])->name('owners.create');
         Route::get('/owners/{owner}/edit', [OwnerController::class, 'edit'])->name('owners.edit');
         Route::post('/owners', [OwnerController::class, 'store'])->name('owners.store');

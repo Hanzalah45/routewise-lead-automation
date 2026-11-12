@@ -131,7 +131,7 @@ admins and owners see all. *Teams* groups owners so a team shares its leads.
 
 ## 8. Connecting your tools (*Settings, Integrations*)
 
-Be honest with yourself about what is ready. Routewise says on each card whether a connection has been **proven**.
+Each card says what you get, how it stands right now, and the steps. Where a step needs someone technical, send them the page: the details they need are under **Technical details**. On the Email card, **Send me a test email** tells you whether email really works. Routewise also says on each card whether a connection has been **proven** against the real provider.
 
 | Tool | What it gives you | What you need |
 |------|-------------------|---------------|

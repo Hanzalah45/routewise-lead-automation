@@ -22,7 +22,75 @@ class IntegrationStatus
     /** @return list<array{key:string,name:string,state:string,summary:string,facts:array<string,string>,needs:list<string>}> */
     public function all(): array
     {
-        return [$this->webhooks(), $this->whatsapp(), $this->mail(), $this->mailbox(), $this->slack(), $this->zoom(), $this->calendar()];
+        return array_map(fn (array $i) => $i + ['plain' => $this->plain($i)],
+            [$this->webhooks(), $this->whatsapp(), $this->mail(), $this->mailbox(), $this->slack(), $this->zoom(), $this->calendar()]);
+    }
+
+    /**
+     * The same card in the words of the person who runs the business: what the connection gives them, how it stands right now, the steps
+     * to connect it, and whether they can safely ignore it. The exact technical description stays on the card under "Technical details".
+     *
+     * @return array{title:string,status:array{0:string,1:string},gives:string,now:string,steps:list<string>,skip:?string,link:?array{0:string,1:string}}
+     */
+    private function plain(array $i): array
+    {
+        $on = $i['state'] === 'connected';
+        $optional = $on ? ['ok', 'Connected'] : ['neutral', 'Optional, not connected'];
+        $mailOff = ($i['facts']['Delivers to inboxes'] ?? '') === 'No';
+        $sources = (string) ($i['facts']['Sources'] ?? '0');
+
+        return match ($i['key']) {
+            'webhooks' => [
+                'title' => 'Your website form and other tools', 'status' => ['ok', 'Ready to use'],
+                'gives' => 'Every enquiry from your website form, or from a tool like Zapier or Make, becomes a lead in Routewise by itself, with an owner and a reply deadline.',
+                'now' => $sources === '0' ? 'No source is set up yet.' : $sources.($sources === '1' ? ' source is' : ' sources are').' set up. Last lead received: '.strtolower((string) ($i['facts']['Last lead received'] ?? 'none yet')).'.',
+                'steps' => ['Open Lead sources and create a source. A name like "Website enquiry form" is enough.', 'Copy the ready-made note on that page and send it to whoever looks after your website. They connect the form once.', 'Press "Send test lead" on the source to watch a lead arrive.'],
+                'skip' => null, 'link' => [route('sources.index'), 'Go to Lead sources'],
+            ],
+            'whatsapp' => [
+                'title' => 'WhatsApp', 'status' => $on ? ['ok', 'Connected'] : ['warn', 'Not connected yet'],
+                'gives' => 'Message your leads on WhatsApp from Routewise, and see their replies in the Inbox.',
+                'now' => $on ? 'Your WhatsApp number is saved. It has not been checked against a live number yet, so send a first message to yourself and look at the result.'
+                    : 'Not connected. Messages to leads are saved in their conversation, marked as simulated, but nothing is sent to anyone.',
+                'steps' => ["Open a WhatsApp Business account with Meta if you do not have one. Opening it is free. Meta charges you for conversations; Routewise adds nothing.", "On Meta's WhatsApp setup page, copy two things: the Phone number ID and a permanent access token. If this is new to you, ask the person who set up your WhatsApp Business account.", 'In Meta, write a first-message template (the message a new lead gets) and wait for Meta to approve it. That usually takes a few hours.', 'An admin pastes the number ID, the token and the template name into the form on this card and saves it.'],
+                'skip' => 'Not using WhatsApp with your leads? You can skip this card.', 'link' => null,
+            ],
+            'mail' => [
+                'title' => 'Email from Routewise', 'status' => $mailOff ? ['warn', 'Not working yet'] : ['ok', 'Connected, not tested'],
+                'gives' => 'Sign-in and confirmation links, invitations to your team, and alerts by email. Without it, new people cannot confirm their email address and nobody gets email alerts.',
+                'now' => $mailOff ? 'No email service is connected on this Routewise server yet, so no email goes out. Routewise shows you invitation links to send yourself.'
+                    : 'An email service is connected. Press "Send me a test email" below to check that a message reaches you.',
+                'steps' => ['Ask whoever looks after your Routewise server, or your IT person, to connect an email sending service (for example Postmark, Mailgun, SendGrid, Amazon SES or your own SMTP account).', 'Ask them to set up your sender domain so that email reaches the inbox and not the spam folder.', 'Come back here and press "Send me a test email".'],
+                'skip' => null, 'link' => null,
+            ],
+            'mailbox' => [
+                'title' => 'Customer replies by email', 'status' => $optional,
+                'gives' => 'When a customer replies to one of your emails, the reply appears in the Inbox and on their lead.',
+                'now' => $on ? 'The address is ready. Customer replies reach Routewise once your email service forwards them to it.' : 'Not connected.',
+                'steps' => ['You need an email service that can forward replies (Postmark, Mailgun and SendGrid can) or a tool like Zapier or Make.', 'Choose a secret in the form below: at least 16 characters, like a password. Press "Save and show the address".', 'Give that address and the secret to your email service, or to your developer.'],
+                'skip' => 'Most small businesses can skip this at the start. You can still write to a lead from your own email with the Email button.', 'link' => null,
+            ],
+            'slack' => [
+                'title' => 'Alerts in Slack', 'status' => $optional,
+                'gives' => 'A message in a Slack channel when a hot lead arrives or a deadline is missed, so the whole team sees it at once.',
+                'now' => $on ? 'The Slack address is saved. Press "Send a test message" to see it arrive in your channel.' : 'Not connected. Slack alerts are skipped and noted in the Outbox.',
+                'steps' => ['In Slack, pick the channel for alerts and add the "Incoming Webhooks" app to it (a Slack admin may need to do this).', 'Slack shows an address that starts with https://hooks.slack.com. Copy it.', 'Paste it in the form below, press "Save Slack address", then press "Send a test message".'],
+                'skip' => 'No Slack? People are still told by email once email is connected.', 'link' => null,
+            ],
+            'zoom' => [
+                'title' => 'Phone calls (Zoom Phone)', 'status' => $optional,
+                'gives' => 'Calls made or received on Zoom Phone are written on the lead, including missed calls and, for managers, recordings.',
+                'now' => $on ? 'Zoom is connected. Calls appear on leads when Zoom reports them.' : 'Not connected.',
+                'steps' => ['You need a Zoom Phone licence (Zoom Meetings alone is not enough).', 'A Zoom administrator creates a small app in the Zoom App Marketplace and copies its "Secret Token".', 'Paste the Secret Token in the form below and press "Save and show the address".', 'Paste that address into the Zoom app as its event address, and press Validate in Zoom.'],
+                'skip' => 'Not on Zoom Phone? Skip this card. The Call buttons still open your own phone or calling app.', 'link' => null,
+            ],
+            default => [
+                'title' => 'Calendars', 'status' => ['neutral', 'Not available'],
+                'gives' => 'Routewise has its own Meetings list, with reminders and a file you can add to any calendar.',
+                'now' => 'It does not read or write Google or Outlook calendars, and it never invites anyone by itself.',
+                'steps' => [], 'skip' => null, 'link' => [route('meetings.index'), 'Open Meetings'],
+            ],
+        };
     }
 
     private function webhooks(): array

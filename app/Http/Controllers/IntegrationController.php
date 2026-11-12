@@ -50,6 +50,30 @@ class IntegrationController extends Controller
             ? 'Alert template saved. It has not been checked against Meta.' : 'WhatsApp alerts to your team are switched off.');
     }
 
+    /**
+     * Sends one plain test message to the person who pressed the button, through the real mail path, and says honestly what happened.
+     * "Handed over" is not "arrived": the message says to look in the inbox and the spam folder.
+     */
+    public function testEmail(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        if (! \App\Actions\Leads\SendLeadEmail::delivers()) {
+            AuditLog::record('integration.email_tested', $user, null, ['ok' => false, 'reason' => 'not_connected']);
+
+            return back()->with('error', 'Email is not connected on this server yet, so nothing was sent. Ask whoever looks after your Routewise server to connect an email service, then try again.');
+        }
+        try {
+            \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\NotificationEmail('Routewise test email', "This is a test from Routewise.\n\nIf you can read this, email from Routewise reaches you. Nothing else is needed."));
+        } catch (\Throwable $e) {
+            AuditLog::record('integration.email_tested', $user, null, ['ok' => false, 'reason' => class_basename($e)]);
+
+            return back()->with('error', 'The email service did not accept the test email. Nothing was sent. Ask whoever set up email to check its settings.');
+        }
+        AuditLog::record('integration.email_tested', $user, null, ['ok' => true]);
+
+        return back()->with('status', "A test email was handed to the email service for {$user->email}. Check your inbox, and your spam folder, in the next minute. If it does not arrive, tell whoever set up email.");
+    }
+
     public function disconnectWhatsApp(Request $request): RedirectResponse
     {
         WhatsAppConnection::disconnect();

@@ -135,4 +135,39 @@ class IntegrationsPageTest extends TestCase
         $this->assertNotSame('sent', $message->status);
         $this->assertStringContainsString('sim_', (string) $message->external_id);
     }
+
+    public function test_every_card_speaks_plainly_first_and_keeps_the_technical_words_below(): void
+    {
+        $page = $this->actingAs($this->admin)->get('/settings/integrations')->assertOk();
+
+        foreach (['Your website form and other tools', 'WhatsApp', 'Email from Routewise', 'Customer replies by email', 'Alerts in Slack', 'Phone calls (Zoom Phone)', 'Calendars'] as $title) {
+            $page->assertSee($title);
+        }
+        $page->assertSee('What you get:')->assertSee('Right now:')->assertSee('How to connect it')->assertSee('Technical details, for whoever sets this up')
+            ->assertSee('Not connected yet')->assertSee('Not working yet')->assertSee('Most small businesses can skip this');
+    }
+
+    public function test_the_test_email_button_is_honest_when_email_is_not_connected_and_when_it_is(): void
+    {
+        $this->actingAs($this->admin)->get('/settings/integrations')->assertSee('Send me a test email');
+        \Illuminate\Support\Facades\Mail::fake();
+
+        config(['mail.default' => 'array']);
+        $this->actingAs($this->admin)->post('/settings/integrations/email/test')->assertSessionHas('error');
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+
+        config(['mail.default' => 'smtp']);
+        $this->actingAs($this->admin)->post('/settings/integrations/email/test')->assertSessionHas('status');
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NotificationEmail::class, fn ($m) => $m->hasTo($this->admin->email) && $m->subjectLine === 'Routewise test email');
+        $this->assertSame(2, AuditLog::where('action', 'integration.email_tested')->count());
+    }
+
+    public function test_only_an_admin_can_send_the_test_email(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        foreach ([User::factory()->agent()->create(), User::factory()->viewer()->create()] as $user) {
+            $this->actingAs($user)->post('/settings/integrations/email/test')->assertForbidden();
+        }
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+    }
 }

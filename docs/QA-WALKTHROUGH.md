@@ -35,6 +35,7 @@ Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not chan
 | 12 | Onboarding | Time zone was a list of codes (Asia/Karachi) and country had no explanation. | Zones read "Asia / Karachi (UTC+05:00)"; country says it decides how phone numbers are read. |
 | 13 | Leads list | An answered lead still wore the "Fast track" tag. | Fast track shows only while waiting; an answered lead shows a green "Answered". |
 | 14 | Website home | Claimed "nothing is emailed or posted to Slack yet", which is no longer true. | Now says the chosen people are told by email, and by Slack or WhatsApp where connected. |
+| 15 | Integrations | Every card was written for a programmer (Phone number ID, Utility template, OAuth), with no steps and no way to test email. | Each card now starts in plain words: what you get, how it stands right now, numbered steps, and whether you can skip it. The technical text moved under "Technical details". A "Send me a test email" button tells the truth about whether email works. |
 
 ## Still open
 
@@ -44,8 +45,7 @@ Severity: **High** blocks or misleads a new customer; **Medium** slows them down
 |---|------|-------|---------|----------------------------------------------|
 | A | High | Email | No email is sent anywhere until a real mail service is connected: verification, password reset and invitations all depend on it. A real new customer would be stuck at "Check your email". | Needs the owner's mail account (SendGrid, Mailgun, SES or SMTP). Nothing to change in code. |
 | C | High | Website (public pages) | Still no mention of WhatsApp alerts, custom roles or the alert chain, and heavy jargon (signed request, tier, escalation, intake). (The one false claim was corrected, see 14.) | The website redesign and its SEO text are the last item in the plan and need the owner's approval. |
-| D | Medium | Integrations | Every card is written for a technical person: "Phone number ID", "Utility template", "Server-to-Server OAuth", "Webhook address". No steps with screenshots, no test button for email. | Needs step-by-step help pages (one per tool) and a "send me a test email" button. |
-| E | Medium | Integrations | Shows operator details to the customer ("Mail service: log", "Delivers to inboxes: No"). In a hosted product the customer should not see how the server is set up. | Decide who manages email: Routewise (hide this) or the customer (explain it). |
+| E | Medium | Integrations | Operator details ("Mail service: log") are now only under "Technical details", but still shown to the customer. In a hosted product the customer should not see how the server is set up. | Decide who manages email: Routewise (hide this) or the customer (explain it). |
 | F | Medium | Words | "Owner" means three things: the person leads are given to (Owners page), a login role (Owner), and the person who owns the workspace. "Owners", "People", "Teams" and "Custom roles" sound alike. | Rename the Owners page to "Lead handlers" or "Sales people", or add a short explanation at the top of each. The manual explains it. |
 | I | Medium | Calls | The menu has "Calls" for everyone, but the page ("Call scorecards and call rules") is empty unless Zoom Phone is connected, and mixes settings with the list. | Hide or rename until a phone system is connected; split settings into their own page. |
 | K | Low | Sign-out | On Today the Sign out button is an icon only. | Add a tooltip or move into a small account menu. Settings already has a clear "Sign out". |
