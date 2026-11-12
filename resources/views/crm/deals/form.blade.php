@@ -15,10 +15,10 @@
         <option value="confirmed" @selected(old('amount_status', $deal->amount_status) === 'confirmed')>Confirmed</option>
     </x-ui.f-select>
     <x-ui.f-input name="expected_close_on" label="Expected close" type="date" min="2000-01-02" max="2099-12-31" autocomplete="off" :value="$deal->expected_close_on?->format('Y-m-d')"/>
-    <x-ui.f-select name="stage_id" label="Stage" hint="A new deal starts in the first open stage unless you choose another.">@foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected((string) old('stage_id', $deal->stage_id ?? $pipeline->stages->firstWhere('kind', 'open')?->id) === (string) $s->id)>{{ $s->name }}</option>@endforeach</x-ui.f-select>
+    <x-ui.f-select name="stage_id" label="Stage" :hint="$deal->exists ? 'Moving a deal to Won or Lost closes it.' : 'A new deal starts in the first open stage unless you choose another.'">@foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected((string) old('stage_id', $deal->stage_id ?? $pipeline->stages->firstWhere('kind', 'open')?->id) === (string) $s->id)>{{ $s->name }}</option>@endforeach</x-ui.f-select>
     <x-ui.f-select name="owner_id" label="Owner"><option value="">Unassigned</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) old('owner_id', $deal->owner_id) === (string) $o->id)>{{ $o->name }}</option>@endforeach</x-ui.f-select>
     <x-ui.lookup name="contact_id" label="Contact" kind="contacts" :value="$deal->contact_id" :text="$deal->contact?->fullName()" placeholder="Search name, email or phone"/>
     <x-ui.lookup name="company_id" label="Company" kind="companies" :value="$deal->company_id" :text="$deal->company?->name" placeholder="Search name or web domain"/>
-    <x-ui.f-input name="lost_reason" label="Reason for losing" :value="$deal->lost_reason" wide maxlength="190" hint="Only saved when the stage is a Lost stage."/>
+    @if ($deal->exists)<x-ui.f-input name="lost_reason" label="Reason for losing" :value="$deal->lost_reason" wide maxlength="190" hint="Only saved when the stage is a Lost stage."/>@endif
 </x-ui.form-page>
 @endsection

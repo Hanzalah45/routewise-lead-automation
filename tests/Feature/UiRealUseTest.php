@@ -146,6 +146,28 @@ class UiRealUseTest extends TestCase
         $this->assertStringContainsString('xl:flex-row', $html, 'the header stacks below the wide layout, so the name is not squeezed beside the clock');
     }
 
+    public function test_a_bad_scoring_value_names_its_rule_and_marks_the_field(): void
+    {
+        $rule = \App\Models\ScoringRule::firstOrFail();
+        $page = $this->actingAs($this->admin)->from('/scoring')->followingRedirects()->put('/scoring', ['rules' => [$rule->id => ['points' => '500', 'active' => '1']]])->assertOk();
+
+        $page->assertSee($rule->label.': Points must be between -100 and 100.', false)->assertSee('Fix the rules marked below');
+        $this->assertMatchesRegularExpression('/aria-invalid="true"\s+class="clock/', $page->getContent());
+    }
+
+    public function test_a_deal_with_no_amount_does_not_say_not_set_twice_and_edit_has_its_own_hint(): void
+    {
+        $this->aLead();
+        $deal = Deal::firstOrFail();
+        $deal->update(['amount_cents' => null]);
+
+        $show = $this->actingAs($this->admin)->get("/deals/{$deal->uuid}")->assertOk()->assertSee('Amount not set');
+        $this->assertStringNotContainsString('text-[20px] font-semibold tracking-tight">Not set', $show->getContent());
+
+        $this->actingAs($this->admin)->get("/deals/{$deal->uuid}/edit")->assertOk()->assertSee('Moving a deal to Won or Lost closes it.')->assertDontSee('A new deal starts');
+        $this->actingAs($this->admin)->get('/deals/new')->assertOk()->assertSee('A new deal starts')->assertDontSee('Reason for losing');
+    }
+
     // ------------------------------------------------------------------ the deals board
 
     public function test_deals_can_be_dragged_between_columns_by_people_who_may_change_them(): void

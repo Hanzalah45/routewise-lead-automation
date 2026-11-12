@@ -112,8 +112,8 @@
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
             <div><span class="clock text-[22px] font-semibold">{{ number_format($matchTotal) }}</span> <span class="ms-1 text-[12px] text-ink-3">waiting for a first reply</span></div>
             <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ number_format($overdue) }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ $overdue === 1 ? 'is' : 'are' }} past the deadline</span></div>
-            <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ \Illuminate\Support\Str::plural('first reply', $contactedToday) }} sent today</span></div>
-            <div class="ms-auto hidden text-[12.5px] text-ink-3 md:block"><span x-show="failed" x-cloak class="text-warn">Could not update. Trying again. </span><span>Live · updated {{ now(app(\App\Support\WorkspaceTime::class)->zone())->format('g:i:s A') }}</span></div>
+            <div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ \Illuminate\Support\Str::plural('first reply', $contactedToday) }} sent today{{ $filtering ? ' (all leads)' : '' }}</span></div>
+            <div class="hidden w-full text-[12.5px] text-ink-3 md:block md:text-end xl:ms-auto xl:w-auto"><span x-show="failed" x-cloak class="text-warn">Could not update. Trying again. </span><span>Live · updated {{ now(app(\App\Support\WorkspaceTime::class)->zone())->format('g:i:s A') }}</span></div>
         </div>
 
         <div data-today-list class="min-h-0 flex-1 overflow-y-auto pb-6">

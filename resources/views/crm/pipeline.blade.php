@@ -23,7 +23,7 @@
                 <ul role="list">
                     @foreach ($pipeline->stages as $s)
                         <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3 md:px-8">
-                            <span class="min-w-0 flex-1 basis-48">
+                            <span class="min-w-0 flex-1 basis-32">
                                 <label class="sr-only" for="n-{{ $s->id }}">Name of stage {{ $loop->iteration }} (required)</label>
                                 <input class="{{ $field }} @error('stages.'.$s->id.'.name') border-late @else border-line @enderror" id="n-{{ $s->id }}" name="stages[{{ $s->id }}][name]" value="{{ old('stages.'.$s->id.'.name', $s->name) }}" maxlength="60" required aria-required="true">
                                 @if ($s->kind !== 'open')<span class="mt-1 inline-block rounded-full px-2 py-0.5 text-[12px] font-medium {{ $s->kind === 'won' ? 'bg-ok-soft text-ok' : 'bg-late-soft text-late' }}">{{ ucfirst($s->kind) }} stage</span>@endif
@@ -31,13 +31,13 @@
                             <span class="w-36 shrink-0">
                                 @if ($s->kind === 'open')
                                     <label class="sr-only" for="p-{{ $s->id }}">Win probability of {{ $s->name }}, percent</label>
-                                    <span class="flex items-center gap-2"><input class="{{ $field }} clock w-20 border-line text-end" id="p-{{ $s->id }}" type="number" inputmode="numeric" step="1" min="0" max="100" name="stages[{{ $s->id }}][probability]" value="{{ old('stages.'.$s->id.'.probability', $s->probability) }}"><span class="text-[13px] text-ink-3">% chance</span></span>
+                                    <span class="flex items-center gap-2"><input class="{{ $field }} clock w-20 border-line text-end" id="p-{{ $s->id }}" type="number" inputmode="numeric" step="1" min="0" max="100" name="stages[{{ $s->id }}][probability]" value="{{ old('stages.'.$s->id.'.probability', $s->probability) }}"><span class="whitespace-nowrap text-[13px] text-ink-3">% chance</span></span>
                                 @else
                                     <span class="text-[13px] text-ink-3">{{ $s->probability }}% chance (fixed)</span>
                                 @endif
                             </span>
-                            <span class="w-20 shrink-0 text-[13px] text-ink-3"><span class="clock text-ink-2">{{ number_format($s->deals_count) }}</span> {{ $s->deals_count === 1 ? 'deal' : 'deals' }}</span>
-                            <span class="flex w-[120px] shrink-0 justify-end gap-1.5">
+                            <span class="w-16 shrink-0 text-[13px] text-ink-3"><span class="clock text-ink-2">{{ number_format($s->deals_count) }}</span> {{ $s->deals_count === 1 ? 'deal' : 'deals' }}</span>
+                            <span class="ms-auto flex w-[92px] shrink-0 justify-end gap-1.5">
                                 @if ($s->kind === 'open')
                                     @php($openIds = $pipeline->stages->where('kind', 'open')->pluck('id')->values())
                                     @if ($s->id !== $openIds->first())

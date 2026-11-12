@@ -22,8 +22,8 @@
             <div class="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
                 <span class="rounded-full px-2.5 py-1 font-medium {{ $statusClass }}">{{ ucfirst($deal->status) }}</span>
                 <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $deal->stage->name }} · {{ $deal->stage->probability }}%</span>
-                <span class="text-[20px] font-semibold tracking-tight">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}</span>
-                <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $deal->amountLabel() }}</span>
+                @if ($deal->amount_cents !== null)<span class="text-[20px] font-semibold tracking-tight">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}</span>@endif
+                <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $deal->amount_cents === null ? 'Amount not set' : $deal->amountLabel() }}</span>
             </div>
         </div>
         @if ($canAct)

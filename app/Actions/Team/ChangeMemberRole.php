@@ -19,7 +19,7 @@ class ChangeMemberRole
             throw new AuthorizationException('You cannot change someone with a higher role than yours.');
         }
         if ($target->role === 'owner' && $role !== 'owner' && $workspace->activeOwnerCount() <= 1) {
-            throw RuleViolation::because('A workspace needs at least one owner. Make someone else an owner first.');
+            throw RuleViolation::because('A workspace needs at least one account owner. Make someone else an account owner first.');
         }
 
         $custom = null;
