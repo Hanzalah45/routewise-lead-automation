@@ -72,6 +72,9 @@
                 <x-ui.stat label="Waited more than a day, or never replied" :alert="$result['slow'] > 0" :note="$pct($result['slow']).' of leads counted'">{{ number_format($result['slow']) }}</x-ui.stat>
             </div>
 
+            @if ($result['truncated'])
+                <p class="mx-5 mb-4 shrink-0 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn md:mx-8" role="status"><b>Only the first {{ number_format($result['total']) }} rows were read.</b> The file has more. Split it and check the rest separately.</p>
+            @endif
             @if (! $result['hasReplyColumn'])
                 <p class="mx-5 mb-4 shrink-0 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn md:mx-8" role="status">No reply column is chosen, so every lead counts as never replied. If your file has one, choose it above.</p>
             @endif

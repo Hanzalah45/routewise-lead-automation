@@ -57,9 +57,12 @@ class ReplyAudit
         $waitingWithValue = 0;
         $waitingNoValue = 0;
         $hasValue = $cols['value'] !== null;
+        $truncated = false;
 
         foreach ($this->reader->rows($path) as $line => $row) {
             if ($total >= self::MAX_ROWS) {
+                $truncated = true;   // never cut a file silently: the page says how many rows were read
+
                 break;
             }
             $total++;
@@ -119,6 +122,7 @@ class ReplyAudit
             'waitingNoValue' => $waitingNoValue,
             'longest' => array_slice($waited, 0, 10),
             'hasReplyColumn' => $cols['replied'] !== null,
+            'truncated' => $truncated,
         ];
     }
 
