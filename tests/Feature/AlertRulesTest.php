@@ -149,9 +149,9 @@ class AlertRulesTest extends TestCase
 
     public function test_everyone_can_read_the_page_and_only_admins_can_change_it(): void
     {
-        $this->actingAs($this->agent)->get('/alerts')->assertOk()->assertSee('Read-only')->assertSee('Step 1: A new lead arrives');
+        $this->actingAs($this->agent)->get('/alerts')->assertOk()->assertSee('Read-only')->assertSee('A new lead arrives');
         $this->actingAs($this->agent)->put('/alerts', $this->payload())->assertForbidden();
-        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertDontSee('Read-only')->assertSee('Set to:')->assertSee('Save alerts');
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertDontSee('Read-only')->assertSee('Saved settings')->assertSee('Not sending yet')->assertSee('Save alerts');
     }
 
     public function test_the_settings_hub_links_to_the_page(): void
@@ -183,7 +183,7 @@ class AlertRulesTest extends TestCase
         $dan = \App\Models\Owner::where('name', 'Dan Cole')->firstOrFail();
         $this->save(['arrived' => ['assignee' => 0, 'owners' => [$dan->id], 'slack' => 'off']]);
 
-        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('Dan Cole')->assertSee('Gets leads, email only')
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('Dan Cole')->assertSee('Gets leads, no sign-in')
             ->assertSee('An email goes to Dan Cole.');
 
         $lead = $this->lead();

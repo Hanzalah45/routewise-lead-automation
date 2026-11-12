@@ -376,11 +376,26 @@ Alpine.data('simulator', () => ({
 Alpine.data('peoplePicker', () => ({
     open: false,
     count: 0,
+    names: [],
     init() { this.recount(); },
-    recount() { this.count = this.$el.querySelectorAll('input[type=checkbox]:checked').length; },
     toggle() { this.open = !this.open; },
     close() { this.open = false; },
-    get label() { return this.count === 0 ? 'Choose people' : (this.count === 1 ? '1 person chosen' : this.count + ' people chosen'); },
+    recount() {
+        const ticked = [...this.$el.querySelectorAll('input[type=checkbox]:checked')];
+        this.count = ticked.length;
+        this.names = ticked.map((box) => box.dataset.name || '');
+    },
+    get label() {
+        if (this.count === 0) return 'Choose people';
+        if (this.count <= 2) return this.names.join(', ');
+        return this.names[0] + ' and ' + (this.count - 1) + ' more';
+    },
+}));
+
+/** A form that remembers it was touched, so the page can say "You have unsaved changes". */
+Alpine.data('dirtyForm', () => ({
+    dirty: false,
+    mark() { this.dirty = true; },
 }));
 
 /** A form that asks "are you sure?" first; the question is in data-confirm. */
