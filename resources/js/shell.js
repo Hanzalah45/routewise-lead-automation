@@ -372,6 +372,17 @@ Alpine.data('simulator', () => ({
     get panelClass() { return 'transition-opacity ' + (this.busy ? 'opacity-60' : 'opacity-100'); },
 }));
 
+/** A dropdown made of tick boxes ("Also email these people"): the button says how many are ticked; Escape or a click outside closes it. */
+Alpine.data('peoplePicker', () => ({
+    open: false,
+    count: 0,
+    init() { this.recount(); },
+    recount() { this.count = this.$el.querySelectorAll('input[type=checkbox]:checked').length; },
+    toggle() { this.open = !this.open; },
+    close() { this.open = false; },
+    get label() { return this.count === 0 ? 'Choose people' : (this.count === 1 ? '1 person chosen' : this.count + ' people chosen'); },
+}));
+
 /** A form that asks "are you sure?" first; the question is in data-confirm. */
 Alpine.data('confirmForm', () => ({
     ask(event) {

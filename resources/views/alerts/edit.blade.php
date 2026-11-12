@@ -49,21 +49,30 @@
                             <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[manager]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.manager") : $p['manager'])><span>Email the manager address<span class="block text-[12.5px] text-ink-3">{{ $manager }}. Change it on the <a href="{{ route('engage.settings') }}" class="underline">Response time</a> page.</span></span></label>
                         </div>
 
-                        <fieldset class="mt-4 min-w-0 max-w-3xl border-0 p-0">
-                            <legend class="mb-1.5 text-[13px] font-medium text-ink-2">Also email these people</legend>
+                        @php($pickedUsers = $old ? array_map('intval', (array) old("{$key}.users", [])) : $p['users'])
+                        @php($pickedOwners = $old ? array_map('intval', (array) old("{$key}.owners", [])) : $p['owners'])
+                        @php($pickedCount = $members->whereIn('id', $pickedUsers)->count() + $handlers->whereIn('id', $pickedOwners)->count())
+                        <div class="relative mt-4 max-w-sm" x-data="peoplePicker" @click.outside="close" @keydown.escape="close" @change="recount">
+                            <span id="people-{{ $key }}" class="mb-1.5 block text-[13px] font-medium text-ink-2">Also email these people</span>
                             @if ($members->isEmpty() && $handlers->isEmpty())
                                 <p class="text-[12.5px] text-ink-3">Nobody else is in this workspace yet. Invite people under People and roles, or add owners on the Owners page.</p>
                             @else
-                                <div class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                                    @foreach ($members as $m)
-                                        <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[users][]" value="{{ $m->id }}" class="{{ $chk }}" @checked($old ? in_array((string) $m->id, array_map('strval', (array) old("{$key}.users", [])), true) : in_array($m->id, $p['users'], true))><span class="min-w-0 break-words">{{ $m->name }}<span class="block text-[12.5px] text-ink-3">Signs in as {{ $m->role }}</span></span></label>
-                                    @endforeach
-                                    @foreach ($handlers as $handler)
-                                        <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[owners][]" value="{{ $handler->id }}" class="{{ $chk }}" @checked($old ? in_array((string) $handler->id, array_map('strval', (array) old("{$key}.owners", [])), true) : in_array($handler->id, $p['owners'], true))><span class="min-w-0 break-words">{{ $handler->name }}<span class="block text-[12.5px] text-ink-3">Gets leads, email only</span></span></label>
-                                    @endforeach
+                                <button type="button" @click="toggle" :aria-expanded="open" aria-haspopup="true" aria-labelledby="people-{{ $key }}" class="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 text-start text-[14.5px] outline-none transition focus:border-accent disabled:opacity-60">
+                                    <span x-text="label">{{ $pickedCount === 0 ? 'Choose people' : ($pickedCount === 1 ? '1 person chosen' : $pickedCount.' people chosen') }}</span>
+                                    <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div x-show="open" x-cloak role="group" aria-label="Choose people to email" class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-line-strong bg-surface p-2 shadow-lg">
+                                    <div class="grid gap-1">
+                                        @foreach ($members as $m)
+                                            <label class="{{ $box }} rounded-lg px-2 py-1.5 hover:bg-surface-2"><input type="checkbox" name="{{ $key }}[users][]" value="{{ $m->id }}" class="{{ $chk }}" @checked(in_array($m->id, $pickedUsers, true))><span class="min-w-0 break-words">{{ $m->name }}<span class="block text-[12.5px] text-ink-3">Signs in as {{ $m->role }}</span></span></label>
+                                        @endforeach
+                                        @foreach ($handlers as $handler)
+                                            <label class="{{ $box }} rounded-lg px-2 py-1.5 hover:bg-surface-2"><input type="checkbox" name="{{ $key }}[owners][]" value="{{ $handler->id }}" class="{{ $chk }}" @checked(in_array($handler->id, $pickedOwners, true))><span class="min-w-0 break-words">{{ $handler->name }}<span class="block text-[12.5px] text-ink-3">Gets leads, email only</span></span></label>
+                                        @endforeach
+                                    </div>
                                 </div>
                             @endif
-                        </fieldset>
+                        </div>
 
                         <div class="mt-4 max-w-sm">
                             <label for="{{ $key }}-slack" class="mb-1.5 block text-[13px] font-medium text-ink-2">Slack</label>
