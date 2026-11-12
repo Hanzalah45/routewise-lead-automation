@@ -1,3 +1,0 @@
-SCREEN: coaching
-
- <div> <header> <h1>Coaching</h1> <p>Scorecards and coaching notes managers left on calls. A score is a person's judgement of one call, from 0 to 100 percent.</p> </header> <nav aria-label="View"> <a href="http://127.0.0.1:8000/coaching" aria-current="page" >All scorecards</a> <a href="http://127.0.0.1:8000/coaching?view=mine" >Notes for me </a> </nav> <section aria-label="All scorecards"> <div><span>Lead</span><span>Owner</span><span>Score</span><span>Scored by</span><span>Coaching note</span><span>Read</span></div> <ul role="list"> <li>No scorecards yet. Score an answered call on its lead page.</li> </ul> </section> </div> 

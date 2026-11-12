@@ -1,4 +1,0 @@
-SCREEN: meetings
-
- <div> <header> <h1>Meetings</h1> <p>Meetings planned with leads, in UTC. This is Routewise's own list: nothing is written to Google or Outlook, and nobody is invited by it.</p> </header> <nav aria-label="Meeting lists"> <a href="http://127.0.0.1:8000/meetings?tab=upcoming">Upcoming<span>0</span></a> <a href="http://127.0.0.1:8000/meetings?tab=close">Needs an outcome<span>0</span></a> <a href="http://127.0.0.1:8000/meetings?tab=past">Past<span>0</span></a> </nav> <div> <ul role="list"> <li><p>No meetings here.</p></li> </ul> <p>A meeting past its end that still says Scheduled is listed under "Needs an outcome", so a held meeting or a no-show is never left unrecorded. Syncing with Google or Microsoft calendars is not built.</p> </div>
-</div> 

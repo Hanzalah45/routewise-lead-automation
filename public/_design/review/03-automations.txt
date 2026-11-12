@@ -1,4 +1,0 @@
-SCREEN: automations
-
- <div> <header> <div> <h1>Automations</h1> <p>When something happens and the conditions hold, do something inside your CRM. Every run is recorded below.</p> </div> <a href="http://127.0.0.1:8000/automations/new">[icon]New automation</a> </header> <section aria-label="Your automations"> <h2>Your automations · 0</h2> <p>They only act inside your CRM: tasks, notes, owners and deal stages. They never send messages or call other systems.</p> <ul role="list"> <li><p>No automations yet.</p><p>Create one, for example: when a hot lead is saved, create a task to call within 2 hours.</p></li> </ul> </section> <section aria-label="Recent runs"> <h2>Runs · 0</h2> <p>Newest first. A run is recorded once per automation and event. Times are in UTC.</p> <ul role="list"> <li>Nothing has run yet.</li> </ul> </section>
-</div> 

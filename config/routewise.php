@@ -95,7 +95,7 @@ return [
         'minutes' => ['hot' => 5, 'warm' => 30, 'cold' => 240],
         'fast_track_minutes' => 5,        // buying intent with high urgency, whatever the tier
         'second_level_minutes' => 15,     // window given to the new owner before the manager is alerted again
-        'manager_email' => env('ROUTEWISE_MANAGER_EMAIL', 'manager@routewise.test'),
+        'manager_email' => env('ROUTEWISE_MANAGER_EMAIL') ?: 'manager@routewise.test',
         'business_hours' => ['enabled' => false, 'start' => '09:00', 'end' => '18:00', 'days' => [1, 2, 3, 4, 5], 'timezone' => null],
     ],
 
