@@ -98,7 +98,7 @@ class WebsiteFormTest extends TestCase
         $this->formJson($this->visitor(), ['HTTP_ORIGIN' => 'https://evil.example'])->assertForbidden()->assertHeaderMissing('Access-Control-Allow-Origin');
         $this->formJson($this->visitor())->assertForbidden();   // no Origin and no Referer: a script on a server, not a browser on the listed site
         $this->assertSame(0, Lead::count());
-        $this->assertNotNull($this->form->fresh()->last_failed_at);
+        $this->assertNull($this->form->fresh()->last_failed_at, 'a stranger posting from a wrong site must not raise a false alarm');
 
         $ok = $this->formJson($this->visitor(), ['HTTP_ORIGIN' => 'https://acme.example']);   // "www." does not matter
         $ok->assertCreated()->assertHeader('Access-Control-Allow-Origin', 'https://acme.example');

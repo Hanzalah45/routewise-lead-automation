@@ -12,13 +12,13 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 ## A. Getting leads in
 | Module | Who has it | Routewise |
 |---|---|---|
-| Website request form or widget | Jobber "Take Requests Online", Housecall Pro websites and online booking, ServiceM8 "Simple Online Enquiry" add-on, Pabau booking widget (all verified) | **PLAN #1** |
-| Meta (Facebook and Instagram) Lead Ads | Claimed by all three assistants; not on the six vendor pages | **PLAN #1** |
-| Google Ads lead forms, Google Local Services | Housecall Pro "Google Local Services", Workiz "Reserve with Google" (verified) | **PLAN #1** (Local Services through email parsing first) |
+| Website request form or widget | Jobber "Take Requests Online", Housecall Pro websites and online booking, ServiceM8 "Simple Online Enquiry" add-on, Pabau booking widget (all verified) | **BUILT** (13 Nov: public form, allowed websites, thank-you page, code snippet) |
+| Meta (Facebook and Instagram) Lead Ads | Claimed by all three assistants; not on the six vendor pages | **BUILT** (13 Nov), not yet run on a live Meta account |
+| Google Ads lead forms, Google Local Services | Housecall Pro "Google Local Services", Workiz "Reserve with Google" (verified) | **BUILT** for Google Ads lead forms (not yet live); Local Services through email parsing LATER |
 | Marketplace leads (Angi, Thumbtack, Yelp) | Workiz integrations (verified) | LATER (email parsing, no direct APIs yet) |
 | AI reading lead details out of emails | Workiz "AI Leads Capture" (verified) | LATER, part of email-parse in #1 |
-| WhatsApp click-to-chat ad capture | Claimed (UAE) | **PLAN #1** |
-| Lead source and ad tracking (which ad or channel) | Workiz "Ad & Source Tracking", Housecall Pro lead-source tracking, Cliniko channel comparison (verified) | **PARTIAL**: a sources report exists, no ad or click id captured; add in #1 |
+| WhatsApp click-to-chat ad capture | Claimed (UAE) | **PLAN** (not built yet) |
+| Lead source and ad tracking (which ad or channel) | Workiz "Ad & Source Tracking", Housecall Pro lead-source tracking, Cliniko channel comparison (verified) | **BUILT** (13 Nov): utm, click ids, campaign, ad, form and page are kept on every lead and shown on the lead page |
 | Call tracking numbers and call recordings | Workiz "Call Recordings & Tags", Housecall Pro "call tracking" (verified) | **PARTIAL**: Zoom calls, recording off until a country policy exists; tracking numbers with #6 |
 | Manual entry, CSV import, CSV export | all | **BUILT** |
 | Webhook in | all | **BUILT** |
@@ -112,7 +112,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Plans, trial, Stripe billing | all | **BUILT** |
 | Honest pricing, no contract | ServiceM8 shows five plans from $0 to $349, "no contracts" (verified) | to adopt (policy, not a module) |
 | Right-to-left, other languages | Pabau multi-language (not checked) | RTL **BUILT**, translations LATER |
-| Integration health monitor | not seen | **PLAN #1** |
+| Integration health monitor | not seen | **BUILT** (13 Nov, "Connection watch": page, Today, email) |
 | Consent, opt-out, retention, deletion | | **PARTIAL** (WhatsApp STOP, held leads); data deletion and full export **CHECK** |
 | QuickBooks, Xero | Jobber, Housecall Pro, ServiceM8 (verified) | **NO** |
 | Demo mode and sample data | | **BUILT** |

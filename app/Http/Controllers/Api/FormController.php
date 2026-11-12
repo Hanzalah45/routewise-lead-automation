@@ -73,8 +73,7 @@ class FormController extends Controller
             return $this->answer($request, $src, false, 403, $sorry);
         }
         if (! $src->originAllowed($request->headers->get('Origin'), $request->headers->get('Referer'))) {
-            $log('wrong_site', 403, null, 'Posted from a website that is not on the allowed list');
-            $src->forceFill(['last_failed_at' => now()])->save();
+            $log('wrong_site', 403, null, 'Posted from a website that is not on the allowed list');   // a quiet notice only: any stranger can post from a wrong site
 
             return $this->answer($request, $src, false, 403, $sorry);
         }

@@ -16,6 +16,7 @@ class SourceController extends Controller
     {
         return view('sources.index', [
             'sources' => LeadSource::where('kind', 'webhook')->withCount('leads')->orderBy('name')->get(),
+            'health' => app(\App\Services\Leads\SourceHealth::class)->all()->keyBy(fn ($h) => $h['source']->id),
             'base' => url('/api/v1/webhooks'),
             'tolerance' => config('routewise.webhook_tolerance_seconds'),
         ]);

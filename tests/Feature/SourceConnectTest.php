@@ -92,6 +92,68 @@ class SourceConnectTest extends TestCase
         $this->actingAs($this->admin)->get('/sources')->assertSee('Manage the website form');
     }
 
+    public function test_the_google_ads_address_and_key_are_shown_to_admins_only(): void
+    {
+        $page = $this->actingAs($this->admin)->get("/sources/{$this->src->id}/connect")->assertOk()->assertSee('Google Ads lead forms')->assertSee($this->src->googleUrl())->assertSee($this->src->googleKey());
+        $viewer = User::factory()->viewer()->create();
+
+        $this->actingAs($viewer)->get("/sources/{$this->src->id}/connect")->assertOk()->assertDontSee($this->src->googleKey());
+    }
+
+    public function test_facebook_is_explained_as_unavailable_until_the_server_has_a_meta_app(): void
+    {
+        config(['routewise.meta.app_secret' => null, 'routewise.meta.verify_token' => null]);
+
+        $this->actingAs($this->admin)->get("/sources/{$this->src->id}/connect")->assertOk()->assertSee('Not available on this server yet')->assertDontSee('Page access token');
+        $this->actingAs($this->admin)->put("/sources/{$this->src->id}/meta", ['meta_page_id' => '1122334455', 'meta_token' => str_repeat('t', 30)])->assertNotFound();
+    }
+
+    public function test_connecting_a_facebook_page_checks_it_with_facebook_and_never_shows_the_token_again(): void
+    {
+        config(['routewise.meta.app_secret' => 's', 'routewise.meta.verify_token' => 'v', 'routewise.meta.graph_url' => 'https://graph.test/v21.0']);
+        \Illuminate\Support\Facades\Http::fake(['graph.test/v21.0/1122334455/subscribed_apps' => \Illuminate\Support\Facades\Http::response(['success' => true]), 'graph.test/v21.0/1122334455*' => \Illuminate\Support\Facades\Http::response(['name' => 'Acme AC Repair'])]);
+        $token = 'EAAB'.str_repeat('x', 40);
+
+        $this->actingAs($this->admin)->put("/sources/{$this->src->id}/meta", ['meta_page_id' => '1122334455', 'meta_token' => $token])->assertRedirect()->assertSessionHas('status');
+
+        $src = $this->src->fresh();
+        $this->assertSame('1122334455', $src->meta_page_id);
+        $this->assertSame($token, $src->metaToken());
+        $this->assertStringNotContainsString($token, (string) $src->getRawOriginal('meta_token'), 'stored encrypted');
+        $this->actingAs($this->admin)->get("/sources/{$this->src->id}/connect")->assertOk()->assertSee('Connected')->assertSee('Page 1122334455')->assertDontSee($token);
+
+        $this->actingAs($this->admin)->delete("/sources/{$this->src->id}/meta")->assertRedirect();
+        $this->assertNull($this->src->fresh()->meta_page_id);
+        $this->assertNull($this->src->fresh()->metaToken());
+    }
+
+    public function test_a_token_facebook_refuses_is_explained_and_nothing_is_saved(): void
+    {
+        config(['routewise.meta.app_secret' => 's', 'routewise.meta.verify_token' => 'v', 'routewise.meta.graph_url' => 'https://graph.test/v21.0']);
+        \Illuminate\Support\Facades\Http::fake(['graph.test/*' => \Illuminate\Support\Facades\Http::response(['error' => ['code' => 190, 'message' => 'Invalid OAuth access token.']], 400)]);
+
+        $page = $this->actingAs($this->admin)->from("/sources/{$this->src->id}/connect")->followingRedirects()
+            ->put("/sources/{$this->src->id}/meta", ['meta_page_id' => '1122334455', 'meta_token' => str_repeat('b', 30)])->assertOk();
+
+        $page->assertSee('The Facebook connection has expired or was removed. Connect the Page again.');
+        $this->assertNull($this->src->fresh()->meta_page_id);
+    }
+
+    public function test_the_facebook_form_asks_for_plain_things_and_refuses_a_page_used_elsewhere(): void
+    {
+        config(['routewise.meta.app_secret' => 's', 'routewise.meta.verify_token' => 'v']);
+        $this->actingAs($this->admin)->put("/sources/{$this->src->id}/meta", ['meta_page_id' => 'abc', 'meta_token' => 'short'])->assertSessionHasErrors(['meta_page_id', 'meta_token']);
+
+        $other = $this->makeWorkspace('Another business');
+        $this->inWorkspace($other, function () {
+            $s = new LeadSource(['name' => 'Theirs', 'slug' => 'theirs', 'active' => true, 'meta_page_id' => '5566778899']);
+            $s->setSecret('x');
+            $s->save();
+        });
+        $this->actingAs($this->admin)->put("/sources/{$this->src->id}/meta", ['meta_page_id' => '5566778899', 'meta_token' => str_repeat('z', 30)])
+            ->assertSessionHasErrors(['meta_page_id' => 'This Page is already connected to another account. Disconnect it there first.']);
+    }
+
     public function test_hidden_sources_have_no_connect_page(): void
     {
         $manual = LeadSource::manual();

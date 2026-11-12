@@ -13,6 +13,13 @@ Route::post('/v1/webhooks/{source}', WebhookController::class)->middleware('thro
 Route::options('/v1/forms/{slug}', [\App\Http\Controllers\Api\FormController::class, 'preflight'])->where('slug', '[a-z0-9\-]+');
 Route::post('/v1/forms/{slug}', [\App\Http\Controllers\Api\FormController::class, 'submit'])->where('slug', '[a-z0-9\-]+')->middleware('throttle:form')->name('forms.submit');
 
+// Google Ads lead forms: Google posts each new lead here; the source's Google key proves it is Google.
+Route::post('/v1/google-ads/{slug}', \App\Http\Controllers\Api\GoogleAdsLeadController::class)->where('slug', '[a-z0-9\-]+')->middleware('throttle:webhooks')->name('google.leads');
+
+// Facebook and Instagram Lead Ads: Meta's one-time check and its "new lead" notices. Off until the Meta app secret and verify token are set.
+Route::get('/v1/meta/leads', [\App\Http\Controllers\Api\MetaLeadController::class, 'verify'])->name('meta.verify');
+Route::post('/v1/meta/leads', [\App\Http\Controllers\Api\MetaLeadController::class, 'receive'])->middleware('throttle:webhooks')->name('meta.leads');
+
 // Zoom Phone call events for one workspace; the key in the address picks the workspace, that workspace's Secret Token signs the request.
 Route::post('/v1/zoom/webhook/{key}', ZoomWebhookController::class)->middleware('throttle:webhooks')->name('zoom.webhook');
 Route::post('/v1/billing/stripe/webhook', \App\Http\Controllers\Api\StripeWebhookController::class)->middleware('throttle:webhooks')->name('billing.stripe.webhook');

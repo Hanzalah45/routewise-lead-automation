@@ -82,6 +82,13 @@
         @if ($hasSample)
             <p class="mx-5 mb-3 rounded-xl bg-accent-soft px-4 py-2 text-[13px] text-ink-2 md:mx-8" role="note"><b class="font-medium text-ink">You are looking at practice leads.</b> They let you explore Routewise and never reach your real customers. Alerts for them go to made-up people. <a href="{{ route('workspace.edit') }}#sample-data" class="font-medium text-accent underline">Remove them when you are ready</a>.</p>
         @endif
+        @if ($sourceProblems->isNotEmpty())
+            <div class="mx-5 mb-3 grid gap-0.5 rounded-xl bg-late-soft px-4 py-2 text-[13px] text-late md:mx-8" role="alert">
+                @foreach ($sourceProblems as $p)
+                    <p>@if ($loop->first)<b class="font-medium">A lead source needs attention: new customers may be waiting without you knowing.</b> @endif{{ $p['source']->name }}: {{ $p['text'] }} @if ($loop->last)<a href="{{ route('sources.index') }}" class="font-medium underline">Open lead sources</a>@endif</p>
+                @endforeach
+            </div>
+        @endif
         @if ($alertProblems !== [])
             <div class="mx-5 mb-3 grid gap-0.5 rounded-xl bg-warn-soft px-4 py-2 text-[13px] text-warn md:mx-8" role="status">
                 @foreach ($alertProblems as $problem)

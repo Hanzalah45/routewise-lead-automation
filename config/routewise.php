@@ -123,6 +123,13 @@ return [
     | cloud: WhatsApp Business Cloud API. Needs a Meta business account, an approved template and a phone number id.
     | Only leads who consented are messaged.
     */
+    // Facebook and Instagram Lead Ads: one Meta app for every customer. Falls back to the WhatsApp app's values when it is the same app.
+    'meta' => [
+        'graph_url' => env('ROUTEWISE_META_GRAPH_URL', 'https://graph.facebook.com/v21.0'),
+        'app_secret' => env('ROUTEWISE_META_APP_SECRET') ?: env('ROUTEWISE_WHATSAPP_APP_SECRET'),
+        'verify_token' => env('ROUTEWISE_META_VERIFY_TOKEN') ?: env('ROUTEWISE_WHATSAPP_VERIFY_TOKEN'),
+    ],
+
     'messaging' => [
         'driver' => env('ROUTEWISE_MESSAGING_DRIVER', 'simulated'),
         'auto_reply' => true,

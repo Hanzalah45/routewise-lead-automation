@@ -66,6 +66,8 @@ Thank you.</pre>
                         <span class="text-[13px] text-ink-3">{{ number_format($s->leads_count) }} {{ $s->leads_count === 1 ? 'lead' : 'leads' }} · {{ $s->last_used_at ? 'last used '.$s->last_used_at->diffForHumans() : 'never used' }}</span>
                     </div>
 
+                    @php $hs = $health[$s->id] ?? null; @endphp
+                    @if ($hs)<p class="mt-3 text-[13px] {{ $hs['problem'] ? 'rounded-xl bg-late-soft px-3 py-2 text-late' : 'text-ink-2' }}" @if ($hs['problem']) role="alert" @endif><b class="font-medium">Connection:</b> {{ $hs['text'] }}</p>@endif
                     <p class="mt-3 text-[13px] text-ink-2">Website form: <b class="font-medium">{{ $s->form_enabled ? 'on' : 'off' }}</b> · <a href="{{ route('sources.connect', $s) }}" class="font-medium text-accent underline">{{ $s->form_enabled ? 'Manage the website form' : 'Set up a website form' }}</a></p>
 
                     <p class="mt-4 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Address to send leads to</p>

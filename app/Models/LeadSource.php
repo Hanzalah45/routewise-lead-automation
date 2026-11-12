@@ -46,6 +46,28 @@ class LeadSource extends Model
         return $host ? preg_replace('/^www\./', '', mb_strtolower($host)) : null;
     }
 
+    /** The key Google Ads sends with every lead so we know it is Google. Made from this source's secret, so rotating the secret changes it and the secret itself is never shared. */
+    public function googleKey(): string
+    {
+        return substr(hash_hmac('sha256', 'google-ads|'.$this->slug, $this->secret()), 0, 40);
+    }
+
+    /** The address Google Ads sends leads to. */
+    public function googleUrl(): string
+    {
+        return url('/api/v1/google-ads/'.$this->slug);
+    }
+
+    public function metaToken(): ?string
+    {
+        return $this->meta_token ? Crypt::decryptString($this->meta_token) : null;
+    }
+
+    public function setMetaToken(?string $plain): void
+    {
+        $this->meta_token = $plain ? Crypt::encryptString($plain) : null;
+    }
+
     /** The public address a website form posts to. */
     public function formUrl(): string
     {

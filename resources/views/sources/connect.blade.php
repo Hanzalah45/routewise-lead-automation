@@ -74,5 +74,58 @@
             </div>
         @endif
     </section>
+
+    <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Google Ads">
+        <h2 class="{{ $h }}">Google Ads lead forms</h2>
+        <p class="mt-2 max-w-2xl text-[14px] text-ink-2">If you run Google Ads with a lead form, each person who fills it in arrives here within seconds, with the campaign they came from.</p>
+        <ol class="mt-3 max-w-2xl list-decimal space-y-1 ps-5 text-[13.5px] text-ink-2">
+            <li>In Google Ads, open your lead form and find <b class="font-medium">Lead delivery</b>, then <b class="font-medium">Webhook integration</b>.</li>
+            <li>Paste the address and the key below.</li>
+            <li>Press <b class="font-medium">Send test data</b> in Google Ads. A test lead appears in your Leads list.</li>
+        </ol>
+        <dl class="mt-4 grid max-w-3xl gap-3">
+            <div x-data="copyBtn" data-target="g-url">
+                <dt class="text-[12px] text-ink-3">Webhook URL</dt>
+                <dd class="mt-1 flex items-center gap-2"><code id="g-url" class="min-w-0 flex-1 break-all rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink">{{ $source->googleUrl() }}</code><button type="button" class="{{ $copy }}" x-on:click="copy" aria-label="Copy the Google Ads address"><span x-text="label">Copy</span></button></dd>
+            </div>
+            <div x-data="copyBtn" data-target="g-key">
+                <dt class="text-[12px] text-ink-3">Key</dt>
+                <dd class="mt-1 flex items-center gap-2"><code id="g-key" class="min-w-0 flex-1 break-all rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink">{{ $admin ? $source->googleKey() : '••••••••••••' }}</code>@if ($admin)<button type="button" class="{{ $copy }}" x-on:click="copy" aria-label="Copy the Google Ads key"><span x-text="label">Copy</span></button>@endif</dd>
+            </div>
+        </dl>
+        <p class="mt-2 max-w-2xl text-[12.5px] text-ink-3">Only Google knows this key. If you rotate this source's secret on the Lead sources page, the key changes and you paste the new one into Google Ads.</p>
+    </section>
+
+    <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Facebook and Instagram">
+        <h2 class="{{ $h }}">Facebook and Instagram lead ads</h2>
+        @if (blank(config('routewise.meta.app_secret')) || blank(config('routewise.meta.verify_token')))
+            <p class="mt-2 max-w-2xl text-[14px] text-ink-2">Not available on this server yet. The person who runs Routewise has to connect it to a Meta app first.</p>
+        @else
+            <p class="mt-2 max-w-2xl text-[14px] text-ink-2">When someone fills in a lead form on your Facebook or Instagram ad, they arrive here within seconds, with the ad and campaign they came from.</p>
+            @if ($source->meta_page_id)
+                <p class="mt-3 text-[14px]"><span class="rounded-full bg-ok-soft px-2.5 py-1 text-[12.5px] font-medium text-ok">Connected</span> <span class="ms-1 text-ink-2">Page {{ $source->meta_page_id }}</span></p>
+                @if ($source->last_failed_at && (! $source->last_used_at || $source->last_failed_at->gt($source->last_used_at)))<p class="mt-2 max-w-2xl rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late" role="alert">The last lead from Facebook could not be read ({{ $source->last_failed_at->diffForHumans() }}). Paste a new access token below.</p>@endif
+                @if ($admin)<div class="mt-3"><x-ui.confirm-delete :action="route('sources.meta.disconnect', $source)" :message="'Disconnect the Facebook Page? New leads from its forms stop arriving here.'" label="Disconnect Facebook" confirm="Yes, disconnect"/></div>@endif
+            @endif
+            @if ($admin)
+                <form method="post" action="{{ route('sources.meta.save', $source) }}" class="mt-4 grid max-w-2xl gap-3" novalidate>
+                    @csrf @method('PUT')
+                    <div>
+                        <label class="{{ $label }}" for="meta_page_id">Facebook Page number <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                        <input id="meta_page_id" name="meta_page_id" inputmode="numeric" maxlength="30" value="{{ old('meta_page_id', $source->meta_page_id) }}" @error('meta_page_id') aria-invalid="true" @enderror class="{{ $field }} h-10 @error('meta_page_id') border-late @enderror">
+                        @error('meta_page_id')<p class="mt-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="{{ $label }}" for="meta_token">Page access token <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                        <input id="meta_token" name="meta_token" type="password" autocomplete="off" maxlength="1000" @error('meta_token') aria-invalid="true" @enderror class="{{ $field }} h-10 @error('meta_token') border-late @enderror">
+                        @error('meta_token')<p class="mt-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
+                        <p class="mt-1 text-[12.5px] text-ink-3">A token that is allowed to read leads for this Page. It is stored encrypted and never shown again.</p>
+                    </div>
+                    <div><button type="submit" class="h-10 rounded-xl border border-line-strong px-5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">{{ $source->meta_page_id ? 'Replace the token' : 'Connect the Page' }}</button></div>
+                </form>
+                <p class="mt-3 max-w-2xl text-[12.5px] text-ink-3">One-time setup for whoever runs Routewise: in the Meta app's Webhooks settings, subscribe to <b class="font-medium">leadgen</b> for Pages with the address <code class="break-all">{{ url('/api/v1/meta/leads') }}</code> and the verify token set on the server.</p>
+            @endif
+        @endif
+    </section>
 </div>
 @endsection

@@ -12,6 +12,8 @@ Artisan::command('inspire', function () {
 Schedule::command('leads:sync-pending')->everyMinute()->withoutOverlapping();
 // Speed to lead: escalate leads whose first-response deadline passed.
 Schedule::command('sla:check')->everyMinute()->withoutOverlapping();
+// Connection watch: tell admins when a lead source is broken or has gone quiet (a silent failure would make the missed-lead report lie).
+Schedule::command('sources:watch')->hourly()->withoutOverlapping();
 // Planned follow-ups: remind the owner when one falls due, tell the manager when it is still open an hour later.
 Schedule::command('followups:check')->everyMinute()->withoutOverlapping();
 

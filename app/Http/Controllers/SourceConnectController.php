@@ -53,6 +53,51 @@ class SourceConnectController extends Controller
         return redirect()->route('sources.connect', $source)->with('status', $enabled ? 'The website form is on. Copy the code below into your website.' : 'The website form is off. Visitors cannot send messages through it.');
     }
 
+    /** Saves a Facebook Page's access token after checking it with Facebook, and asks Facebook to send that Page's new leads here. */
+    public function saveMeta(Request $request, LeadSource $source, \App\Services\Leads\Meta\MetaGraph $graph): RedirectResponse
+    {
+        abort_unless($source->isWebhook(), 404);
+        abort_if(blank(config('routewise.meta.app_secret')) || blank(config('routewise.meta.verify_token')), 404);
+        $data = $request->validate([
+            'meta_page_id' => ['required', 'string', 'regex:/^[0-9]{5,30}$/'],
+            'meta_token' => ['required', 'string', 'min:20', 'max:1000'],
+        ], [
+            'meta_page_id.required' => 'Enter the number of your Facebook Page.', 'meta_page_id.regex' => 'The Page number is only digits, for example 112233445566.',
+            'meta_token.required' => 'Paste the access token for the Page.', 'meta_token.min' => 'That access token looks too short. Copy the whole token.',
+        ]);
+
+        $taken = LeadSource::withoutGlobalScope('workspace')->where('meta_page_id', $data['meta_page_id'])->where('id', '!=', $source->id)->exists();
+        if ($taken) {
+            return back()->withInput($request->except('meta_token'))->withErrors(['meta_page_id' => 'This Page is already connected to another account. Disconnect it there first.']);
+        }
+
+        try {
+            $name = $graph->page($data['meta_page_id'], $data['meta_token']);
+            $graph->subscribe($data['meta_page_id'], $data['meta_token']);
+        } catch (\App\Services\Leads\Meta\MetaGraphException $e) {
+            return back()->withInput($request->except('meta_token'))->withErrors(['meta_token' => $e->getMessage()]);
+        }
+
+        $source->meta_page_id = $data['meta_page_id'];
+        $source->setMetaToken($data['meta_token']);
+        $source->last_failed_at = null;
+        $source->save();
+        AuditLog::record('source.meta_connected', $request->user(), $source, ['page' => $data['meta_page_id']]);
+
+        return redirect()->route('sources.connect', $source)->with('status', "Connected to the Facebook Page \"{$name}\". New leads from its lead forms will arrive here.");
+    }
+
+    public function disconnectMeta(Request $request, LeadSource $source): RedirectResponse
+    {
+        abort_unless($source->isWebhook(), 404);
+        $source->meta_page_id = null;
+        $source->setMetaToken(null);
+        $source->save();
+        AuditLog::record('source.meta_disconnected', $request->user(), $source);
+
+        return redirect()->route('sources.connect', $source)->with('status', 'Facebook is disconnected. Leads from its forms no longer arrive here.');
+    }
+
     /** Sends a real test through the public form address, so the whole path (guard, lead, routing) is exercised. */
     public function testForm(Request $request, LeadSource $source): RedirectResponse
     {

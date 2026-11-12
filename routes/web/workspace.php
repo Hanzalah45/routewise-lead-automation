@@ -202,6 +202,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::delete('/sources/{source}', [SourceController::class, 'destroy'])->whereNumber('source')->name('sources.destroy');
         Route::post('/sources/{source}/test', [SourceController::class, 'test'])->middleware('throttle:20,1')->name('sources.test');
         Route::put('/sources/{source}/form', [\App\Http\Controllers\SourceConnectController::class, 'saveForm'])->whereNumber('source')->name('sources.form.save');
+        Route::put('/sources/{source}/meta', [\App\Http\Controllers\SourceConnectController::class, 'saveMeta'])->middleware('throttle:10,1')->whereNumber('source')->name('sources.meta.save');
+        Route::delete('/sources/{source}/meta', [\App\Http\Controllers\SourceConnectController::class, 'disconnectMeta'])->whereNumber('source')->name('sources.meta.disconnect');
         Route::post('/sources/{source}/form-test', [\App\Http\Controllers\SourceConnectController::class, 'testForm'])->middleware('throttle:20,1')->whereNumber('source')->name('sources.form.test');
 
         Route::get('/pipeline', [PipelineController::class, 'edit'])->name('pipeline.edit');
