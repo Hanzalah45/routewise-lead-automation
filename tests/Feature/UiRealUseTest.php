@@ -168,6 +168,14 @@ class UiRealUseTest extends TestCase
         $this->actingAs($this->admin)->get('/deals/new')->assertOk()->assertSee('A new deal starts')->assertDontSee('Reason for losing');
     }
 
+    public function test_a_search_on_today_shows_only_counts_that_belong_to_it(): void
+    {
+        $this->aLead();
+
+        $this->actingAs($this->admin)->get('/today')->assertOk()->assertSee('sent today');
+        $this->actingAs($this->admin)->get('/today?q=nobody-has-this-name')->assertOk()->assertSee('waiting for a first reply')->assertDontSee('sent today');
+    }
+
     // ------------------------------------------------------------------ the deals board
 
     public function test_deals_can_be_dragged_between_columns_by_people_who_may_change_them(): void

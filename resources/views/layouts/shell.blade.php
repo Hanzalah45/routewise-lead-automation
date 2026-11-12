@@ -62,13 +62,12 @@
                     <svg viewBox="0 0 24 24" class="size-[17px] text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
                     <span x-text="themeLabel">Dark mode</span>
                 </button>
-                @if (app()->isLocal())<button type="button" @click="toggleRtl" class="h-9 rounded-lg px-2 text-[12px] font-medium text-ink-3 transition hover:bg-surface-3" title="Developer preview: right-to-left layout">RTL</button>@endif
             </div>
             <div class="flex items-center gap-2.5 rounded-lg px-2 py-2">
                 <span class="grid size-8 place-items-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                <span class="min-w-0 leading-tight">
+                <span class="min-w-0 flex-1 leading-tight">
                     <span class="block truncate text-[13px] font-medium">{{ $user->name }}</span>
-                    <span class="block truncate text-[11.5px] text-ink-3" title="{{ $user->email }}">{{ $user->email }}</span>
+                    <span class="block break-all text-[11.5px] text-ink-3" title="{{ $user->email }}">{{ $user->email }}</span>
                 </span>
             </div>
             {{-- Written out, like "Dark mode" above it: an icon alone is easy to miss for someone who has never used the product. --}}
