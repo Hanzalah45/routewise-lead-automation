@@ -99,10 +99,11 @@ class AlertPlan
         if ($who !== []) {
             $parts[] = 'An email goes to '.$this->join($who).'.';
         }
+        $also = $who === [] ? '' : 'also ';
         $parts[] = match ($plan['slack']) {
-            'hot' => 'Hot leads are also posted to Slack.',
-            'all' => 'It is also posted to Slack.',
-            default => 'Nothing goes to Slack.',
+            'hot' => "Hot leads are {$also}posted to Slack.",
+            'all' => ($event === 'arrived' ? 'Every new lead is ' : 'This is ').$also.'posted to Slack.',
+            default => 'Slack is off.',
         };
 
         return $who === [] && $plan['slack'] === 'off' ? 'Nobody is alerted at this step.' : implode(' ', $parts);

@@ -121,7 +121,7 @@ class AlertRulesTest extends TestCase
         $this->assertSame(1, OutboxMessage::where('subject', 'like', 'No first contact yet%')->count());
         $this->assertSame(0, OutboxMessage::where('subject', 'like', 'Escalated lead%')->count());
         $this->assertSame(0, OutboxMessage::where('subject', 'like', 'Lead moved away%')->count());
-        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'SLA missed%')->count());
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
     }
 
     public function test_the_previous_owner_can_be_told_when_the_lead_moves(): void
@@ -151,7 +151,7 @@ class AlertRulesTest extends TestCase
     {
         $this->actingAs($this->agent)->get('/alerts')->assertOk()->assertSee('Read-only')->assertSee('Step 1: A new lead arrives');
         $this->actingAs($this->agent)->put('/alerts', $this->payload())->assertForbidden();
-        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertDontSee('Read-only')->assertSee('Right now:')->assertSee('Save alerts');
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertDontSee('Read-only')->assertSee('Set to:')->assertSee('Save alerts');
     }
 
     public function test_the_settings_hub_links_to_the_page(): void
@@ -221,10 +221,121 @@ class AlertRulesTest extends TestCase
         $this->assertSame(2, substr_count($html, 'No login linked'), 'Sam and Dan only, not the linked person');
     }
 
-    public function test_a_step_with_nothing_ticked_says_so(): void
+    public function test_a_new_lead_step_with_nothing_ticked_says_so(): void
     {
-        $this->save(['missed_second' => ['manager' => 0, 'slack' => 'off']]);
+        $this->save(['arrived' => ['assignee' => 0, 'slack' => 'off']]);
 
         $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('Nobody is alerted at this step.');
+    }
+
+    public function test_the_deadline_steps_must_tell_somebody(): void
+    {
+        $none = ['assignee' => 0, 'previous' => 0, 'manager' => 0, 'users' => [], 'owners' => [], 'slack' => 'off'];
+
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['missed_first' => $none]))->assertSessionHasErrors('missed_first.assignee');
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['missed_second' => $none]))->assertSessionHasErrors('missed_second.assignee');
+    }
+
+    public function test_when_everyone_chosen_is_gone_the_manager_address_is_told_and_the_history_says_so(): void
+    {
+        $dan = \App\Models\Owner::where('name', 'Dan Cole')->firstOrFail();
+        $this->save(['reassign' => 0, 'missed_first' => ['assignee' => 0, 'manager' => 0, 'owners' => [$dan->id], 'slack' => 'off']]);
+        $lead = $this->lead();
+        $dan->update(['active' => false]);   // paused after being chosen
+        $this->miss();
+
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+        $note = $lead->refresh()->events->firstWhere('type', 'alerts_queued')->message;
+        $this->assertStringContainsString('safety net', $note);
+        $this->assertStringContainsString('queued', $note);
+        $this->assertStringNotContainsString('delivered', str_replace('delivery is shown', '', $note));
+    }
+
+    public function test_with_no_other_owner_the_person_who_keeps_the_lead_is_still_told(): void
+    {
+        \App\Models\Owner::where('name', 'Dan Cole')->firstOrFail()->update(['active' => false]);
+        $lead = $this->lead();
+        $this->miss();
+
+        $this->assertSame($lead->owner_id, $lead->refresh()->owner_id, 'nobody else was free');
+        $this->assertSame(1, OutboxMessage::where('recipient', $lead->owner->email)->where('subject', 'like', 'No first contact yet%')->count());
+        $this->assertStringContainsString('No other owner', $lead->events->firstWhere('type', 'escalated')->message);
+        $this->assertStringNotContainsString('manager was alerted', $lead->events->firstWhere('type', 'escalated')->message);
+    }
+
+    public function test_the_history_never_claims_an_alert_that_was_not_queued(): void
+    {
+        $this->save(['missed_first' => ['assignee' => 0, 'manager' => 0, 'users' => [$this->agent->id], 'slack' => 'off']]);
+        $lead = $this->lead();
+        $this->miss();
+
+        $note = $lead->refresh()->events->firstWhere('type', 'alerts_queued')->message;
+        $this->assertStringContainsString('Jonas Weber', $note);
+        $this->assertStringNotContainsString('manager', $note);
+        $this->assertSame(0, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+    }
+
+    public function test_the_same_alert_is_never_queued_twice_for_a_lead(): void
+    {
+        $lead = $this->lead();
+        $before = OutboxMessage::where('lead_id', $lead->id)->count();
+
+        app(\App\Services\Engage\AlertDispatcher::class)->arrived($lead->refresh());
+
+        $this->assertSame($before, OutboxMessage::where('lead_id', $lead->id)->count());
+    }
+
+    public function test_an_owner_of_another_workspace_can_be_neither_picked_nor_told(): void
+    {
+        $other = $this->makeWorkspace();
+        $stranger = $this->inWorkspace($other, fn () => \App\Models\Owner::create(['name' => 'Stranger Sue', 'email' => 'sue@other.example', 'capacity_per_day' => 5, 'active' => true]));
+
+        $this->actingAs($this->admin)->put('/alerts', $this->payload(['arrived' => ['owners' => [$stranger->id]]]))->assertSessionHasErrors('arrived.owners.0');
+
+        Setting::put('alerts.arrived', json_encode(['assignee' => true, 'previous' => false, 'manager' => false, 'users' => [], 'owners' => [$stranger->id], 'slack' => 'off']));
+        $this->lead();
+        $this->assertSame(0, $this->mails('sue@other.example'), 'the alert plan is this workspace only');
+    }
+
+    public function test_an_invalid_manager_address_is_flagged_and_never_queued(): void
+    {
+        Setting::put('sla.manager_email', 'not-an-email');
+        $this->save(['arrived' => ['manager' => 1]]);
+
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('Check this before relying on these alerts')->assertSee('not a valid email');
+        $this->lead();
+        $this->assertSame(0, $this->mails('not-an-email'));
+    }
+
+    public function test_a_person_who_left_is_flagged_and_dropped_when_saved(): void
+    {
+        $this->save(['arrived' => ['users' => [$this->agent->id]]]);
+        \App\Models\WorkspaceUser::where('user_id', $this->agent->id)->update(['status' => 'revoked']);
+
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('who left the workspace or were paused');
+        $this->lead();
+        $this->assertSame(0, $this->mails($this->agent->email), 'a removed member is never told');
+    }
+
+    public function test_saving_is_written_to_the_audit_log(): void
+    {
+        $this->save();
+
+        $this->assertSame(1, \App\Models\AuditLog::where('action', 'alerts.updated')->count());
+        $this->actingAs($this->admin)->get(route('audit.index'))->assertOk();
+    }
+
+    public function test_viewers_do_not_see_the_manager_address_but_admins_do(): void
+    {
+        $this->actingAs($this->agent)->get('/alerts')->assertOk()->assertDontSee('manager@routewise.test');
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('manager@routewise.test');
+    }
+
+    public function test_the_page_shows_what_happened_to_recent_alerts(): void
+    {
+        $this->lead();
+        OutboxMessage::query()->limit(1)->update(['status' => 'failed']);
+
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('Alerts of the last 24 hours')->assertSee('1 failed');
     }
 }

@@ -30,6 +30,15 @@
             <p>Set them up under <a href="{{ route('integrations.index') }}" class="underline">Integrations</a>.</p>
         </div>
     @endif
+    @if ($problems !== [])
+        <div class="mx-5 mb-3 rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late md:mx-8" role="alert">
+            <p class="font-medium">Check this before relying on these alerts:</p>
+            <ul class="mt-1 grid list-disc gap-1 ps-5">@foreach ($problems as $problem)<li>{{ $problem }}</li>@endforeach</ul>
+        </div>
+    @endif
+    <p class="mx-5 mb-3 text-[12.5px] text-ink-3 md:mx-8">Alerts of the last 24 hours:
+        <b class="font-medium text-ink-2">{{ $recent['sent'] }} sent</b>, {{ $recent['pending'] }} waiting, {{ $recent['skipped'] }} skipped, <span @class(['text-late font-medium' => $recent['failed'] > 0])>{{ $recent['failed'] }} failed</span>.
+        “Sent” means the mail service or Slack accepted it. <a href="{{ route('outbox.index') }}" class="underline">See each one in the Outbox</a>.</p>
 
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
         <form method="post" action="{{ route('alerts.update') }}" novalidate class="min-w-0 flex-1">
@@ -39,14 +48,14 @@
                     @php($p = $plans[$key])
                     <section class="@if (! $loop->first) border-t border-line @endif px-5 py-6 md:px-8" aria-labelledby="alert-{{ $key }}">
                         <h2 id="alert-{{ $key }}" class="{{ $h }}">Step {{ $loop->iteration }}: {{ $title }}</h2>
-                        <p class="mt-2 max-w-2xl rounded-xl bg-surface-3 px-4 py-2.5 text-[13.5px] text-ink-2"><b class="font-medium text-ink">Right now:</b> {{ $summaries[$key] }}</p>
+                        <p class="mt-2 max-w-2xl rounded-xl bg-surface-3 px-4 py-2.5 text-[13.5px] text-ink-2"><b class="font-medium text-ink">Set to:</b> {{ $summaries[$key] }}@if ($key === 'missed_second') After this the timer stops and the lead stays where it is.@endif</p>
 
                         <div class="mt-4 grid max-w-3xl gap-3">
                             <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[assignee]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.assignee") : $p['assignee'])><span>Email {{ strtolower($assigneeLabel[$key]) }}</span></label>
                             @if ($key === 'missed_first')
-                                <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[previous]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.previous") : $p['previous'])><span>Email the previous owner<span class="block text-[12.5px] text-ink-3">Only when the lead is moved away from them.</span></span></label>
+                                <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[previous]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.previous") : $p['previous'])><span>Email the previous owner<span class="block text-[12.5px] text-ink-3">Only when “Move the lead to the next best owner” (below) is on and another owner takes the lead.</span></span></label>
                             @endif
-                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[manager]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.manager") : $p['manager'])><span>Email the manager address<span class="block text-[12.5px] text-ink-3">{{ $manager }}. Change it on the <a href="{{ route('engage.settings') }}" class="underline">Response time</a> page.</span></span></label>
+                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[manager]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.manager") : $p['manager'])><span>Email the manager address<span class="block text-[12.5px] text-ink-3">@if ($admin){{ $manager ?: 'No address set' }}. @endif Change it on the <a href="{{ route('engage.settings') }}" class="underline">Response time</a> page.</span></span></label>
                         </div>
 
                         @php($pickedUsers = $old ? array_map('intval', (array) old("{$key}.users", [])) : $p['users'])
@@ -63,9 +72,11 @@
                                 </button>
                                 <div x-show="open" x-cloak role="group" aria-label="Choose people to email" class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-line-strong bg-surface p-2 shadow-lg">
                                     <div class="grid gap-1">
+                                        @if ($members->isNotEmpty())<p class="px-2 pt-1 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Team members who sign in</p>@endif
                                         @foreach ($members as $m)
                                             <label class="{{ $box }} rounded-lg px-2 py-1.5 hover:bg-surface-2"><input type="checkbox" name="{{ $key }}[users][]" value="{{ $m->id }}" class="{{ $chk }}" @checked(in_array($m->id, $pickedUsers, true))><span class="min-w-0 break-words">{{ $m->name }}<span class="block text-[12.5px] text-ink-3">Signs in as {{ $m->role }}</span></span></label>
                                         @endforeach
+                                        @if ($handlers->isNotEmpty())<p class="px-2 pt-2 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">People who get leads (no sign-in)</p>@endif
                                         @foreach ($handlers as $handler)
                                             <label class="{{ $box }} rounded-lg px-2 py-1.5 hover:bg-surface-2"><input type="checkbox" name="{{ $key }}[owners][]" value="{{ $handler->id }}" class="{{ $chk }}" @checked(in_array($handler->id, $pickedOwners, true))><span class="min-w-0 break-words">{{ $handler->name }}<span class="block text-[12.5px] text-ink-3">Gets leads, email only</span></span></label>
                                         @endforeach
@@ -81,6 +92,7 @@
                                     <option value="{{ $choice }}" @selected($old ? old("{$key}.slack") === $choice : $p['slack'] === $choice)>{{ $slackLabels[$choice] }}</option>
                                 @endforeach
                             </select>
+                            <p class="mt-1.5 text-[12.5px] text-ink-3">Posts go to the one channel your Slack connection (its webhook address) is set up for.</p>
                         </div>
 
                         @if ($key === 'missed_first')
@@ -108,7 +120,8 @@
                 <li>Deadline missed: step 2 decides who is told, and whether the lead moves to the next best owner.</li>
                 <li>Missed again: step 3 decides who is told. The lead stays where it is.</li>
             </ol>
-            <p class="mt-6 border-t border-line pt-4 text-[12.5px] text-ink-3">Who gets the lead in the first place is set on the <a href="{{ route('owners.index') }}" class="underline">Owners</a> page: country, customer type, then whoever has the fewest leads today.</p>
+            <p class="mt-6 border-t border-line pt-4 text-[12.5px] text-ink-3">Alerts are queued the moment something happens and a background job sends them: the Outbox shows what happened to each one. If you switched on business hours under Response time, a deadline only counts working minutes, so “deadline missed” alerts arrive during working hours. A step always tells somebody: if everyone chosen is gone, the manager address is told.</p>
+            <p class="mt-4 text-[12.5px] text-ink-3">Who gets the lead in the first place is set on the <a href="{{ route('owners.index') }}" class="underline">Owners</a> page: country, customer type, then whoever has the fewest leads today.</p>
         </aside>
     </div>
 </div>

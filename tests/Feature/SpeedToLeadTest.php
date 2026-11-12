@@ -162,7 +162,7 @@ class SpeedToLeadTest extends TestCase
         $newOwner = Owner::find($lead->owner_id);
         $this->assertSame(1, OutboxMessage::where('channel', 'slack')->where('recipient', '#sales-escalations')->where('lead_id', $lead->id)->count());
         $this->assertSame(1, OutboxMessage::where('channel', 'email')->where('recipient', $newOwner->email)->where('subject', 'like', 'Escalated lead%')->count());
-        $this->assertSame(1, OutboxMessage::where('channel', 'email')->where('recipient', 'manager@routewise.test')->where('subject', 'like', 'SLA missed%')->count());
+        $this->assertSame(1, OutboxMessage::where('channel', 'email')->where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
     }
 
     public function test_the_second_missed_deadline_alerts_the_manager_once_and_stops(): void

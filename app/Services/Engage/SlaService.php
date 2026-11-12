@@ -89,13 +89,31 @@ class SlaService
             ->whereNotNull('first_response_due_at')->where('first_response_due_at', '<=', $now)
             ->whereNotIn('status', self::NOT_COUNTED)->orderBy('first_response_due_at')->limit($limit)->get();
 
-        foreach ($due as $lead) {
-            $lead->escalation_level === 0 ? $this->firstEscalation($lead, $now) : $this->managerEscalation($lead, $now);
-            $lead->refresh();
-            app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.escalated', $lead, "lead:{$lead->id}:escalated:{$lead->escalation_level}");
+        $done = 0;
+        foreach ($due as $candidate) {
+            // One escalation at a time per lead, and the lead is read again under the lock: if a person made contact, or another run
+            // escalated it, between the list above and now, nothing happens. So two overlapping runs cannot alert twice or move a lead
+            // that was just answered.
+            $lock = \Illuminate\Support\Facades\Cache::lock("sla-escalate:{$candidate->id}", 60);
+            if (! $lock->get()) {
+                continue;
+            }
+            try {
+                $lead = Lead::with(['owner', 'source'])->find($candidate->id);
+                if (! $lead || $lead->first_response_at !== null || $lead->escalation_level !== $candidate->escalation_level
+                    || $lead->first_response_due_at === null || $lead->first_response_due_at->greaterThan($now)) {
+                    continue;
+                }
+                $lead->escalation_level === 0 ? $this->firstEscalation($lead, $now) : $this->managerEscalation($lead, $now);
+                $lead->refresh();
+                $done++;
+                app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.escalated', $lead, "lead:{$lead->id}:escalated:{$lead->escalation_level}");
+            } finally {
+                $lock->release();
+            }
         }
 
-        return $due->count();
+        return $done;
     }
 
     private function firstEscalation(Lead $lead, Carbon $now): void
@@ -110,24 +128,39 @@ class SlaService
         $window = $this->settings->secondLevelMinutes();
         $next = $this->clock->dueAt($now, $window);
 
-        $lead->update(['sla_status' => 'breached', 'escalation_level' => 1, 'escalated_at' => $now, 'first_response_due_at' => $next, 'owner_id' => $newOwner?->id ?? $lead->owner_id]);
+        // The new deadline, the history and the queued alerts are written together: a crash in between cannot leave a lead marked as
+        // escalated with no alert behind it (the next run would never retry it).
+        \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $previous, $newOwner, $choice, $reassignOn, $minutes, $window, $next, $now) {
+            $lead->update(['sla_status' => 'breached', 'escalation_level' => 1, 'escalated_at' => $now, 'first_response_due_at' => $next, 'owner_id' => $newOwner?->id ?? $lead->owner_id]);
+
+            if ($newOwner) {
+                $lead->record('escalated', "Reassigned from {$previous?->name} to {$newOwner->name} ({$choice['reason']}) with {$window} minutes to respond.");
+            } elseif (! $reassignOn) {
+                $lead->record('escalated', "Reassigning is switched off, so {$previous?->name} keeps the lead and has {$window} more minutes.");
+            } else {
+                $lead->record('escalated', "No other owner is available, so {$previous?->name} keeps the lead and has {$window} more minutes.");
+            }
+            $this->recordAlerts($lead, $this->alerts->missedFirst($lead->refresh(), $previous, $newOwner, $minutes, $window, $reassignOn));
+        });
 
         if ($newOwner) {
-            $lead->record('escalated', "Reassigned from {$previous?->name} to {$newOwner->name} ({$choice['reason']}) with {$window} minutes to respond.");
-            $this->updateCrmOwner($lead);
-        } elseif (! $reassignOn) {
-            $lead->record('escalated', "Reassigning is switched off, so {$previous?->name} keeps the lead and has {$window} more minutes. The alerts chosen under Alerts were recorded.");
-        } else {
-            $lead->record('escalated', "No other owner is available, so the manager was alerted. The current owner has {$window} more minutes.");
+            $this->updateCrmOwner($lead);   // outside the transaction: it calls an outside service
         }
-        $this->alerts->missedFirst($lead->refresh(), $previous, $newOwner, $minutes, $window, $reassignOn);
     }
 
     private function managerEscalation(Lead $lead, Carbon $now): void
     {
-        $lead->update(['escalation_level' => 2, 'first_response_due_at' => null, 'escalated_at' => $now]);
-        $lead->record('escalated_manager', "Still no first contact after the second deadline. The alerts chosen for this step were sent again; the lead stays with {$lead->owner?->name}.");
-        $this->alerts->missedSecond($lead);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $now) {
+            $lead->update(['escalation_level' => 2, 'first_response_due_at' => null, 'escalated_at' => $now]);
+            $lead->record('escalated_manager', "Still no first contact after the second deadline. The lead stays with {$lead->owner?->name}.");
+            $this->recordAlerts($lead, $this->alerts->missedSecond($lead));
+        });
+    }
+
+    /** The history says what was queued, who was skipped and why. It never claims delivery: that is a separate job. */
+    private function recordAlerts(Lead $lead, array $result): void
+    {
+        $lead->record('alerts_queued', AlertDispatcher::describe($result));
     }
 
     private function updateCrmOwner(Lead $lead): void
