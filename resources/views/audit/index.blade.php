@@ -18,10 +18,11 @@
         @endforeach
     </nav>
 
+    <div class="overflow-x-auto"><div class="min-w-[860px]">
     <div class="hidden shrink-0 items-center gap-x-4 border-y border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true"><span class="w-36 shrink-0">When</span><span class="w-44 shrink-0">Who</span><span class="w-52 shrink-0">Action</span><span class="min-w-0 flex-1">Detail</span></div>
     <ul role="list" class="shrink-0">
         @forelse ($entries as $e)
-            <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
+            <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8 md:flex-nowrap">
                 <span class="clock w-36 shrink-0 text-ink-3" title="{{ $e->created_at }}">{{ app(\App\Support\WorkspaceTime::class)->show($e->created_at, 'j M Y, H:i:s') }}</span>
                 <span class="w-44 shrink-0"><span class="block truncate font-medium">{{ $e->user?->name ?? 'System' }}</span><span class="clock block text-[12px] text-ink-3" title="Network address the action came from">{{ $e->ip }}</span></span>
                 <span class="w-52 shrink-0 text-[13px]" title="{{ $e->action }}">{{ \App\Models\AuditLog::label($e->action) }}</span>
@@ -31,6 +32,7 @@
             <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">Nothing recorded {{ $area ? 'in this area' : 'yet' }}.</p>@if ($area)<p class="mt-1 text-[13px] text-ink-3"><a href="{{ route('audit.index') }}" class="text-accent hover:underline">Show all areas</a></p>@endif</li>
         @endforelse
     </ul>
+    </div></div>
     <x-ui.pager :page="$entries" noun="entries"/>
 </div>
 @endsection

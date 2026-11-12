@@ -47,10 +47,11 @@
         </section>
     @else
         <section class="shrink-0 border-t border-line" aria-label="All scorecards">
+            <div class="overflow-x-auto"><div class="min-w-[880px]">
             <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true"><span class="w-40 shrink-0">Lead</span><span class="w-32 shrink-0">Owner</span><span class="w-16 shrink-0 text-end">Score</span><span class="w-36 shrink-0">Scored by</span><span class="min-w-0 flex-1">Coaching note</span><span class="w-16 shrink-0">Read</span></div>
             <ul role="list">
                 @forelse ($rows as $s)
-                    <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
+                    <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8 md:flex-nowrap">
                         <span class="w-40 shrink-0 truncate">@if ($s->call?->lead)<a href="{{ route('leads.show', $s->call->lead) }}#calls" class="text-accent hover:underline">{{ $s->call->lead->fullName() }}</a>@else<span class="text-ink-3">No lead</span>@endif</span>
                         <span class="w-32 shrink-0 truncate">{{ $s->coachee?->name ?? 'Unassigned' }}</span>
                         <span class="w-16 shrink-0 text-end"><span class="clock rounded-full px-2 py-0.5 text-[12px] font-medium {{ $tone($s->percent) }}" title="Score out of 100 percent">{{ $s->percent }}%</span></span>
@@ -62,6 +63,7 @@
                     <li class="px-6 py-16 text-center text-[14px] text-ink-3">No scorecards yet. Score an answered call on its lead page. <a href="{{ route('calls.focus') }}" class="font-medium text-accent hover:underline">Go to Calls</a></li>
                 @endforelse
             </ul>
+            </div></div>
             <x-ui.pager :page="$rows" noun="scorecards"/>
         </section>
     @endif

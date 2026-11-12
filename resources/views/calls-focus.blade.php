@@ -31,8 +31,8 @@
     @endunless
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
-        <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true">
-            <span class="min-w-0 flex-1">Caller</span><span class="w-36 shrink-0">Result and length</span><span class="w-36 shrink-0">When (workspace time)</span><span class="w-60 shrink-0 text-end">Action</span>
+        <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 xl:flex xl:px-8" aria-hidden="true">
+            <span class="size-9 shrink-0"></span><span class="min-w-0 flex-1">Caller</span><span class="w-36 shrink-0">Result and length</span><span class="w-36 shrink-0">When (workspace time)</span><span class="w-60 shrink-0 text-end">Action</span>
         </div>
         <ul role="list">
             @forelse ($rows as $c)
@@ -41,7 +41,7 @@
                     $dir = $missed ? 'missed' : ($c->direction === 'inbound' ? 'in' : ($c->direction === 'outbound' ? 'out' : 'phone'));
                     $who = $c->direction === 'outbound' ? $c->to_number : $c->from_number;
                 @endphp
-                <li class="rise flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3.5 md:px-8" style="--i: {{ min($loop->index, 8) }}">
+                <li class="rise flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3.5 md:px-8 xl:flex-nowrap" style="--i: {{ min($loop->index, 8) }}">
                     <span class="grid size-9 shrink-0 place-items-center rounded-full {{ $missed ? 'bg-late-soft text-late' : 'bg-surface-3 text-ink-2' }}">
                         <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic[$dir] }}"/></svg>
                     </span>
@@ -63,7 +63,7 @@
                         <p class="text-ink-3">{{ $dur($c->talk_seconds) ?? ($missed ? 'not answered' : '') }}</p>
                     </div>
                     <p class="w-36 shrink-0 text-[13px] text-ink-3">{{ $time->show($c->started_at ?? $c->created_at, 'j M, H:i') }}</p>
-                    <div class="flex w-full shrink-0 items-center gap-2 md:w-60 md:justify-end">
+                    <div class="flex w-full shrink-0 items-center gap-2 xl:w-60 xl:justify-end">
                         @if ($c->review_status === 'reviewed')
                             <span class="inline-flex items-center gap-1.5 text-[12.5px] text-ok"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Reviewed</span>
                         @elseif ($review && $c->lead_id && $c->isFinal())

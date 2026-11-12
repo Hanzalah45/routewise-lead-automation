@@ -22,7 +22,7 @@
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('contacts.index') }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Contacts</a>
             <a href="{{ route('companies.index') }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Companies</a>
-            @if ($canExport)<a href="{{ route('leads.export', request()->query()) }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Export</a>@endif
+            @if ($canExport && $leads->total() > 0)<a href="{{ route('leads.export', request()->query()) }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Export</a>@endif
             @if ($canAct)
                 <a href="{{ route('leads.import') }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Import</a>
                 <a href="{{ route('leads.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add lead</a>
@@ -35,7 +35,7 @@
     <form method="get" action="{{ route('leads.list') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8">
         <div class="relative min-w-[220px] flex-1 md:max-w-xs">
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" name="q" maxlength="100" value="{{ request('q') }}" placeholder="Search name, email or company" aria-label="Search leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
+            <input type="search" name="q" @input="type" @search="type" maxlength="100" value="{{ request('q') }}" placeholder="Search name, email or company" aria-label="Search leads" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
         <x-ui.pick name="status" label="Status" :value="request('status')" :options="$statusOptions"/>
         <x-ui.pick name="tier" label="Score band" :value="request('tier')" :options="['' => 'Any score band', 'hot' => 'Hot', 'warm' => 'Warm', 'cold' => 'Cold']"/>
@@ -48,13 +48,13 @@
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
         <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true">
-            <span class="size-10 shrink-0"></span><span class="min-w-0 flex-1">Lead and message</span><span class="hidden w-40 shrink-0 lg:block">Source</span><span class="w-36 shrink-0">Owner</span><span class="w-24 shrink-0">Temperature</span><span class="w-20 shrink-0 text-end">Received</span>
+            <span class="size-10 shrink-0"></span><span class="min-w-0 flex-1">Lead and message</span><span class="hidden w-40 shrink-0 xl:block">Source</span><span class="hidden w-36 shrink-0 xl:block">Owner</span><span class="w-24 shrink-0">Temperature</span><span class="w-20 shrink-0 text-end">Received</span>
         </div>
         <ul role="list">
             @forelse ($leads as $l)
                 <li class="rise flex items-stretch border-b border-line transition-colors hover:bg-surface-2" style="--i: {{ min($loop->index, 8) }}">
                     @if ($canExport)<label class="flex w-12 shrink-0 cursor-pointer items-center justify-center ps-5 md:ps-8"><input type="checkbox" name="ids[]" value="{{ $l->uuid }}" form="export-selected" class="size-4 accent-[var(--accent)]" aria-label="Select {{ $l->fullName() }} for export"></label>@endif
-                    <a href="{{ route('leads.focus', $l->uuid) }}" class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 py-3.5 pe-5 {{ $canExport ? 'ps-2' : 'ps-5 md:ps-8' }} md:pe-8">
+                    <a href="{{ route('leads.focus', $l->uuid) }}" class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 md:flex-nowrap py-3.5 pe-5 {{ $canExport ? 'ps-2' : 'ps-5 md:ps-8' }} md:pe-8">
                         <span class="av av-{{ $hue($l) }} grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold">{{ $initials($l) }}</span>
                         <span class="min-w-0 flex-1 basis-56">
                             <span class="flex items-center gap-2">
@@ -65,9 +65,10 @@
                                 @if ($l->fast_track && $l->awaitingFirstResponse())<span class="shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-[11px] font-medium text-warn">Fast track</span>@elseif ($l->first_response_at)<span class="shrink-0 rounded-md bg-ok-soft px-1.5 py-0.5 text-[11px] font-medium text-ok">Answered</span>@endif
                             </span>
                             <span class="block truncate text-[13px] text-ink-3">{{ collect([$l->company, \Illuminate\Support\Str::limit(trim((string) $l->message), 70)])->filter()->implode(' · ') ?: 'No message' }}</span>
+                            <span class="block truncate text-[12px] text-ink-3 xl:hidden">Owner: {{ $l->owner?->name ?? 'Unassigned' }} · {{ $l->source?->name ?? 'Direct' }}</span>
                         </span>
-                        <span class="hidden w-40 shrink-0 truncate text-[13px] text-ink-2 lg:block">{{ $l->source?->name ?? 'Direct' }}</span>
-                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $l->owner?->name ?? 'Unassigned' }}</span>
+                        <span class="hidden w-40 shrink-0 truncate text-[13px] text-ink-2 xl:block">{{ $l->source?->name ?? 'Direct' }}</span>
+                        <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 xl:block">{{ $l->owner?->name ?? 'Unassigned' }}</span>
                         <span class="flex w-24 shrink-0 items-center gap-2 text-[13px] text-ink-2"><span class="size-2 rounded-full {{ $tierDot[$l->tier] ?? 'bg-ink-3' }}"></span>{{ ucfirst((string) $l->tier) }}</span>
                         <span class="w-20 shrink-0 text-end text-[12.5px] text-ink-3">{{ $l->received_at?->diffForHumans(null, true, true) }} ago</span>
                     </a>
@@ -79,7 +80,7 @@
                 </li>
             @endforelse
         </ul>
-        @if ($canExport)
+        @if ($canExport && $leads->total() > 0)
             <form id="export-selected" method="get" action="{{ route('leads.export') }}" class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 md:px-8">
                 <input type="hidden" name="selected" value="1">
                 <button type="submit" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Export selected (CSV)</button>

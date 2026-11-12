@@ -68,7 +68,7 @@
                 <span class="grid size-8 place-items-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                 <span class="min-w-0 leading-tight">
                     <span class="block truncate text-[13px] font-medium">{{ $user->name }}</span>
-                    <span class="block truncate text-[11.5px] text-ink-3">{{ $user->email }}</span>
+                    <span class="block truncate text-[11.5px] text-ink-3" title="{{ $user->email }}">{{ $user->email }}</span>
                 </span>
             </div>
             {{-- Written out, like "Dark mode" above it: an icon alone is easy to miss for someone who has never used the product. --}}
@@ -105,19 +105,21 @@
             $flashText = ['status' => session('status'), 'notice' => session('notice'), 'error' => session('error') ?: ($errors->any() ? ($errors->hasAny(['from', 'to']) ? '' : 'Not saved. ').$errors->first() : ($errors->getBag('move')->any() ? 'Not saved. '.$errors->getBag('move')->first() : null))];
             $flash = collect(['status' => ['bg-ok-soft text-ok', 'status'], 'notice' => ['bg-accent-soft text-accent', 'status'], 'error' => ['bg-late-soft text-late', 'alert']])->filter(fn ($v, $k) => $flashText[$k]);
         ?>
-        @if ($flash->isNotEmpty())
-        <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4" x-data="flash" data-ms="{{ $flash->has('error') || session('invite_link') ? 0 : 6000 }}">
-            @foreach ($flash as $key => [$tone, $role])
-                <div x-show="shown" role="{{ $role }}" class="pointer-events-auto flex max-w-xl items-start gap-3 rounded-xl border border-line px-4 py-3 text-[13.5px] font-medium shadow-pop {{ $tone }}">
-                    <span class="flex-1">{{ $flashText[$key] }}</span>
-                    <button type="button" @click="hide" class="-me-1 grid size-6 place-items-center rounded-md opacity-70 hover:opacity-100" aria-label="Close this message"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-                </div>
-            @endforeach
-        </div>
-        @endif
         <main id="main" tabindex="-1" class="sheet-glow focus:outline-none flex min-h-dvh flex-1 flex-col md:min-h-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:shadow-pop">
             @if (config('routewise.public_demo'))<p class="shrink-0 border-b border-line bg-accent-soft px-5 py-2 text-[13px] text-ink-2 md:px-8" role="note"><strong class="text-ink">Public demo.</strong> Synthetic data only. The CRM is a bundled mock, notifications are only recorded, and the data resets daily. You are signed in as an agent, so owner, rule and secret settings are read-only.</p>@endif
             @include('partials.trial-banner', ['tw' => true])
+            {{-- What just happened sits at the top of the page, in the flow, so it can never cover a title or a button. A message that only repeats
+                 what the form already says under its fields is dropped by the page itself. --}}
+            @if ($flash->isNotEmpty())
+                <div class="shrink-0 grid gap-2 px-5 pt-3 md:px-8" x-data="flash" x-show="shown" data-ms="{{ $flash->has('error') || session('invite_link') ? 0 : 6000 }}">
+                    @foreach ($flash as $key => [$tone, $role])
+                        <div role="{{ $role }}" @if ($key === 'error' && ! session('error') && $errors->any()) data-validation="1" @endif class="flex items-start gap-3 rounded-xl px-4 py-3 text-[13.5px] font-medium {{ $tone }}">
+                            <span class="min-w-0 flex-1 break-words">{{ $flashText[$key] }}</span>
+                            <button type="button" @click="hide" class="-me-1 grid size-6 shrink-0 place-items-center rounded-md opacity-70 hover:opacity-100" aria-label="Close this message"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
             @yield('content')
         </main>
         {{-- Phone: the same six places as a bottom bar with big tap targets --}}

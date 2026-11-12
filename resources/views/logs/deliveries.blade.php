@@ -20,10 +20,11 @@
         @endforeach
     </nav>
 
+    <div class="overflow-x-auto"><div class="min-w-[940px]">
     <div class="hidden shrink-0 items-center gap-x-4 border-y border-line px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-3 md:flex md:px-8" aria-hidden="true"><span class="w-36 shrink-0">Time</span><span class="w-36 shrink-0">Source</span><span class="min-w-0 flex-1">Outcome</span><span class="w-12 shrink-0" title="Answer code sent back">HTTP</span><span class="w-36 shrink-0">Lead</span><span class="w-32 shrink-0">Sender IP address</span><span class="w-16 shrink-0 text-end">Size</span></div>
     <ul role="list" class="shrink-0">
         @forelse ($deliveries as $d)
-            <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8">
+            <li class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-[13.5px] md:px-8 md:flex-nowrap">
                 <span class="w-36 shrink-0"><span class="clock block" title="{{ $d->created_at }}">{{ app(\App\Support\WorkspaceTime::class)->show($d->created_at, 'j M, H:i:s') }}</span><span class="block text-[12px] text-ink-3">{{ $d->created_at->diffForHumans() }}</span></span>
                 <span class="w-36 shrink-0 truncate" title="{{ $d->source?->name ?? $d->source_slug }}">{{ $d->source?->name ?? $d->source_slug }}</span>
                 <span class="min-w-0 flex-1 basis-40"><span class="rounded-full px-2 py-0.5 text-[12px] font-medium {{ $tone[$d->outcome] ?? 'bg-surface-3 text-ink-2' }}">{{ ucfirst(str_replace('_', ' ', $d->outcome)) }}</span>@if ($d->error && $d->outcome !== 'accepted')<span class="mt-1 block break-words text-[12.5px] text-ink-3">{{ ['missing' => 'No signature was sent with this request.', 'mismatch' => 'The signature did not match this source\'s secret.', 'expired' => 'The signature was too old.', 'malformed' => 'The signature was not in the expected form.'][$d->error] ?? $d->error }}</span>@endif</span>
@@ -36,6 +37,7 @@
             <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">No deliveries {{ $outcome ? 'in this view' : 'yet' }}.</p></li>
         @endforelse
     </ul>
+    </div></div>
     <x-ui.pager :page="$deliveries" noun="deliveries"/>
 </div>
 @endsection

@@ -46,6 +46,9 @@ class OwnerController extends Controller
     public function catchAll(Request $request): RedirectResponse
     {
         $id = $request->input('owner_id');
+        if (is_array($id)) {   // a list where one choice was expected is a refused form, not a crash
+            return back()->withErrors(['owner_id' => 'Choose an owner who is active, or leave it empty.']);
+        }
         $owner = filled($id) ? (ctype_digit((string) $id) ? Owner::where('active', true)->find((int) $id) : null) : null;
         if (filled($id) && ! $owner) {
             return back()->withErrors(['owner_id' => 'Choose an owner who is active, or leave it empty.']);

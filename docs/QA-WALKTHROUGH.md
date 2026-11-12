@@ -39,6 +39,16 @@ Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not chan
 | 16 | Words | "Owner" meant three things (the person leads go to, a login role, the person who owns the workspace), and "Owners", "People", "Teams" and "Custom roles" sounded alike. | The page is now "Lead owners" and says in one line how it differs from "People and roles" (and the other way round). The top login role is shown as "Account owner" everywhere (the stored value is unchanged). |
 | 17 | Calls | The menu had "Calls" for everyone, but with no phone system the page was empty, called "Scorecards and call rules", and mixed settings with the list. | "Calls" is in the menu (and the phone bar) only when a phone system is connected or calls exist; Settings always lists it. The page is "Calls and call rules" and, with no phone system, says plainly that there is nothing to show and that the Call button on each lead still opens your own phone. |
 | 18 | Sign-out | On Today the Sign out button was an icon only, easy to miss for someone new. | The wide menu now has a written "Sign out" row under "Dark mode". On a phone, which has no side menu, it is at the bottom of Settings. |
+| 19 | Leads list, medium window | On an ordinary window (about 835 px) the Owner, Temperature and Received columns did not sit under their headers: each row wrapped and cells landed in the wrong place. | Owner and Source are columns only on wide screens; below that they sit under the name ("Owner: Maya Brooks · Website form") and a row never wraps. |
+| 20 | Calls | The column headers ran into each other ("CALLRESULT AND LENGTH") and the page scrolled sideways. | The header has room for the round icon and shows only where every column fits; narrower, each call is a card. |
+| 21 | Audit log, Deliveries, Coaching | Same: headers and rows out of step, headers overlapping. | Header and rows share one width and scroll sideways together. |
+| 22 | All search boxes | The search only worked after pressing Enter, and emptying the box needed Enter again. | Leads, Contacts, Companies and Today search by themselves a moment after typing stops, and again when the box is emptied; the cursor is put back so typing continues. |
+| 23 | Leads list | With nothing to show ("No leads match these filters") the "Export" and "Export selected (CSV)" buttons were still there. | Both appear only when there is something to export. |
+| 24 | Forms | One mistake was said twice: under the field and again in a message at the top ("Not saved. Email is required."). | The top message is dropped when the field already says it. |
+| 25 | Messages | A message floated over the page title and could hide buttons (the long invitation link covered "People and roles"). | Messages are part of the page, at the top, in the flow. |
+| 26 | Menu | The sign-out icon was cut off by a long email address. | Written "Sign out" row (see 18); the full email is a tooltip. |
+| 27 | Pipeline | A deal card could not be dragged to another column; only its small menu moved it, and the notice did not say which deal moved. | Cards drag between columns (the menu stays for keyboards and phones, and the question before a deal is closed as won or lost still applies). The notice says: Moved "Northbeam Logistics - inbound lead" to Qualified. |
+| 28 | Lead owners | The "backup owner" form crashed (500) when sent a list instead of one choice. | Refused with a message. Found by the new sweep below. |
 
 ## Still open
 
@@ -51,6 +61,13 @@ Severity: **High** blocks or misleads a new customer; **Medium** slows them down
 | E | Medium | Integrations | Operator details ("Mail service: log") are now only under "Technical details", but still shown to the customer. In a hosted product the customer should not see how the server is set up. | Decide who manages email: Routewise (hide this) or the customer (explain it). |
 | L | Low | Config | The default manager address in the server config is the made-up manager@routewise.test. New workspaces now save their owner's own address, so only a server with no workspace setting is affected. | Set a real address in the server environment before launch. |
 | M | Low | Plans | Prices shown (49 and 129 USD a month) are drafts, and the refund rule is only an idea. | Owner decision. |
+
+## Round two: a real window size and brute force
+
+The first round used a wide window. Round two used the size most people actually have (about 835 px, a half-screen) and sent bad input to
+every form. New automated checks: `UiRealUseTest` (search without Enter, no empty export, columns, messages, drag and drop) and
+`BadInputNeverCrashesTest`, which sends every signed-in form empty, 9,000 characters long, as markup, and as lists where text is expected,
+as an owner, a member and a viewer, against real records and missing ones (about 1,400 requests): none may answer 500.
 
 ## What was not tested
 

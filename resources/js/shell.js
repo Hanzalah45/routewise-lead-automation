@@ -225,6 +225,11 @@ Alpine.data('lookup', () => ({
 Alpine.data('flash', () => ({
     shown: true,
     init() {
+        // "Not saved. Email is required." is dropped when the form already says the same under its own field: one message, in one place.
+        if (document.querySelector('[aria-invalid="true"]')) {
+            this.$el.querySelectorAll('[data-validation="1"]').forEach((el) => el.remove());
+            if (!this.$el.querySelector('[role]')) { this.shown = false; return; }
+        }
         const ms = Number(this.$el.dataset.ms);
         if (ms > 0) setTimeout(() => (this.shown = false), ms);
     },
@@ -432,9 +437,75 @@ Alpine.data('stageMove', () => ({
     },
 }));
 
+/**
+ * The deals board as a drag-and-drop board. A card dropped on a column does exactly what choosing that stage in the card's own menu does
+ * (including the question before a deal is closed as won or lost), so there is one way a deal moves and the menu stays for keyboards and phones.
+ */
+Alpine.data('dealBoard', () => ({
+    card: null,
+    zone(event) { return event.target.closest ? event.target.closest('[data-stage]') : null; },
+    clear() { this.$el.querySelectorAll('[data-stage]').forEach((z) => z.classList.remove('ring-2', 'ring-accent')); },
+    start(event) {
+        const card = event.target.closest ? event.target.closest('[data-deal]') : null;
+        if (!card) return;
+        this.card = card;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', card.dataset.deal);
+        card.classList.add('opacity-50');
+    },
+    end() {
+        if (this.card) this.card.classList.remove('opacity-50');
+        this.card = null;
+        this.clear();
+    },
+    over(event) {
+        const zone = this.zone(event);
+        if (!this.card || !zone) return;
+        event.preventDefault();   // without this the browser refuses the drop
+        event.dataTransfer.dropEffect = 'move';
+        if (!zone.classList.contains('ring-2')) { this.clear(); zone.classList.add('ring-2', 'ring-accent'); }
+    },
+    leave(event) {
+        const zone = this.zone(event);
+        if (zone && !zone.contains(event.relatedTarget)) zone.classList.remove('ring-2', 'ring-accent');
+    },
+    drop(event) {
+        const zone = this.zone(event);
+        if (!this.card || !zone) return;
+        event.preventDefault();
+        const select = this.card.querySelector('select[name=stage_id]');
+        const target = zone.dataset.stage;
+        this.end();
+        if (!select || select.value === target) return;
+        select.value = target;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+    },
+}));
+
 /** A select that sends its form the moment it changes (move a deal, filter by owner). No inline script needed. */
 Alpine.data('autoSubmit', () => ({
+    timer: null,
+    init() {
+        // After a typed search has reloaded the list, put the cursor back at the end of the box so the person can keep typing.
+        try {
+            const name = sessionStorage.getItem('rw-refocus');
+            if (name) {
+                sessionStorage.removeItem('rw-refocus');
+                const el = this.$el.querySelector('[name="' + name + '"]');
+                if (el) { el.focus(); const v = el.value; el.value = ''; el.value = v; }
+            }
+        } catch (e) { /* storage may be off: the list still works, the cursor just is not restored */ }
+    },
     submit(event) { event.target.form.submit(); },
+    // A search box applies itself a moment after the last key, and when it is emptied: nobody has to press Enter.
+    type(event) {
+        const el = event.target;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+            try { sessionStorage.setItem('rw-refocus', el.name); } catch (e) { /* see init */ }
+            el.form.submit();
+        }, 450);
+    },
 }));
 
 /** The big clock on the lead page: the deadline is a data attribute, the browser only counts. */

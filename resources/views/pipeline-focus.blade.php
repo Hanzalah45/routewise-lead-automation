@@ -29,7 +29,7 @@
         </div>
     </header>
 
-    <div class="flex min-h-0 flex-1 snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto md:snap-none border-t border-line px-5 py-5 md:px-8" role="list">
+    <div x-data="dealBoard" @dragstart="start" @dragend="end" @dragover="over" @dragleave="leave" @drop="drop" class="flex min-h-0 flex-1 snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto md:snap-none border-t border-line px-5 py-5 md:px-8" role="list">
         @foreach ($columns as $col)
             @php($stage = $col['stage'])
             <section role="listitem" aria-label="{{ $stage->name }}" class="flex min-h-0 w-[86vw] shrink-0 snap-start flex-col md:min-w-[200px] md:max-w-[320px] md:flex-1 md:basis-0">
@@ -43,10 +43,10 @@
                         {{ $col['totals'] ? $money($col['totals']) : ($col['unvalued'] > 0 ? '' : 'No value yet') }}@if ($col['unvalued'] > 0){{ $col['totals'] ? ' · ' : '' }}{{ $col['unvalued'] }} not set @endif
                     </p>
                 </header>
-                <div class="min-h-0 flex-1 space-y-2.5 overflow-y-auto rounded-2xl bg-surface-2 p-2.5">
+                <div data-stage="{{ $stage->id }}" class="min-h-0 flex-1 space-y-2.5 overflow-y-auto rounded-2xl bg-surface-2 p-2.5 transition">
                     @forelse ($col['deals'] as $deal)
-                        <article class="rise rounded-xl border border-line bg-surface p-3.5 transition hover:border-line-strong" style="--i: {{ min($loop->index, 8) }}">
-                            <a href="{{ route('deals.show', $deal) }}" class="-my-2 block py-2 text-[14px] font-semibold leading-snug hover:text-accent">{{ $deal->name }}</a>
+                        <article @if ($canAct) draggable="true" data-deal="{{ $deal->id }}" title="Drag to another column to move this deal" @endif class="rise rounded-xl border border-line bg-surface p-3.5 transition hover:border-line-strong @if ($canAct) cursor-grab active:cursor-grabbing @endif" style="--i: {{ min($loop->index, 8) }}">
+                            <a href="{{ route('deals.show', $deal) }}" draggable="false" class="-my-2 block py-2 text-[14px] font-semibold leading-snug hover:text-accent">{{ $deal->name }}</a>
                             <p class="mt-1 text-[14px] font-medium">{{ \App\Support\Money::format($deal->amount_cents, $deal->currency) }}@if ($deal->amount_cents !== null) <span class="text-[12px] font-normal text-ink-3">{{ strtolower($deal->amountLabel()) }}</span>@endif</p>
                             <p class="mt-1 truncate text-[12.5px] text-ink-3">{{ $deal->contact?->fullName() ?? 'No contact' }}@if ($deal->company) · {{ $deal->company->name }}@endif</p>
                             <div class="mt-3 flex items-center justify-between gap-2">
