@@ -121,7 +121,12 @@ class SmallGapsTest extends TestCase
     {
         $this->lead('Alpha');
         $this->actingAs(User::factory()->manager()->create())->get('/leads/list')->assertSee('name="ids[]"', false)->assertSee('Export selected');
-        $this->actingAs(User::factory()->agent()->create())->get('/leads/list')->assertDontSee('name="ids[]"', false)->assertDontSee('Export selected');
+        // A member cannot export, so no export button; they may give leads to someone while the workspace allows it, which needs the same ticks.
+        $member = User::factory()->agent()->create();
+        $this->actingAs($member)->get('/leads/list')->assertSee('name="ids[]"', false)->assertDontSee('Export selected')->assertSee('Give selected to someone');
+        \App\Models\Setting::put(\App\Support\RecordVisibility::REASSIGN_KEY, '0');
+        app(\App\Support\RecordVisibility::class)->flush();
+        $this->actingAs($member)->get('/leads/list')->assertDontSee('name="ids[]"', false)->assertDontSee('Export selected')->assertDontSee('Give selected to someone');
     }
 
     // ------------------------------------------------------------------ leaving

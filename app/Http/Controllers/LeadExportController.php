@@ -39,14 +39,17 @@ class LeadExportController extends Controller
         return response()->streamDownload(function () use ($query, $workspace) {
             app(\App\Support\CurrentWorkspace::class)->runAs($workspace, function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, self::COLUMNS);
-            $query->orderBy('id')->chunk(500, function ($leads) use ($out) {
+            // The workspace's own fields follow the standard columns, one column each.
+            $custom = \App\Models\CustomField::orderBy('position')->orderBy('id')->get();
+            fputcsv($out, CsvSafe::row(array_merge(self::COLUMNS, $custom->map(fn ($f) => 'custom: '.$f->name)->all())));
+            $query->orderBy('id')->chunk(500, function ($leads) use ($out, $custom) {
                 foreach ($leads as $lead) {
                     /** @var Lead $lead */
                     fputcsv($out, CsvSafe::row([
                         $lead->uuid, $lead->fullName(), $lead->email, $lead->phone, $lead->company, $lead->job_title, $lead->country, $lead->source?->name, $lead->status,
                         $lead->tier, $lead->score, $lead->temperature, $lead->owner?->name, $lead->received_at?->toIso8601String(), $lead->first_response_at?->toIso8601String(),
                         $lead->sla_status, $lead->crm_contact_id, $lead->crm_deal_id,
+                        ...$custom->map(fn ($f) => $f->show(($lead->custom ?? [])[(string) $f->id] ?? null))->all(),
                     ]));
                 }
             });

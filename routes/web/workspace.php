@@ -44,6 +44,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     // Leads: everyone reads, members and above work them.
     Route::get('/leads',\App\Http\Controllers\ListRedirectController::class)->defaults('to', 'leads.list')->name('leads.index');   // the classic list was replaced by Leads
     Route::get('/leads/list', \App\Http\Controllers\LeadsListController::class)->name('leads.list');
+    // Give several ticked leads to one person: a page to check the list and choose, then the change. Registered before "/leads/{lead}" so the word is never read as a lead.
+    Route::get('/leads/bulk-assign', [\App\Http\Controllers\BulkAssignController::class, 'show'])->middleware(['can:act', 'throttle:60,1'])->name('leads.bulk-assign');
+    Route::post('/leads/bulk-assign', [\App\Http\Controllers\BulkAssignController::class, 'store'])->middleware(['can:act', 'throttle:20,1'])->name('leads.bulk-assign.store');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
     Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
@@ -84,6 +87,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/draft', [LeadController::class, 'draft'])->middleware('throttle:20,1')->name('draft');
         Route::post('/handled', [LeadController::class, 'handled'])->name('handled');
         Route::post('/note', [LeadController::class, 'note'])->middleware('throttle:60,1')->name('note');
+        Route::post('/details', [\App\Http\Controllers\LeadDetailsController::class, 'update'])->middleware('throttle:60,1')->name('details');
         Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
         Route::post('/temperature', [LeadController::class, 'temperature'])->name('temperature');
         Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');
@@ -204,6 +208,11 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/settings/privacy', [\App\Http\Controllers\PrivacyController::class, 'index'])->middleware('throttle:60,1')->name('privacy.index');
         Route::get('/settings/privacy/download', [\App\Http\Controllers\PrivacyController::class, 'export'])->middleware('throttle:20,1')->name('privacy.export');
         Route::post('/settings/privacy/erase', [\App\Http\Controllers\PrivacyController::class, 'erase'])->middleware('throttle:20,1')->name('privacy.erase');
+        // Your own fields on leads: defined by admins and owners, filled in by anyone who works a lead.
+        Route::get('/settings/fields', [\App\Http\Controllers\CustomFieldController::class, 'index'])->name('custom-fields.index');
+        Route::post('/settings/fields', [\App\Http\Controllers\CustomFieldController::class, 'store'])->middleware('throttle:30,1')->name('custom-fields.store');
+        Route::put('/settings/fields/{customField}', [\App\Http\Controllers\CustomFieldController::class, 'update'])->whereNumber('customField')->middleware('throttle:60,1')->name('custom-fields.update');
+        Route::delete('/settings/fields/{customField}', [\App\Http\Controllers\CustomFieldController::class, 'destroy'])->whereNumber('customField')->name('custom-fields.destroy');
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
         Route::put('/alerts', [\App\Http\Controllers\AlertSettingsController::class, 'update'])->name('alerts.update');
 

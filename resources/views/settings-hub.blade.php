@@ -34,6 +34,7 @@
             ['sliders', 'Scoring rules', 'How a lead becomes hot, warm or cold.', route('scoring.index'), true],
             ['send', 'Saved replies', 'Wording your team uses again and again, ready to put in a message.', route('saved-replies.index'), true],
             ['board', 'Tags', 'Labels your team puts on leads, like VIP or Quote sent. Rename or delete them.', route('tags.index'), auth()->user()->canAct()],
+            ['sliders', 'Your own fields', 'Details you want on every lead, like service needed or postcode.', route('custom-fields.index'), $manage],
             ['user', 'Lead owners', 'The people leads are given to, and for which countries.', route('owners.index'), true],
             ['board', 'Pipeline stages', 'The steps a deal moves through.', route('pipeline.edit'), $manage],
         ]],

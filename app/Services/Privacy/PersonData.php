@@ -93,6 +93,7 @@ class PersonData
     public function export(array $id, array $found): array
     {
         $leadIds = $found['leads']->pluck('id')->all();
+        $fields = \App\Models\CustomField::orderBy('position')->orderBy('id')->get();
         $rows = fn (string $table, string $col, array $ids, array $cols) => $ids ? DB::table($table)->whereIn($col, $ids)->orderBy('id')->get($cols)->map(fn ($r) => (array) $r)->all() : [];
 
         return [
@@ -101,6 +102,7 @@ class PersonData
                 'name' => $l->fullName(), 'email' => $l->email, 'phone' => $l->phone, 'company' => $l->company, 'job_title' => $l->job_title, 'country' => $l->country,
                 'what_they_wrote' => $l->message, 'consent_to_be_contacted' => $l->consent, 'received_at' => optional($l->received_at)->toIso8601String(), 'attribution' => $l->attribution,
                 'first_reply_at' => optional($l->first_response_at)->toIso8601String(), 'first_reply_by' => $l->first_response_by,
+                'details' => $fields->mapWithKeys(fn ($f) => [$f->name => $f->show(($l->custom ?? [])[(string) $f->id] ?? null)])->filter(fn ($v) => $v !== '')->all(),
             ])->all(),
             'history' => $rows('lead_events', 'lead_id', $leadIds, ['type', 'message', 'created_at']),
             'messages' => $rows('messages', 'lead_id', $leadIds, ['direction', 'channel', 'subject', 'body', 'status', 'sender', 'created_at']),
@@ -136,7 +138,7 @@ class PersonData
                 DB::table('leads')->where('id', $lead->id)->update([
                     'first_name' => 'Erased', 'last_name' => 'person', 'email' => null, 'phone' => null, 'company' => null, 'job_title' => null, 'message' => null, 'raw_payload' => null,
                     'email_normalized' => null, 'phone_e164' => null, 'company_domain' => null, 'is_free_email' => false, 'ai' => null, 'last_error' => null,
-                    'attribution' => $keep ? json_encode($keep) : null, 'erased_at' => $now,
+                    'attribution' => $keep ? json_encode($keep) : null, 'custom' => null, 'erased_at' => $now,
                 ]);
             }
             $done['leads'] = count($leadIds);

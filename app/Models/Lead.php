@@ -76,6 +76,7 @@ class Lead extends Model
         return [
             'raw_payload' => 'array',
             'attribution' => 'array',
+            'custom' => 'array',
             'closed_at' => 'datetime',
             'erased_at' => 'datetime',
             'score_breakdown' => 'array',

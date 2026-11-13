@@ -11,6 +11,7 @@
     $current = \App\Models\SavedView::clean(request()->query());
     $activeView = $current === [] ? null : $views->first(fn ($v) => $v->params === $current);
     $chip = 'inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] font-medium transition';
+    $canSelect = $canExport || $canReassign;
     $statusOptions = ['' => 'Any status ('.number_format($total).')', 'attention' => 'Needs attention ('.number_format($attention).')'];
     foreach (['synced' => 'In CRM', 'retrying' => 'Retrying', 'dead' => 'Needs attention', 'held' => 'Held: no consent', 'duplicate' => 'Duplicates', 'spam' => 'Spam'] as $k => $text) { $statusOptions[$k] = $text.' ('.number_format($counts[$k] ?? 0).')'; }
     $select = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent';
@@ -108,8 +109,8 @@
         <ul role="list">
             @forelse ($leads as $l)
                 <li class="rise flex items-stretch border-b border-line transition-colors hover:bg-surface-2" style="--i: {{ min($loop->index, 8) }}">
-                    @if ($canExport)<label class="flex w-12 shrink-0 cursor-pointer items-center justify-center ps-5 md:ps-8"><input type="checkbox" name="ids[]" value="{{ $l->uuid }}" form="export-selected" class="size-4 accent-[var(--accent)]" aria-label="Select {{ $l->fullName() }} for export"></label>@endif
-                    <a href="{{ route('leads.focus', $l->uuid) }}" class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 md:flex-nowrap py-3.5 pe-5 {{ $canExport ? 'ps-2' : 'ps-5 md:ps-8' }} md:pe-8">
+                    @if ($canSelect)<label class="flex w-12 shrink-0 cursor-pointer items-center justify-center ps-5 md:ps-8"><input type="checkbox" name="ids[]" value="{{ $l->uuid }}" form="export-selected" class="size-4 accent-[var(--accent)]" aria-label="Select {{ $l->fullName() }}"></label>@endif
+                    <a href="{{ route('leads.focus', $l->uuid) }}" class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 md:flex-nowrap py-3.5 pe-5 {{ $canSelect ? 'ps-2' : 'ps-5 md:ps-8' }} md:pe-8">
                         <span class="av av-{{ $hue($l) }} grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold">{{ $initials($l) }}</span>
                         <span class="min-w-0 flex-1 basis-56">
                             <span class="flex items-center gap-2">
@@ -136,11 +137,13 @@
                 </li>
             @endforelse
         </ul>
-        @if ($canExport && $leads->total() > 0)
+        @if ($canSelect && $leads->total() > 0)
+            {{-- Tick leads, then either export them or give them to someone (that opens a page to check the list and choose the person before anything changes). --}}
             <form id="export-selected" method="get" action="{{ route('leads.export') }}" class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 md:px-8">
                 <input type="hidden" name="selected" value="1">
-                <button type="submit" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Export selected (CSV)</button>
-                <span class="text-[12.5px] text-ink-3">Tick leads on the left. If none is ticked, nothing is exported. Up to 500 leads.</span>
+                @if ($canExport)<button type="submit" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Export selected (CSV)</button>@endif
+                @if ($canReassign)<button type="submit" formaction="{{ route('leads.bulk-assign') }}" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Give selected to someone…</button>@endif
+                <span class="text-[12.5px] text-ink-3">Tick leads on the left. If none is ticked, nothing happens.@if ($canExport) Export takes up to 500 leads.@endif @if ($canReassign) Giving takes up to {{ \App\Http\Controllers\BulkAssignController::MAX }} at a time.@endif</span>
             </form>
         @endif
         <x-ui.pager :page="$leads" noun="leads"/>

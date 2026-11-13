@@ -30,6 +30,7 @@ class LeadsListController extends Controller
             'views' => \App\Models\SavedView::orderBy('name')->get(),
             'canAct' => $request->user()->canAct(),
             'canExport' => $request->user()->can('export'),
+            'canReassign' => app(\App\Support\RecordVisibility::class)->canReassign($request->user()) && $request->user()->canAct(),
         ]);
     }
 }
