@@ -143,7 +143,7 @@ class LeadController extends Controller
 
         $lead->record('note', $body, ['by' => $me->name] + ($person ? ['mention' => $person->name, 'mention_user_id' => $person->id] : []));
         if ($person) {
-            \App\Models\OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $person->email, 'subject' => "{$me->name} mentioned you on {$lead->fullName()}",
+            \App\Models\OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'kind' => 'mention', 'recipient' => $person->email, 'subject' => "{$me->name} mentioned you on {$lead->fullName()}",
                 'body' => "{$me->name} wrote on {$lead->fullName()} and asked you to look:\n\n\"{$body}\"\n\nOpen the lead: ".route('leads.focus', $lead->uuid)]);
         }
 

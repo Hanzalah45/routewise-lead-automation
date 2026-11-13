@@ -45,6 +45,14 @@ class OutboxDelivery
         if (config('routewise.public_demo')) {
             return $this->finish($row, 'skipped', 'Public demo: nothing is ever sent.');
         }
+        // A person's own settings (quiet hours, switches) apply to courtesy emails only. A held-back row is left exactly as it is and goes out when the quiet hours end.
+        [$action, $why] = app(AlertPreferenceCheck::class)->decide($row);
+        if ($action === AlertPreferenceCheck::WAIT) {
+            return 'pending';
+        }
+        if ($action === AlertPreferenceCheck::MUTE) {
+            return $this->finish($row, 'skipped', $why);
+        }
         if ($row->channel === 'email') {
             if (! SendLeadEmail::delivers()) {
                 return $this->finish($row, 'skipped', "The mail service in use ('".config('mail.default')."') does not deliver, so this was not sent.");

@@ -188,7 +188,7 @@ Proposed order, after the pilot gate (owner decides). Status words as above.
 | L4 | **Delete or export one person's data on request** | privacy laws; Close, Freshsales, Folk | **BUILT** (13 Nov 2026): Settings > Privacy requests, find by email or phone, download JSON, erase (leads kept as "Erased person" so reports stay true), audit fingerprint only. See docs/PRIVACY-REQUESTS.md | backups and outside systems are not reached; business must state backup retention |
 | L5 | **Your own fields** and **hand over in one click** | nearly all | **PLAN #5** | as in the plain-words table |
 | L6 | **Comments and @mention a teammate** | Capsule, Folk, Close, monday | **BUILT** for leads (13 Nov 2026): "Tell" a teammate when saving a note; only people who can open the lead are told. See docs/MENTIONS.md | in-app inbox, @name in the text, contacts and deals not built |
-| L7 | **Each person's alert settings** (quiet hours, which alerts); holidays in business hours | Jobber, Kommo | PARTIAL | **CHECK** |
+| L7 | **Each person's alert settings** (quiet hours, which alerts); holidays in business hours | Jobber, Kommo | **BUILT** (13 Nov 2026): Settings > My alerts (quiet hours + 3 switches, courtesy emails only; deadline alerts never held). Closed days already existed. See docs/MY-ALERTS.md | WhatsApp and Slack alerts not covered |
 | L8 | **Calendar sync** (Google, Outlook) and an **installable phone app** (PWA) | most | MISSING / mobile web only | with #9 for sync |
 | L9 | **Text your customers** (two-way SMS, real phone line) | Close, Freshsales, Follow Up Boss, Podium, GoHighLevel | **PLAN #6** | Floor in US and UK |
 | L10 | **No double entries** (duplicate merge) | HubSpot Pro, Close, Folk, Salesmate | PARTIAL; merge **PLAN #10** | |

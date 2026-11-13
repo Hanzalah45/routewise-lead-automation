@@ -48,6 +48,7 @@
         ]],
         ['Your account', [
             ['lock', 'Security', 'Two-step sign-in, and a copy of your own data.', route('security.show'), true],
+            ['bell', 'My alerts', 'Quiet hours, and which courtesy emails you want. Deadline alerts are never switched off.', route('my-alerts.edit'), true],
         ]],
     ];
     $more = [

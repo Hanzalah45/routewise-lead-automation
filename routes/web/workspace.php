@@ -53,6 +53,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/deals/board', \App\Http\Controllers\PipelineFocusController::class)->name('deals.focus');
     Route::get('/calls/recent', \App\Http\Controllers\CallsFocusController::class)->name('calls.focus');
     Route::get('/settings', \App\Http\Controllers\SettingsHubController::class)->name('settings.hub');
+    // Each person's own alert settings in this workspace (quiet hours and switches). Every role may edit their own.
+    Route::get('/settings/my-alerts', [\App\Http\Controllers\MyAlertsController::class, 'edit'])->name('my-alerts.edit');
+    Route::put('/settings/my-alerts', [\App\Http\Controllers\MyAlertsController::class, 'update'])->middleware('throttle:30,1')->name('my-alerts.update');
     Route::get('/leads/export', [LeadExportController::class, 'export'])->middleware(['can:export', 'throttle:10,1'])->name('leads.export');
     Route::middleware('can:act')->group(function () {
         Route::get('/leads/new', [LeadController::class, 'create'])->name('leads.create');

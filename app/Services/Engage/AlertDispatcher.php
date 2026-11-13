@@ -43,13 +43,13 @@ class AlertDispatcher
         $subject = "New {$lead->tier} lead assigned: {$lead->fullName()}";
         $from = $lead->company ? "from {$lead->company} " : '';
         if ($p['assignee'] && $owner) {
-            $this->email($lead, $owner->email, $subject, "{$lead->fullName()} {$from}was assigned to you (score {$lead->score}).", $r, $owner->name);
+            $this->email($lead, $owner->email, $subject, "{$lead->fullName()} {$from}was assigned to you (score {$lead->score}).", $r, $owner->name, 'arrived');
         }
         $others = $owner
             ? "{$lead->fullName()} {$from}was assigned to {$owner->name} (score {$lead->score})."
             : "{$lead->fullName()} {$from}is waiting for an owner (score {$lead->score}).";
         foreach ($this->extra($p) as $label => $to) {
-            $this->email($lead, $to, $subject, $others, $r, $label);
+            $this->email($lead, $to, $subject, $others, $r, $label, 'arrived');
         }
         if ($p['whatsapp']) {
             if ($p['assignee'] && $owner) {
@@ -274,7 +274,7 @@ class AlertDispatcher
     }
 
     /** @param array{told:list<string>, skipped:list<string>} $r */
-    private function email(Lead $lead, ?string $to, string $subject, string $body, array &$r, string $label): void
+    private function email(Lead $lead, ?string $to, string $subject, string $body, array &$r, string $label, ?string $kind = null): void
     {
         $to = trim((string) $to);
         $key = strtolower($to);
@@ -287,7 +287,7 @@ class AlertDispatcher
             return;
         }
         $r['seen'][$key] = true;
-        OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $to, 'subject' => $subject, 'body' => $body]);
+        OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'kind' => $kind, 'recipient' => $to, 'subject' => $subject, 'body' => $body]);
         $r['told'][] = $label;
     }
 

@@ -45,7 +45,7 @@ class NudgeNextSteps extends Command
                         return;
                     }
                     $lines = (clone $query)->orderBy('first_response_at')->limit(10)->get()->map(fn (Lead $l) => '- '.$l->fullName().' (contacted '.$l->first_response_at->diffForHumans().'): '.route('leads.focus', $l))->all();
-                    OutboxMessage::create(['channel' => 'email', 'recipient' => $owner->email, 'subject' => $subject, 'created_at' => now(),
+                    OutboxMessage::create(['channel' => 'email', 'kind' => 'nudge', 'recipient' => $owner->email, 'subject' => $subject, 'created_at' => now(),
                         'body' => "You made first contact with {$total} lead".($total === 1 ? '' : 's')." that ".($total === 1 ? 'has' : 'have')." no next step. Without one, a customer can quietly be forgotten.\n\n".implode("\n", $lines).($total > 10 ? "\n...and ".($total - 10).' more.' : '')."\n\nOpen each lead and plan a follow-up, or close it if it is finished.\nAll of them: ".route('followups.index', ['tab' => 'none'])]);
                     $sent++;
                 });
