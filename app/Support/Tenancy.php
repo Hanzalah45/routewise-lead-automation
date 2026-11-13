@@ -36,6 +36,13 @@ class Tenancy
             ->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
     }
 
+    /** Workspaces with a lead copy to an outside tool that is due to be sent. */
+    public static function withDueConnectorDeliveries(int $limit = 100): array
+    {
+        return \App\Models\ConnectorDelivery::withoutGlobalScope('workspace')->where(fn ($q) => $q->where('status', 'pending')->where('next_attempt_at', '<=', now())
+            ->orWhere(fn ($w) => $w->where('status', 'sending')->where('updated_at', '<', now()->subMinutes(10))))->distinct()->limit($limit)->pluck('workspace_id')->filter()->all();
+    }
+
     /** Workspaces with a meeting starting within the reminder window that was not yet announced. */
     public static function withMeetingsSoon(int $limit = 100): array
     {

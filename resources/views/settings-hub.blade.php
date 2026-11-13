@@ -33,6 +33,7 @@
             ['bell', 'Alerts', 'Who is told when a lead arrives or nobody answers, and where.', route('alerts.edit'), true],
             ['sliders', 'Scoring rules', 'How a lead becomes hot, warm or cold.', route('scoring.index'), true],
             ['send', 'Saved replies', 'Wording your team uses again and again, ready to put in a message.', route('saved-replies.index'), true],
+            ['sliders', 'Your other tools', 'Send a copy of every new lead to your own HubSpot, Pipedrive or Google Sheet.', route('connectors.index'), $manage],
             ['board', 'Booking page', 'A link where customers pick a free time, with confirmation and reminders.', route('booking.settings'), $manage],
             ['send', 'Reviews', 'Your Google review link and the wording for asking happy customers.', route('reviews.settings'), $manage],
             ['board', 'Tags', 'Labels your team puts on leads, like VIP or Quote sent. Rename or delete them.', route('tags.index'), auth()->user()->canAct()],

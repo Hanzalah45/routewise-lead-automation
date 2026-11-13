@@ -29,11 +29,18 @@ trait MapsCrmErrors
             return $response;
         }
 
+        throw $this->failure($response, $what);
+    }
+
+    /** The error that matches a refused response: transient (try again later) or permanent (a person must look). */
+    protected function failure(Response $response, string $what): CrmException
+    {
         $status = $response->status();
         $retryAfter = ctype_digit((string) $response->header('Retry-After')) ? (int) $response->header('Retry-After') : null;
-        $detail = (string) ($response->json('message') ?? $response->json('error') ?? $response->json('error_info') ?? 'no detail');
+        $raw = $response->json('message') ?? $response->json('error') ?? $response->json('error_info');
+        $detail = is_scalar($raw) ? (string) $raw : 'no detail';
 
-        throw match (true) {
+        return match (true) {
             $status === 429 => new CrmTransientException("{$this->vendor()} rate limit reached while saving the {$what}.", 429, $retryAfter),
             $status >= 500 => new CrmTransientException("{$this->vendor()} server error ({$status}) while saving the {$what}.", $status, $retryAfter),
             $status === 401 || $status === 403 => new CrmPermanentException("{$this->vendor()} rejected the credentials ({$status}). Check the API token and its permissions.", $status),

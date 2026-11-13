@@ -195,7 +195,7 @@ Proposed order, after the pilot gate (owner decides). Status words as above.
 | L-review | **Ask for a review** after a won job | Podium, Birdeye, Jobber | **BUILT** (13 Nov 2026): Settings > Reviews, one-press draft, asked only if really sent, 30-day guard. See docs/REVIEW-REQUESTS.md | no automatic asking, no review monitoring or replies |
 | L-calendar | **Meetings in your own calendar** | Pipedrive, HubSpot, Close | **BUILT** (13 Nov 2026): private read-only subscription address per person; two-way Google/Outlook sync **LATER** (needs owner app approval). See docs/CALENDAR-AND-APP.md | |
 | L-pwa | **Installable phone app** | most CRMs have a native app | **BUILT** (13 Nov 2026) as an installable web app with an offline page; no push, no offline data | native store apps not built |
-| L11 | **Layer mode**: push leads into the client's own HubSpot, Pipedrive or Google Sheet | n/a | PARTIAL (generic gateway) | **PLAN after #4**; Zendesk Sell users must move by 31 Aug 2027 |
+| L11 | **Layer mode**: push leads into the client's own HubSpot, Pipedrive or Google Sheet | n/a | **BUILT** (13 Nov 2026, see docs/CONNECTORS.md; not yet tested against live vendor accounts) | was PLAN after #4; Zendesk Sell users must move by 31 Aug 2027 |
 
 Open owner decisions from the matrix (not built, not planned): website chat widget, email open tracking (conflicts with the honest-state rule), an AI assistant that answers customers, a free tier.
 Deliberately not chased: marketing campaigns, landing pages, automatic email sequences, quotes and invoices, inventory, tickets, projects, custom objects, territories, a marketplace, an ERP suite.

@@ -226,6 +226,18 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/settings/fields', [\App\Http\Controllers\CustomFieldController::class, 'store'])->middleware('throttle:30,1')->name('custom-fields.store');
         Route::put('/settings/fields/{customField}', [\App\Http\Controllers\CustomFieldController::class, 'update'])->whereNumber('customField')->middleware('throttle:60,1')->name('custom-fields.update');
         Route::delete('/settings/fields/{customField}', [\App\Http\Controllers\CustomFieldController::class, 'destroy'])->whereNumber('customField')->name('custom-fields.destroy');
+        // Copy every saved lead to the client's own tools (HubSpot, Pipedrive, a web address). Admins and owners only: it moves customer data out.
+        Route::get('/settings/connectors', [\App\Http\Controllers\ConnectorController::class, 'index'])->name('connectors.index');
+        Route::get('/settings/connectors/new', [\App\Http\Controllers\ConnectorController::class, 'create'])->name('connectors.create');
+        Route::post('/settings/connectors', [\App\Http\Controllers\ConnectorController::class, 'store'])->middleware('throttle:20,1')->name('connectors.store');
+        Route::get('/settings/connectors/{connector}', [\App\Http\Controllers\ConnectorController::class, 'edit'])->name('connectors.edit');
+        Route::put('/settings/connectors/{connector}', [\App\Http\Controllers\ConnectorController::class, 'update'])->middleware('throttle:30,1')->name('connectors.update');
+        Route::delete('/settings/connectors/{connector}', [\App\Http\Controllers\ConnectorController::class, 'destroy'])->name('connectors.destroy');
+        Route::post('/settings/connectors/{connector}/test', [\App\Http\Controllers\ConnectorController::class, 'test'])->middleware('throttle:10,1')->name('connectors.test');
+        Route::post('/settings/connectors/{connector}/rotate', [\App\Http\Controllers\ConnectorController::class, 'rotate'])->middleware('throttle:10,1')->name('connectors.rotate');
+        Route::post('/settings/connectors/{connector}/backfill', [\App\Http\Controllers\ConnectorController::class, 'backfill'])->middleware('throttle:5,1')->name('connectors.backfill');
+        Route::get('/settings/connectors/{connector}/deliveries', [\App\Http\Controllers\ConnectorController::class, 'deliveries'])->name('connectors.deliveries');
+        Route::post('/settings/connectors/{connector}/deliveries/{delivery}/retry', [\App\Http\Controllers\ConnectorController::class, 'retry'])->whereNumber('delivery')->middleware('throttle:30,1')->name('connectors.retry');
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
         Route::put('/alerts', [\App\Http\Controllers\AlertSettingsController::class, 'update'])->name('alerts.update');
 

@@ -26,6 +26,8 @@ Schedule::command('meetings:remind')->everyMinute()->withoutOverlapping();
 Schedule::command('bookings:remind')->everyFifteenMinutes()->withoutOverlapping();
 
 Schedule::command('outbox:deliver')->everyMinute()->withoutOverlapping();
+// Copies of saved leads to each workspace's own tools (HubSpot, Pipedrive, a web address), with retries.
+Schedule::command('connectors:deliver')->everyMinute()->withoutOverlapping();
 
 Schedule::command('zoom:sync')->hourly()->withoutOverlapping();
 

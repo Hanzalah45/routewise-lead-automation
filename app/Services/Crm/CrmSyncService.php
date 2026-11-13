@@ -62,6 +62,11 @@ class CrmSyncService
         $lead->record('synced', "Saved to the CRM (contact {$lead->crm_contact_id}, deal {$dealId}) on attempt {$attempt}.");
 
         $lead->refresh();
+        try {   // copies to the workspace's own tools are queued; whatever happens there never undoes or blocks saving the lead
+            app(\App\Services\Connectors\ConnectorPush::class)->enqueue($lead);
+        } catch (\Throwable $e) {
+            report($e);
+        }
         app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.synced', $lead, "lead:{$lead->id}:synced");
 
         return $lead;
