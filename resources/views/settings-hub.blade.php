@@ -51,6 +51,8 @@
         ]],
         ['Your account', [
             ['lock', 'Security', 'Two-step sign-in, and a copy of your own data.', route('security.show'), true],
+            ['bell', 'My calendar', 'Show your meetings in Google, Outlook or Apple Calendar, kept up to date.', route('calendar.settings'), true],
+            ['bell', 'Phone app', 'Put Routewise on your home screen so it opens like an app.', route('phone-app'), true],
             ['bell', 'My alerts', 'Quiet hours, and which courtesy emails you want. Deadline alerts are never switched off.', route('my-alerts.edit'), true],
         ]],
     ];

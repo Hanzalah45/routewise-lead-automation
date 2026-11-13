@@ -585,3 +585,32 @@ document.addEventListener('DOMContentLoaded', () => {
     bad.scrollIntoView({ block: 'center' });
     try { bad.focus({ preventScroll: true }); } catch (e) { /* not focusable: it is in view, that is enough */ }
 });
+
+// The installed app. The service worker only shows an "offline" page when there is no connection (it stores no lead data), so it is safe to
+// register everywhere. It needs a secure address (https, or localhost while developing).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => { /* an old browser or a blocked worker: the site works the same without it */ }); });
+}
+
+// "Install" button on Settings > Phone app. Browsers that can install the app offer it through this event; the others (iPhone) show the written steps.
+let installOffer = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installOffer = e;
+    document.querySelectorAll('[data-install-button]').forEach((b) => { b.hidden = false; });
+});
+window.addEventListener('appinstalled', () => {
+    installOffer = null;
+    document.querySelectorAll('[data-install-button]').forEach((b) => { b.hidden = true; });
+    document.querySelectorAll('[data-install-done]').forEach((b) => { b.hidden = false; });
+});
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-install-button]');
+    if (!b || !installOffer) return;
+    installOffer.prompt();
+    installOffer = null;
+    b.hidden = true;
+});
+if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) {
+    document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-install-done]').forEach((b) => { b.hidden = false; }));
+}

@@ -31,6 +31,9 @@ Route::middleware(CanonicalUrl::class)->group(function () {
     }
 });
 
+// A person's private calendar feed. The secret in the address is the key; anything wrong answers a plain 404.
+Route::get('/calendar/{token}.ics', [\App\Http\Controllers\CalendarFeedController::class, 'feed'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:120,1')->name('calendar.feed');
+
 // The public booking page and a customer's own booking. Anyone with the link may pick a free time; a booking is managed only through the signed link in its email.
 Route::get('/book/manage/{meeting}', [\App\Http\Controllers\PublicBookingController::class, 'manage'])->where('meeting', '[0-9a-f\-]{36}')->middleware('signed')->name('book.manage');
 Route::post('/book/manage/{meeting}/cancel', [\App\Http\Controllers\PublicBookingController::class, 'cancel'])->where('meeting', '[0-9a-f\-]{36}')->middleware(['signed', 'throttle:10,1'])->name('book.cancel');
