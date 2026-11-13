@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Services\Booking;
+
+use App\Actions\Leads\SendLeadEmail;
+use App\Mail\BookingEmail;
+use App\Models\Lead;
+use App\Models\Meeting;
+use App\Models\Message;
+use App\Services\Engage\EngageSettings;
+use App\Support\CurrentWorkspace;
+use App\Support\WorkspaceTime;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+
+/**
+ * Emails a customer about their own booking. The record says what really happened (sent / recorded / failed), exactly like a person's email, and an
+ * automatic booking email never counts as first contact: a person has still not spoken to the customer.
+ */
+class CustomerMail
+{
+    public function __construct(private readonly WorkspaceTime $time, private readonly EngageSettings $engage, private readonly CurrentWorkspace $workspace) {}
+
+    /** The link a customer uses to cancel their own booking. It cannot be guessed and works only for this meeting. */
+    public static function manageUrl(Meeting $meeting): string
+    {
+        return URL::signedRoute('book.manage', ['meeting' => $meeting->uuid]);
+    }
+
+    public function confirmation(Meeting $meeting, Lead $lead): ?Message
+    {
+        return $this->send($meeting, $lead, 'booking_confirmed', "Your booking with {$this->engage->brand()}: ".$this->time->show($meeting->starts_at, 'D j M, H:i'),
+            "Hi {$this->first($lead)}, your booking is confirmed.\n\n".$this->details($meeting)."\n\nNeed to cancel? Use this link: ".self::manageUrl($meeting));
+    }
+
+    public function reminder(Meeting $meeting, Lead $lead): ?Message
+    {
+        return $this->send($meeting, $lead, 'booking_reminder', "Reminder: your booking with {$this->engage->brand()} is ".$this->time->show($meeting->starts_at, 'D j M, H:i'),
+            "Hi {$this->first($lead)}, a reminder that you are booked in soon.\n\n".$this->details($meeting)."\n\nCannot make it? Cancel here so we can offer the time to someone else: ".self::manageUrl($meeting));
+    }
+
+    public function moved(Meeting $meeting, Lead $lead): ?Message
+    {
+        return $this->send($meeting, $lead, 'booking_moved', "Your booking with {$this->engage->brand()} has moved to ".$this->time->show($meeting->starts_at, 'D j M, H:i'),
+            "Hi {$this->first($lead)}, your booking has been moved to a new time.\n\n".$this->details($meeting)."\n\nCannot make the new time? Cancel here: ".self::manageUrl($meeting));
+    }
+
+    public function cancelled(Meeting $meeting, Lead $lead): ?Message
+    {
+        return $this->send($meeting, $lead, 'booking_cancelled', "Your booking with {$this->engage->brand()} is cancelled",
+            "Hi {$this->first($lead)}, your booking for ".$this->time->show($meeting->starts_at, 'D j M, H:i').' is cancelled. If you would still like a visit, book a new time on our booking page.');
+    }
+
+    private function details(Meeting $m): string
+    {
+        return $m->title."\nWhen: ".$this->time->show($m->starts_at, 'l j F Y, H:i').' to '.$this->time->show($m->ends_at, 'H:i').' ('.$this->time->zone().')'.($m->location ? "\nWhere: {$m->location}" : '');
+    }
+
+    private function first(Lead $lead): string
+    {
+        return trim((string) $lead->first_name) ?: 'there';
+    }
+
+    private function send(Meeting $meeting, Lead $lead, string $event, string $subject, string $body): ?Message
+    {
+        if (! SendLeadEmail::canEmail($lead)) {
+            $lead->record($event.'_skipped', 'No booking email was sent: this person has no usable email address or did not agree to be contacted.');
+
+            return null;
+        }
+        // Booking mail counts against the same daily ceiling as a person's email, so the public page cannot be used to send bulk mail.
+        $limitKey = 'lead-email:'.($this->workspace->id() ?? 0);
+        if (SendLeadEmail::delivers()) {
+            $limit = $this->workspace->get()?->created_at?->gt(now()->subDay()) ? SendLeadEmail::NEW_WORKSPACE_LIMIT : SendLeadEmail::DAILY_LIMIT;
+            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, $limit)) {
+                $lead->record($event.'_skipped', 'No booking email was sent: this workspace reached its daily email limit.');
+
+                return null;
+            }
+            \Illuminate\Support\Facades\RateLimiter::hit($limitKey, 86400);
+        }
+        $status = SendLeadEmail::delivers() ? 'sent' : 'recorded';
+        $error = null;
+        $replyTo = $meeting->owner?->email;
+        try {
+            Mail::to($lead->email)->send(new BookingEmail($subject, $body, $this->engage->brand(), $replyTo));
+        } catch (\Throwable $e) {
+            report($e);
+            $status = 'failed';
+            $error = mb_substr($e->getMessage(), 0, 180);
+        }
+        $message = Message::create(['lead_id' => $lead->id, 'direction' => 'out', 'channel' => 'email', 'kind' => 'booking', 'subject' => $subject, 'reply_to' => $replyTo, 'body' => $body,
+            'status' => $status, 'sender' => $this->engage->brand(), 'external_id' => null, 'error' => $error]);
+        $what = ['booking_confirmed' => 'booking confirmation', 'booking_reminder' => 'booking reminder', 'booking_moved' => 'moved-booking', 'booking_cancelled' => 'booking cancellation'][$event] ?? 'booking';
+        $lead->record($status === 'sent' ? 'booking_email_sent' : 'booking_email_'.$status, match ($status) {
+            'sent' => "The {$what} email was handed to the mail service for {$lead->email}.",
+            'recorded' => "The {$what} email was recorded but not delivered: email sending is switched off.",
+            default => "The {$what} email could not be sent: {$error}",
+        });
+
+        return $message;
+    }
+}

@@ -43,9 +43,12 @@ class ManageMeeting
         $this->guardOverlap($meeting->owner_id, $startsAt, $endsAt, $meeting->id, $allowOverlap);
 
         $from = $meeting->starts_at;
-        $meeting->update(['starts_at' => $startsAt, 'ends_at' => $endsAt, 'reminded_at' => null, 'reschedules' => $meeting->reschedules + 1]);
+        $meeting->update(['starts_at' => $startsAt, 'ends_at' => $endsAt, 'reminded_at' => null, 'customer_reminded_at' => null, 'reschedules' => $meeting->reschedules + 1]);
         $meeting->lead->record('meeting_rescheduled', "{$actor->name} moved \"{$meeting->title}\" from ".$this->time->show($from).' to '.$this->time->show($startsAt).'.'.($reason ? " Reason: {$reason}" : ''),
             ['meeting' => $meeting->uuid, 'from' => $from->toIso8601String(), 'to' => $startsAt->toIso8601String(), 'reason' => $reason]);
+        if ($meeting->booked_via === 'page') {   // the customer chose this time themselves, so they are told when it changes
+            app(\App\Services\Booking\CustomerMail::class)->moved($meeting->load('owner'), $meeting->lead);
+        }
 
         return $meeting;
     }
@@ -55,6 +58,9 @@ class ManageMeeting
         $this->mustBeOpen($meeting);
         $meeting->update(['status' => 'cancelled', 'outcome' => $reason ?: null]);
         $meeting->lead->record('meeting_cancelled', "{$actor->name} cancelled \"{$meeting->title}\" (".$this->time->show($meeting->starts_at).').'.($reason ? " Reason: {$reason}" : ''), ['meeting' => $meeting->uuid]);
+        if ($meeting->booked_via === 'page') {
+            app(\App\Services\Booking\CustomerMail::class)->cancelled($meeting->load('owner'), $meeting->lead);
+        }
 
         return $meeting;
     }
@@ -68,8 +74,21 @@ class ManageMeeting
         }
         $meeting->update(['status' => $held ? 'done' : 'no_show', 'outcome' => $outcome ?: null]);
         $meeting->lead->record($held ? 'meeting_held' : 'meeting_no_show', $held ? "{$actor->name} recorded \"{$meeting->title}\" as held.".($outcome ? " Outcome: {$outcome}" : '') : "{$actor->name} recorded that the lead did not come to \"{$meeting->title}\".", ['meeting' => $meeting->uuid]);
+        if (! $held) {
+            $this->recoverNoShow($meeting, $actor);
+        }
 
         return $meeting;
+    }
+
+    /** A customer who did not come is not lost: the owner gets a task for the next day to offer a new time. Nothing is sent to the customer by itself. */
+    private function recoverNoShow(Meeting $meeting, User $actor): void
+    {
+        try {
+            app(\App\Actions\FollowUps\ScheduleFollowUp::class)->handle($meeting->lead, 'email', now()->addDay(), 'Missed "'.$meeting->title.'". Offer a new time.', $actor);
+        } catch (RuleViolation) {
+            // a closed, duplicate or full lead: the no-show stays recorded and nothing else is planned
+        }
     }
 
     private function window(Carbon $startsAt, int $minutes): Carbon

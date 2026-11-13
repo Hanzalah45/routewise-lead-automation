@@ -135,6 +135,7 @@
             @include('leads.partials.erased-notice')
             @include('leads.partials.duplicates')
             @include('leads.partials.review')
+            @include('leads.partials.rebook')
             @include('leads.partials.tags')
             @include('leads.partials.details')
             @if ($lead->isClosed())

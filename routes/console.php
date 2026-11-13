@@ -22,6 +22,8 @@ Schedule::command('leads:next-steps')->hourly()->withoutOverlapping();
 Schedule::command('followups:check')->everyMinute()->withoutOverlapping();
 
 Schedule::command('meetings:remind')->everyMinute()->withoutOverlapping();
+// Customers who booked on the public page get one reminder email about a day before.
+Schedule::command('bookings:remind')->everyFifteenMinutes()->withoutOverlapping();
 
 Schedule::command('outbox:deliver')->everyMinute()->withoutOverlapping();
 

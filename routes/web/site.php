@@ -31,5 +31,11 @@ Route::middleware(CanonicalUrl::class)->group(function () {
     }
 });
 
+// The public booking page and a customer's own booking. Anyone with the link may pick a free time; a booking is managed only through the signed link in its email.
+Route::get('/book/manage/{meeting}', [\App\Http\Controllers\PublicBookingController::class, 'manage'])->where('meeting', '[0-9a-f\-]{36}')->middleware('signed')->name('book.manage');
+Route::post('/book/manage/{meeting}/cancel', [\App\Http\Controllers\PublicBookingController::class, 'cancel'])->where('meeting', '[0-9a-f\-]{36}')->middleware(['signed', 'throttle:10,1'])->name('book.cancel');
+Route::get('/book/{slug}', [\App\Http\Controllers\PublicBookingController::class, 'show'])->where('slug', '[a-z0-9\-]+')->middleware('throttle:60,1')->name('book.page');
+Route::post('/book/{slug}', [\App\Http\Controllers\PublicBookingController::class, 'store'])->where('slug', '[a-z0-9\-]+')->middleware('throttle:10,1')->name('book.store');
+
 // The hosted "thank you" page a website form sends a visitor to when the site has no thank-you page of its own.
 Route::get('/f/{slug}/thanks', [\App\Http\Controllers\Api\FormController::class, 'thanks'])->where('slug', '[a-z0-9\-]+')->name('forms.thanks');

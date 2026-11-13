@@ -159,7 +159,7 @@ Names a client understands, each with one sentence of what it does for them. Use
 | #6 two-way SMS | **Text your customers** | Send and receive normal text messages from the same screen. |
 | #7 missed-call text-back | **Missed call, instant message** | If nobody picks up, the caller gets a message at once asking how you can help. |
 | #8 review request | **Ask for a review** | After a job is won, one press writes a review request with your Google link. You read it and send it. **BUILT** (13 Nov 2026) |
-| #9 booking | **Let them pick a time** | A link where the customer chooses a slot, plus a reminder and a follow-up if they do not show up. |
+| #9 booking | **Let them pick a time** | A link where the customer chooses a slot, plus a reminder and a follow-up if they do not show up. **BUILT** (13 Nov 2026), see docs/BOOKING-PAGE.md |
 | #10 duplicates | **No double entries** | The same person is recognised and merged. |
 | built: reply clocks | **Reply timer** | Every new lead shows how long it has waited and when it becomes late. |
 | built: owners and round-robin | **Fair sharing** | New leads go to the next free person, with a limit on how many each can hold. |

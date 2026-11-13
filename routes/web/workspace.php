@@ -100,6 +100,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('message');
         Route::post('/simulate-reply', [LeadController::class, 'simulateReply'])->middleware('throttle:30,1')->name('simulate-reply');
         Route::post('/saved-reply', [\App\Http\Controllers\SavedReplyController::class, 'use'])->middleware('throttle:60,1')->name('saved-reply');
+        Route::post('/rebook-draft', [\App\Http\Controllers\RebookDraftController::class, 'draft'])->middleware('throttle:30,1')->name('rebook-draft');
         Route::post('/review-draft', [\App\Http\Controllers\ReviewRequestController::class, 'draft'])->middleware('throttle:30,1')->name('review-draft');
         Route::post('/tags', [\App\Http\Controllers\LeadTagController::class, 'store'])->middleware('throttle:60,1')->name('tags.store');
         Route::delete('/tags/{tag}', [\App\Http\Controllers\LeadTagController::class, 'destroy'])->whereNumber('tag')->middleware('throttle:60,1')->name('tags.destroy');
@@ -212,7 +213,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/settings/privacy/download', [\App\Http\Controllers\PrivacyController::class, 'export'])->middleware('throttle:20,1')->name('privacy.export');
         Route::post('/settings/privacy/erase', [\App\Http\Controllers\PrivacyController::class, 'erase'])->middleware('throttle:20,1')->name('privacy.erase');
         // Your own fields on leads: defined by admins and owners, filled in by anyone who works a lead.
-        Route::get('/settings/reviews', [\App\Http\Controllers\ReviewRequestController::class, 'settings'])->name('reviews.settings');
+        Route::get('/settings/booking', [\App\Http\Controllers\BookingSettingsController::class, 'edit'])->name('booking.settings');
+        Route::put('/settings/booking', [\App\Http\Controllers\BookingSettingsController::class, 'save'])->middleware('throttle:30,1')->name('booking.save');
+        Route::get('/settings/reviews',[\App\Http\Controllers\ReviewRequestController::class, 'settings'])->name('reviews.settings');
         Route::put('/settings/reviews', [\App\Http\Controllers\ReviewRequestController::class, 'save'])->middleware('throttle:30,1')->name('reviews.save');
         Route::get('/settings/fields', [\App\Http\Controllers\CustomFieldController::class, 'index'])->name('custom-fields.index');
         Route::post('/settings/fields', [\App\Http\Controllers\CustomFieldController::class, 'store'])->middleware('throttle:30,1')->name('custom-fields.store');

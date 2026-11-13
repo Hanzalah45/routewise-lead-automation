@@ -86,6 +86,12 @@ class LeadSource extends Model
         return static::hidden('import', 'Import');
     }
 
+    /** This workspace's hidden source for people who picked a time on the public booking page. Same rules as the manual source. */
+    public static function booking(): self
+    {
+        return static::hidden('booking', 'Booking page');
+    }
+
     private static function hidden(string $kind, string $name): self
     {
         $source = static::where('kind', $kind)->first();
