@@ -28,7 +28,7 @@ class LeadFocusController extends Controller
             'kind' => 'note',
             'text' => (string) $e->message,
             'at' => $e->created_at,
-            'meta' => 'Note by '.($e->meta['by'] ?? 'a teammate'),
+            'meta' => 'Note by '.($e->meta['by'] ?? 'a teammate').(! empty($e->meta['mention']) ? ' · told '.$e->meta['mention'] : ''),
         ] : [
             // A first contact made in time is good news, so it is shown as a sent message, not as a warning.
             'kind' => preg_match('/made first contact.*within the deadline/i', (string) $e->message) ? 'out' : (preg_match('/\b(escalat\w*|deadline|first contact)\b/i', (string) $e->message) ? 'alert' : 'event'),

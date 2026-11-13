@@ -84,7 +84,24 @@
                 <label for="note-body" class="sr-only">Write a note</label>
                 <textarea id="note-body" name="body" rows="2" maxlength="1000" required aria-label="Note about this lead (required)" placeholder="Write a note about this lead…" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>
                 @error('body')<p class="px-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
-                <div class="flex justify-end pt-1"><button type="submit" class="h-9 rounded-lg border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Save note</button></div>
+                @php
+                    $people = \App\Services\Leads\Mentions::people(auth()->user());
+                @endphp
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    @if ($people->isNotEmpty())
+                        <div class="flex min-w-0 items-center gap-2">
+                            <label for="note-mention" class="shrink-0 text-[12.5px] text-ink-3">Tell</label>
+                            <select id="note-mention" name="mention" class="h-9 min-w-0 max-w-[200px] rounded-lg border border-line bg-surface px-2.5 text-[13px] text-ink-2" aria-describedby="note-mention-hint">
+                                <option value="">Nobody (just save)</option>
+                                @foreach ($people as $p)<option value="{{ $p->id }}" @selected((string) old('mention') === (string) $p->id)>{{ $p->name }}</option>@endforeach
+                            </select>
+                        </div>
+                        <span id="note-mention-hint" class="sr-only">The person you choose gets an email with your note and a link to this lead, if they are allowed to open it.</span>
+                    @else
+                        <span></span>
+                    @endif
+                    <button type="submit" class="h-9 rounded-lg border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Save note</button>
+                </div>
             </form>
             @endcan
             <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Activity</h2>

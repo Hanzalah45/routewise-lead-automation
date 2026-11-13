@@ -125,10 +125,29 @@ class LeadController extends Controller
     /** A plain note on the lead's history, written by a person. */
     public function note(Request $request, Lead $lead): RedirectResponse
     {
-        $body = $request->validate(['body' => ['required', 'string', 'max:1000']])['body'];
-        $lead->record('note', trim($body), ['by' => $request->user()->name]);
+        $data = $request->validate(['body' => ['required', 'string', 'max:1000'], 'mention' => ['nullable', 'integer']], [], ['mention' => 'teammate']);
+        $me = $request->user();
+        $body = trim($data['body']);
 
-        return back()->with('status', 'Note saved.');
+        // A note that tells a teammate is all or nothing: if they cannot be told, nothing is saved, so no one believes they were.
+        $person = null;
+        if (! empty($data['mention'])) {
+            $person = \App\Services\Leads\Mentions::people($me)->firstWhere('id', (int) $data['mention']);
+            if (! $person) {
+                return back()->withInput()->with('error', 'That teammate is not in this workspace, so they were not told and the note was not saved.');
+            }
+            if (! \App\Services\Leads\Mentions::canOpen($lead, $person)) {
+                return back()->withInput()->with('error', "{$person->name} cannot open this lead, so they cannot be told about it. Nothing was saved. Give the lead to them first, or choose someone else.");
+            }
+        }
+
+        $lead->record('note', $body, ['by' => $me->name] + ($person ? ['mention' => $person->name, 'mention_user_id' => $person->id] : []));
+        if ($person) {
+            \App\Models\OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $person->email, 'subject' => "{$me->name} mentioned you on {$lead->fullName()}",
+                'body' => "{$me->name} wrote on {$lead->fullName()} and asked you to look:\n\n\"{$body}\"\n\nOpen the lead: ".route('leads.focus', $lead->uuid)]);
+        }
+
+        return back()->with('status', $person ? "Note saved. {$person->name} will be told." : 'Note saved.');
     }
 
     public function retry(Request $request, Lead $lead, CrmSyncService $sync): RedirectResponse
