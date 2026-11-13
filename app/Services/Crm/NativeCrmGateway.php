@@ -22,14 +22,16 @@ class NativeCrmGateway implements CrmGateway
     public function upsertContact(Lead $lead): string
     {
         $email = $lead->email_normalized ?: ($lead->email ? mb_strtolower(trim($lead->email)) : null);
-        if ($email === null) {
-            throw new CrmPermanentException('The lead has no email address, which the CRM requires to create a contact.', 422);
+        $phone = $lead->phone_e164 ?? $lead->phone;
+        if ($email === null && blank($phone)) {
+            throw new CrmPermanentException('The lead has no email address and no phone number, so there is nobody to save as a contact.', 422);
         }
 
-        return DB::transaction(function () use ($lead, $email) {
+        return DB::transaction(function () use ($lead, $email, $phone) {
             $company = $this->companies->handle($lead->company, $lead->is_free_email ? null : $lead->company_domain, $lead->owner_id);
 
-            $contact = Contact::firstOrNew(['email' => $email]);
+            // A person is matched by email; a person who gave only a phone number (common for calls and WhatsApp) is matched by that number.
+            $contact = $email !== null ? Contact::firstOrNew(['email' => $email]) : (Contact::where('phone', $phone)->first() ?? new Contact());
             if (! $contact->exists && ! $this->entitlements->canAdd('contacts')) {
                 // Visible, not silent: the lead is marked dead with this reason and can be retried after the plan changes.
                 throw new CrmPermanentException('The contact limit of your plan is reached, so this lead could not be saved to the CRM.', 402);
@@ -37,7 +39,7 @@ class NativeCrmGateway implements CrmGateway
             $contact->fill([
                 'first_name' => $lead->first_name ?: $contact->first_name,
                 'last_name' => $lead->last_name ?: $contact->last_name,
-                'phone' => $lead->phone_e164 ?? $lead->phone ?? $contact->phone,
+                'phone' => $phone ?? $contact->phone,
                 'job_title' => $lead->job_title ?: $contact->job_title,
                 'country' => $lead->country ?: $contact->country,
                 'company_id' => $company?->id ?? $contact->company_id,

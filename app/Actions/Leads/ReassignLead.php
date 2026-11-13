@@ -38,8 +38,14 @@ class ReassignLead
             OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $owner->email, 'subject' => "Lead assigned to you: {$lead->fullName()}", 'body' => "{$actor->name} assigned {$lead->fullName()} to you.".($reason ? " Reason: {$reason}" : '')]);
         }
 
-        if ($owner && $lead->first_response_at === null) {
+        // The new owner gets a fresh window, but only when the owner really changed, and a breach that already happened stays on the record:
+        // handing a late lead over (or "assigning" it to the same person) must not wipe how late it was.
+        if ($owner && $lead->first_response_at === null && $previous?->id !== $owner->id && $lead->closed_at === null) {
+            $wasBreached = $lead->sla_status === 'breached';
             $this->sla->start($lead->refresh(), now(), true);
+            if ($wasBreached) {
+                $lead->forceFill(['sla_status' => 'breached'])->save();
+            }
         }
 
         return $lead->crm_contact_id ? $this->syncOwnerToCrm($lead) : true;
@@ -48,6 +54,17 @@ class ReassignLead
     private function syncOwnerToCrm(Lead $lead): bool
     {
         try {
+            if ($this->crm instanceof \App\Services\Crm\NativeCrmGateway) {
+                // Only the owner changes. Re-saving the whole contact from the lead would overwrite what the team edited on the contact (phone, name, job title)
+                // and would bring back a contact someone deleted.
+                \App\Models\Contact::where('uuid', $lead->crm_contact_id)->update(['owner_id' => $lead->owner_id]);
+                if ($lead->crm_deal_id) {
+                    \App\Models\Deal::where('uuid', $lead->crm_deal_id)->update(['owner_id' => $lead->owner_id]);
+                }
+                $lead->record('crm_owner_updated', 'CRM contact owner updated.');
+
+                return true;
+            }
             $this->crm->upsertContact($lead->refresh()->load('owner', 'source'));
             $lead->record('crm_owner_updated', 'CRM contact owner updated.');
 

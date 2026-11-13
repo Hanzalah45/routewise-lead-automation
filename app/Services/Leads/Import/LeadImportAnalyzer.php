@@ -164,13 +164,13 @@ class LeadImportAnalyzer
     {
         $found = ['emails' => [], 'phones' => []];
         foreach (array_chunk(array_values(array_unique($emails)), 400) as $chunk) {
-            Lead::whereIn('email_normalized', $chunk)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])->orderBy('id')
+            Lead::visible()->whereIn('email_normalized', $chunk)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])->orderBy('id')
                 ->get(['id', 'email_normalized'])->each(function ($l) use (&$found) {
                     $found['emails'][$l->email_normalized] ??= $l->id;
                 });
         }
         foreach (array_chunk(array_values(array_unique($phones)), 400) as $chunk) {
-            Lead::whereIn('phone_e164', $chunk)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])->orderBy('id')
+            Lead::visible()->whereIn('phone_e164', $chunk)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])->orderBy('id')
                 ->get(['id', 'phone_e164'])->each(function ($l) use (&$found) {
                     $found['phones'][$l->phone_e164] ??= $l->id;
                 });

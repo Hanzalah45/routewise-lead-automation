@@ -101,6 +101,9 @@ class StripeWebhook
             return $uuid ? Workspace::where('uuid', $uuid)->first() : null;
         }
         $subscriptionId = $type === 'customer.subscription.updated' || $type === 'customer.subscription.deleted' ? ($o['id'] ?? null) : ($o['subscription'] ?? ($o['parent']['subscription_details']['subscription'] ?? null));
+        if (! $subscriptionId && empty($o['customer'])) {
+            return null;   // nothing in the event says whose it is: never guess the first subscription in the table
+        }
         $sub = Subscription::where('provider', 'stripe')->where(fn ($q) => $q->when($subscriptionId, fn ($w) => $w->where('provider_reference', $subscriptionId))
             ->when(! $subscriptionId && ($o['customer'] ?? null), fn ($w) => $w->where('provider_customer', $o['customer'])))->first();
 

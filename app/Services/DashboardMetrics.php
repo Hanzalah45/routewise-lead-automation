@@ -149,7 +149,7 @@ class DashboardMetrics
     /** @return array{success:int,retry:int,failed:int} CRM calls in the last 24 hours */
     private function attempts(): array
     {
-        $rows = CrmSyncAttempt::where('created_at', '>=', now()->subDay())->selectRaw('outcome, count(*) c')->groupBy('outcome')->pluck('c', 'outcome');
+        $rows = CrmSyncAttempt::whereIn('lead_id', Lead::query()->select('id'))->where('created_at', '>=', now()->subDay())->selectRaw('outcome, count(*) c')->groupBy('outcome')->pluck('c', 'outcome');
 
         return ['success' => (int) ($rows['success'] ?? 0), 'retry' => (int) ($rows['retry'] ?? 0), 'failed' => (int) ($rows['permanent_failure'] ?? 0)];
     }

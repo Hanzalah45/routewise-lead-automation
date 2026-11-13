@@ -76,7 +76,9 @@ class ConnectorPush
             return false;
         }
         // Claim it, so two workers never send the same copy.
-        $claimed = ConnectorDelivery::whereKey($d->id)->whereIn('status', ['pending', 'sending'])->update(['status' => 'sending', 'updated_at' => now()]);
+        // Only one worker can win: a row that is already being sent (and not stale) cannot be claimed again, so a copy is never sent twice.
+        $claimed = ConnectorDelivery::whereKey($d->id)->where(fn ($q) => $q->where('status', 'pending')
+            ->orWhere(fn ($w) => $w->where('status', 'sending')->where('updated_at', '<', now()->subMinutes(10))))->update(['status' => 'sending', 'updated_at' => now()]);
         if (! $claimed) {
             return false;
         }

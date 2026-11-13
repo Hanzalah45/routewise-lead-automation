@@ -14,9 +14,9 @@ class Workspace extends Model
 
     public const ROLES = ['owner', 'admin', 'manager', 'member', 'viewer'];
     public const ROLE_RANK = ['viewer' => 1, 'member' => 2, 'manager' => 3, 'admin' => 4, 'owner' => 5];
-    public const BUSINESS_TYPES = ['agency' => 'Agency', 'saas' => 'Software / SaaS', 'real_estate' => 'Real estate', 'services' => 'Professional services', 'ecommerce' => 'Retail / e-commerce', 'education' => 'Education', 'healthcare' => 'Healthcare', 'other' => 'Other'];
+    public const BUSINESS_TYPES = ['home_services' => 'Home services (repairs, cleaning, trades)', 'healthcare' => 'Clinic or healthcare', 'beauty' => 'Salon, spa or wellness', 'real_estate' => 'Real estate', 'services' => 'Professional services', 'agency' => 'Agency', 'saas' => 'Software / SaaS', 'ecommerce' => 'Retail / e-commerce', 'education' => 'Education', 'other' => 'Other'];
     public const TEAM_SIZES = ['1' => 'Just me', '2-5' => '2 to 5', '6-20' => '6 to 20', '21-100' => '21 to 100', '100+' => 'More than 100'];
-    public const USE_CASES = ['lead_routing' => 'Route and answer leads faster', 'crm_sync' => 'Keep my CRM in sync', 'whatsapp' => 'Handle WhatsApp leads', 'agency' => 'Manage leads for clients', 'other' => 'Something else'];
+    public const USE_CASES = ['lead_routing' => 'Answer every enquiry on time', 'crm_sync' => 'Keep my CRM in sync', 'whatsapp' => 'Handle WhatsApp leads', 'agency' => 'Manage leads for clients', 'other' => 'Something else'];
 
     protected function casts(): array
     {

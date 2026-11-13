@@ -42,6 +42,12 @@ class SlaService
         return $lead->fast_track ? min($tier, $this->settings->fastTrackMinutes()) : $tier;
     }
 
+    /** A moment in the workspace's own time zone, for sentences people read on the lead's history. */
+    private function when(Carbon $moment): string
+    {
+        return app(\App\Support\WorkspaceTime::class)->show($moment, 'j M, H:i');
+    }
+
     /** Starts the first-response clock for a routed lead. $restart resets a clock that is already running. */
     public function start(Lead $lead, ?Carbon $from = null, bool $restart = false): void
     {
@@ -62,7 +68,7 @@ class SlaService
         ]);
 
         $why = $lead->fast_track ? 'fast track: buying intent with high urgency' : "{$lead->tier} lead";
-        $lead->record('sla_started', ($lead->owner ? "{$lead->owner->name} has" : 'Nobody has this lead yet. It needs').' '.$minutes.' minute'.($minutes === 1 ? '' : 's')." to make first contact ({$why}), due {$due->format('j M, H:i')}.", ['due' => $due->toIso8601String(), 'minutes' => $minutes]);
+        $lead->record('sla_started', ($lead->owner ? "{$lead->owner->name} has" : 'Nobody has this lead yet. It needs').' '.$minutes.' minute'.($minutes === 1 ? '' : 's')." to make first contact ({$why}), due {$this->when($due)}.", ['due' => $due->toIso8601String(), 'minutes' => $minutes]);
     }
 
     /** A person records the first real contact (call, WhatsApp, email). Later calls change nothing. */
@@ -135,6 +141,9 @@ class SlaService
         // escalated with no alert behind it (the next run would never retry it).
         \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $previous, $newOwner, $choice, $reassignOn, $minutes, $window, $next, $now) {
             $lead->update(['sla_status' => 'breached', 'escalation_level' => 1, 'escalated_at' => $now, 'first_response_due_at' => $next, 'owner_id' => $newOwner?->id ?? $lead->owner_id]);
+            if ($newOwner) {   // reminders already planned for this lead go to the person who now has it, not to the one who just missed the deadline
+                \App\Models\FollowUp::where('lead_id', $lead->id)->where('status', 'open')->update(['owner_id' => $newOwner->id]);
+            }
 
             if ($newOwner) {
                 $lead->record('escalated', ($previous ? "Reassigned from {$previous->name} to {$newOwner->name}" : "Given to {$newOwner->name}")." ({$choice['reason']}) with {$window} minutes to respond.");
@@ -160,6 +169,7 @@ class SlaService
         if (! $lead->owner_id && ($choice = $this->router->choose($lead))['owner'] !== null) {
             \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $choice, $now) {
                 $lead->update(['owner_id' => $choice['owner']->id, 'routed_at' => $now]);
+                \App\Models\FollowUp::where('lead_id', $lead->id)->where('status', 'open')->update(['owner_id' => $choice['owner']->id]);
                 $lead->record('routed', "Nobody had this lead until now. {$choice['reason']}");
                 $this->start($lead->refresh(), $now, true);
                 $this->alerts->arrived($lead->refresh());

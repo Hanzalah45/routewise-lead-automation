@@ -29,7 +29,8 @@ class LeadPayload
             'tier' => $lead->tier,
             'owner' => $lead->owner?->name,
             'tags' => $lead->tags->pluck('name')->all(),
-            'custom' => (object) (array) ($lead->custom ?? []),
+            'custom' => (object) \App\Models\CustomField::orderBy('position')->orderBy('id')->get()
+                ->mapWithKeys(fn ($f) => [$f->name => $f->show(($lead->custom ?? [])[(string) $f->id] ?? null)])->filter(fn ($v) => filled($v))->all(),
             'routewise_url' => route('leads.show', $lead->uuid),
         ];
     }

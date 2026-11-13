@@ -31,6 +31,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // The demo accounts have a public password. They must never be created, or overwritten, on a real server.
+        if (app()->isProduction() && ! config('routewise.public_demo')) {
+            $this->command?->error('Refusing to seed demo accounts on a production server that is not the public demo.');
+
+            return;
+        }
+
         $admin = User::updateOrCreate(['email' => 'admin@routewise.test'], ['name' => 'Amara Okafor', 'password' => 'password']);
         $agent = User::updateOrCreate(['email' => 'agent@routewise.test'], ['name' => 'Jonas Weber', 'password' => 'password']);
 

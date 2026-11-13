@@ -14,6 +14,11 @@ class MockCrmController extends Controller
 {
     public function __invoke(Request $request, string $path, MockCrmApi $api): JsonResponse
     {
+        // The bundled Mock CRM is a demo and test tool. On a real server it answers only when an operator set their own token: it must never be reachable
+        // with the published default token, because anyone who knows a workspace id could then read and write that workspace's demo CRM.
+        $token = (string) config('routewise.crm.token');
+        abort_unless(app()->environment(['local', 'testing']) || ($token !== '' && $token !== 'mock-crm-demo-token'), 404);
+
         // The bundled Mock CRM belongs to a workspace: the caller names it (its uuid) in X-Routewise-Workspace.
         $workspace = Workspace::where('uuid', (string) $request->header('X-Routewise-Workspace'))->first();
         if (! $workspace) {

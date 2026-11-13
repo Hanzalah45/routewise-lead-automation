@@ -57,8 +57,17 @@ class PipedriveAdapter implements Adapter
             throw new CrmPermanentException('Pipedrive did not return a person id.');
         }
 
-        $title = ($lead->company ?: $lead->fullName()).' - inbound enquiry';
-        $leadId = $this->call('POST', self::BASE.'/leads', 'lead', $h + ['json' => ['title' => mb_substr($title, 0, 150), 'person_id' => (int) $personId]])->json('data.id');
+        $title = mb_substr(($lead->company ?: $lead->fullName()).' - inbound enquiry', 0, 150);
+        // A retry after a failed note must not create a second Lead for the same person: look for the one made before.
+        $known = $this->call('GET', self::BASE.'/leads', 'lead search', $h + ['query' => ['person_id' => (int) $personId, 'limit' => 50]])->json('data');
+        $leadId = null;
+        foreach (is_array($known) && array_is_list($known) ? $known : [] as $row) {
+            if (is_array($row) && ($row['title'] ?? null) === $title && empty($row['is_archived']) && ! empty($row['id'])) {
+                $leadId = $row['id'];
+                break;
+            }
+        }
+        $leadId ??= $this->call('POST', self::BASE.'/leads', 'lead', $h + ['json' => ['title' => $title, 'person_id' => (int) $personId]])->json('data.id');
         if (! $leadId) {
             throw new CrmPermanentException('Pipedrive did not return a lead id.');
         }

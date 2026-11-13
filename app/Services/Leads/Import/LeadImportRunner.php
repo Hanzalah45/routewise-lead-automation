@@ -92,7 +92,7 @@ class LeadImportRunner
                     $counts['skipped']++;
                     $problem('skipped', "Already a lead (#{$existingId}).");
                 } elseif ($existingId && $policy === 'fill_blanks') {
-                    $filled = $this->fillBlanks(Lead::find($existingId), $c['payload'], $import, $actor);
+                    $filled = $this->fillBlanks(Lead::visible()->find($existingId), $c['payload'], $import, $actor);
                     $filled ? $counts['updated']++ : $counts['skipped']++;
                     $filled ?: $problem('skipped', "Already a lead (#{$existingId}) and nothing was empty to fill.");
                 } elseif (! $this->entitlements->canAdd('leads_per_month')) {

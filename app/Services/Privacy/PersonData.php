@@ -139,6 +139,8 @@ class PersonData
                     'first_name' => 'Erased', 'last_name' => 'person', 'email' => null, 'phone' => null, 'company' => null, 'job_title' => null, 'message' => null, 'raw_payload' => null,
                     'email_normalized' => null, 'phone_e164' => null, 'company_domain' => null, 'is_free_email' => false, 'ai' => null, 'last_error' => null,
                     'attribution' => $keep ? json_encode($keep) : null, 'custom' => null, 'erased_at' => $now,
+                    // The score's explanation keeps the phone number, company and domain that earned the points; staff-typed reasons and the sender's own id can name the person too.
+                    'score_breakdown' => null, 'temperature_reason' => null, 'external_id' => null,
                 ]);
             }
             $done['leads'] = count($leadIds);
@@ -151,7 +153,9 @@ class PersonData
                 $done['messages'] = DB::table('messages')->whereIn('lead_id', $leadIds)->update(['body' => '[erased]', 'subject' => null, 'reply_to' => null, 'error' => null]);
                 DB::table('messages')->whereIn('lead_id', $leadIds)->where('direction', 'in')->update(['sender' => 'Erased person']);   // the sender of what they wrote is them
                 $done['follow_ups'] = DB::table('follow_ups')->whereIn('lead_id', $leadIds)->update(['note' => null]);
-                $done['meetings'] = DB::table('meetings')->whereIn('lead_id', $leadIds)->update(['title' => 'Meeting', 'notes' => null, 'location' => null]);
+                DB::table('follow_ups')->whereIn('lead_id', $leadIds)->whereNotIn('status', ['open'])->update(['outcome' => 'Personal data erased on request.']);   // what staff typed when finishing one
+                $done['meetings'] = DB::table('meetings')->whereIn('lead_id', $leadIds)->update(['title' => 'Meeting', 'notes' => null, 'location' => null, 'outcome' => null]);
+                DB::table('connector_deliveries')->whereIn('lead_id', $leadIds)->update(['error' => null, 'external_id' => null]);   // an outside tool's refusal can quote the person's details
                 $callIds = DB::table('call_records')->whereIn('lead_id', $leadIds)->pluck('id')->all();
                 $done['calls'] = DB::table('call_records')->whereIn('lead_id', $leadIds)->update([
                     'from_number' => null, 'to_number' => null, 'transcript' => null, 'summary' => null, 'review_note' => null, 'outcome_note' => null, 'recording_ref' => null, 'has_recording' => false,
@@ -162,7 +166,7 @@ class PersonData
                 DB::table('crm_sync_attempts')->whereIn('lead_id', $leadIds)->update(['error' => null]);
                 DB::table('call_intents')->whereIn('lead_id', $leadIds)->update(['number' => '[erased]']);
                 // Messages and alerts sent about or to them: the recipient and text go.
-                DB::table('outbox_messages')->where(fn ($q) => $q->whereIn('lead_id', $leadIds)->orWhereIn('recipient', $identifiers))
+                DB::table('outbox_messages')->where('workspace_id', $this->workspaceId())->where(fn ($q) => $q->whereIn('lead_id', $leadIds)->orWhereIn('recipient', $identifiers))
                     ->update(['recipient' => '[erased]', 'subject' => '[erased]', 'body' => '[erased]', 'error' => null]);
                 // A one-line note on the lead itself, with nothing personal in it.
                 foreach ($leadIds as $leadId) {
@@ -198,11 +202,20 @@ class PersonData
 
             // Names written into the audit trail when a record was deleted.
             if ($names) {
-                $scrub = DB::table('audit_logs')->where('workspace_id', $this->workspaceId())->where('action', 'like', 'crm.%_deleted')->get(['id', 'meta']);
+                $scrub = DB::table('audit_logs')->where('workspace_id', $this->workspaceId())->where(fn ($q) => $q->where('action', 'like', 'crm.%')->orWhere('action', 'like', 'trash.%'))->get(['id', 'meta']);
                 foreach ($scrub as $row) {
                     $meta = json_decode((string) $row->meta, true);
-                    if (is_array($meta) && isset($meta['name']) && in_array($meta['name'], $names, true)) {
-                        $meta['name'] = '[erased]';
+                    if (! is_array($meta)) {
+                        continue;
+                    }
+                    $changed = false;
+                    foreach (['name', 'title'] as $key) {   // created, updated, deleted, restored and purged records all keep a name here
+                        if (isset($meta[$key]) && is_string($meta[$key]) && in_array($meta[$key], $names, true)) {
+                            $meta[$key] = '[erased]';
+                            $changed = true;
+                        }
+                    }
+                    if ($changed) {
                         DB::table('audit_logs')->where('id', $row->id)->update(['meta' => json_encode($meta)]);
                     }
                 }

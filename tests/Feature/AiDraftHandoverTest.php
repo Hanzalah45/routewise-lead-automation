@@ -21,7 +21,7 @@ use Tests\TestCase;
 /** Suggested reply drafts (a person always sends) and the rules that say a lead needs a person. Provider calls are faked. */
 class AiDraftHandoverTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpRoutewise, \Tests\Support\BindsSentWhatsApp;
 
     private const KEY = 'sk-ant-test-key-should-never-appear-12345';
 
@@ -212,6 +212,7 @@ class AiDraftHandoverTest extends TestCase
 
     public function test_a_person_sending_a_message_or_an_email_or_pressing_handled_clears_the_flag(): void
     {
+        $this->bindSentWhatsApp();
         $flag = fn () => app(ConversationService::class)->recordInbound($this->lead->refresh(), 'What is the price?');
 
         $flag();

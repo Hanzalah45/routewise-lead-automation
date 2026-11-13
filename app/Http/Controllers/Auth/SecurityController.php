@@ -81,6 +81,7 @@ class SecurityController extends Controller
     /** A new sign-in email: needs the password, and the new address must be verified before the account can be used again. */
     public function changeEmail(Request $request, TwoFactor $twoFactor): RedirectResponse
     {
+        $request->merge(['new_email' => is_string($request->input('new_email')) ? mb_strtolower(trim($request->input('new_email'))) : $request->input('new_email')]);   // checked the way it is saved, so a different capital letter cannot slip past the unique check
         $data = $request->validate([
             'new_email' => ['required', 'email:rfc', 'max:190', \Illuminate\Validation\Rule::unique('users', 'email')->ignore($request->user()->id)],
             'email_password' => ['required', 'string', 'max:200'],

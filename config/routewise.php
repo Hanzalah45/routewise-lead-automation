@@ -150,7 +150,9 @@ return [
     'default_country' => 'US',
     'priority_countries' => ['US', 'GB', 'CA', 'AU', 'DE', 'NL', 'SE', 'AE'],
     'seniority_keywords' => ['ceo', 'cto', 'cfo', 'coo', 'chief', 'founder', 'owner', 'president', 'vp', 'vice president', 'head of', 'director'],
-    'intent_keywords' => ['pricing', 'price', 'quote', 'demo', 'trial', 'buy', 'purchase', 'proposal', 'contract', 'urgent', 'asap', 'budget'],
+    'intent_keywords' => ['pricing', 'price', 'quote', 'demo', 'trial', 'buy', 'purchase', 'proposal', 'contract', 'urgent', 'asap', 'budget',
+        // what customers of clinics, salons and trades write when they are ready to act
+        'appointment', 'booking', 'book me', 'emergency', 'pain', 'leak', 'repair', 'estimate', 'how much', 'available', 'tonight', 'today', 'tomorrow', 'call me', 'callback'],
     'spam_keywords' => ['viagra', 'casino', 'crypto giveaway', 'seo services', 'backlinks', 'click here', 'loan offer', 'make money fast'],
     'free_email_domains' => ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com', 'aol.com', 'proton.me', 'protonmail.com', 'gmx.com', 'mail.com', 'yandex.com'],
     'disposable_email_domains' => ['mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com', 'trashmail.com', 'yopmail.com', 'sharklasers.com'],

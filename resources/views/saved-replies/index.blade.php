@@ -31,7 +31,7 @@
                         </div>
                     </li>
                 @empty
-                    <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No saved replies yet. Add the first one on the right, for example a thank-you that asks when it suits them to talk.</li>
+                    <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No saved replies yet. Add the first one with the form (beside this list, or below it on a small screen), for example a thank-you that asks when it suits them to talk.</li>
                 @endforelse
             </ul>
         </section>

@@ -31,7 +31,7 @@ class HandOverOwner
         }
 
         $moved = 0;
-        Lead::where('owner_id', $from->id)->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->orderBy('id')->limit(self::BATCH)->get()->each(function (Lead $lead) use ($to, $actor, $from, &$moved) {
+        Lead::where('owner_id', $from->id)->whereNull('closed_at')->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE])->orderBy('id')->limit(self::BATCH)->get()->each(function (Lead $lead) use ($to, $actor, $from, &$moved) {
             $this->reassign->handle($lead, $to, $actor, 'Handover from '.$from->name);
             $moved++;
         });

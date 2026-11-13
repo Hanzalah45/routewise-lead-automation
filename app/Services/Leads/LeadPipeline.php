@@ -108,6 +108,10 @@ class LeadPipeline
                 $lead->update(['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $original->id]);
                 $lead->record('duplicate', "Duplicate of lead #{$original->id} ({$original->fullName()}). Not sent again.", ['original' => $original->uuid]);
                 $original->record('duplicate_seen', "Another submission arrived from the same person (lead #{$lead->id}).");
+                if ($live && $original->owner?->email) {   // the person is writing again: the owner who is working this lead should know
+                    \App\Models\OutboxMessage::create(['lead_id' => $original->id, 'channel' => 'email', 'recipient' => $original->owner->email, 'kind' => 'arrived',
+                        'subject' => "{$original->fullName()} wrote again", 'body' => 'A new message came in from the same person: '.\Illuminate\Support\Str::limit((string) $lead->message, 200)]);
+                }
 
                 return $lead;
             }
@@ -128,7 +132,10 @@ class LeadPipeline
 
     private function findDuplicate(Lead $lead): ?Lead
     {
+        // Only a lead that is still open can be "the same enquiry". A person whose earlier lead was closed (became a customer, no reply, wrong number...)
+        // who writes again is a NEW enquiry: it must be routed, timed and alerted, not hidden as a duplicate of a finished lead.
         return Lead::where('id', '!=', $lead->id)
+            ->whereNull('closed_at')
             ->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])
             ->where(function ($q) use ($lead) {
                 $q->when($lead->email_normalized, fn ($w) => $w->orWhere('email_normalized', $lead->email_normalized))

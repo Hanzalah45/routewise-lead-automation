@@ -21,7 +21,7 @@
         <p class="text-[14px] font-medium">{{ $dups->count() }} later {{ $dups->count() === 1 ? 'enquiry' : 'enquiries' }} from the same person</p>
         <ul class="mt-2 grid gap-1.5" role="list">
             @foreach ($dups as $d)
-                <li class="text-[13px] text-ink-2"><a href="{{ route('leads.focus', $d->uuid) }}" class="font-medium underline">{{ $d->received_at?->format('j M Y, H:i') }}</a>@if (filled($d->message)): {{ \Illuminate\Support\Str::limit(trim((string) $d->message), 90) }}@endif</li>
+                <li class="text-[13px] text-ink-2"><a href="{{ route('leads.focus', $d->uuid) }}" class="font-medium underline">{{ app(\App\Support\WorkspaceTime::class)->show($d->received_at, 'j M Y, H:i') }}</a>@if (filled($d->message)): {{ \Illuminate\Support\Str::limit(trim((string) $d->message), 90) }}@endif</li>
             @endforeach
         </ul>
         @if ($canMerge)

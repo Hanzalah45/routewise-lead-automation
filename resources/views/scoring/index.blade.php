@@ -12,7 +12,7 @@
     <header class="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
             <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Scoring rules</h1>
-            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Each rule adds or removes points. A lead's score is the total, kept between 0 and 100. Change a value, try a made-up lead on the right, then press Save rules to use it on real leads.</p>
+            <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Each rule adds or removes points. A lead's score is the total, kept between 0 and 100. Change a value, try a made-up lead in the test box (beside this list, or below it on a small screen), then press Save rules to use it on real leads.</p>
         </div>
     </header>
 

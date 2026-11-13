@@ -49,7 +49,9 @@ class Entitlements
         return $this->current->runAs($workspace, fn () => match ($key) {
             'members' => WorkspaceUser::where('status', 'active')->where('workspace_id', $workspace->id)->count()
                 + Invitation::where('workspace_id', $workspace->id)->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now())->count(),
-            'leads_per_month' => Lead::where('received_at', '>=', now()->startOfMonth())->count(),
+            // Repeats, spam and people who did not agree to be contacted are not new enquiries: counting them would let anyone who can post to a public form
+            // use up a business's monthly allowance and make real leads get refused.
+            'leads_per_month' => Lead::where('received_at', '>=', now()->startOfMonth())->whereNotIn('status', [Lead::STATUS_DUPLICATE, Lead::STATUS_SPAM, Lead::STATUS_HELD])->count(),
             'sources' => LeadSource::where('kind', 'webhook')->count(),   // the hidden Manual source is not an endpoint the plan limits
             'contacts' => Contact::count(),
             'automations' => \App\Models\Automation::count(),

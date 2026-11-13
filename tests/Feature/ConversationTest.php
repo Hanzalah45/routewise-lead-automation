@@ -20,7 +20,7 @@ use Tests\TestCase;
 /** The WhatsApp adapter and webhook were built from Meta's public docs and tested with faked, signed payloads only. */
 class ConversationTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpRoutewise, \Tests\Support\BindsSentWhatsApp;
 
     protected function setUp(): void
     {
@@ -98,6 +98,7 @@ class ConversationTest extends TestCase
 
     public function test_an_agent_message_counts_as_first_contact_but_the_automatic_one_does_not(): void
     {
+        $this->bindSentWhatsApp();
         $lead = $this->lead();
         $this->assertSame('pending', $lead->sla_status, 'The assistant reply did not stop the clock');
 
@@ -106,6 +107,41 @@ class ConversationTest extends TestCase
         $lead->refresh();
         $this->assertSame(['met', 'Sam Ortega', 'whatsapp'], [$lead->sla_status, $lead->first_response_by, $lead->first_response_channel]);
         $this->assertSame(['auto', 'manual'], $lead->messages->pluck('kind')->all());
+    }
+
+    public function test_a_message_that_was_only_recorded_does_not_count_as_contact_and_says_so(): void
+    {
+        $lead = $this->lead();   // the default channel is simulated: nothing leaves the system
+
+        $m = $this->conversation()->sendManual($lead, 'Hello', 'Sam Ortega');
+
+        $this->assertSame('recorded', $m->status);
+        $lead->refresh();
+        $this->assertNull($lead->first_response_at, 'a message nobody received is not first contact');
+        $this->assertSame('pending', $lead->sla_status);
+        $this->assertContains('message_recorded', $lead->events->pluck('type')->all());
+    }
+
+    public function test_a_plain_stop_withdraws_consent_cancels_reminders_and_stops_all_messages(): void
+    {
+        $lead = $this->lead();
+        $followUp = \App\Models\FollowUp::create(['lead_id' => $lead->id, 'kind' => 'call', 'due_at' => now()->addDay(), 'status' => 'open']);
+
+        foreach (['STOP', ' stop. ', 'Unsubscribe!', 'STOP ALL'] as $word) {
+            $this->assertTrue(\App\Services\Messaging\ConversationService::isOptOut($word), $word);
+        }
+        foreach (['please do not stop calling', 'I cannot stop by today', 'Stopping by at 5', 'what is the cancel fee?', ''] as $text) {
+            $this->assertFalse(\App\Services\Messaging\ConversationService::isOptOut($text), $text);
+        }
+
+        $this->conversation()->recordInbound($lead, 'STOP');
+
+        $lead->refresh();
+        $this->assertFalse($lead->consent);
+        $this->assertSame('cancelled', $followUp->fresh()->status);
+        $this->assertContains('opted_out', $lead->events->pluck('type')->all());
+        $this->assertFalse($this->conversation()->canMessage($lead), 'nothing more may be sent');
+        $this->assertFalse(\App\Actions\Leads\SendLeadEmail::canEmail($lead));
     }
 
     public function test_a_message_that_failed_to_send_does_not_count_as_contact(): void

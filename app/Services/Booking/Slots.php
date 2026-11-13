@@ -23,7 +23,7 @@ class Slots
         $today = now($zone)->startOfDay();
         $last = $today->copy()->addDays($this->settings->daysAhead());
 
-        $busy = Meeting::where('status', 'scheduled')->where('ends_at', '>', now())->where('starts_at', '<', $last->copy()->utc())->get(['starts_at', 'ends_at']);
+        $busy = Meeting::where('status', 'scheduled')->where('ends_at', '>', now())->where('starts_at', '<', $last->copy()->endOfDay()->utc())->get(['starts_at', 'ends_at']);
 
         $days = [];
         for ($day = $today->copy(); $day->lte($last); $day->addDay()) {

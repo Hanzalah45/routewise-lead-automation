@@ -20,6 +20,11 @@ class ReopenLead
         $was = Lead::closeLabel($lead->closed_reason);
         $lead->update(['closed_at' => null, 'closed_reason' => null, 'closed_by' => null]);
         $lead->record('lead_reopened', "{$actor->name} reopened this lead (it was closed: {$was}).");
+        // A lead that was closed before anybody answered it gets a fresh reply window, instead of an old deadline that has long passed
+        // (which would raise a false breach and move the lead the moment the next check runs).
+        if ($lead->first_response_at === null) {
+            app(\App\Services\Engage\SlaService::class)->start($lead->refresh(), now(), true);
+        }
 
         return $lead->refresh();
     }

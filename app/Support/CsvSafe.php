@@ -14,7 +14,20 @@ final class CsvSafe
             return $cell;
         }
 
-        return $cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$cell : $cell;
+        return self::risky($cell) ? "'".$cell : $cell;
+    }
+
+    /**
+     * Text a spreadsheet could run as a formula. A phone number such as +971 4 555 0188 (only digits, spaces, + ( ) . -) holds no function name, so it cannot do anything:
+     * leaving it alone keeps exported phone numbers usable and lets an exported file be imported again.
+     */
+    public static function risky(string $cell): bool
+    {
+        if ($cell === '' || ! in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return false;
+        }
+
+        return ! preg_match('/^[+\-]?[\d\s().\-]*\d[\d\s().\-]*$/', $cell);
     }
 
     /** @param  array<int,null|string|int|float>  $cells */

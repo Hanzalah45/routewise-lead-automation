@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 class EngageUiTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpRoutewise, \Tests\Support\BindsSentWhatsApp;
 
     private User $admin;
     private User $agent;
@@ -112,6 +112,7 @@ class EngageUiTest extends TestCase
 
     public function test_writing_to_the_lead_records_a_message_and_counts_as_contact(): void
     {
+        $this->bindSentWhatsApp();
         $lead = $this->lead();
 
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/message", ['body' => 'Hi Elena, Jonas here. Free at 3?'])->assertSessionHas('status', 'Message sent.');
@@ -119,6 +120,16 @@ class EngageUiTest extends TestCase
         $this->assertSame(['auto', 'manual'], $lead->messages()->pluck('kind')->all());
         $this->assertSame('met', $lead->refresh()->sla_status);
         $this->actingAs($this->agent)->get("/leads/{$lead->uuid}")->assertSee('Hi Elena, Jonas here. Free at 3?')->assertSee('Jonas Weber');
+    }
+
+    public function test_writing_when_whatsapp_is_not_connected_says_it_was_only_recorded_and_does_not_stop_the_clock(): void
+    {
+        $lead = $this->lead();
+
+        $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/message", ['body' => 'Hi Elena, Jonas here.'])->assertSessionHas('error', fn ($e) => str_contains($e, 'recorded but not delivered'));
+
+        $this->assertSame('pending', $lead->refresh()->sla_status);
+        $this->assertNull($lead->first_response_at);
     }
 
     public function test_a_lead_without_consent_or_a_phone_cannot_be_messaged(): void

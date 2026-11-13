@@ -34,7 +34,7 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto">
             @if ($tab === 'unmatched')
-                <p class="px-6 py-4 text-[13px] text-ink-3">Messages that could not be matched to one lead are shown on the right.</p>
+                <p class="px-6 py-4 text-[13px] text-ink-3">Messages that could not be matched to one lead are shown beside this list (below it on a small screen).</p>
             @else
                 <ul role="list">
                     @forelse ($list as $m)

@@ -49,7 +49,7 @@
                         </div>
                     </li>
                 @empty
-                    <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No fields yet. Add the first one on the right, for example "Service needed" as a list of your services.</li>
+                    <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">No fields yet. Add the first one with the form (beside this list, or below it on a small screen), for example "Service needed" as a list of your services.</li>
                 @endforelse
             </ul>
         </section>

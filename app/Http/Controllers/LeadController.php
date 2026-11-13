@@ -229,9 +229,13 @@ class LeadController extends Controller
         $message = $conversations->sendManual($lead, $request->validated('body'), $request->user()->name);
         $this->noteReviewAsked($request, $lead, $message->status, 'WhatsApp');
 
-        return $message->status === 'failed'
-            ? back()->with('error', 'The message could not be sent: '.$message->error)
-            : back()->with('status', 'Message sent.');
+        if ($message->status === 'failed') {
+            return back()->with('error', 'The message could not be sent: '.$message->error);
+        }
+
+        return in_array($message->status, ['sent', 'delivered', 'read'], true)
+            ? back()->with('status', 'Message sent.')
+            : back()->with('error', 'The message was recorded but not delivered: WhatsApp is not connected, so nothing was sent. It does not count as first contact.');
     }
 
     /** Demo helper: records a reply "from the lead" so the conversation and re-qualification can be tried without WhatsApp. */

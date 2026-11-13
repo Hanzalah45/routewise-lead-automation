@@ -42,6 +42,12 @@ class ConversationService
         if (! $this->settings->autoReplyEnabled() || ! $this->canMessage($lead) || $lead->messages()->where('kind', 'auto')->exists()) {
             return null;
         }
+        // A public form can name any phone number, so the instant reply has a daily ceiling per workspace: it cannot be turned into a way to message strangers in bulk.
+        if (Message::where('kind', 'auto')->where('created_at', '>=', now()->subDay())->count() >= self::AUTO_REPLY_PER_DAY) {
+            $lead->record('autoreply_skipped', 'The instant reply was not sent: this workspace reached its daily limit of '.self::AUTO_REPLY_PER_DAY.' automatic replies.');
+
+            return null;
+        }
 
         $message = $this->deliver($lead, $this->firstMessage($lead), 'auto', 'Routewise assistant');
         $lead->record('autoreply', $message->status === 'failed'
@@ -51,12 +57,25 @@ class ConversationService
         return $message;
     }
 
+    public const AUTO_REPLY_PER_DAY = 200;
+
+    /** A reply that is only a stop word, in the common languages, with any punctuation around it. */
+    public static function isOptOut(string $body): bool
+    {
+        $plain = mb_strtoupper(trim((string) preg_replace('/[^\p{L}\p{N}\s]+/u', '', $body)));
+
+        return in_array($plain, ['STOP', 'STOP ALL', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'OPT OUT', 'OPTOUT', 'BAJA', 'ARRET', 'ARRÊT', 'STOPP'], true);
+    }
+
     /** An agent writes to the lead. A message that went out counts as first contact. */
     public function sendManual(Lead $lead, string $body, string $by): Message
     {
         $message = $this->deliver($lead, trim($body), 'manual', $by);
         if ($message->status === 'failed') {
             $lead->record('message_failed', "Message from {$by} could not be sent: {$message->error}");
+        } elseif (! in_array($message->status, ['sent', 'delivered', 'read'], true)) {
+            // Honest state: a message that was only recorded (no WhatsApp connected, or a simulated channel) reached nobody, so it is not first contact.
+            $lead->record('message_recorded', "Message from {$by} was recorded but not delivered: WhatsApp is not connected, so nothing was sent. It does not count as first contact.");
         } else {
             $this->sla->markContacted($lead->refresh(), $by, 'whatsapp', 'sent a WhatsApp message');
             \App\Services\Engage\HandoverDetector::clear($lead->refresh(), $by);
@@ -73,6 +92,16 @@ class ConversationService
             'lead_id' => $lead->id, 'direction' => 'in', 'channel' => 'whatsapp', 'kind' => 'inbound', 'body' => $body,
             'status' => 'received', 'sender' => $lead->fullName(), 'external_id' => $externalId,
         ]);
+        if (self::isOptOut($body)) {   // a plain STOP is a withdrawal of consent: nothing more is sent, and the planned reminders are cancelled
+            $lead->forceFill(['consent' => false])->save();
+            $cancelled = \App\Models\FollowUp::where('lead_id', $lead->id)->where('status', 'open')->update(['status' => 'cancelled', 'completed_at' => now(), 'outcome' => 'The person asked us to stop.']);
+            $lead->record('opted_out', 'The lead replied "'.Str::limit($body, 40).'" on WhatsApp, which means stop. Consent is withdrawn: no more messages or emails will be sent to them.'.($cancelled ? " {$cancelled} planned follow-up".($cancelled === 1 ? ' was' : 's were').' cancelled.' : ''));
+            if ($lead->owner?->email) {
+                OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $lead->owner->email, 'subject' => "{$lead->fullName()} asked to stop", 'body' => 'They replied STOP. Do not contact them again.']);
+            }
+
+            return $message;
+        }
         $lead->record('customer_replied', 'The lead replied on WhatsApp: '.Str::limit($body, 110));
         \App\Services\FollowUps\ChaseStopper::onReply($lead, 'WhatsApp');
 

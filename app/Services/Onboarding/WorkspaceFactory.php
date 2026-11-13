@@ -48,6 +48,9 @@ class WorkspaceFactory
 
             $this->current->runAs($workspace, function () use ($owner, $workspace, $withSampleData, $trialDays) {
                 (new ScoringRuleSeeder())->run();
+                if (ServiceBusinessProfile::appliesTo($workspace->business_type)) {
+                    app(ServiceBusinessProfile::class)->apply();   // clinics, salons and trades are not scored like company sales, and every enquiry gets a short deadline
+                }
                 \App\Models\Setting::put(\App\Support\RecordVisibility::SCOPE_KEY, 'own');   // a new workspace starts with members seeing their own leads
                 \App\Models\Setting::put(\App\Support\RecordVisibility::REASSIGN_KEY, '0');
                 \App\Models\Setting::put('messaging.auto_reply', '0');   // nothing is sent to a customer's leads until an admin has connected a provider and switched it on

@@ -17,6 +17,6 @@ class AssignLeadRequest extends FormRequest
     public function rules(): array
     {
         // Only owners of this workspace are valid targets: another customer's owner id fails validation.
-        return ['owner_id' => ['nullable', Rule::exists('owners', 'id')->where('workspace_id', app(CurrentWorkspace::class)->id())], 'reason' => ['nullable', 'string', 'max:200']];
+        return ['owner_id' => ['nullable', Rule::exists('owners', 'id')->where('workspace_id', app(CurrentWorkspace::class)->id())->where('active', true)], 'reason' => ['nullable', 'string', 'max:200']];
     }
 }

@@ -99,7 +99,7 @@ Thank you.</pre>
                     @endif
                 </section>
             @empty
-                <div class="border-t border-line px-6 py-20 text-center"><p class="text-[15px] font-medium">No sources yet.</p><p class="mt-1 text-[13px] text-ink-3">{{ $admin ? 'Create one on the right to get an address and a secret.' : 'An admin has to create one.' }}</p></div>
+                <div class="border-t border-line px-6 py-20 text-center"><p class="text-[15px] font-medium">No sources yet.</p><p class="mt-1 text-[13px] text-ink-3">{{ $admin ? 'Create one with the form (beside this list, or below it on a small screen) to get an address and a secret.' : 'An admin has to create one.' }}</p></div>
             @endforelse
         </div>
 

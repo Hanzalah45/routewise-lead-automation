@@ -28,7 +28,9 @@ class CrmSyncService
         if (! in_array($lead->status, [Lead::STATUS_ROUTED, Lead::STATUS_RETRYING], true)) {
             return $lead;
         }
-        if ($lead->email === null) {
+        // The built-in CRM can keep a person who gave only a phone number; an outside CRM (the mock one) still needs an email address.
+        $phoneOnlyOk = $this->crm() instanceof \App\Services\Crm\NativeCrmGateway && filled($lead->phone_e164 ?? $lead->phone);
+        if ($lead->email === null && ! $phoneOnlyOk) {
             return $this->failPermanently($lead, 1, null, 'The lead has no email address, which the CRM requires to create a contact.', 0);
         }
 

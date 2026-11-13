@@ -82,7 +82,7 @@ class ContactCsv
         $data = [];
         foreach (self::COLUMNS as $col) {
             if (array_key_exists($col, $row) && trim((string) $row[$col]) !== '') {
-                $data[$col] = trim((string) $row[$col]);
+                $data[$col] = trim((string) preg_replace("/^'(?=[=+\-@])/", '', (string) $row[$col]));   // a file saved by an older export has a protective apostrophe in front
             }
         }
         if (isset($data['email'])) {
@@ -93,11 +93,11 @@ class ContactCsv
         }
 
         $validator = Validator::make($data, [
-            'email' => ['required', 'email:rfc', 'max:190'],
+            'email' => ['required_without:phone', 'nullable', 'email:rfc', 'max:190'],
             'first_name' => ['nullable', 'string', 'max:80'], 'last_name' => ['nullable', 'string', 'max:80'],
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^(?=(?:\D*\d){6,15}\D*$)[+0-9 ().-]{6,40}$/'], 'job_title' => ['nullable', 'string', 'max:120'], 'company' => ['nullable', 'string', 'max:160'],
             'country' => ['nullable', Rule::in(array_keys(Countries::all()))],
-        ], ['phone.regex' => 'The phone number must have 6 to 15 digits and only digits, spaces and + ( ) - .', 'country.in' => 'The country must be a two-letter code such as PK or US.', 'email.required' => 'The email address is required.']);
+        ], ['phone.regex' => 'The phone number must have 6 to 15 digits and only digits, spaces and + ( ) - .', 'country.in' => 'The country must be a two-letter code such as PK or US.', 'email.required_without' => 'Give an email address or a phone number.']);
         if ($validator->fails()) {
             $result['skipped']++;
             if (count($result['errors']) < self::MAX_REPORTED_ERRORS) {
@@ -108,7 +108,7 @@ class ContactCsv
         }
 
         // A member limited to their own records cannot read, so cannot overwrite, a contact that belongs to someone else.
-        $existing = Contact::where('email', $data['email'])->first();
+        $existing = isset($data['email']) ? Contact::where('email', $data['email'])->first() : Contact::where('phone', $data['phone'])->first();
         if ($existing && ! app(\App\Support\RecordVisibility::class)->canRead($existing)) {
             $result['skipped']++;
             if (count($result['errors']) < self::MAX_REPORTED_ERRORS) {
@@ -118,7 +118,7 @@ class ContactCsv
             return;
         }
 
-        $contact = $existing ?? new Contact(['email' => $data['email']]);
+        $contact = $existing ?? new Contact(['email' => $data['email'] ?? null]);
         $isNew = ! $contact->exists;
         if ($isNew && ! $this->entitlements->canAdd('contacts')) {
             $result['skipped']++;
@@ -144,6 +144,6 @@ class ContactCsv
     {
         $cell = (string) $cell;
 
-        return $cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$cell : $cell;
+        return \App\Support\CsvSafe::risky($cell) ? "'".$cell : $cell;
     }
 }

@@ -106,8 +106,17 @@ class AppServiceProvider extends ServiceProvider
                 ->where(fn ($q) => $q->where('first_response_due_at', '<', now())->orWhere(fn ($x) => $x->whereNull('first_response_due_at')->where('escalation_level', '>=', 2)))->count())
             : 0));
 
-        RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute((int) config('routewise.webhook_rate_limit_per_minute'))
-            ->by(($request->route('source') ?? $request->route('slug') ?? 'unknown').'|'.$request->ip()));
+        RateLimiter::for('webhooks', function (Request $request) {
+            $perMinute = (int) config('routewise.webhook_rate_limit_per_minute');
+            $tenantKey = $request->route('source') ?? $request->route('slug') ?? $request->route('key');
+            if ($tenantKey !== null) {
+                return Limit::perMinute($perMinute)->by($tenantKey.'|'.$request->ip());
+            }
+
+            // Provider-wide endpoints (Meta lead ads, WhatsApp, Stripe) name no customer in the address: one sender (Meta, Stripe) delivers every customer's events from the same few
+            // addresses, so a small shared bucket would drop real leads of unrelated businesses. Their requests are signed, so a much larger ceiling is safe.
+            return Limit::perMinute($perMinute * 25)->by('provider|'.($request->route()?->getName() ?? 'unknown').'|'.$request->ip());
+        });
 
         // A public form: one visitor may send a few messages a minute, and one form is capped overall so a flood cannot fill a workspace.
         RateLimiter::for('form', fn (Request $request) => [

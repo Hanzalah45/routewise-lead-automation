@@ -11,12 +11,6 @@ use Illuminate\Support\Str;
 class LeadNormalizer
 {
     /** International calling codes for the countries used in routing. Not a full numbering plan. */
-    private const CALLING_CODES = [
-        'US' => '1', 'CA' => '1', 'GB' => '44', 'AU' => '61', 'DE' => '49', 'FR' => '33', 'NL' => '31', 'SE' => '46',
-        'ES' => '34', 'IT' => '39', 'IE' => '353', 'AE' => '971', 'SA' => '966', 'PK' => '92', 'IN' => '91', 'SG' => '65',
-        'NZ' => '64', 'ZA' => '27', 'BR' => '55', 'MX' => '52', 'CH' => '41', 'NO' => '47', 'DK' => '45', 'PL' => '48',
-    ];
-
     private const COUNTRY_NAMES = [
         'united states' => 'US', 'usa' => 'US', 'united kingdom' => 'GB', 'uk' => 'GB', 'great britain' => 'GB',
         'canada' => 'CA', 'australia' => 'AU', 'germany' => 'DE', 'france' => 'FR', 'netherlands' => 'NL', 'sweden' => 'SE',
@@ -86,7 +80,8 @@ class LeadNormalizer
         } elseif (str_starts_with($digits, '00')) {
             $number = substr($digits, 2);
         } else {
-            $code = self::CALLING_CODES[$country ?? config('routewise.default_country')] ?? null;
+            // A number typed without a country code is read in the lead's own country, else the workspace's country (set at sign-up), else the platform default.
+            $code = \App\Support\CallingCodes::for($country ?? app(\App\Support\CurrentWorkspace::class)->get()?->country ?? config('routewise.default_country'));
             if ($code === null) {
                 return null;                                   // national number with an unknown country: do not guess
             }
@@ -137,7 +132,9 @@ class LeadNormalizer
             return strtoupper($value);
         }
 
-        return self::COUNTRY_NAMES[strtolower($value)] ?? null;
+        $key = strtolower($value);
+
+        return self::COUNTRY_NAMES[$key] ?? (array_search($key, array_map('strtolower', \App\Support\Countries::all()), true) ?: null);
     }
 
     private function text(mixed $value, int $max): ?string

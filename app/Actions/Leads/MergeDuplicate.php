@@ -68,7 +68,7 @@ class MergeDuplicate
             }
 
             // What they wrote the second time is kept, not discarded.
-            $when = $duplicate->received_at?->format('j M Y, H:i') ?? 'earlier';
+            $when = app(\App\Support\WorkspaceTime::class)->show($duplicate->received_at, 'j M Y, H:i') ?? 'earlier';
             if (filled($duplicate->message)) {
                 $original->record('note', "Second enquiry, received {$when}: ".trim((string) $duplicate->message), ['by' => $actor->name, 'merged_from' => $duplicate->id]);
             }

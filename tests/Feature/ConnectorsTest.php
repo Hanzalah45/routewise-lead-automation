@@ -45,7 +45,7 @@ class ConnectorsTest extends TestCase
     {
         return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => Str::lower($first).Str::random(4).'@bright.example',
             'email_normalized' => Str::lower($first).Str::random(4).'@bright.example', 'phone' => '+14155550123', 'phone_e164' => '+14155550123', 'company' => 'Bright Dental', 'job_title' => 'Owner', 'country' => 'US',
-            'message' => 'I need a quote for two rooms.', 'consent' => true, 'score' => 72, 'tier' => 'hot', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending', 'custom' => ['Postcode' => 'SW1A 1AA']]);
+            'message' => 'I need a quote for two rooms.', 'consent' => true, 'score' => 72, 'tier' => 'hot', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending']);
     }
 
     private function connector(string $kind = 'hubspot', array $secrets = [], array $o = []): Connector
@@ -317,7 +317,7 @@ class ConnectorsTest extends TestCase
         Http::fake([
             'api.pipedrive.com/v1/persons/search*' => Http::sequence()->push(['data' => ['items' => []]])->push(['data' => ['items' => [['item' => ['id' => 42]]]]]),
             'api.pipedrive.com/v1/persons' => Http::response(['data' => ['id' => 41]], 201),
-            'api.pipedrive.com/v1/leads' => Http::response(['data' => ['id' => 'abc-123']], 201),
+            'api.pipedrive.com/v1/leads*' => Http::response(['data' => ['id' => 'abc-123']], 201),
             'api.pipedrive.com/v1/notes' => Http::response(['data' => ['id' => 1]], 201),
         ]);
         $this->connector('pipedrive');
@@ -327,7 +327,7 @@ class ConnectorsTest extends TestCase
 
         $this->assertSame(['abc-123', 'abc-123'], ConnectorDelivery::orderBy('id')->pluck('external_id')->all());
         Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.pipedrive.com/v1/persons' && $r->hasHeader('x-api-token', self::TOKEN) && $r['email'][0]['value'] !== null && str_starts_with($r['name'], 'Priya'));
-        Http::assertSentCount(7);   // Priya: search, person, lead, note. Sam: search (found), lead, note
+        Http::assertSentCount(9);   // Priya: search, person, existing-lead check, lead, note. Sam: search (found), existing-lead check, lead, note
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/leads') && $r['person_id'] === 41 && str_contains($r['title'], 'Bright Dental'));
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/leads') && $r['person_id'] === 42);
     }
@@ -355,6 +355,8 @@ class ConnectorsTest extends TestCase
         $this->connector('webhook');
         $lead = $this->lead('Priya');
         $lead->tags()->attach(\App\Models\Tag::create(['name' => 'VIP', 'slug' => 'vip'])->id);
+        $field = \App\Models\CustomField::create(['name' => 'Postcode', 'kind' => 'text', 'position' => 1]);
+        $lead->forceFill(['custom' => [(string) $field->id => 'SW1A 1AA']])->save();
         app(ConnectorPush::class)->enqueue($lead);
         $this->push();
 

@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\URL;
  */
 class CustomerMail
 {
+    public const MAX_PER_PERSON_PER_DAY = 6;
+
     public function __construct(private readonly WorkspaceTime $time, private readonly EngageSettings $engage, private readonly CurrentWorkspace $workspace) {}
 
     /** The link a customer uses to cancel their own booking. It cannot be guessed and works only for this meeting. */
@@ -65,6 +67,12 @@ class CustomerMail
     {
         if (! SendLeadEmail::canEmail($lead)) {
             $lead->record($event.'_skipped', 'No booking email was sent: this person has no usable email address or did not agree to be contacted.');
+
+            return null;
+        }
+        // One address can only be sent so many booking emails a day, whoever typed it in: the public page must not be usable to flood a stranger's inbox.
+        if (Message::where('lead_id', $lead->id)->where('kind', 'booking')->where('created_at', '>=', now()->subDay())->count() >= self::MAX_PER_PERSON_PER_DAY) {
+            $lead->record($event.'_skipped', 'No booking email was sent: this person already received '.self::MAX_PER_PERSON_PER_DAY.' booking emails in the last 24 hours.');
 
             return null;
         }
