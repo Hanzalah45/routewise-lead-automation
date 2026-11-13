@@ -123,7 +123,7 @@ Checked against OnePageCRM (33 features), NetHunt (15), GCORS and Salesforce che
 |---|---|---|
 | Search across everything in one box | "Where is that person?" | **MISSING** (each list has its own search), add **LATER but small** |
 | Saved filters or segments ("hot leads this week") | daily use | **MISSING**, with tags LATER |
-| Trash and undo for deleted records | a delete by mistake | **MISSING**: records are deleted for good after a confirmation; add a 30-day trash, **PLAN small** |
+| Trash and undo for deleted records | a delete by mistake | **BUILT** (L3, 13 Nov 2026): 30-day trash with undo for contacts, companies and deals |
 | Comments and @mention a teammate on a lead | "Ask Sara to call this one" | **MISSING** (notes only), LATER |
 | Each person's own alert settings (quiet hours, which alerts) | staff are not woken at night | **PARTIAL** (owner-level alerts only), **CHECK** |
 | Do-not-contact and blocklist for a number or email | a customer who asked to stop | **PARTIAL** (WhatsApp STOP for staff, held leads without consent), **CHECK** for leads |
