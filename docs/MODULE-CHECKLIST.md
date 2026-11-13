@@ -191,7 +191,7 @@ Proposed order, after the pilot gate (owner decides). Status words as above.
 | L7 | **Each person's alert settings** (quiet hours, which alerts); holidays in business hours | Jobber, Kommo | **BUILT** (13 Nov 2026): Settings > My alerts (quiet hours + 3 switches, courtesy emails only; deadline alerts never held). Closed days already existed. See docs/MY-ALERTS.md | WhatsApp and Slack alerts not covered |
 | L8 | **Calendar sync** (Google, Outlook) and an **installable phone app** (PWA) | most | MISSING / mobile web only | with #9 for sync |
 | L9 | **Text your customers** (two-way SMS, real phone line) | Close, Freshsales, Follow Up Boss, Podium, GoHighLevel | **PLAN #6** | Floor in US and UK |
-| L10 | **No double entries** (duplicate merge) | HubSpot Pro, Close, Folk, Salesmate | PARTIAL; merge **PLAN #10** | |
+| L10 | **No double entries** (duplicate merge) | HubSpot Pro, Close, Folk, Salesmate | **BUILT** (13 Nov 2026): intake-linked duplicates merge into the earlier lead from the lead page; nothing lost; rollback tested. See docs/MERGE-DUPLICATES.md | manual merge of two normal leads, contacts and undo not built |
 | L11 | **Layer mode**: push leads into the client's own HubSpot, Pipedrive or Google Sheet | n/a | PARTIAL (generic gateway) | **PLAN after #4**; Zendesk Sell users must move by 31 Aug 2027 |
 
 Open owner decisions from the matrix (not built, not planned): website chat widget, email open tracking (conflicts with the honest-state rule), an AI assistant that answers customers, a free tier.
