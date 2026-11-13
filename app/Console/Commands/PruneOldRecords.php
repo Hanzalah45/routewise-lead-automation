@@ -25,6 +25,8 @@ class PruneOldRecords extends Command
         $report['mock CRM requests (7 days)'] = DB::table('mock_crm_requests')->where('created_at', '<', now()->subDays(7))->delete();
         $report['finished alerts (90 days)'] = DB::table('outbox_messages')->whereIn('status', ['sent', 'skipped', 'failed'])->where('created_at', '<', now()->subDays(90))->delete();
 
+        $report['trash (30 days)'] = app(\App\Services\Crm\Trash::class)->purgeExpired();
+
         // A file that was uploaded but never confirmed, or one that failed, is not needed after a day (finished imports keep their result, not the file).
         $files = 0;
         foreach (LeadImport::withoutGlobalScopes()->whereIn('status', ['uploaded', 'mapped', 'failed', 'done'])->where('created_at', '<', now()->subDay())->whereNotNull('path')->where('path', '!=', '')->cursor() as $import) {

@@ -97,6 +97,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/settings/saved-replies', [\App\Http\Controllers\SavedReplyController::class, 'store'])->middleware('throttle:30,1')->name('saved-replies.store');
         Route::put('/settings/saved-replies/{savedReply}', [\App\Http\Controllers\SavedReplyController::class, 'update'])->whereNumber('savedReply')->middleware('throttle:60,1')->name('saved-replies.update');
         Route::delete('/settings/saved-replies/{savedReply}', [\App\Http\Controllers\SavedReplyController::class, 'destroy'])->whereNumber('savedReply')->name('saved-replies.destroy');
+        Route::get('/settings/trash', [\App\Http\Controllers\TrashController::class, 'index'])->name('trash.index');
+        Route::post('/trash/{trashItem}/restore', [\App\Http\Controllers\TrashController::class, 'restore'])->whereNumber('trashItem')->middleware('throttle:60,1')->name('trash.restore');
+        Route::delete('/trash/{trashItem}', [\App\Http\Controllers\TrashController::class, 'destroy'])->whereNumber('trashItem')->name('trash.destroy');
     });
 
     // CRM: everyone reads; members and above create, edit, move and delete.

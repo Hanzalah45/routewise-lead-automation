@@ -26,7 +26,7 @@
         <div class="flex flex-wrap items-center gap-1">
             <a href="{{ route('deals.create', ['contact' => $contact->uuid]) }}" class="{{ $btn }}">New deal</a>
             <a href="{{ route('contacts.edit', $contact) }}" class="{{ $btn }}">Edit</a>
-            @if (app(\App\Support\RecordVisibility::class)->canDelete($contact))<x-ui.confirm-delete :action="route('contacts.destroy', $contact)" :message="$contact->fullName().' will be deleted for good, with the notes written only on them. Their deals are kept. This cannot be undone.'"/>@endif
+            @if (app(\App\Support\RecordVisibility::class)->canDelete($contact))<x-ui.confirm-delete :action="route('contacts.destroy', $contact)" :message="$contact->fullName().' will move to the trash with the notes written only on them. Their deals are kept. You can bring it back for 30 days.'"/>@endif
         </div>
         @endif
     </header>

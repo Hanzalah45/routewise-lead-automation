@@ -80,9 +80,9 @@ class DealController extends Controller
 
     public function destroy(Request $request, Deal $deal, DeleteCrmRecord $delete): RedirectResponse
     {
-        $delete->handle($deal, $request->user());
+        $item = $delete->handle($deal, $request->user());
 
-        return redirect()->route('deals.index')->with('status', 'Deal deleted.');
+        return redirect()->route('deals.index')->with('status', 'Deal deleted. It stays in the trash for 30 days.')->with('undo_item', $item->id);
     }
 
     /** @return array<string,mixed> */

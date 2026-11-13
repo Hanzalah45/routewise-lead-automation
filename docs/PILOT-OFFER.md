@@ -31,7 +31,7 @@ Not for: a business with no inbound enquiries, or one that wants fully automatic
 - Why: to show, route and remind about those enquiries. Legal basis in the UK/EU: contract; the business is the controller of its customers' data, we are the processor [CONFIRM with lawyer].
 - Who else sees it: the email and hosting providers we use [CONFIRM names]; nobody else.
 - Where it is stored: [CONFIRM server country].
-- How long: while the account is active, plus [30] days.
+- How long: while the account is active, plus [30] days. A contact, company or deal a person deletes is kept in a trash for 30 days so a mistake can be undone, then removed.
 - Rights: access, correction, export, deletion by emailing [CONFIRM address].
 - Messages to a business's customers are only sent where the customer consented; the product records consent.
 

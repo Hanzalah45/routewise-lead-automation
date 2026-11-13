@@ -110,10 +110,14 @@
             {{-- What just happened sits at the top of the page, in the flow, so it can never cover a title or a button. A message that only repeats
                  what the form already says under its fields is dropped by the page itself. --}}
             @if ($flash->isNotEmpty())
-                <div class="shrink-0 grid gap-2 px-5 pt-3 md:px-8" x-data="flash" x-show="shown" data-ms="{{ $flash->has('error') || session('invite_link') ? 0 : 6000 }}">
+                <div class="shrink-0 grid gap-2 px-5 pt-3 md:px-8" x-data="flash" x-show="shown" data-ms="{{ $flash->has('error') || session('invite_link') ? 0 : (session('undo_item') ? 20000 : 6000) }}">
                     @foreach ($flash as $key => [$tone, $role])
                         <div role="{{ $role }}" @if ($key === 'error' && ! session('error') && $errors->any()) data-validation="1" @endif class="flex items-start gap-3 rounded-xl px-4 py-3 text-[13.5px] font-medium {{ $tone }}">
                             <span class="min-w-0 flex-1 break-words">{{ $flashText[$key] }}</span>
+                            @if ($key === 'status' && session('undo_item'))
+                                {{-- A delete moves the record to the trash for 30 days: this puts it straight back. --}}
+                                <form method="post" action="{{ route('trash.restore', session('undo_item')) }}" class="shrink-0">@csrf<button type="submit" class="-my-1 inline-flex h-8 items-center rounded-lg border border-current px-3 text-[13px] font-semibold hover:bg-surface/40">Undo</button></form>
+                            @endif
                             <button type="button" @click="hide" class="-me-1 grid size-6 shrink-0 place-items-center rounded-md opacity-70 hover:opacity-100" aria-label="Close this message"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                         </div>
                     @endforeach

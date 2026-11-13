@@ -40,6 +40,7 @@
             ['people', 'People and roles', 'Who can do what in this workspace.', route('members.index'), $manage],
             ['people', 'Custom roles', 'Make your own roles, like Sales rep or Reports only.', route('roles.index'), $manage],
             ['people', 'Teams', 'Group people and decide what each team sees.', route('teams.index'), $manage],
+            ['board', 'Trash', 'Contacts, companies and deals you deleted, kept for 30 days so you can bring them back.', route('trash.index'), auth()->user()->canAct()],
             ['building', 'Workspace', 'Name, country, time zone and who sees which leads.', route('workspace.edit'), $manage],
             ['card', 'Plan and usage', 'Your plan, limits and usage.', route('billing.show'), $manage],
         ]],

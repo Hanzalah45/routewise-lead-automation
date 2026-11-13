@@ -54,9 +54,9 @@ class CompanyController extends Controller
 
     public function destroy(Request $request, Company $company, DeleteCrmRecord $delete): RedirectResponse
     {
-        $delete->handle($company, $request->user());
+        $item = $delete->handle($company, $request->user());
 
-        return redirect()->route('companies.index')->with('status', 'Company deleted. Its contacts and deals were kept.');
+        return redirect()->route('companies.index')->with('status', 'Company deleted. Its contacts and deals were kept. It stays in the trash for 30 days.')->with('undo_item', $item->id);
     }
 
     /** @return array<string,mixed> */

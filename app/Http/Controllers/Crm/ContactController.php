@@ -59,9 +59,9 @@ class ContactController extends Controller
 
     public function destroy(Request $request, Contact $contact, DeleteCrmRecord $delete): RedirectResponse
     {
-        $delete->handle($contact, $request->user());
+        $item = $delete->handle($contact, $request->user());
 
-        return redirect()->route('contacts.index')->with('status', 'Contact deleted. Their deals were kept.');
+        return redirect()->route('contacts.index')->with('status', 'Contact deleted. Their deals were kept. It stays in the trash for 30 days.')->with('undo_item', $item->id);
     }
 
     /** @return array<string,mixed> */
