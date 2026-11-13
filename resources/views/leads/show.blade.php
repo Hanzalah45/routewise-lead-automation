@@ -227,6 +227,7 @@
                         </form>
                         @if ($canAct)
                             <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2 flex flex-wrap items-center gap-2">@csrf<input type="hidden" name="channel" value="whatsapp"><button type="submit" class="{{ $btn }}">Suggest a draft</button><span class="text-[12.5px] text-ink-3">Nothing is sent until you press Send.</span></form>
+                            @include('leads.partials.saved-reply-picker', ['channel' => 'whatsapp'])
                         @endif
                         @if ($channel->isSimulated() && (config('routewise.public_demo') || app()->isLocal()))
                             <form method="post" action="{{ route('leads.simulate-reply', $lead) }}" class="mt-3 flex gap-2">@csrf

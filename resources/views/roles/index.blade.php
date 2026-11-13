@@ -27,7 +27,7 @@
                             <p class="mt-0.5 text-[13px] text-ink-3">{{ $on->isEmpty() ? 'No extra permissions.' : 'Also may: '.$on->implode('; ').'.' }}</p>
                             <p class="mt-1 text-[12.5px] text-ink-3">{{ $r->people }} {{ $r->people === 1 ? 'person has' : 'people have' }} this role.</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="ms-auto flex items-center gap-2">
                             @if ($planAllows)<a href="{{ route('roles.edit', $r) }}" class="{{ $btn }}" aria-label="Edit the role {{ $r->name }}">Edit</a>@endif
                             <x-ui.confirm-delete :action="route('roles.destroy', $r)" :message="$r->people > 0 ? 'People still have this role. Give them another role first.' : 'This role will be deleted.'" label="Delete" confirm="Yes, delete role"/>
                         </div>

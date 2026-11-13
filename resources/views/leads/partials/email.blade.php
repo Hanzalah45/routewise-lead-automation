@@ -39,6 +39,7 @@
                 <div><button type="submit" class="h-10 rounded-xl border border-line-strong px-5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Send email</button></div>
             </form>
             <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2 flex flex-wrap items-center gap-2">@csrf<input type="hidden" name="channel" value="email"><button type="submit" class="{{ $btn }}">Suggest a draft</button><span class="text-[12.5px] text-ink-3">Nothing is sent until you press Send.</span></form>
+            @include('leads.partials.saved-reply-picker', ['channel' => 'email'])
         @else
             <p class="mt-3 text-[13.5px] text-ink-3">{{ $lead->consent === false ? 'This lead did not agree to be contacted.' : 'This lead has no usable email address, or is spam, held or a duplicate.' }}</p>
         @endif

@@ -40,7 +40,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 |---|---|---|
 | WhatsApp inbox and email inbox | Kommo (WhatsApp, Instagram, Telegram; claimed) | **BUILT** (email needs an inbound address) |
 | Two-way SMS | Jobber "Two-Way Text Messaging", ServiceM8 SMS in every plan, Cliniko, Pabau (verified) | **PLAN #6** (needed in US and UK) |
-| Saved reply templates (text and email) | Jobber "Professional Text & Email Templates" (verified) | **MISSING**, add to #4 |
+| Saved reply templates (text and email) | Jobber "Professional Text & Email Templates" (verified) | **BUILT** (13 Nov 2026, see L1) |
 | Automatic logging of every call, WhatsApp, email | Workiz built-in phone and messages (verified) | **BUILT** (13 Nov, `docs/MESSAGE-LOGGING.md`): honest sent/delivered/read/not-sent labels, team email copied by BCC; a person's own-phone WhatsApp cannot be seen |
 | Voice-note transcription | idea from Gemini | LATER |
 | Instagram or Telegram inbox | Kommo (claimed) | LATER / NO |
@@ -182,7 +182,7 @@ Features that nearly every one of 37 competing products has, so a buyer will exp
 Proposed order, after the pilot gate (owner decides). Status words as above.
 | # | Feature (client wording) | Who has it | Routewise now | Notes |
 |---|---|---|---|---|
-| L1 | **Saved replies** (text and email templates) | nearly all | **MISSING** (was promised inside #4) | build first; smallest and most used |
+| L1 | **Saved replies** (text and email templates) | nearly all | **BUILT** (13 Nov 2026): Settings > Saved replies; a picker next to the email and WhatsApp boxes on a lead; fills {first_name}, {name}, {my_name}, {business}; only fills the form, never sends | tested incl. odd input, viewers, other workspaces; phone, dark and RTL checked |
 | L2 | **Tags, saved filters, one search box** | Close, Capsule, Follow Up Boss, Salesmate, LeadSquared | **MISSING** | search box small; filters need tags |
 | L3 | **30-day trash and undo** | Capsule (30 days) | **MISSING** | deletes today are permanent after a confirmation |
 | L4 | **Delete or export one person's data on request** | privacy laws; Close, Freshsales, Folk | PARTIAL (account export exists) | **CHECK before the first pilot** (legal) |

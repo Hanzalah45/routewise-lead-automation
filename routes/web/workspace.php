@@ -87,6 +87,16 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/requalify', [LeadController::class, 'requalify'])->middleware('throttle:30,1')->name('requalify');
         Route::post('/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('message');
         Route::post('/simulate-reply', [LeadController::class, 'simulateReply'])->middleware('throttle:30,1')->name('simulate-reply');
+        Route::post('/saved-reply', [\App\Http\Controllers\SavedReplyController::class, 'use'])->middleware('throttle:60,1')->name('saved-reply');
+    });
+
+    // Saved replies: shared wording. Everyone who can work leads may manage them; viewers cannot.
+    Route::middleware('can:act')->group(function () {
+        Route::get('/settings/saved-replies', [\App\Http\Controllers\SavedReplyController::class, 'index'])->name('saved-replies.index');
+        Route::get('/settings/saved-replies/{savedReply}/edit', [\App\Http\Controllers\SavedReplyController::class, 'edit'])->whereNumber('savedReply')->name('saved-replies.edit');
+        Route::post('/settings/saved-replies', [\App\Http\Controllers\SavedReplyController::class, 'store'])->middleware('throttle:30,1')->name('saved-replies.store');
+        Route::put('/settings/saved-replies/{savedReply}', [\App\Http\Controllers\SavedReplyController::class, 'update'])->whereNumber('savedReply')->middleware('throttle:60,1')->name('saved-replies.update');
+        Route::delete('/settings/saved-replies/{savedReply}', [\App\Http\Controllers\SavedReplyController::class, 'destroy'])->whereNumber('savedReply')->name('saved-replies.destroy');
     });
 
     // CRM: everyone reads; members and above create, edit, move and delete.
