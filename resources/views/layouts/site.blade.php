@@ -119,8 +119,10 @@
             <div class="col-6 col-md-3 col-lg-2">
                 <h2>Legal</h2>
                 <ul>
-                    <li><a href="{{ route('site.terms') }}">Terms (draft)</a></li>
-                    <li><a href="{{ route('site.privacy') }}">Privacy (draft)</a></li>
+                    @php $draftTag = \App\Site\LegalFacts::final() ? '' : ' (draft)'; @endphp
+                    <li><a href="{{ route('site.terms') }}">Terms{{ $draftTag }}</a></li>
+                    <li><a href="{{ route('site.privacy') }}">Privacy{{ $draftTag }}</a></li>
+                    <li><a href="{{ route('site.dpa') }}">Data processing{{ $draftTag }}</a></li>
                     <li><a href="{{ route('site.cookies') }}">Cookie preferences</a></li>
                 </ul>
             </div>

@@ -10,7 +10,22 @@ return [
     // Where contact and demo requests are emailed. Requests are always stored; leave empty to only store them.
     'contact_email' => env('SITE_CONTACT_EMAIL'),
 
-    'legal_updated' => '2026-10-29',
+    'legal_updated' => '2026-11-13',
+
+    // Facts only the owner can supply. Empty ones show as "to be confirmed" on the legal pages. Set SITE_LEGAL_FINAL=true only after a lawyer has reviewed the texts
+    // and every fact below is filled in: until then the pages carry a draft banner.
+    'legal' => [
+        'entity' => env('SITE_LEGAL_ENTITY'),
+        'address' => env('SITE_LEGAL_ADDRESS'),
+        'email' => env('SITE_LEGAL_EMAIL'),
+        'hosting' => env('SITE_HOSTING_PROVIDER'),
+        'hosting_country' => env('SITE_HOSTING_COUNTRY'),
+        'mail_provider' => env('SITE_MAIL_PROVIDER'),
+        'law' => env('SITE_GOVERNING_LAW'),
+        'price' => env('SITE_PILOT_PRICE'),
+        'refund' => env('SITE_REFUND_RULE'),
+        'final' => (bool) env('SITE_LEGAL_FINAL', false),
+    ],
 
     // null: indexable only when APP_ENV is production. Set SITE_INDEXABLE=false to keep a production-like copy out of search engines.
     'indexable' => env('SITE_INDEXABLE'),

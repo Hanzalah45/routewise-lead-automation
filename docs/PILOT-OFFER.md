@@ -17,7 +17,7 @@ Not for: a business with no inbound enquiries, or one that wants fully automatic
 
 1. **Length and price:** 60 days, [USD 49] per workspace per month, billed [monthly in advance by card / invoice].
 2. **Included:** up to 5 users, lead capture from the website form (and Facebook or Google ads if set up and approved), reply deadlines and escalation, the Monday report, next-step reminders, setup help, a weekly 20-minute check-in.
-3. **Not included:** SMS, phone line, missed-call text-back, review requests, booking (planned, not built). Messaging provider fees are paid by the business and shown before enabling.
+3. **Not included:** SMS, phone line and missed-call text-back (planned, not built). Review requests, the booking page, the calendar feed and copies to your own HubSpot, Pipedrive or Google Sheet are built and included. Messaging provider fees are paid by the business and shown before enabling.
 4. **Cancellation:** cancel any time by email. [CONFIRM: refund of the unused part of the current month / no refund after the first 7 days.] Price and cancellation are shown before payment.
 5. **Your data:** you own it. We use it only to run your account. We do not sell it or use it for advertising. You can ask for an export or for deletion at any time; we confirm in writing within [CONFIRM: 14] days. After cancellation we keep it [CONFIRM: 30] days, then delete it, unless the law requires otherwise.
 6. **Backups and security:** nightly encrypted backups, access limited to the operator, HTTPS everywhere. No system is perfect; we will tell you within [CONFIRM: 72 hours] of confirming a breach that affects your data.
