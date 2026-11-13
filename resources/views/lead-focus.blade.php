@@ -134,6 +134,7 @@
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this lead">
             @include('leads.partials.erased-notice')
             @include('leads.partials.duplicates')
+            @include('leads.partials.review')
             @include('leads.partials.tags')
             @include('leads.partials.details')
             @if ($lead->isClosed())

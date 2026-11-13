@@ -30,7 +30,7 @@
             @php($draft = session('draft.channel') === 'email' ? session('draft') : null)
             <div class="mt-2">@include('leads.partials.draft-notice', ['draft' => $draft])</div>
             <form method="post" action="{{ route('leads.email', $lead) }}" class="mt-2 grid gap-2" novalidate x-data="busyForm" @submit="start" data-busy="Sending…">
-                @csrf<input type="hidden" name="_f" value="email">
+                @csrf<input type="hidden" name="_f" value="email">@if (($draft["kind"] ?? null) === "review" || (old("_f") === "email" && old("review_request")))<input type="hidden" name="review_request" value="1">@endif
                 <p class="text-[13px] text-ink-3">To {{ $lead->email }}</p>
                 <label class="sr-only" for="em-subject">Subject (required)</label>
                 <input id="em-subject" class="{{ $in }} h-10 @error('subject') border-late @else border-line @enderror" name="subject" maxlength="150" placeholder="Subject (required, up to 150 characters)" value="{{ old('subject', $draft['subject'] ?? '') }}" required>@error('subject')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror

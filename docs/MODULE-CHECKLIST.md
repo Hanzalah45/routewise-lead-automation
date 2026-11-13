@@ -158,7 +158,7 @@ Names a client understands, each with one sentence of what it does for them. Use
 | #5 bulk reassign | **Hand over in one click** | When someone is sick or leaves, move all their leads to another person together. |
 | #6 two-way SMS | **Text your customers** | Send and receive normal text messages from the same screen. |
 | #7 missed-call text-back | **Missed call, instant message** | If nobody picks up, the caller gets a message at once asking how you can help. |
-| #8 review request | **Ask for a review** | After a job is won, send a Google review link. |
+| #8 review request | **Ask for a review** | After a job is won, one press writes a review request with your Google link. You read it and send it. **BUILT** (13 Nov 2026) |
 | #9 booking | **Let them pick a time** | A link where the customer chooses a slot, plus a reminder and a follow-up if they do not show up. |
 | #10 duplicates | **No double entries** | The same person is recognised and merged. |
 | built: reply clocks | **Reply timer** | Every new lead shows how long it has waited and when it becomes late. |
@@ -192,6 +192,7 @@ Proposed order, after the pilot gate (owner decides). Status words as above.
 | L8 | **Calendar sync** (Google, Outlook) and an **installable phone app** (PWA) | most | MISSING / mobile web only | with #9 for sync |
 | L9 | **Text your customers** (two-way SMS, real phone line) | Close, Freshsales, Follow Up Boss, Podium, GoHighLevel | **PLAN #6** | Floor in US and UK |
 | L10 | **No double entries** (duplicate merge) | HubSpot Pro, Close, Folk, Salesmate | **BUILT** (13 Nov 2026): intake-linked duplicates merge into the earlier lead from the lead page; nothing lost; rollback tested. See docs/MERGE-DUPLICATES.md | manual merge of two normal leads, contacts and undo not built |
+| L-review | **Ask for a review** after a won job | Podium, Birdeye, Jobber | **BUILT** (13 Nov 2026): Settings > Reviews, one-press draft, asked only if really sent, 30-day guard. See docs/REVIEW-REQUESTS.md | no automatic asking, no review monitoring or replies |
 | L11 | **Layer mode**: push leads into the client's own HubSpot, Pipedrive or Google Sheet | n/a | PARTIAL (generic gateway) | **PLAN after #4**; Zendesk Sell users must move by 31 Aug 2027 |
 
 Open owner decisions from the matrix (not built, not planned): website chat widget, email open tracking (conflicts with the honest-state rule), an AI assistant that answers customers, a free tier.

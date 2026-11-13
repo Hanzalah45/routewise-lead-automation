@@ -79,6 +79,7 @@ class Lead extends Model
             'custom' => 'array',
             'closed_at' => 'datetime',
             'erased_at' => 'datetime',
+            'review_requested_at' => 'datetime',
             'score_breakdown' => 'array',
             'consent' => 'boolean',
             'is_free_email' => 'boolean',

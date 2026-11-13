@@ -221,7 +221,7 @@
                     @if ($canMessage)
                         @php($waDraft = session('draft.channel') === 'whatsapp' ? session('draft') : null)
                         @if ($waDraft)<div class="mt-3">@include('leads.partials.draft-notice', ['draft' => $waDraft])</div>@endif
-                        <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2" x-data="busyForm" @submit="start" data-busy="Sending…">@csrf<input type="hidden" name="_f" value="wa">
+                        <form method="post" action="{{ route('leads.message', $lead) }}" class="mt-3 flex gap-2" x-data="busyForm" @submit="start" data-busy="Sending…">@csrf<input type="hidden" name="_f" value="wa">@if (($waDraft["kind"] ?? null) === "review" || (old("_f") === "wa" && old("review_request")))<input type="hidden" name="review_request" value="1">@endif
                             <label class="sr-only" for="wa-body">Message (required)</label>
                             <input id="wa-body" name="body" class="{{ $in }} h-10" maxlength="1000" required value="{{ old('_f') === 'wa' ? old('body') : ($waDraft['body'] ?? '') }}" placeholder="Write to {{ $lead->first_name ?: 'the lead' }}. Sending counts as first contact.">
                             <button type="submit" class="h-10 shrink-0 rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Send</button>

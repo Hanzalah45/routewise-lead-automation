@@ -96,6 +96,7 @@ class LeadController extends Controller
     public function email(SendEmailRequest $request, Lead $lead, SendLeadEmail $send): RedirectResponse
     {
         $message = $send->handle($lead, $request->validated('subject'), $request->validated('body'), $request->user());
+        $this->noteReviewAsked($request, $lead, $message->status, 'email');
 
         return match ($message->status) {
             'failed' => back()->with('error', 'The email could not be sent: '.$message->error),
@@ -103,6 +104,19 @@ class LeadController extends Controller
             default => back()->with('status', 'Email handed to the mail service.'),
         };
     }
+    /**
+     * A message that started as a review request counts as "asked" only if it really went out: recorded-only and failed messages do not, so a customer is
+     * never marked as asked when nothing reached the mail service or WhatsApp.
+     */
+    private function noteReviewAsked(Request $request, Lead $lead, string $status, string $channel): void
+    {
+        if (! $request->boolean('review_request') || ! in_array($status, ['sent', 'delivered', 'read'], true)) {
+            return;
+        }
+        $lead->forceFill(['review_requested_at' => now()])->save();
+        $lead->record('review_requested', "{$request->user()->name} asked for a review by {$channel}.");
+    }
+
     /** Suggests a reply. Nothing is sent: the text goes into the normal form for the person to change and send. */
     public function draft(Request $request, Lead $lead, \App\Services\Ai\ReplyDrafter $drafter): RedirectResponse
     {
@@ -213,6 +227,7 @@ class LeadController extends Controller
             return back()->with('error', 'This lead cannot be messaged: it needs consent and a valid phone number.');
         }
         $message = $conversations->sendManual($lead, $request->validated('body'), $request->user()->name);
+        $this->noteReviewAsked($request, $lead, $message->status, 'WhatsApp');
 
         return $message->status === 'failed'
             ? back()->with('error', 'The message could not be sent: '.$message->error)
