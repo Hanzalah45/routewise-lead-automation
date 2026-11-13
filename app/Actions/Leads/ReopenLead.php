@@ -14,7 +14,10 @@ class ReopenLead
         if (! $lead->isClosed()) {
             throw RuleViolation::because('This lead is not closed.');
         }
-        $was = Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'closed';
+        if ($lead->erased_at !== null) {
+            throw RuleViolation::because('This person asked for their data to be erased, so there is nobody to reply to. The lead cannot be reopened.');
+        }
+        $was = Lead::closeLabel($lead->closed_reason);
         $lead->update(['closed_at' => null, 'closed_reason' => null, 'closed_by' => null]);
         $lead->record('lead_reopened', "{$actor->name} reopened this lead (it was closed: {$was}).");
 

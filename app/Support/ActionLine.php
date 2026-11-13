@@ -20,7 +20,11 @@ class ActionLine
         $ownership = $owner ? "{$owner} owns this lead." : 'Nobody owns this lead yet.';
 
         if ($lead->isClosed()) {
-            return "{$first} is closed: ".(Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'finished').'. Reopen it if the conversation starts again.';
+            if ($lead->erased_at !== null) {
+                return 'This person asked for their data to be erased. Nothing more to do here: it stays in your counts and reply times only.';
+            }
+
+            return "{$first} is closed: ".Lead::closeLabel($lead->closed_reason).'. Reopen it if the conversation starts again.';
         }
         if ($lead->first_response_at !== null) {
             // "ago", never "before": a time measured against the moment of reading, not against some other event.

@@ -186,6 +186,10 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/calls/{call}/recording', [CallController::class, 'recording'])->middleware('throttle:30,1')->name('calls.recording');
     });
     Route::middleware('can:manage')->group(function () {
+        // Privacy requests: find, download or erase everything held about one person.
+        Route::get('/settings/privacy', [\App\Http\Controllers\PrivacyController::class, 'index'])->middleware('throttle:60,1')->name('privacy.index');
+        Route::get('/settings/privacy/download', [\App\Http\Controllers\PrivacyController::class, 'export'])->middleware('throttle:20,1')->name('privacy.export');
+        Route::post('/settings/privacy/erase', [\App\Http\Controllers\PrivacyController::class, 'erase'])->middleware('throttle:20,1')->name('privacy.erase');
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
         Route::put('/alerts', [\App\Http\Controllers\AlertSettingsController::class, 'update'])->name('alerts.update');
 

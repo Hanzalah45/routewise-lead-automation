@@ -42,6 +42,8 @@ class AuditLog extends Model
         'member.invited' => 'Invited a person', 'member.left' => 'Left the workspace', 'member.removed' => 'Removed a member', 'member.role_changed' => 'Changed a role',
         'owner.handed_over' => 'Handed over an owner\'s leads', 'owner.paused_on_removal' => 'Paused an owner because their login was removed',
         'billing.plan_expired' => 'Plan ended', 'billing.plan_granted' => 'Plan granted',
+        'privacy.exported' => "Downloaded a person's data", 'privacy.erased' => "Erased a person's data",
+        'trash.restored' => 'Brought something back from the trash', 'trash.purged' => 'Removed something from the trash for good',
     ];
 
     public static function label(string $action): string

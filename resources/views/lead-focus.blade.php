@@ -42,7 +42,7 @@
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ ucfirst((string) $lead->tier) }} · score {{ $lead->score }}</span>
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $lead->source?->name ?? 'Direct' }}</span>
                     <span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $lead->owner?->name ?? 'Unassigned' }}</span>
-                    @if ($lead->isClosed())<span class="rounded-full bg-surface-3 px-2.5 py-1 font-medium text-ink-2">Closed · {{ \App\Models\Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'closed' }}</span>@endif
+                    @if ($lead->isClosed())<span class="rounded-full bg-surface-3 px-2.5 py-1 font-medium text-ink-2">Closed · {{ \App\Models\Lead::closeLabel($lead->closed_reason) }}</span>@endif
                     @if ($localTime)<span class="rounded-full border border-line px-2.5 py-1 text-ink-2">{{ $localTime }} there · estimated</span>@endif
                 </div>
             </div>
@@ -56,7 +56,7 @@
                 </div>
             @endif
             <div class="flex w-full flex-wrap items-center gap-x-5 gap-y-3 xl:w-auto">
-                @if ($lead->isClosed())@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="flex-1 sm:flex-none">@csrf<button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Reopen this lead</button></form>@endcan @else
+                @if ($lead->isClosed())@if (! $lead->erased_at)@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="flex-1 sm:flex-none">@csrf<button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Reopen this lead</button></form>@endcan @endif @else
                 <a href="{{ $href }}" class="inline-flex h-12 flex-1 items-center justify-center gap-2 sm:flex-none rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $action === 'Call' ? $ic['phone'] : $ic['mail'] }}"/></svg>
                     {{ $action }} now
@@ -115,11 +115,12 @@
         </section>
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this lead">
+            @include('leads.partials.erased-notice')
             @if ($lead->isClosed())
             <div class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" role="status">
-                <p class="text-[14px] font-medium">Closed: {{ \App\Models\Lead::CLOSE_REASONS[$lead->closed_reason] ?? 'closed' }}</p>
+                <p class="text-[14px] font-medium">Closed: {{ \App\Models\Lead::closeLabel($lead->closed_reason) }}</p>
                 <p class="mt-0.5 text-[12.5px] text-ink-3">{{ $lead->closed_by ? 'By '.$lead->closed_by.', ' : '' }}{{ $lead->closed_at->diffForHumans() }}. Its reminders are cancelled and it is out of the waiting lists.</p>
-                @can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="mt-3">@csrf<button type="submit" class="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-[13.5px] font-medium transition hover:bg-surface-3">Reopen this lead</button></form>@endcan
+                @if (! $lead->erased_at)@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="mt-3">@csrf<button type="submit" class="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-[13.5px] font-medium transition hover:bg-surface-3">Reopen this lead</button></form>@endcan @endif
             </div>
             @endif
             @can('act')

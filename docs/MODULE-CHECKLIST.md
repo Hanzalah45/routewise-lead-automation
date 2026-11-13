@@ -127,7 +127,7 @@ Checked against OnePageCRM (33 features), NetHunt (15), GCORS and Salesforce che
 | Comments and @mention a teammate on a lead | "Ask Sara to call this one" | **MISSING** (notes only), LATER |
 | Each person's own alert settings (quiet hours, which alerts) | staff are not woken at night | **PARTIAL** (owner-level alerts only), **CHECK** |
 | Do-not-contact and blocklist for a number or email | a customer who asked to stop | **PARTIAL** (WhatsApp STOP for staff, held leads without consent), **CHECK** for leads |
-| Delete or export one person's data on request | privacy law | **MISSING**, **CHECK before the first pilot** |
+| Delete or export one person's data on request | privacy law | **BUILT** (see L4) |
 | Click-to-call from a record | OnePageCRM, others | **BUILT** (Zoom dialer) |
 | Spam handling | | **BUILT** (spam status) |
 | Win rate, deal cycle time, stalled deals, lead sources that close | owner questions | **PARTIAL** (pipeline report, sources report); stalled deals belong in the leakage report #2; **CHECK** win rate by source |
@@ -185,7 +185,7 @@ Proposed order, after the pilot gate (owner decides). Status words as above.
 | L1 | **Saved replies** (text and email templates) | nearly all | **BUILT** (13 Nov 2026): Settings > Saved replies; a picker next to the email and WhatsApp boxes on a lead; fills {first_name}, {name}, {my_name}, {business}; only fills the form, never sends | tested incl. odd input, viewers, other workspaces; phone, dark and RTL checked |
 | L2 | **Tags, saved filters, one search box** | Close, Capsule, Follow Up Boss, Salesmate, LeadSquared | **MISSING** | search box small; filters need tags |
 | L3 | **30-day trash and undo** | Capsule (30 days) | **BUILT** (13 Nov 2026): contacts, companies and deals; Undo button right after a delete, Settings > Trash to bring back or remove for good; nightly prune after 30 days | leads are not deletable (spam status), so not included; personal data stays in the trash up to 30 days, say so in the privacy text; L4 (delete one person on request) must also purge the trash copy |
-| L4 | **Delete or export one person's data on request** | privacy laws; Close, Freshsales, Folk | PARTIAL (account export exists) | **CHECK before the first pilot** (legal) |
+| L4 | **Delete or export one person's data on request** | privacy laws; Close, Freshsales, Folk | **BUILT** (13 Nov 2026): Settings > Privacy requests, find by email or phone, download JSON, erase (leads kept as "Erased person" so reports stay true), audit fingerprint only. See docs/PRIVACY-REQUESTS.md | backups and outside systems are not reached; business must state backup retention |
 | L5 | **Your own fields** and **hand over in one click** | nearly all | **PLAN #5** | as in the plain-words table |
 | L6 | **Comments and @mention a teammate** | Capsule, Folk, Close, monday | **MISSING** (notes only) | |
 | L7 | **Each person's alert settings** (quiet hours, which alerts); holidays in business hours | Jobber, Kommo | PARTIAL | **CHECK** |

@@ -22,6 +22,14 @@ class Lead extends Model
         'other' => 'Another reason',
     ];
 
+    /** Set by a privacy request, never picked by a person: the lead is closed because the person asked for their data to be erased. */
+    public const ERASED_REASON = 'erased';
+
+    public static function closeLabel(?string $reason): string
+    {
+        return $reason === self::ERASED_REASON ? 'Personal data erased on request' : (self::CLOSE_REASONS[$reason] ?? 'closed');
+    }
+
     public function isClosed(): bool
     {
         return $this->closed_at !== null;
@@ -69,6 +77,7 @@ class Lead extends Model
             'raw_payload' => 'array',
             'attribution' => 'array',
             'closed_at' => 'datetime',
+            'erased_at' => 'datetime',
             'score_breakdown' => 'array',
             'consent' => 'boolean',
             'is_free_email' => 'boolean',
