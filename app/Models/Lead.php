@@ -116,6 +116,11 @@ class Lead extends Model
         return $this->hasMany(LeadEvent::class)->orderBy('id');
     }
 
+    public function tags(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'lead_tag')->orderBy('tags.name');
+    }
+
     public function attempts()
     {
         return $this->hasMany(CrmSyncAttempt::class)->orderBy('id');
@@ -141,7 +146,8 @@ class Lead extends Model
     /** True while the first-response clock is running and nobody has answered yet. */
     public function awaitingFirstResponse(): bool
     {
-        return $this->first_response_at === null && in_array($this->sla_status, ['pending', 'breached'], true);
+        // A closed lead is finished (or erased): nobody is waiting to reply to it.
+        return $this->closed_at === null && $this->first_response_at === null && in_array($this->sla_status, ['pending', 'breached'], true);
     }
 
     /** Leads whose CRM sync can be retried by a person. */

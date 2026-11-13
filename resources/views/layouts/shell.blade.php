@@ -43,6 +43,7 @@
         </button>
         </div>
         {{-- The six places scroll if the window is very short; the footer below never scrolls away or gets cut off. --}}
+        @include('partials.search-box', ['id' => 'search-side', 'class' => 'mb-3 px-0.5'])
         <nav class="grid min-h-0 flex-1 content-start gap-0.5 overflow-y-auto">
             @foreach ($nav as [$label, $href, $match, $icon])
                 @php($on = request()->routeIs($match) || request()->is($match))
@@ -107,6 +108,7 @@
         <main id="main" tabindex="-1" class="sheet-glow focus:outline-none flex min-h-dvh flex-1 flex-col md:min-h-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:shadow-pop">
             @if (config('routewise.public_demo'))<p class="shrink-0 border-b border-line bg-accent-soft px-5 py-2 text-[13px] text-ink-2 md:px-8" role="note"><strong class="text-ink">Public demo.</strong> Synthetic data only. The CRM is a bundled mock, notifications are only recorded, and the data resets daily. You are signed in as an agent, so owner, rule and secret settings are read-only.</p>@endif
             @include('partials.trial-banner', ['tw' => true])
+            @include('partials.search-box', ['id' => 'search-top', 'class' => 'shrink-0 px-5 pt-3 md:hidden'])
             {{-- What just happened sits at the top of the page, in the flow, so it can never cover a title or a button. A message that only repeats
                  what the form already says under its fields is dropped by the page itself. --}}
             @if ($flash->isNotEmpty())

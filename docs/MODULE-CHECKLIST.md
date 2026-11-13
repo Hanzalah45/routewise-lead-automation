@@ -121,8 +121,8 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 Checked against OnePageCRM (33 features), NetHunt (15), GCORS and Salesforce checklists on 13 Nov 2026.
 | Module | Why a client cares | Routewise |
 |---|---|---|
-| Search across everything in one box | "Where is that person?" | **MISSING** (each list has its own search), add **LATER but small** |
-| Saved filters or segments ("hot leads this week") | daily use | **MISSING**, with tags LATER |
+| Search across everything in one box | "Where is that person?" | **BUILT** (see L2) |
+| Saved filters or segments ("hot leads this week") | daily use | **BUILT** (see L2) |
 | Trash and undo for deleted records | a delete by mistake | **BUILT** (L3, 13 Nov 2026): 30-day trash with undo for contacts, companies and deals |
 | Comments and @mention a teammate on a lead | "Ask Sara to call this one" | **MISSING** (notes only), LATER |
 | Each person's own alert settings (quiet hours, which alerts) | staff are not woken at night | **PARTIAL** (owner-level alerts only), **CHECK** |
@@ -183,7 +183,7 @@ Proposed order, after the pilot gate (owner decides). Status words as above.
 | # | Feature (client wording) | Who has it | Routewise now | Notes |
 |---|---|---|---|---|
 | L1 | **Saved replies** (text and email templates) | nearly all | **BUILT** (13 Nov 2026): Settings > Saved replies; a picker next to the email and WhatsApp boxes on a lead; fills {first_name}, {name}, {my_name}, {business}; only fills the form, never sends | tested incl. odd input, viewers, other workspaces; phone, dark and RTL checked |
-| L2 | **Tags, saved filters, one search box** | Close, Capsule, Follow Up Boss, Salesmate, LeadSquared | **MISSING** | search box small; filters need tags |
+| L2 | **Tags, saved filters, one search box** | Close, Capsule, Follow Up Boss, Salesmate, LeadSquared | **BUILT** (13 Nov 2026): tags on leads (Settings > Tags), saved views of the Leads list with a Received filter, one Search box in the side menu and at the top on a phone. See docs/TAGS-VIEWS-SEARCH.md | tags on contacts, companies and deals not built |
 | L3 | **30-day trash and undo** | Capsule (30 days) | **BUILT** (13 Nov 2026): contacts, companies and deals; Undo button right after a delete, Settings > Trash to bring back or remove for good; nightly prune after 30 days | leads are not deletable (spam status), so not included; personal data stays in the trash up to 30 days, say so in the privacy text; L4 (delete one person on request) must also purge the trash copy |
 | L4 | **Delete or export one person's data on request** | privacy laws; Close, Freshsales, Folk | **BUILT** (13 Nov 2026): Settings > Privacy requests, find by email or phone, download JSON, erase (leads kept as "Erased person" so reports stay true), audit fingerprint only. See docs/PRIVACY-REQUESTS.md | backups and outside systems are not reached; business must state backup retention |
 | L5 | **Your own fields** and **hand over in one click** | nearly all | **PLAN #5** | as in the plain-words table |

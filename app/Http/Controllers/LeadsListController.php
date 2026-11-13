@@ -26,6 +26,8 @@ class LeadsListController extends Controller
             'attention' => $list->attention($counts),
             'sources' => LeadSource::orderBy('name')->get(),
             'owners' => Owner::orderBy('name')->get(),
+            'tags' => \App\Models\Tag::orderBy('name')->pluck('name'),
+            'views' => \App\Models\SavedView::orderBy('name')->get(),
             'canAct' => $request->user()->canAct(),
             'canExport' => $request->user()->can('export'),
         ]);

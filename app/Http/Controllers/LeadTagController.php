@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Lead;
+use App\Models\Tag;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+/** Putting a tag on a lead and taking it off. Anyone who can work the lead may do it. The history of the lead says who did. */
+class LeadTagController extends Controller
+{
+    public function store(Request $request, Lead $lead): RedirectResponse
+    {
+        $raw = $request->input('name');
+        $name = is_string($raw) ? Tag::clean($raw) : '';   // anything but plain text counts as nothing typed
+        if ($name === '' || mb_strlen($name) > 30 || ! preg_match(Tag::PATTERN, $name)) {
+            return back()->with('error', 'A tag is 1 to 30 letters, numbers or simple signs (space - _ & . + # /), for example "VIP" or "Quote sent".');
+        }
+        if ($lead->tags()->count() >= Tag::MAX_PER_LEAD && ! $lead->tags()->where('tags.slug', Tag::slugOf($name))->exists()) {
+            return back()->with('error', 'A lead can have at most '.Tag::MAX_PER_LEAD.' tags. Remove one first.');
+        }
+
+        $tag = Tag::where('slug', Tag::slugOf($name))->first();
+        if (! $tag) {
+            if (Tag::count() >= Tag::MAX_PER_WORKSPACE) {
+                return back()->with('error', 'Your workspace has '.Tag::MAX_PER_WORKSPACE.' tags already. Delete one you no longer use under Settings > Tags, or reuse an existing tag.');
+            }
+            $tag = Tag::create(['name' => $name, 'slug' => Tag::slugOf($name)]);
+        }
+        if ($lead->tags()->where('tags.id', $tag->id)->exists()) {
+            return back()->with('status', "This lead already has the tag \"{$tag->name}\".");
+        }
+        $lead->tags()->attach($tag->id);
+        $lead->record('tag_added', "{$request->user()->name} added the tag \"{$tag->name}\".");
+
+        return back()->with('status', "Tag \"{$tag->name}\" added.");
+    }
+
+    public function destroy(Request $request, Lead $lead, Tag $tag): RedirectResponse
+    {
+        if ($lead->tags()->detach($tag->id) > 0) {
+            $lead->record('tag_removed', "{$request->user()->name} removed the tag \"{$tag->name}\".");
+        }
+
+        return back()->with('status', "Tag \"{$tag->name}\" removed from this lead.");
+    }
+}

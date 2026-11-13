@@ -116,6 +116,7 @@
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this lead">
             @include('leads.partials.erased-notice')
+            @include('leads.partials.tags')
             @if ($lead->isClosed())
             <div class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" role="status">
                 <p class="text-[14px] font-medium">Closed: {{ \App\Models\Lead::closeLabel($lead->closed_reason) }}</p>

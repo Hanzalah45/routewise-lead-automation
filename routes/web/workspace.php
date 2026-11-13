@@ -38,8 +38,11 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/dashboard', DashboardController::class)->middleware('throttle:60,1')->name('dashboard');
     Route::get('/today', \App\Http\Controllers\TodayController::class)->name('today');
 
+    // One search box for leads, contacts, companies, deals and tags. Everyone may search; results follow the same "who may see this" rules as the lists.
+    Route::get('/search', \App\Http\Controllers\SearchController::class)->middleware('throttle:120,1')->name('search');
+
     // Leads: everyone reads, members and above work them.
-    Route::get('/leads', \App\Http\Controllers\ListRedirectController::class)->defaults('to', 'leads.list')->name('leads.index');   // the classic list was replaced by Leads
+    Route::get('/leads',\App\Http\Controllers\ListRedirectController::class)->defaults('to', 'leads.list')->name('leads.index');   // the classic list was replaced by Leads
     Route::get('/leads/list', \App\Http\Controllers\LeadsListController::class)->name('leads.list');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
@@ -88,6 +91,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/message', [LeadController::class, 'message'])->middleware('throttle:30,1')->name('message');
         Route::post('/simulate-reply', [LeadController::class, 'simulateReply'])->middleware('throttle:30,1')->name('simulate-reply');
         Route::post('/saved-reply', [\App\Http\Controllers\SavedReplyController::class, 'use'])->middleware('throttle:60,1')->name('saved-reply');
+        Route::post('/tags', [\App\Http\Controllers\LeadTagController::class, 'store'])->middleware('throttle:60,1')->name('tags.store');
+        Route::delete('/tags/{tag}', [\App\Http\Controllers\LeadTagController::class, 'destroy'])->whereNumber('tag')->middleware('throttle:60,1')->name('tags.destroy');
     });
 
     // Saved replies: shared wording. Everyone who can work leads may manage them; viewers cannot.
@@ -100,6 +105,12 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/settings/trash', [\App\Http\Controllers\TrashController::class, 'index'])->name('trash.index');
         Route::post('/trash/{trashItem}/restore', [\App\Http\Controllers\TrashController::class, 'restore'])->whereNumber('trashItem')->middleware('throttle:60,1')->name('trash.restore');
         Route::delete('/trash/{trashItem}', [\App\Http\Controllers\TrashController::class, 'destroy'])->whereNumber('trashItem')->name('trash.destroy');
+        // Tags (rename, delete) and saved views of the Leads list.
+        Route::get('/settings/tags', [\App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
+        Route::put('/settings/tags/{tag}', [\App\Http\Controllers\TagController::class, 'update'])->whereNumber('tag')->middleware('throttle:60,1')->name('tags.update');
+        Route::delete('/settings/tags/{tag}', [\App\Http\Controllers\TagController::class, 'destroy'])->whereNumber('tag')->name('tags.destroy');
+        Route::post('/saved-views', [\App\Http\Controllers\SavedViewController::class, 'store'])->middleware('throttle:30,1')->name('views.store');
+        Route::delete('/saved-views/{savedView}', [\App\Http\Controllers\SavedViewController::class, 'destroy'])->whereNumber('savedView')->name('views.destroy');
     });
 
     // CRM: everyone reads; members and above create, edit, move and delete.

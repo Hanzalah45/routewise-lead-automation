@@ -8,7 +8,7 @@ class LeadFilterRequest extends FormRequest
 {
     public function rules(): array
     {
-        return array_fill_keys(['status', 'tier', 'temperature', 'source', 'owner', 'sla', 'q'], ['nullable', 'string', 'max:100']) + ['from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from']];
+        return array_fill_keys(['status', 'tier', 'temperature', 'source', 'owner', 'sla', 'q', 'tag', 'since'], ['nullable', 'string', 'max:100']) + ['from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from']];
     }
 
     public function messages(): array

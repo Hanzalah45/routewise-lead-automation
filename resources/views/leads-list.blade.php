@@ -6,7 +6,11 @@
     $initials = fn ($l) => strtoupper(mb_substr($l->first_name ?: $l->email, 0, 1).mb_substr($l->last_name ?? '', 0, 1));
     $tierDot = ['hot' => 'bg-late', 'warm' => 'bg-warn', 'cold' => 'bg-ink-3'];
     $needs = [\App\Models\Lead::STATUS_DEAD, \App\Models\Lead::STATUS_RETRYING, \App\Models\Lead::STATUS_HELD];
-    $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla', 'temperature', 'from', 'to']);
+    $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla', 'temperature', 'from', 'to', 'tag', 'since']);
+    // Saved views: the one whose filters are exactly the ones on screen is highlighted.
+    $current = \App\Models\SavedView::clean(request()->query());
+    $activeView = $current === [] ? null : $views->first(fn ($v) => $v->params === $current);
+    $chip = 'inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] font-medium transition';
     $statusOptions = ['' => 'Any status ('.number_format($total).')', 'attention' => 'Needs attention ('.number_format($attention).')'];
     foreach (['synced' => 'In CRM', 'retrying' => 'Retrying', 'dead' => 'Needs attention', 'held' => 'Held: no consent', 'duplicate' => 'Duplicates', 'spam' => 'Spam'] as $k => $text) { $statusOptions[$k] = $text.' ('.number_format($counts[$k] ?? 0).')'; }
     $select = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent';
@@ -32,6 +36,55 @@
 
     @if ($unlinked ?? false)<p class="mx-5 mb-3 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn md:mx-8" role="note">Your login is not linked to a lead owner profile, so you only see leads you entered yourself. Ask an admin to link it under Owners.</p>@elseif ($accessRestricted ?? false)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">You see the leads assigned to you and the ones you entered. Managers and admins see all leads.</p>@endif
 
+    {{-- Views: a name for a set of filters, shared by the whole workspace. --}}
+    @if ($views->isNotEmpty() || ($filtering && $canAct))
+        <nav class="flex flex-wrap items-center gap-2 px-5 pb-3 md:px-8" aria-label="Saved views">
+            <a href="{{ route('leads.list') }}" class="{{ $chip }} {{ ! $filtering ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2 hover:bg-surface-3' }}" @if (! $filtering) aria-current="page" @endif>All leads</a>
+            @foreach ($views as $v)
+                <a href="{{ route('leads.list', $v->params) }}" class="{{ $chip }} {{ $activeView?->is($v) ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2 hover:bg-surface-3' }}" @if ($activeView?->is($v)) aria-current="page" @endif>{{ $v->name }}</a>
+            @endforeach
+            @if ($canAct && $views->isNotEmpty())
+                <details class="relative" x-data="closer" @keydown.escape="close">
+                    <summary class="{{ $chip }} cursor-pointer list-none border-transparent text-ink-3 hover:text-ink">Edit views</summary>
+                    <button type="button" @click="close" class="fixed inset-0 z-40 cursor-default bg-ink/25" aria-label="Close" tabindex="-1"></button>
+                    <div role="dialog" aria-label="Edit views" class="fixed inset-x-4 top-[14%] z-50 mx-auto grid max-h-[70dvh] max-w-md gap-1 overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-pop">
+                        <p class="pb-2 text-[14px] font-semibold">Your saved views</p>
+                        @foreach ($views as $v)
+                            <div class="flex items-center justify-between gap-3 border-t border-line py-1.5 first:border-t-0">
+                                <span class="min-w-0 truncate text-[14px]">{{ $v->name }}</span>
+                                <x-ui.confirm-delete :action="route('views.destroy', $v)" message="This view is deleted for everyone in the workspace. The leads are not affected." label="Delete" confirm="Yes, delete view"/>
+                            </div>
+                        @endforeach
+                        <button type="button" @click="close" class="mt-2 h-10 rounded-xl text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Close</button>
+                    </div>
+                </details>
+            @endif
+            @if ($filtering && $canAct && ! $activeView)
+                <details class="relative" x-data="closer" @keydown.escape="close">
+                    <summary class="{{ $chip }} cursor-pointer list-none border-dashed border-line-strong text-ink-2 hover:bg-surface-3">Save this view</summary>
+                    <button type="button" @click="close" class="fixed inset-0 z-40 cursor-default bg-ink/25" aria-label="Close without saving" tabindex="-1"></button>
+                    <form method="post" action="{{ route('views.store') }}" role="dialog" aria-label="Save this view" novalidate class="fixed inset-x-4 top-[20%] z-50 mx-auto grid max-w-sm gap-3 rounded-2xl border border-line bg-surface p-5 shadow-pop">@csrf
+                        @foreach ($current as $k => $val)<input type="hidden" name="filters[{{ $k }}]" value="{{ $val }}">@endforeach
+                        <p class="text-[15px] font-semibold">Save these filters as a view</p>
+                        <p class="text-[13px] text-ink-2">{{ collect($current)->map(fn ($val, $k) => match ($k) {
+                            'since' => 'Received: '.(['today' => 'today', '7' => 'in the last 7 days', '30' => 'in the last 30 days'][$val] ?? $val),
+                            'owner' => 'Owner: '.($val === 'none' ? 'unassigned' : ($owners->firstWhere('id', $val)?->name ?? $val)),
+                            'source' => 'Source: '.($sources->firstWhere('id', $val)?->name ?? $val),
+                            'sla' => 'Reply status: '.(['open' => 'waiting for a reply', 'breached' => 'missed the deadline'][$val] ?? $val),
+                            'q' => 'Search: "'.$val.'"', 'tag' => 'Tag: '.$val, 'tier' => 'Score band: '.$val, 'status' => 'Status: '.$val, default => ucfirst($k).': '.$val,
+                        })->implode(' · ') }}</p>
+                        <div>
+                            <label for="view-name" class="mb-1 block text-[13px] font-medium text-ink-2">Name<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> (required)</span></label>
+                            <input id="view-name" name="name" required minlength="2" maxlength="40" autocomplete="off" placeholder="Hot leads this week" class="h-10 w-full rounded-xl border border-line bg-surface px-3.5 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
+                        </div>
+                        <button type="submit" class="h-11 rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition hover:opacity-90">Save view</button>
+                        <button type="button" @click="close" class="h-10 rounded-xl text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Cancel</button>
+                    </form>
+                </details>
+            @endif
+        </nav>
+    @endif
+
     <form method="get" action="{{ route('leads.list') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8">
         <div class="relative min-w-[220px] flex-1 md:max-w-xs">
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
@@ -42,6 +95,8 @@
         <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
         <x-ui.pick name="source" label="Source" :value="request('source')" :options="collect(['' => 'Any source'])->union($sources->pluck('name', 'id')->all())->all()"/>
         <x-ui.pick name="sla" label="Reply status" :value="request('sla')" :options="['' => 'Any reply status', 'open' => 'Waiting for a reply', 'breached' => 'Missed the deadline']"/>
+        <x-ui.pick name="since" label="Received" :value="request('since')" :options="['' => 'Any time', 'today' => 'Today', '7' => 'Last 7 days', '30' => 'Last 30 days']"/>
+        @if ($tags->isNotEmpty() || request('tag'))<x-ui.pick name="tag" label="Tag" :value="request('tag')" :options="collect(['' => 'Any tag'])->union($tags->mapWithKeys(fn ($n) => [$n => $n])->all())->all()"/>@endif
         <button class="sr-only" type="submit">Apply</button>
         @if ($filtering)<a href="{{ route('leads.list') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>@endif
     </form>
@@ -66,6 +121,7 @@
                             </span>
                             <span class="block truncate text-[13px] text-ink-3">{{ collect([$l->company, \Illuminate\Support\Str::limit(trim((string) $l->message), 70)])->filter()->implode(' · ') ?: 'No message' }}</span>
                             <span class="block truncate text-[12px] text-ink-3 xl:hidden">Owner: {{ $l->owner?->name ?? 'Unassigned' }} · {{ $l->source?->name ?? 'Direct' }}</span>
+                            @if ($l->tags->isNotEmpty())<span class="mt-1 flex flex-wrap gap-1">@foreach ($l->tags->take(4) as $tg)<span class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11.5px] font-medium text-ink-2">{{ $tg->name }}</span>@endforeach @if ($l->tags->count() > 4)<span class="px-1 text-[11.5px] text-ink-3">+{{ $l->tags->count() - 4 }}</span>@endif</span>@endif
                         </span>
                         <span class="hidden w-40 shrink-0 truncate text-[13px] text-ink-2 xl:block">{{ $l->source?->name ?? 'Direct' }}</span>
                         <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 xl:block">{{ $l->owner?->name ?? 'Unassigned' }}</span>

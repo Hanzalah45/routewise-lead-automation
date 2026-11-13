@@ -36,7 +36,21 @@ class LeadListQuery
 
     private function filtered(array $f): Builder
     {
-        $q = Lead::visible()->with(['owner', 'source']);
+        $q = Lead::visible()->with(['owner', 'source', 'tags']);
+
+        if ($tag = trim((string) ($f['tag'] ?? ''))) {
+            // A tag that does not exist (any more) matches nothing, rather than being ignored: the list must not quietly show everything.
+            $tagId = \App\Models\Tag::where('slug', \App\Models\Tag::slugOf($tag))->value('id');
+            $tagId
+                ? $q->whereIn('leads.id', \Illuminate\Support\Facades\DB::table('lead_tag')->where('tag_id', $tagId)->select('lead_id'))
+                : $q->whereRaw('1 = 0');
+        }
+        if ($since = $f['since'] ?? null) {
+            $days = ['today' => 1, '7' => 7, '30' => 30][$since] ?? null;
+            if ($days) {
+                $q->where('received_at', '>=', app(\App\Support\WorkspaceTime::class)->startOfToday()->subDays($days - 1));   // the workspace's days, counting today
+            }
+        }
 
         if ($status = $f['status'] ?? null) {
             $status === 'attention'
