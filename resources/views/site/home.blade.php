@@ -3,13 +3,12 @@
 @section('head')
 <script type="application/ld+json">{!! \App\Site\StructuredData::software() !!}</script>
 <script type="application/ld+json">{!! \App\Site\StructuredData::organization() !!}</script>
-<link rel="preload" as="image" href="{{ asset('images/product/lead-escalated-2000.webp') }}" imagesrcset="{{ asset('images/product/lead-escalated-1000.webp') }} 1000w, {{ asset('images/product/lead-escalated-2000.webp') }} 2000w" imagesizes="(min-width: 1240px) 1160px, 100vw">
 @endsection
 
 @section('content')
 @php($signup = config('routewise.signup_enabled') && ! config('routewise.public_demo'))
 
-<section class="hero">
+<section class="hero hero-room">
     <div class="wrap">
         <div class="hero-top">
             <div>
@@ -25,9 +24,15 @@
                 <p class="fine mt-3">14 days free, no card asked. @if(config('routewise.public_demo'))<a href="{{ route('login') }}">Open the live demo</a>.@endif</p>
             </div>
         </div>
-        <div class="hero-shot">
-            <x-site.plate image="lead-escalated" sizes="(min-width: 1240px) 1160px, 100vw" :eager="true" alt="The Routewise lead record for a hot lead whose first-response deadline was missed and escalated, showing the contact, a reading of the message and the assigned owner">
-                A lead record in the Routewise app, shown with demo data: the deadline and what happened when it was missed, the reading of the message, and the owner.
+        @include('site.partials.control-room')
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="wrap">
+        <div class="hero-shot" style="margin-top:0">
+            <x-site.plate image="lead-escalated" sizes="(min-width: 1240px) 1160px, 100vw" alt="The Routewise lead record for a hot lead whose first-response deadline was missed and escalated, showing the contact, a reading of the message and the assigned owner">
+                The real thing, with demo data: a lead record in the Routewise app, with the deadline, what happened when it was missed, the reading of the message, and the owner.
             </x-site.plate>
         </div>
     </div>
@@ -121,6 +126,42 @@
             <div><h3>Pipeline report</h3><p>Open and weighted value, forecast by close month, win rate and stalled deals.</p><a class="link-arrow" href="{{ route('site.platform') }}#reports">Reports</a></div>
         </div>
         <p class="fine mt-4">Anything not listed here is on the <a href="{{ route('site.availability') }}">availability page</a>.</p>
+    </div>
+</section>
+
+<section class="section on-ink">
+    <div class="wrap">
+        <x-site.section-head title="Honest by design: three labels, every feature" />
+        <div class="ledger">
+            <div>
+                <span class="mark mark-available">Works today</span>
+                <ul>
+                    <li>Signed intake, duplicate and spam handling</li>
+                    <li>Scoring rules with the reasons kept</li>
+                    <li>Routing by region, segment and capacity</li>
+                    <li>Response clock with escalation</li>
+                    <li>Built-in CRM, deals board and pipeline report</li>
+                </ul>
+            </div>
+            <div>
+                <span class="mark mark-built">Built, never run live</span>
+                <ul>
+                    <li>WhatsApp Business and Zoom Phone calls</li>
+                    <li>Customer email replies</li>
+                    <li>Email and Slack alerts</li>
+                    <li>Online payment and AI reading of messages</li>
+                </ul>
+            </div>
+            <div>
+                <span class="mark mark-planned">Not yet</span>
+                <ul>
+                    <li>Forecasting models</li>
+                    <li>Visual workflow builder</li>
+                    <li>Mailbox sync, custom fields, mobile app</li>
+                </ul>
+            </div>
+        </div>
+        <p class="fine mt-4">The full list, with what each label means, is on the <a href="{{ route('site.availability') }}">availability page</a>.</p>
     </div>
 </section>
 
