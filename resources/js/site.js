@@ -1,4 +1,5 @@
-// Marketing site behaviour. Every page still works without this file; it only adds the menu, dropdown and form feedback.
+// Marketing site behaviour. Every page still works without this file; it only adds the menu, dropdown, form feedback and the home page motion.
+import './home.js';
 
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 

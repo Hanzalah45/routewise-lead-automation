@@ -4,15 +4,15 @@ namespace Tests\Feature;
 
 use Tests\TestCase;
 
-/** The home page tells the story of one enquiry, stays honest, and reads without JavaScript. */
+/** The home page shows a live product story, tells visitors nothing about build status, and reads without JavaScript. */
 class HomePageTest extends TestCase
 {
-    public function test_the_story_sections_are_server_rendered_in_order(): void
+    public function test_the_sections_are_server_rendered_in_order_with_the_finished_demo(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
         $positions = [];
-        foreach (['A new enquiry just arrived', 'What goes wrong', 'One enquiry, start to finish', 'Who gets it, and why', 'The deadline and the backup', 'Where it all lands', 'What the owner can see', 'For your kind of business', 'What works today', 'See a real enquiry go through it'] as $marker) {
+        foreach (['Every enquiry answered', 'A missed enquiry is a missed booking', 'The moment it arrives', 'A deadline starts', 'Who it came from', 'See whether your team', 'From enquiry to', 'Different work', 'See your own enquiries on the clock'] as $marker) {
             $pos = strpos($html, $marker);
             $this->assertNotFalse($pos, "Home page is missing: {$marker}");
             $positions[] = $pos;
@@ -21,18 +21,20 @@ class HomePageTest extends TestCase
         sort($sorted);
         $this->assertSame($sorted, $positions, 'The sections must stay in story order.');
         $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
+        $this->assertStringContainsString('data-demo data-step="5"', $html);          // the finished state is in the HTML
+        foreach (['p-clinic', 'p-home', 'p-salon', 'p-property'] as $id) {
+            $this->assertStringContainsString('id="'.$id.'"', $html);
+        }
     }
 
-    public function test_the_example_is_labelled_and_the_template_patterns_are_gone(): void
+    public function test_visitors_are_not_shown_build_status_labels(): void
     {
-        $html = $this->get('/')->getContent();
+        $html = strtolower($this->get('/')->getContent());
 
-        $this->assertStringContainsString('Example record, made-up clinic', $html);
-        $this->assertStringContainsString('with demo data', $html);
-        foreach (['hm-pill', 'hm-bento', 'hm-tabs', 'hm-faq', 'data-room', 'data-tabs'] as $removed) {
-            $this->assertStringNotContainsString($removed, $html, "Template pattern still present: {$removed}");
+        foreach (['works today', 'built, never run', 'never run live', 'not yet', 'planned', 'built but', 'made-up'] as $label) {
+            $this->assertStringNotContainsString($label, $html, "Home page must not show: {$label}");
         }
-        $this->assertFileDoesNotExist(resource_path('js/room.js'));
+        $this->assertSame(0, preg_match('/demo data(?!-)/', $html), 'Home page must not say "demo data".');
     }
 
     public function test_no_invented_customer_proof(): void
@@ -44,12 +46,13 @@ class HomePageTest extends TestCase
         }
     }
 
-    public function test_the_script_writes_text_only(): void
+    public function test_the_scripts_write_text_only(): void
     {
-        $js = file_get_contents(resource_path('js/site.js'));
-
-        foreach (['innerHTML', 'insertAdjacentHTML', 'eval('] as $banned) {
-            $this->assertStringNotContainsString($banned, $js);
+        foreach (['site.js', 'home.js'] as $file) {
+            $js = file_get_contents(resource_path("js/{$file}"));
+            foreach (['innerHTML', 'insertAdjacentHTML', 'eval('] as $banned) {
+                $this->assertStringNotContainsString($banned, $js, "{$file} uses {$banned}");
+            }
         }
     }
 }
