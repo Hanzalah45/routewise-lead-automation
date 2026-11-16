@@ -34,7 +34,7 @@
         .btn.quiet { background: transparent; color: var(--fg); border: 1px solid var(--line); width: auto; margin-top: 4px; }
         .agree { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-top: 16px; }
         .agree input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
-        .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+        .hp { position: absolute; width: 0; height: 0; opacity: 0; overflow: hidden; pointer-events: none; }
         dl { margin: 12px 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
         dt { color: var(--muted); }
         dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }

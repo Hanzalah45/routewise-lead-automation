@@ -61,8 +61,16 @@ The whole portal was tested again from nothing: a fresh empty database, a brand-
 | Inbound email has no replay protection when a message id is missing | Needs the mail provider's message id; noted |
 | Website form "allowed sites" list is not a real protection | Wording to correct on the sources page |
 
-## Still to test by hand
-Phone and tablet look of every remaining screen, dark mode and right-to-left on all pages, the booking page on a real phone, and the live HubSpot, Pipedrive and email provider flows (they need real accounts).
+## Screen pass (16 Nov 2026)
+Every app, public and marketing page (about 90 routes) was opened at 375 px in the browser and checked for sideways scrolling, in left-to-right and right-to-left. Key pages were also checked at 835 px, in dark and light, with an automatic text-contrast scan (animations settled).
+
+Found and fixed:
+- **Right-to-left pages scrolled sideways** on every public page: the "skip to content" link, and the hidden spam-trap field on the booking page, the contact form and the website-form embed code, were parked far off the left edge. Now hidden in place. Test: `RtlSafetyTest`.
+- **Phone numbers and emails read backwards** on the lead page in right-to-left (the formatted number and the email were not isolated). Now always read left to right.
+
+Clean: no sideways scroll, no clipped buttons, no contrast failure on the pages scanned (Today, leads, lead page, dashboard, deals board, inbox, booking, connectors, scoring and public pages).
+
+Still to test by hand: the booking page on a real phone, and the live HubSpot, Pipedrive and email provider flows (they need real accounts).
 
 ## New regression tests
 `RouteSweepTest` (5), `PhoneCountryAndPhoneOnlyLeadsTest` (8), `ZeroBasedQaFixesTest` (18), plus new cases in the conversation and engage tests. Existing tests that assumed a simulated WhatsApp message counts as contact were corrected to the honest rule.

@@ -61,7 +61,7 @@
                 <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="{{ $h }}">Contact</h2><span class="clock text-[12px] text-ink-3" title="Lead ID: quote it in support requests">{{ $lead->uuid }}</span></div>
                 <dl class="mt-3 grid gap-x-6 gap-y-2 text-[14px] sm:grid-cols-[110px_1fr]">
                     <dt class="text-ink-3">Email</dt><dd class="min-w-0 break-all">{{ $lead->email ?? 'None' }} @if ($lead->is_free_email)<span class="{{ $chip }} ms-1 bg-surface-3 text-ink-2">personal email</span>@endif @if ($lead->company_domain)<span class="{{ $chip }} ms-1 bg-ok-soft text-ok">company domain</span>@endif</dd>
-                    <dt class="text-ink-3">Phone</dt><dd>{{ $lead->phone ?? 'None' }} @if ($lead->phone_e164)<span class="clock ms-1 text-[12.5px] text-ink-3">{{ $lead->phone_e164 }}</span>@elseif ($lead->phone)<span class="{{ $chip }} ms-1 bg-warn-soft text-warn">could not be read as a phone number</span>@endif</dd>
+                    <dt class="text-ink-3">Phone</dt><dd><bdi dir="ltr">{{ $lead->phone ?? 'None' }}</bdi> @if ($lead->phone_e164)<span class="clock ms-1 text-[12.5px] text-ink-3">{{ $lead->phone_e164 }}</span>@elseif ($lead->phone)<span class="{{ $chip }} ms-1 bg-warn-soft text-warn">could not be read as a phone number</span>@endif</dd>
                     <dt class="text-ink-3">Company</dt><dd>{!! $lead->company ? e($lead->company) : $none !!}</dd>
                     <dt class="text-ink-3">Job title</dt><dd>{!! $lead->job_title ? e($lead->job_title) : $none !!}</dd>
                     <dt class="text-ink-3">Country</dt><dd>{!! $lead->country ? e(\App\Support\Countries::all()[strtoupper($lead->country)] ?? $lead->country) : $none !!}</dd>

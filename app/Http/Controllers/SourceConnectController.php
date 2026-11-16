@@ -139,7 +139,7 @@ class SourceConnectController extends Controller
   <label>How can we help? <textarea name="message"></textarea></label>
   <label><input name="consent" type="checkbox" value="1" required> I agree to be contacted about my enquiry.</label>
   <!-- Keep this hidden field empty. Only robots fill it in. -->
-  <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+  <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden" aria-hidden="true">
   <!-- Optional: where to send the visitor afterwards (must be a website you listed) -->
   <!-- <input type="hidden" name="_next" value="https://your-website.com/thank-you"> -->
   <button type="submit">Send</button>

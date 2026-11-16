@@ -233,7 +233,7 @@
                         <svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic[$icon] }}"/></svg>
                         <div class="min-w-0 flex-1">
                             <dt class="text-[12px] text-ink-3">{{ $label }}</dt>
-                            <dd class="truncate {{ $mono ? 'clock' : '' }} {{ $value ? '' : 'text-ink-3' }}">{{ $value ?: 'Not on file' }}</dd>
+                            <dd class="truncate {{ $mono ? 'clock' : ($icon === 'mail' ? 'ltr-iso' : '') }} {{ $value ? '' : 'text-ink-3' }}">{{ $value ?: 'Not on file' }}</dd>
                         </div>
                     </div>
                 @endforeach

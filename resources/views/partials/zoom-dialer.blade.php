@@ -8,7 +8,7 @@
 .zdial { position: fixed; inset-inline-end: 16px; bottom: 16px; z-index: 1040; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .zdial-panel { width: 360px; max-width: calc(100vw - 32px); border-radius: 12px; overflow: hidden; }
 @if(! $tw).zdial-panel { background: #fff; border: 1px solid #d9dee8; box-shadow: 0 12px 32px rgba(10, 23, 51, .18); }@endif
-.zdial:not(.open) .zdial-panel { position: absolute; left: -9999px; top: 0; visibility: hidden; }
+.zdial:not(.open) .zdial-panel { position: absolute; top: 0; visibility: hidden; pointer-events: none; }
 .zdial-panel iframe { display: block; width: 100%; height: 600px; max-height: calc(100vh - 140px); border: 0; }
 .zdial-note { padding: 8px 12px; }
 @if(! $tw).zdial-note { border-top: 1px solid #eef0f5; }@endif

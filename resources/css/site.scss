@@ -82,8 +82,8 @@ p { max-width: 62ch; }
 .fine { font-size: 0.9375rem; color: var(--muted); }
 .tnum { font-variant-numeric: tabular-nums; }
 
-.skip-link { position: absolute; left: -999px; top: 0.5rem; background: var(--ink); color: #fff; padding: 0.6rem 1rem; z-index: 100; }
-.skip-link:focus { left: 0.75rem; color: #fff; }
+.skip-link { position: absolute; inset-inline-start: 0.75rem; top: 0.5rem; transform: translateY(-300%); background: var(--ink); color: #fff; padding: 0.6rem 1rem; z-index: 100; }
+.skip-link:focus { transform: none; color: #fff; }
 a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
 
 .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
@@ -244,7 +244,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 
 // forms
 .form-label { font-weight: 500; }
-.hp { position: absolute; left: -5000px; height: 0; overflow: hidden; }
+.hp { position: absolute; width: 0; height: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 .notice { border-left: 4px solid var(--saffron); background: var(--paper-3); padding: 1rem 1.25rem; }
 .notice.ok { border-color: var(--ok); }
 .notice.err { border-color: var(--clay); }

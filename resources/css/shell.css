@@ -109,6 +109,7 @@ body { background:
 @layer components {
     /* Numbers that change (clocks, counts, phone numbers) use the same Geist as everything else, with equal-width digits so nothing jumps.
        No separate monospace face: it spaced the digits and colons apart and read like a terminal. */
+    .ltr-iso { direction: ltr; unicode-bidi: isolate; }
     .clock { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11"; letter-spacing: -0.02em; direction: ltr; unicode-bidi: isolate; }
 }
 
