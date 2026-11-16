@@ -93,6 +93,19 @@
     </div>
 </section>
 
+{{-- 2b. What published research says (one real study, with its limits) --}}
+<section class="pv-evidence pv-reveal" aria-label="What research says about reply speed">
+    <figure>
+        <p class="pv-fig">Nearly 7×</p>
+        <figcaption>as likely to reach a decision maker when a company contacts a new online enquiry within an hour rather than later.</figcaption>
+    </figure>
+    <figure>
+        <p class="pv-fig">23%</p>
+        <figcaption>of the 2,241 US companies audited never replied to a test enquiry. The average reply took 42 hours.</figcaption>
+    </figure>
+    <p class="pv-cite">Source: James Oldroyd, Kristina McElheran and David Elkington, <a href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads" rel="noopener">“The Short Life of Online Sales Leads”</a>, Harvard Business Review, March 2011. It studied online sales enquiries at US companies, not clinics, and measured conversations, not sales.</p>
+</section>
+
 {{-- 3. An owner for every enquiry --}}
 <section class="pv-panel pv-sand pv-reveal">
     <div class="pv-split is-flip">
