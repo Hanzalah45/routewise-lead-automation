@@ -53,13 +53,13 @@ The whole portal was tested again from nothing: a fresh empty database, a brand-
 |---|---|
 | Registration says "an account already exists with this email" | Accepted: it is throttled; making it generic costs usability |
 | Lock-out after 8 wrong passwords can be triggered by anyone for 15 minutes | Accepted for now; a per-IP key would let a distributed attack through |
-| Two owners leaving at the same moment could leave a workspace without an owner | Very rare race; needs a database lock, noted |
-| Staff meetings take no booking lock (a staff meeting and a customer booking in the same second) | Rare; noted |
-| Pipeline report and Privacy search load many rows into memory on very large workspaces | Fine for pilot sizes; to be rewritten as SQL before workspaces reach tens of thousands of deals |
-| Restoring a deleted deal after its contact was deleted fails | Rare; noted |
-| Webhook "key" is sent in the body for Google Apps Script | By design; the screen should say so (wording to add) |
-| Inbound email has no replay protection when a message id is missing | Needs the mail provider's message id; noted |
-| Website form "allowed sites" list is not a real protection | Wording to correct on the sources page |
+| ~~Two owners leaving at the same moment~~ | **Fixed** 16 Nov: leaving, removing and demoting an owner now run one at a time per workspace, and removing an owner also checks one remains |
+| ~~Staff meetings took no booking lock~~ | **Fixed** 16 Nov: planning or moving a staff meeting takes the same lock as the public booking page |
+| Pipeline report reads every deal into memory | **Guarded** 16 Nov: reads at most 5,000 open and 5,000 closed deals and says so on the page when a workspace has more. A full SQL rewrite is only needed beyond that. Privacy search only reads one person's records, so it is bounded |
+| ~~Restoring a deleted deal after its contact was deleted fails~~ | **Checked** 16 Nov: it already comes back without the contact; now covered by a test |
+| ~~Webhook key in the body for Google Apps Script~~ | **Fixed** 16 Nov: the Sheet instructions now say so and advise one key per Sheet |
+| ~~Inbound email replay without a message id~~ | **Fixed** 16 Nov: the same words from the same sender on the same day count as one delivery |
+| ~~Website form "allowed sites" wording~~ | **Fixed** 16 Nov: the sources page says it is a tidiness setting, not protection |
 
 ## Screen pass (16 Nov 2026)
 Every app, public and marketing page (about 90 routes) was opened at 375 px in the browser and checked for sideways scrolling, in left-to-right and right-to-left. Key pages were also checked at 835 px, in dark and light, with an automatic text-contrast scan (animations settled).
@@ -74,3 +74,6 @@ Still to test by hand: the booking page on a real phone, and the live HubSpot, P
 
 ## New regression tests
 `RouteSweepTest` (5), `PhoneCountryAndPhoneOnlyLeadsTest` (8), `ZeroBasedQaFixesTest` (18), plus new cases in the conversation and engage tests. Existing tests that assumed a simulated WhatsApp message counts as contact were corrected to the honest rule.
+
+## Automatic deletion after a workspace ends (16 Nov 2026)
+Built: `workspaces:delete-ended` runs daily. A workspace whose trial or paid period ended is marked with an end date, its owners get an email 7 days before day 30, and on day 30 every record of the workspace and the people who belonged only to it are deleted. A ledger row (public id, plan, counts, no personal data) is kept. The demo workspace is never touched. **Deleting is switched off until you set `ROUTEWISE_AUTO_DELETE=true`**; with it off the command only marks, warns and reports what it would delete (`--dry-run` always does that). Tests: `WorkspaceRetentionTest`, `OpenItemsClosedTest`.

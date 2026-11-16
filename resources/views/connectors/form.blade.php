@@ -65,7 +65,7 @@
             <h2 class="mt-8 text-[15px] font-semibold">Google Sheet in five minutes</h2>
             <ol class="mt-2 list-decimal space-y-1.5 ps-5 text-[13.5px] text-ink-2">
                 <li>Save this page first. Copy the signing key it shows you.</li>
-                <li>In your Sheet choose Extensions, Apps Script, and paste the script below. Put your signing key where it says so.</li>
+                <li>In your Sheet choose Extensions, Apps Script, and paste the script below. Put your signing key where it says so. (Google Apps Script cannot read request headers, so for a Sheet the key travels inside the message itself, over https. Use this key for this Sheet only and replace it from this page if the script is ever shared.)</li>
                 <li>Deploy, New deployment, Web app. Who has access: Anyone. Copy its address into the box above and save.</li>
                 <li>Press "Test the connection". Each new lead then adds a row.</li>
             </ol>

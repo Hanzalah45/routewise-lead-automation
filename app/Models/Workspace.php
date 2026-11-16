@@ -20,7 +20,7 @@ class Workspace extends Model
 
     protected function casts(): array
     {
-        return ['trial_ends_at' => 'datetime', 'is_demo' => 'boolean'];
+        return ['trial_ends_at' => 'datetime', 'ended_at' => 'datetime', 'deletion_warned_at' => 'datetime', 'is_demo' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -104,5 +104,18 @@ class Workspace extends Model
     public function activeOwnerCount(): int
     {
         return $this->memberships()->where('role', 'owner')->where('status', 'active')->count();
+    }
+
+    /**
+     * Runs a change that may remove an owner one at a time per workspace. Two owners who leave or demote each other in the same moment
+     * would each see "another owner exists" and both go; under this lock the second one sees the truth.
+     */
+    public function withOwnerLock(callable $work): mixed
+    {
+        try {
+            return \Illuminate\Support\Facades\Cache::lock('owners:'.$this->id, 10)->block(6, $work);
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            throw \App\Exceptions\RuleViolation::because('Several team changes are being made at once. Please try again in a moment.');
+        }
     }
 }

@@ -36,6 +36,8 @@ Schedule::command('routewise:prune')->dailyAt('03:30')->withoutOverlapping(10);
 
 // Paid periods that ran out make the workspace read-only.
 Schedule::command('billing:expire')->hourly()->withoutOverlapping(10);
+// Workspaces that ended 30 days ago are deleted (only when ROUTEWISE_AUTO_DELETE=true); owners are warned a week before.
+Schedule::command('workspaces:delete-ended')->dailyAt('04:10')->withoutOverlapping(10);
 
 // The scheduler proves it is alive: the health check reads this heartbeat. Then a health check every 5 minutes emails the operator when something is wrong.
 Schedule::call(fn () => \App\Services\Health\HealthCheck::beat())->everyMinute()->name('heartbeat');

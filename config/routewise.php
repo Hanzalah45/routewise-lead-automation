@@ -142,6 +142,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Retention
+    |--------------------------------------------------------------------------
+    | A workspace whose trial or paid period ended stays readable and exportable for `delete_after_days`, then all its data is deleted.
+    | The owners are warned `warn_days_before` days ahead. Deleting is OFF until ROUTEWISE_AUTO_DELETE=true (the command only reports what it would do).
+    */
+    'retention' => [
+        'auto_delete' => (bool) env('ROUTEWISE_AUTO_DELETE', false),
+        'delete_after_days' => 30,
+        'warn_days_before' => 7,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Scoring
     |--------------------------------------------------------------------------
     | Point values live in the scoring_rules table and are editable in the UI; the lists below are the vocabulary.

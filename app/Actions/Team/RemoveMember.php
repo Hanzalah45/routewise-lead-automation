@@ -14,16 +14,21 @@ class RemoveMember
 
     public function handle(Workspace $workspace, User $actor, int $membershipId): void
     {
-        $target = $workspace->memberships()->where('status', 'active')->findOrFail($membershipId);
+        $workspace->withOwnerLock(function () use ($workspace, $actor, $membershipId) {
+            $target = $workspace->memberships()->where('status', 'active')->findOrFail($membershipId);
 
-        if ($target->user_id === $actor->id) {
-            throw RuleViolation::because('Use "Leave workspace" to remove yourself.');
-        }
-        if ($target->rank() > $actor->rank()) {
-            throw new AuthorizationException('You cannot remove someone with a higher role than yours.');
-        }
+            if ($target->user_id === $actor->id) {
+                throw RuleViolation::because('Use "Leave workspace" to remove yourself.');
+            }
+            if ($target->rank() > $actor->rank()) {
+                throw new AuthorizationException('You cannot remove someone with a higher role than yours.');
+            }
+            if ($target->role === 'owner' && $workspace->activeOwnerCount() <= 1) {
+                throw RuleViolation::because('A workspace needs at least one account owner.');
+            }
 
-        $this->end->handle($target);
-        AuditLog::record('member.removed', $actor, $target, ['user_id' => $target->user_id]);
+            $this->end->handle($target);
+            AuditLog::record('member.removed', $actor, $target, ['user_id' => $target->user_id]);
+        });
     }
 }

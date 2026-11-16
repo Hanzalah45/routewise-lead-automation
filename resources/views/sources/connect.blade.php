@@ -37,7 +37,7 @@
                 <label class="{{ $label }}" for="allowed_origins">Websites allowed to use the form</label>
                 <textarea id="allowed_origins" name="allowed_origins" rows="3" maxlength="1500" placeholder="www.your-website.com" @disabled(! $admin) @error('allowed_origins') aria-invalid="true" @enderror class="{{ $field }} py-2 @error('allowed_origins') border-late @enderror">{{ old('allowed_origins', $source->allowed_origins) }}</textarea>
                 @error('allowed_origins')<p class="mt-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
-                <p class="mt-1 text-[12.5px] text-ink-3">One website per line. Only these can send messages. @if ($source->form_enabled && $source->allowedHosts() === [])<b class="font-medium text-warn">Right now the list is empty, so any website can use the form. Add yours to stop others.</b>@else Leave it empty to allow any website.@endif</p>
+                <p class="mt-1 text-[12.5px] text-ink-3">One website per line. Browsers only let these sites send messages from a visitor's page. This is a tidiness setting, not protection: someone who wants to can still post to the form from a script, so spam is stopped by the hidden spam-trap field, the rate limit and the duplicate checks, not by this list. @if ($source->form_enabled && $source->allowedHosts() === [])<b class="font-medium text-warn">Right now the list is empty, so any website can use the form. Add yours to stop others.</b>@else Leave it empty to allow any website.@endif</p>
             </div>
 
             <div>

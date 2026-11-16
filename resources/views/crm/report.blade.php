@@ -19,6 +19,7 @@
             <p class="mt-1 max-w-2xl text-[14px] text-ink-2">What is in the pipeline, what has closed, and where deals are stuck. Amounts are added up per currency and never converted.</p>
         </div>
         <x-ui.period :options="$periods" :value="$r['days']"/>
+        @if ($r['capped'])<p class="mt-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-[13.5px] text-ink-2" role="status">This workspace has more deals than one report can read ({{ number_format($r['capped']['open']) }} open, {{ number_format($r['capped']['closed']) }} closed in this period). The figures below use the newest {{ number_format($r['capped']['limit']) }} of each, so they are lower than the real totals. Use a shorter period to see everything.</p>@endif
     </header>
 
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">

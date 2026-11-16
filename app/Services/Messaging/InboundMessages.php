@@ -30,10 +30,14 @@ class InboundMessages
         if ($from === null || $body === '') {
             return 'ignored';
         }
-        if ($id && (Message::where('channel', 'email')->where('external_id', $id)->exists() || UnmatchedMessage::where('channel', 'email')->where('external_id', $id)->exists())) {
+        // No message id (some forwarding setups strip it): the same words from the same sender on the same day are the same delivery sent twice.
+        // The id is made from the content plus the date, so a person who sends the same words again on another day is still heard.
+        if (! $id) {
+            $id = 'h-'.sha1($from."\n".trim((string) ($payload['subject'] ?? ''))."\n".$body).'-'.now()->format('Ymd');
+        }
+        if (Message::where('channel', 'email')->where('external_id', $id)->exists() || UnmatchedMessage::where('channel', 'email')->where('external_id', $id)->exists()) {
             return 'duplicate';
         }
-
         $subject = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags((string) ($payload['subject'] ?? '')))), 0, 190) ?: null;
 
         // Written BY one of the team (copied to the Routewise address from their own mailbox): it is a message TO a customer, not from one.

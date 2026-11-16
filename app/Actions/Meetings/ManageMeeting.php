@@ -27,10 +27,12 @@ class ManageMeeting
             throw RuleViolation::because('This lead is '.$lead->status.', so no meeting can be planned with it.');
         }
         $endsAt = $this->window($startsAt, $minutes);
-        $this->guardOverlap($lead->owner_id, $startsAt, $endsAt, null, $allowOverlap);
+        $meeting = $this->locked(function () use ($lead, $startsAt, $endsAt, $allowOverlap, $actor, $title, $location, $notes) {
+            $this->guardOverlap($lead->owner_id, $startsAt, $endsAt, null, $allowOverlap);
 
-        $meeting = Meeting::create(['lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => $actor->id, 'title' => $title, 'starts_at' => $startsAt, 'ends_at' => $endsAt,
-            'location' => $location ?: null, 'notes' => $notes ?: null]);
+            return Meeting::create(['lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => $actor->id, 'title' => $title, 'starts_at' => $startsAt, 'ends_at' => $endsAt,
+                'location' => $location ?: null, 'notes' => $notes ?: null]);
+        });
         $lead->record('meeting_scheduled', "{$actor->name} planned a meeting \"{$title}\" for ".$this->time->show($startsAt).' ('.$minutes.' min).', ['meeting' => $meeting->uuid]);
 
         return $meeting;
@@ -40,10 +42,11 @@ class ManageMeeting
     {
         $this->mustBeOpen($meeting);
         $endsAt = $this->window($startsAt, $minutes);
-        $this->guardOverlap($meeting->owner_id, $startsAt, $endsAt, $meeting->id, $allowOverlap);
-
         $from = $meeting->starts_at;
-        $meeting->update(['starts_at' => $startsAt, 'ends_at' => $endsAt, 'reminded_at' => null, 'customer_reminded_at' => null, 'reschedules' => $meeting->reschedules + 1]);
+        $this->locked(function () use ($meeting, $startsAt, $endsAt, $allowOverlap) {
+            $this->guardOverlap($meeting->owner_id, $startsAt, $endsAt, $meeting->id, $allowOverlap);
+            $meeting->update(['starts_at' => $startsAt, 'ends_at' => $endsAt, 'reminded_at' => null, 'customer_reminded_at' => null, 'reschedules' => $meeting->reschedules + 1]);
+        });
         $meeting->lead->record('meeting_rescheduled', "{$actor->name} moved \"{$meeting->title}\" from ".$this->time->show($from).' to '.$this->time->show($startsAt).'.'.($reason ? " Reason: {$reason}" : ''),
             ['meeting' => $meeting->uuid, 'from' => $from->toIso8601String(), 'to' => $startsAt->toIso8601String(), 'reason' => $reason]);
         if ($meeting->booked_via === 'page') {   // the customer chose this time themselves, so they are told when it changes
@@ -101,6 +104,17 @@ class ManageMeeting
         }
 
         return $startsAt->copy()->addMinutes($minutes);
+    }
+
+    /** The same lock the public booking page takes, so a staff meeting and a customer booking in the same moment cannot both take one time. */
+    private function locked(callable $work): mixed
+    {
+        $lock = \Illuminate\Support\Facades\Cache::lock('book:'.app(\App\Support\CurrentWorkspace::class)->require()->id, 15);
+        try {
+            return $lock->block(8, $work);
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            throw RuleViolation::because('Several changes are being made at once. Please try again in a moment.');
+        }
     }
 
     private function guardOverlap(?int $ownerId, Carbon $start, Carbon $end, ?int $ignore, bool $allow): void

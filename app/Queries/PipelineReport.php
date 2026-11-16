@@ -20,15 +20,26 @@ class PipelineReport
 {
     public const STALLED_DAYS = 14;
 
+    /** Most deals the report reads at once. A workspace with more shows a notice instead of quietly using part of its data. */
+    public const MAX_DEALS = 5000;
+
+    private function max(): int
+    {
+        return (int) config('routewise.report_max_deals', self::MAX_DEALS);
+    }
+
     /** @return array<string,mixed> */
     public function build(int $days): array
     {
         $since = now()->subDays($days);
-        $open = Deal::visible()->with(['stage', 'owner'])->withMax('activities', 'created_at')->where('status', 'open')->get();
-        $closed = Deal::visible()->with(['contact', 'owner'])->whereIn('status', ['won', 'lost'])->where('closed_at', '>=', $since)->get();
+        $openTotal = Deal::visible()->where('status', 'open')->count();
+        $closedTotal = Deal::visible()->whereIn('status', ['won', 'lost'])->where('closed_at', '>=', $since)->count();
+        $open = Deal::visible()->with(['stage', 'owner'])->withMax('activities', 'created_at')->where('status', 'open')->orderByDesc('id')->limit($this->max())->get()->reverse()->values();
+        $closed = Deal::visible()->with(['contact', 'owner'])->whereIn('status', ['won', 'lost'])->where('closed_at', '>=', $since)->orderByDesc('id')->limit($this->max())->get()->reverse()->values();
 
         return [
             'days' => $days,
+            'capped' => ($openTotal > $this->max() || $closedTotal > $this->max()) ? ['limit' => $this->max(), 'open' => $openTotal, 'closed' => $closedTotal] : null,
             'open' => $this->openSummary($open),
             'forecast' => $this->forecast($open),
             'results' => $this->results($closed),

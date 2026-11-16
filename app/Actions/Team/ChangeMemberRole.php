@@ -13,6 +13,11 @@ class ChangeMemberRole
     /** @param  ?int  $customRoleId  a custom role of this workspace; then $role is ignored and the role it sits on is used */
     public function handle(Workspace $workspace, User $actor, int $membershipId, string $role, ?int $customRoleId = null): void
     {
+        $workspace->withOwnerLock(fn () => $this->change($workspace, $actor, $membershipId, $role, $customRoleId));
+    }
+
+    private function change(Workspace $workspace, User $actor, int $membershipId, string $role, ?int $customRoleId): void
+    {
         $target = $workspace->memberships()->where('status', 'active')->findOrFail($membershipId);
 
         if ($target->rank() > $actor->rank()) {

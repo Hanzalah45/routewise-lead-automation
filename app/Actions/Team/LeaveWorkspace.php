@@ -13,14 +13,16 @@ class LeaveWorkspace
 
     public function handle(Workspace $workspace, User $user): void
     {
-        $membership = $workspace->membershipOf($user);
-        abort_unless($membership, 404);
+        $workspace->withOwnerLock(function () use ($workspace, $user) {
+            $membership = $workspace->membershipOf($user);
+            abort_unless($membership, 404);
 
-        if ($membership->role === 'owner' && $workspace->activeOwnerCount() <= 1) {
-            throw RuleViolation::because('You are the only owner. Make someone else an owner before leaving.');
-        }
+            if ($membership->role === 'owner' && $workspace->activeOwnerCount() <= 1) {
+                throw RuleViolation::because('You are the only owner. Make someone else an owner before leaving.');
+            }
 
-        $this->end->handle($membership);
-        AuditLog::record('member.left', $user, $membership, [], $workspace);
+            $this->end->handle($membership);
+            AuditLog::record('member.left', $user, $membership, [], $workspace);
+        });
     }
 }
