@@ -6,7 +6,7 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Contact</p>
-        <h1>Book a demo, <em>or ask us anything.</em></h1>
+        <h1>Book a demo, <em>or ask us anything</em></h1>
         <p class="lede">Tell us a little about your team and we will reply by email. A person reads every message.</p>
     </div>
 </section>

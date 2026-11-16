@@ -96,3 +96,52 @@ $$('[data-trades]').forEach((box) => {
     });
     select(tabs[0]);
 });
+
+// 4. Small details: header shadow once scrolled, numbers that count up, windows that tilt a little, the walkthrough video
+const header = document.querySelector('.site-header');
+if (header) {
+    const mark = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    mark();
+    window.addEventListener('scroll', mark, { passive: true });
+}
+
+const counters = $$('[data-count]');
+if (counters.length && !reduce && 'IntersectionObserver' in window) {
+    const co = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const end = Number(el.dataset.count);
+        const t0 = performance.now();
+        const run = (now) => {
+            const f = Math.min(1, (now - t0) / 1300);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - f, 3))));
+            if (f < 1) requestAnimationFrame(run);
+        };
+        requestAnimationFrame(run);
+        co.unobserve(el);
+    }), { threshold: 0.6 });
+    counters.forEach((el) => { el.textContent = '0'; co.observe(el); });
+}
+
+if (!reduce && window.matchMedia('(hover: hover)').matches) {
+    $$('.pv-stage, .pv-bigwin').forEach((stage) => {
+        const win = stage.querySelector('.pv-win');
+        if (!win) return;
+        stage.addEventListener('pointermove', (e) => {
+            const r = stage.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            win.style.setProperty('--ry', (x * 5).toFixed(2) + 'deg');
+            win.style.setProperty('--rx', (-y * 4).toFixed(2) + 'deg');
+        });
+        stage.addEventListener('pointerleave', () => { win.style.setProperty('--rx', '0deg'); win.style.setProperty('--ry', '0deg'); });
+    });
+}
+
+const dialog = document.querySelector('dialog[data-video]');
+if (dialog && typeof dialog.showModal === 'function') {
+    const video = dialog.querySelector('video');
+    $$('[data-video-open]').forEach((b) => b.addEventListener('click', () => { dialog.showModal(); video.play().catch(() => {}); }));
+    dialog.addEventListener('close', () => video.pause());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+}

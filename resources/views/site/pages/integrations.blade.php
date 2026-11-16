@@ -6,7 +6,7 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Integrations</p>
-        <h1>Every connection, <em>with its real status.</em></h1>
+        <h1>Every connection, <em>with its real status</em></h1>
         <p class="lede">Three labels, used strictly.</p>
         <ul class="ruled mt-4" style="max-width:46rem">
             <li><span class="mark mark-available" style="justify-self:start">Available</span><p>Works today. Covered by automated tests and checked on the running product.</p></li>

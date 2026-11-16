@@ -12,13 +12,14 @@
 <section class="pv-hero">
     <div class="pv-wrap">
         <div>
-            <h1>Every enquiry answered. <span>None left to chance.</span></h1>
+            <h1>Every enquiry answered<br><span>None left to chance</span></h1>
             <p class="lede">Routewise gives each new enquiry an owner and a deadline, moves it to the next person if nobody replies, and keeps the reason for every step.</p>
             <div class="pv-ctas">
                 @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@endif
                 <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>
+                @if(file_exists(public_path('videos/walkthrough.mp4')))<button type="button" class="pv-watch" data-video-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg>Watch the walkthrough</button>@endif
             </div>
-            <p class="fine pv-micro">14 days free, no card asked. @if(config('routewise.public_demo'))<a href="{{ route('login') }}">Open the live demo</a>.@endif</p>
+            <p class="fine pv-micro">14 days free, no card asked @if(config('routewise.public_demo'))· <a href="{{ route('login') }}">Open the live demo</a>@endif</p>
         </div>
 
         <div class="app" data-demo data-step="5" role="img" aria-label="An animated example: a new dental enquiry arrives, is scored, given to the receptionist with a five-minute deadline, and is answered on time.">
@@ -29,14 +30,14 @@
                         <div class="d-lead">
                             <div class="d-src">Website form · 10:02</div>
                             <span class="d-name">Sarah Ahmed</span>
-                            <span class="d-msg">“Hi, I'd like a dental cleaning this week. Is Thursday free?”</span>
+                            <span class="d-msg">“Hi, I’d like a dental cleaning this week. Is Thursday free?”</span>
                             <div class="d-chips"><em class="hot">Hot · 82</em><em>Asks for an appointment</em><em>Wants it this week</em><em>Phone given</em></div>
                             <div class="d-owner"><span class="d-av" data-av>N</span><span><b data-owner>Nadia, reception</b></span></div>
                         </div>
                         <ul class="d-log">
                             <li>10:02 · Received and scored</li>
                             <li>10:03 · Given to Nadia, 5 minutes to reply</li>
-                            <li class="is-ok">10:06 · Nadia replied in 2 min 48 s</li>
+                            <li class="is-ok">10:06 · Nadia replied in 2&nbsp;min 48&nbsp;s</li>
                         </ul>
                     </div>
                     <div class="d-side">
@@ -48,7 +49,7 @@
                     </div>
                 </div>
             </div>
-            <div class="d-phone"><b>New enquiry for you</b><span class="d-av">N</span><span>Sarah Ahmed, dental cleaning. Reply within 5 minutes.</span></div>
+            <div class="d-phone"><b>New enquiry for you</b><span class="d-av">N</span><span>Sarah Ahmed · dental cleaning · reply within 5 minutes</span></div>
         </div>
     </div>
 </section>
@@ -74,14 +75,14 @@
     <div class="pv-split">
         <div>
             <p class="pv-kicker">The problem</p>
-            <h2 class="pv-h2">A missed enquiry is a missed booking. <span>And nobody knows it happened.</span></h2>
+            <h2 class="pv-h2">A missed enquiry is a missed booking <span>and nobody knows it happened</span></h2>
             <p class="pv-sub">Messages land in a shared inbox, a spreadsheet or a phone. Everyone assumes someone else has it. By the time anyone looks, the customer has booked somewhere else.</p>
         </div>
         <div class="pv-inbox" aria-label="An example inbox where nobody has replied">
-            <div class="pv-mail"><span class="d-av">S</span><div><b>Sarah Ahmed</b><span>Dental cleaning this week? Is Thursday free?</span></div><div class="age"><span>2 h 15 min</span><small>no reply</small></div></div>
-            <div class="pv-mail"><span class="d-av">T</span><div><b>Tom Becker</b><span>Water leaking under the sink, can someone come today?</span></div><div class="age"><span>1 h 5 min</span><small>no reply</small></div></div>
-            <div class="pv-mail"><span class="d-av">N</span><div><b>Nadia Aziz</b><span>Bridal package for 12 March, how much for four?</span></div><div class="age"><span>22 min</span><small>no reply</small></div></div>
-            <div class="pv-mail"><span class="d-av">O</span><div><b>Omar Said</b><span>Is the two-bedroom on Palm Street still available?</span></div><div class="age"><span>11 min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">S</span><div><b>Sarah Ahmed</b><span>Dental cleaning this week? Is Thursday free?</span></div><div class="age"><span>2&nbsp;h 15&nbsp;min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">T</span><div><b>Tom Becker</b><span>Water leaking under the sink, can someone come today?</span></div><div class="age"><span>1&nbsp;h 5&nbsp;min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">N</span><div><b>Nadia Aziz</b><span>Bridal package for 12 March, how much for four?</span></div><div class="age"><span>22&nbsp;min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">O</span><div><b>Omar Said</b><span>Is the two-bedroom on Palm Street still available?</span></div><div class="age"><span>11&nbsp;min</span><small>no reply</small></div></div>
         </div>
     </div>
 </section>
@@ -97,7 +98,7 @@
         </div>
         <div>
             <p class="pv-kicker">Every enquiry gets an owner</p>
-            <h2 class="pv-h2">The moment it arrives, <span>someone is responsible.</span></h2>
+            <h2 class="pv-h2">The moment it arrives, <span>someone is responsible</span></h2>
             <p class="pv-sub">Routewise reads the message, scores it, and gives it to the right person by area, type of work and who has room today. The reason is saved with it.</p>
             <ul class="pv-points">
                 <li>Scoring rules you can read and change</li>
@@ -114,7 +115,7 @@
     <div class="pv-split">
         <div>
             <p class="pv-kicker">The response clock</p>
-            <h2 class="pv-h2">A deadline starts. <span>If it passes, the next person is told.</span></h2>
+            <h2 class="pv-h2">A deadline starts <span>and if it passes, the next person is told</span></h2>
             <p class="pv-sub">You decide how long a hot, warm or cold enquiry may wait, and whether the clock only runs in working hours. A missed deadline moves the enquiry on, alerts the people you chose, and stays on the record.</p>
             <a class="pv-link" href="{{ route('site.platform') }}#routing">How the response clock works</a>
         </div>
@@ -137,7 +138,7 @@
     <div class="pv-stackhead">
         <div>
             <p class="pv-kicker">One complete history</p>
-            <h2 class="pv-h2" style="max-width:22ch">Who it came from, what they asked, <span>and what happened next.</span></h2>
+            <h2 class="pv-h2" style="max-width:22ch">Who it came from, what they asked, <span>and what happened next</span></h2>
         </div>
         <div>
             <p class="pv-sub" style="margin-top:0">Every lead becomes one contact and one deal in the built-in CRM, with notes, calls, meetings and tasks. No copying between sheets.</p>
@@ -148,23 +149,23 @@
         <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Lead</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A Routewise lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
         <div class="pv-float is-hot" style="inset-inline-start:-1.2rem;top:16%"><small>Score</small><b>Hot · 75</b></div>
         <div class="pv-float" style="inset-inline-start:-1.2rem;bottom:20%"><small>Reason</small><b style="font-size:0.98rem">Asks for pricing and a demo today</b></div>
-        <div class="pv-float" style="inset-inline-end:-1.2rem;top:30%"><small>Owner and deadline</small><b style="font-size:0.98rem">Sam Ortega · due in 14 min</b></div>
+        <div class="pv-float" style="inset-inline-end:-1.2rem;top:30%"><small>Owner and deadline</small><b style="font-size:0.98rem">Sam Ortega · due in 14&nbsp;min</b></div>
     </div>
 </section>
 
-{{-- 6. The owner's view --}}
+{{-- 6. The owner’s view --}}
 <section class="pv-panel pv-dark pv-reveal">
     <div class="pv-split">
         <div>
-            <p class="pv-kicker">The owner's view</p>
-            <h2 class="pv-h2">See whether your team <span>is actually following up.</span></h2>
+            <p class="pv-kicker">The owner’s view</p>
+            <h2 class="pv-h2">See whether your team <span>is actually following up</span></h2>
             <p class="pv-sub">How fast enquiries get a first reply, how many are inside the deadline, what is overdue right now, and which source gets answered quickest.</p>
             <a class="pv-link" href="{{ route('site.platform') }}#reports">Reports</a>
         </div>
         <div class="pv-stage">
             <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Dashboard</span></div><x-site.shot image="dashboard" sizes="(min-width: 992px) 700px, 100vw" alt="The Routewise dashboard: leads received, hot leads, a speed-to-lead panel with median first contact, share within the deadline and overdue leads, lead flow by day and a funnel" /></div>
-            <div class="pv-float is-ok" style="inset-inline-start:-1.4rem;bottom:12%"><small>Within the deadline</small><b>76%</b></div>
-            <div class="pv-float" style="inset-inline-end:-1rem;top:16%"><small>Median first contact</small><b>17 min</b></div>
+            <div class="pv-float is-ok" style="inset-inline-start:-1.4rem;bottom:12%"><small>Within the deadline</small><b><span data-count="76">76</span>%</b></div>
+            <div class="pv-float" style="inset-inline-end:-1rem;top:16%"><small>Median first contact</small><b><span data-count="17">17</span>&nbsp;min</b></div>
         </div>
     </div>
 </section>
@@ -174,7 +175,7 @@
     <div class="pv-stackhead">
         <div>
             <p class="pv-kicker">The pipeline</p>
-            <h2 class="pv-h2" style="max-width:20ch">From enquiry to booked, <span>on one board.</span></h2>
+            <h2 class="pv-h2" style="max-width:20ch">From enquiry to booked, <span>on one board</span></h2>
         </div>
         <div>
             <p class="pv-sub" style="margin-top:0">Every enquiry that passes intake lands here as a deal that already has its owner. Move it with the menu on its card, rename the stages, set the odds, and see open and weighted value for each one.</p>
@@ -186,16 +187,16 @@
 {{-- 8. For your kind of business --}}
 <section class="pv-panel pv-white pv-reveal">
     <p class="pv-kicker">For your kind of business</p>
-    <h2 class="pv-h2" style="max-width:22ch">Different work. <span>The same enquiry that must not wait.</span></h2>
+    <h2 class="pv-h2" style="max-width:22ch">Different work <span>the same enquiry that must not wait</span></h2>
     <div class="pv-trades" data-trades style="margin-top:clamp(2rem,4vw,3rem)">
         <div class="pv-tabs" role="tablist" aria-label="Kind of business">
-            <button type="button" role="tab" id="t-clinic" aria-controls="p-clinic" aria-selected="true">Clinics<small>Appointment requests</small></button>
-            <button type="button" role="tab" id="t-home" aria-controls="p-home" aria-selected="false" tabindex="-1">Home services<small>Call-outs and quotes</small></button>
-            <button type="button" role="tab" id="t-salon" aria-controls="p-salon" aria-selected="false" tabindex="-1">Salons and spas<small>Bookings and packages</small></button>
-            <button type="button" role="tab" id="t-property" aria-controls="p-property" aria-selected="false" tabindex="-1">Property<small>Viewings and enquiries</small></button>
+            <button type="button" role="tab" id="t-clinic" aria-controls="p-clinic" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Clinics<small>Appointment requests</small></span></button>
+            <button type="button" role="tab" id="t-home" aria-controls="p-home" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.7-.7-2.5z"/></svg><span>Home services<small>Call-outs and quotes</small></span></button>
+            <button type="button" role="tab" id="t-salon" aria-controls="p-salon" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/></svg><span>Salons and spas<small>Bookings and packages</small></span></button>
+            <button type="button" role="tab" id="t-property" aria-controls="p-property" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span>Property<small>Viewings and enquiries</small></span></button>
         </div>
         <div>
-            <div class="pv-case" role="tabpanel" id="p-clinic" aria-labelledby="t-clinic"><div class="d-src">Arrives at 9 pm, website form</div><q>Hi, I'd like a dental cleaning this week. Is Thursday free?</q><dl><dt>Scored</dt><dd>Hot: asks for an appointment, wants it this week</dd><dt>Given to</dt><dd>Reception, with a 5-minute deadline that starts when the front desk opens</dd><dt>If no reply</dt><dd>Moves to the practice manager and stays on the record</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the clinic setup</a></div>
+            <div class="pv-case" role="tabpanel" id="p-clinic" aria-labelledby="t-clinic"><div class="d-src">Arrives at 9 pm, website form</div><q>Hi, I’d like a dental cleaning this week. Is Thursday free?</q><dl><dt>Scored</dt><dd>Hot: asks for an appointment, wants it this week</dd><dt>Given to</dt><dd>Reception, with a 5-minute deadline that starts when the front desk opens</dd><dt>If no reply</dt><dd>Moves to the practice manager and stays on the record</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the clinic setup</a></div>
             <div class="pv-case" role="tabpanel" id="p-home" aria-labelledby="t-home"><div class="d-src">Arrives mid-morning, website form</div><q>Water is leaking under the kitchen sink. Can someone come today?</q><dl><dt>Scored</dt><dd>Hot: emergency and today are read as buying intent</dd><dt>Given to</dt><dd>Whoever covers the area and has room, on the fast track</dd><dt>If no reply</dt><dd>Moves to the next owner and the managers you chose are alerted</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the home services setup</a></div>
             <div class="pv-case" role="tabpanel" id="p-salon" aria-labelledby="t-salon"><div class="d-src">Arrives from a link in bio</div><q>Do you have a bridal package for 12 March? How much for four people?</q><dl><dt>Scored</dt><dd>Warm to hot: a date and a price question</dd><dt>Given to</dt><dd>Reception, by who has the fewest open enquiries today</dd><dt>If no reply</dt><dd>Moves to the salon manager before the customer asks elsewhere</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the salon setup</a></div>
             <div class="pv-case" role="tabpanel" id="p-property" aria-labelledby="t-property"><div class="d-src">Arrives on WhatsApp</div><q>Is the two-bedroom on Palm Street still available? I can view it tomorrow.</q><dl><dt>Scored</dt><dd>Hot: availability asked, a viewing offered</dd><dt>Given to</dt><dd>The agent who covers that area</dd><dt>If no reply</dt><dd>Moves to the team lead with a fresh deadline</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the property setup</a></div>
@@ -206,7 +207,7 @@
 {{-- 9. Questions --}}
 <section class="pv-panel pv-white pv-reveal">
     <p class="pv-kicker">Questions</p>
-    <h2 class="pv-h2" style="max-width:20ch">What people ask <span>before they start.</span></h2>
+    <h2 class="pv-h2" style="max-width:20ch">What people ask <span>before they start</span></h2>
     <div class="pv-faq" style="margin-top:clamp(1.5rem,3vw,2.5rem)">
         <details><summary>Does it replace my CRM?</summary><p>It can. Every lead becomes a contact and a deal in the built-in CRM, with notes, calls, meetings, tasks and a pipeline report. If you already use another CRM, leads can still be sent to it.</p></details>
         <details><summary>What happens when nobody answers in time?</summary><p>The enquiry moves to the next best owner who has room, a fresh deadline starts, and the miss stays on the record. The people you chose are alerted by email, and by Slack or WhatsApp where you have connected them.</p></details>
@@ -218,7 +219,8 @@
 
 {{-- 10. Closing --}}
 <section class="pv-panel pv-dark pv-end pv-reveal">
-    <h2>See your own enquiries on the clock.</h2>
+    <svg class="pv-motif" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><circle cx="200" cy="200" r="60"/><circle cx="200" cy="200" r="110"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="195"/><path class="trace" d="M200 200 L310 90"/><circle class="dot" cx="310" cy="90" r="6"/></svg>
+    <h2>See your own enquiries on the clock</h2>
     <p>@if($signup)Start a free workspace in minutes, or ask for a 15-minute walkthrough using your kind of enquiry.@else Ask for a 15-minute walkthrough using your kind of enquiry.@endif</p>
     <div class="pv-ctas">
         @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@endif
@@ -227,4 +229,11 @@
 </section>
 
 </div>
+
+@if(file_exists(public_path('videos/walkthrough.mp4')))
+<dialog class="pv-dialog" data-video aria-label="Routewise walkthrough video">
+    <form method="dialog"><button class="pv-dialog-close" aria-label="Close video">&times;</button></form>
+    <video controls playsinline preload="none"@if(file_exists(public_path('videos/walkthrough.jpg'))) poster="{{ asset('videos/walkthrough.jpg') }}"@endif><source src="{{ asset('videos/walkthrough.mp4') }}" type="video/mp4"></video>
+</dialog>
+@endif
 @endsection

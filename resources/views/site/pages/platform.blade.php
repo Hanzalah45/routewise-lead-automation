@@ -6,7 +6,7 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Platform</p>
-        <h1>One path for every lead, <em>with the working shown.</em></h1>
+        <h1>One path for every lead, <em>with the working shown</em></h1>
         <p class="lede">Routewise sits between where leads come from and where your team works. Each stage below is shown on the real product with demo data. What is built but unproven, and what is only planned, is kept on its own page.</p>
     </div>
 </section>
@@ -35,7 +35,7 @@
                 <div class="platform-stack">
                     <section id="intake">
                         <p class="label">Intake <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Only your own forms can create leads.</h2>
+                        <h2 class="display mt-2">Only your own forms can create leads</h2>
                         <p class="lede mt-3">Each source has its own endpoint and secret. A request must carry a signature over its body and a fresh timestamp, so a leaked address cannot be used to plant or replay leads.</p>
                         <pre class="spec mt-4"><span class="c"># every request</span>
 POST  /api/v1/webhooks/<span class="k">{source}</span>
@@ -48,7 +48,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="scoring">
                         <p class="label">Scoring <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">A score a salesperson can argue with.</h2>
+                        <h2 class="display mt-2">A score a salesperson can argue with</h2>
                         <div class="mt-4">
                             <x-site.plate image="scoring" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise scoring rules page with point values, switches and a simulator that lists the rules that fired for a sample lead">
                                 Scoring rules and the simulator, on demo data.
@@ -64,7 +64,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="routing">
                         <p class="label">Routing and the clock <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">An owner, a deadline, and a record of misses.</h2>
+                        <h2 class="display mt-2">An owner, a deadline, and a record of misses</h2>
                         <div class="mt-4">
                             <x-site.plate image="sla" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise response SLA settings with deadlines per tier, an explanation of how escalation works and a business-hours switch">
                                 Response deadlines, escalation and working hours, on demo data.
@@ -81,7 +81,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="visibility">
                         <p class="label">Dashboard <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">See where leads wait.</h2>
+                        <h2 class="display mt-2">See where leads wait</h2>
                         <div class="mt-4">
                             <x-site.plate image="dashboard" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise dashboard with lead counts, speed-to-lead figures, a lead flow chart by tier and a funnel from received to saved in the CRM">
                                 The dashboard on demo data: speed to lead, what needs attention, and the funnel.
@@ -97,7 +97,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="crm">
                         <p class="label">Built-in CRM <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Leads land in a CRM that is already built in.</h2>
+                        <h2 class="display mt-2">Leads land in a CRM that is already built in</h2>
                         <p class="lede mt-3">A lead becomes a contact, a company and a deal inside your workspace, once, with no duplicates. No outside CRM is needed.</p>
                         <div class="mt-4">
                             <x-site.plate image="deals" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each showing its deal count, total value and weighted value, and cards with a stage menu">
@@ -119,7 +119,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="reports">
                         <p class="label">Pipeline report <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Read the pipeline you have entered.</h2>
+                        <h2 class="display mt-2">Read the pipeline you have entered</h2>
                         <div class="mt-4">
                             <x-site.plate image="pipeline-report" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise pipeline report with open deals, weighted value, win rate, an open pipeline table by stage, a forecast by expected close month and which sources become won deals">
                                 The pipeline report on demo data.
@@ -136,7 +136,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="automations">
                         <p class="label">Automations <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Let the follow-up create itself.</h2>
+                        <h2 class="display mt-2">Let the follow-up create itself</h2>
                         <p class="lede mt-3">Rule-based: when a lead is saved, misses its deadline or a deal changes stage, create a task, add a note, assign an owner or move the deal.</p>
                         <ul class="ruled mt-4">
                             <li><span>Where they act</span><p>Only inside your CRM.</p></li>
@@ -148,7 +148,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="teams">
                         <p class="label">Teams and workspaces <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Separate customers, clear roles.</h2>
+                        <h2 class="display mt-2">Separate customers, clear roles</h2>
                         <ul class="ruled mt-4">
                             <li><span>Workspaces</span><p>Each customer's leads, owners, rules, sources and settings are separate. Isolation is enforced in the data layer and covered by automated tests.</p></li>
                             <li><span>Roles</span><p>Owner, admin, manager, member and viewer. Viewers read; members work leads; admins and owners manage settings and people.</p></li>
@@ -159,7 +159,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="billing">
                         <p class="label">Plans and limits <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Limits the system enforces.</h2>
+                        <h2 class="display mt-2">Limits the system enforces</h2>
                         <p class="lede mt-3">Team members, lead sources, contacts, automations and leads per month are limited by plan in the backend, and a limit never fails silently: you get a message, a skipped row with its reason, or a clear error to the sender. There is no online payment yet. <a href="{{ route('site.pricing') }}">See pricing</a>.</p>
                     </section>
                 </div>

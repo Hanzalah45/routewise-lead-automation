@@ -6,7 +6,7 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Solutions</p>
-        <h1>For teams that get leads and need the first reply <em>to happen.</em></h1>
+        <h1>For teams that get leads and need the first reply <em>to happen</em></h1>
         <p class="lede">Routewise is built around one job: every lead gets an owner and a deadline, and what happens next is on the record. This page describes who does what in that job. It is written from how the product works, not from customer stories. There are no customers to quote yet.</p>
     </div>
 </section>

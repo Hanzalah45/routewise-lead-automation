@@ -6,7 +6,7 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">About</p>
-        <h1>Small software, <em>honest about itself.</em></h1>
+        <h1>Small software, <em>honest about itself</em></h1>
         <p class="lede">Routewise is built by {{ config('site.company') }}. It does one job well: get each new lead to the right person quickly, and make the speed visible.</p>
     </div>
 </section>

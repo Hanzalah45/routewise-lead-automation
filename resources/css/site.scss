@@ -675,3 +675,83 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 .pv-clock { justify-items: start; gap: 1.8rem; }
 @media (max-width: 767.98px) { .pv-path { grid-template-columns: 1fr; } .pv-path::before { display: none; } }
 .d-phone b { color: #134e3a; }
+
+// ---------------------------------------------------------------- details and motion (17 Nov)
+::selection { background: #b9d8c7; color: #0f3a2c; }
+.btn { transition: transform 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.site-header { transition: box-shadow 0.2s; }
+.site-header.is-scrolled { box-shadow: 0 1px 0 var(--rule), 0 10px 24px -18px rgba(20, 23, 21, 0.35); }
+
+// watch the walkthrough (shown only when public/videos/walkthrough.mp4 exists)
+.pv-watch { display: inline-flex; align-items: center; gap: 0.55rem; background: none; border: 0; padding: 0.6rem 0.25rem; font: 600 1rem var(--bs-font-sans-serif); color: var(--brand); cursor: pointer; }
+.pv-watch svg { width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.pv-watch svg path { fill: currentColor; stroke: none; }
+.pv-watch:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pv-dialog { position: fixed; border: 0; padding: 0; border-radius: 0.8rem; max-width: min(62rem, 94vw); width: 100%; background: #000; overflow: hidden; }
+.pv-dialog::backdrop { background: rgba(15, 58, 44, 0.72); }
+.pv-dialog video { display: block; width: 100%; height: auto; max-height: 80vh; }
+.pv-dialog-close { position: absolute; top: 0.6rem; inset-inline-end: 0.7rem; z-index: 2; background: rgba(0, 0, 0, 0.55); color: #fff; border: 0; width: 2.3rem; height: 2.3rem; border-radius: 50%; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+
+// staggered arrivals
+.js .pv-mail { opacity: 0; transform: translateX(18px); transition: opacity 0.6s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.js .pv-reveal.in .pv-mail { opacity: 1; transform: none; }
+.pv-mail:nth-child(2) { transition-delay: 0.15s; }
+.pv-mail:nth-child(3) { transition-delay: 0.3s; }
+.pv-mail:nth-child(4) { transition-delay: 0.45s; }
+.js .pv-path li { opacity: 0; transform: translateY(10px); transition: opacity 0.6s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.js .pv-clock.in .pv-path li { opacity: 1; transform: none; }
+.pv-path li:nth-child(1) { transition-delay: 0.5s; }
+.pv-path li:nth-child(2) { transition-delay: 1.5s; }
+.pv-path li:nth-child(3) { transition-delay: 2.4s; }
+.pv-clock.in .pv-path li.late::before { animation: pv-ping-red 1.8s ease-out 1.6s 3; }
+.d-chips em:nth-child(2) { transition-delay: 0.12s; }
+.d-chips em:nth-child(3) { transition-delay: 0.24s; }
+.d-chips em:nth-child(4) { transition-delay: 0.36s; }
+@keyframes pv-ping-red { 0% { box-shadow: 0 0 0 0 rgba(184, 69, 26, 0.5); } 100% { box-shadow: 0 0 0 0.9rem rgba(184, 69, 26, 0); } }
+
+// floating details breathe; product windows tilt a little with the pointer
+.pv-float { animation: pv-bob 7s ease-in-out infinite; }
+.pv-stage .pv-float:nth-of-type(2) { animation-delay: -2.3s; }
+.pv-stage .pv-float:nth-of-type(3) { animation-delay: -4.6s; }
+@keyframes pv-bob { 50% { transform: translateY(-7px); } }
+.pv-stage .pv-win, .pv-bigwin .pv-win { transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out; will-change: transform; }
+
+// the enquiry sources: pulses and a moving route line
+.pv-sources { position: relative; }
+.pv-sources li::before { animation: pv-ping 2.8s ease-out infinite; }
+.pv-sources li:nth-child(2)::before { animation-delay: 0.5s; }
+.pv-sources li:nth-child(3)::before { animation-delay: 1s; }
+.pv-sources li:nth-child(4)::before { animation-delay: 1.5s; }
+.pv-sources li:nth-child(5)::before { animation-delay: 2s; }
+.pv-sources::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--brand), transparent) no-repeat; background-size: 22% 100%; animation: pv-run 6s linear infinite; }
+@keyframes pv-ping { 0% { box-shadow: 0 0 0 0 rgba(19, 78, 58, 0.4); } 100% { box-shadow: 0 0 0 0.7rem rgba(19, 78, 58, 0); } }
+@keyframes pv-run { from { background-position: -30% 0; } to { background-position: 130% 0; } }
+
+// trades: icons and a gentle swap
+.pv-tabs button { display: flex; gap: 0.85rem; align-items: flex-start; }
+.ti { width: 1.6rem; height: 1.6rem; flex: none; margin-top: 0.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pv-tabs button[aria-selected='true'] .ti { color: var(--brand); }
+.pv-case { animation: pv-swap 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes pv-swap { from { opacity: 0; transform: translateY(12px); } }
+
+// closing motif
+.pv-end { overflow: hidden; }
+.pv-motif { position: absolute; inset-inline-end: -5rem; top: 50%; width: min(34rem, 62%); aspect-ratio: 1; transform: translateY(-50%); fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1.2; z-index: -1; }
+.pv-motif circle { transform-origin: 200px 200px; animation: pv-ring 7s ease-out infinite; }
+.pv-motif circle:nth-child(2) { animation-delay: 1.2s; }
+.pv-motif circle:nth-child(3) { animation-delay: 2.4s; }
+.pv-motif circle:nth-child(4) { animation-delay: 3.6s; }
+.pv-motif .trace { stroke: #f0a283; stroke-width: 2; stroke-dasharray: 160; stroke-dashoffset: 160; animation: pv-trace 5s ease-in-out infinite; }
+.pv-motif .dot { fill: #f0a283; stroke: none; opacity: 0; animation: pv-dot 5s ease-in-out infinite; }
+@keyframes pv-ring { 0% { opacity: 0.2; transform: scale(0.92); } 60% { opacity: 1; } 100% { opacity: 0.2; transform: scale(1); } }
+@keyframes pv-trace { 0%, 10% { stroke-dashoffset: 160; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes pv-dot { 0%, 50% { opacity: 0; } 60%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 767.98px) { .pv-motif { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-float, .pv-sources li::before, .pv-sources::after, .pv-case, .pv-motif circle, .pv-motif .trace, .pv-motif .dot, .pv-clock.in .pv-path li.late::before { animation: none !important; }
+  .pv-stage .pv-win, .pv-bigwin .pv-win { transform: none !important; }
+  .js .pv-mail, .js .pv-path li { opacity: 1; transform: none; transition: none; }
+}

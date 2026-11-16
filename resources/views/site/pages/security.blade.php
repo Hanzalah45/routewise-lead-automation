@@ -6,7 +6,7 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Security</p>
-        <h1>What we do, <em>and what we have not done.</em></h1>
+        <h1>What we do, <em>and what we have not done</em></h1>
         <p class="lede">A security page that lists only strengths is marketing. This one lists both. Everything under "In place" is covered by an automated test or a setting you can inspect.</p>
     </div>
 </section>

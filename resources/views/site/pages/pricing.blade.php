@@ -10,7 +10,7 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Pricing</p>
-        <h1>Free to try. <em>Paid plans are not open yet.</em></h1>
+        <h1>Free to try, <em>paid plans are not open yet</em></h1>
         <p class="lede">We would rather say that than print prices for something you cannot buy. When paid plans exist, their prices appear here first, and nothing is charged without your explicit consent.</p>
     </div>
 </section>
