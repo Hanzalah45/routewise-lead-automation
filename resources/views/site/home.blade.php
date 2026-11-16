@@ -186,7 +186,20 @@
     </div>
 </section>
 
-{{-- 9. Closing --}}
+{{-- 9. Questions --}}
+<section class="pv-panel pv-white pv-reveal">
+    <p class="pv-kicker">Questions</p>
+    <h2 class="pv-h2" style="max-width:20ch">What people ask <span>before they start.</span></h2>
+    <div class="pv-faq" style="margin-top:clamp(1.5rem,3vw,2.5rem)">
+        <details><summary>Does it replace my CRM?</summary><p>It can. Every lead becomes a contact and a deal in the built-in CRM, with notes, calls, meetings, tasks and a pipeline report. If you already use another CRM, leads can still be sent to it.</p></details>
+        <details><summary>What happens when nobody answers in time?</summary><p>The enquiry moves to the next best owner who has room, a fresh deadline starts, and the miss stays on the record. The people you chose are alerted by email, and by Slack or WhatsApp where you have connected them.</p></details>
+        <details><summary>Where can enquiries come from?</summary><p>Your website forms and any tool that can send a signed request, Meta and Google lead ads, and WhatsApp. Duplicates are linked and spam is flagged.</p></details>
+        <details><summary>Who decides how long a reply may take?</summary><p>You do. Set a deadline for hot, warm and cold enquiries, choose working hours, and decide who is alerted when one is missed.</p></details>
+        <details><summary>How does the free trial work?</summary><p>Fourteen days, no card asked. See the <a href="{{ route('site.pricing') }}">pricing page</a> for the details.</p></details>
+    </div>
+</section>
+
+{{-- 10. Closing --}}
 <section class="pv-panel pv-dark pv-end pv-reveal">
     <h2>See your own enquiries on the clock.</h2>
     <p>@if($signup)Start a free workspace in minutes, or ask for a 15-minute walkthrough using your kind of enquiry.@else Ask for a 15-minute walkthrough using your kind of enquiry.@endif</p>
