@@ -55,7 +55,12 @@
 </section>
 
 {{-- Customers (real logos only; empty until a customer agrees) --}}
+{{-- Design preview: on a local machine only, open /?preview=1 to see where logos and quotes will go. Never shown in any other environment. --}}
+@php($preview = app()->environment('local') && request()->boolean('preview'))
 @php($logos = collect(config('site.customer_logos')))
+@if($preview && $logos->isEmpty())
+<div class="pv-wrap"><div class="pv-logos is-sample" aria-label="Design preview of the customer logo strip"><p>Used by</p><ul>@foreach(range(1, 5) as $i)<li><span class="pv-sample-logo">Your logo here</span></li>@endforeach</ul></div></div>
+@endif
 @if($logos->isNotEmpty())
 <div class="pv-wrap"><div class="pv-logos" aria-label="Customers"><p>Used by</p><ul>@foreach($logos as $l)<li>@if(!empty($l['url']))<a href="{{ $l['url'] }}" rel="noopener"><img src="{{ asset($l['logo']) }}" alt="{{ $l['name'] }}" height="32"></a>@else<img src="{{ asset($l['logo']) }}" alt="{{ $l['name'] }}" height="32">@endif</li>@endforeach</ul></div></div>
 @endif
@@ -267,6 +272,18 @@
 
 {{-- 8c. Customers in their words: shown only when there are real, approved quotes --}}
 @php($quotes = collect(config('site.testimonials'))->where('approved', true)->values())
+@if($preview && $quotes->isEmpty())
+<section class="pv-panel pv-sand" id="customers-preview">
+    <p class="pv-kicker">In their words</p>
+    <h2 class="pv-h2" style="max-width:20ch">What customers say <span>about answering faster</span></h2>
+    <p class="pv-sample-note">Design preview only. These are not real customers and this never shows outside a local machine.</p>
+    <div class="pv-quotes">
+        @foreach(range(1, 3) as $i)
+        <figure class="pv-quote"><blockquote>“A real customer’s own words will go here, in two or three sentences.”</blockquote><figcaption><b>Customer name</b>Role, Business name</figcaption></figure>
+        @endforeach
+    </div>
+</section>
+@endif
 @if($quotes->isNotEmpty())
 <section class="pv-panel pv-sand pv-reveal" id="customers">
     <p class="pv-kicker">In their words</p>

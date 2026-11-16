@@ -809,3 +809,5 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 .pv-cite { grid-column: 1 / -1; margin: 0; font-size: 0.875rem; color: #62655f; max-width: 90ch; }
 .pv-cite a { color: var(--brand); }
 @media (max-width: 767.98px) { .pv-evidence { grid-template-columns: 1fr; } }
+.pv-sample-logo { display: inline-block; padding: 0.55rem 1.6rem; border: 1.5px dashed #b9b3a3; border-radius: 0.4rem; color: #8a8d85; font-weight: 600; }
+.pv-sample-note { margin: 0.5rem 0 0; font-weight: 600; color: #b8451a; }

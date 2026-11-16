@@ -48,6 +48,14 @@ class HomePageTest extends TestCase
         $this->get('/')->assertOk()->assertSee('In their words')->assertSee('Approved quote text')->assertDontSee('Draft quote not approved')->assertSee('Used by');
     }
 
+    public function test_the_design_preview_never_shows_outside_a_local_machine(): void
+    {
+        $this->get('/?preview=1')->assertOk()->assertDontSee('Design preview')->assertDontSee('Your logo here')->assertDontSee('In their words');
+
+        $this->app['env'] = 'local';
+        $this->get('/?preview=1')->assertOk()->assertSee('Your logo here')->assertSee('Design preview only');
+    }
+
     public function test_the_walkthrough_button_follows_the_video_file(): void
     {
         $html = $this->get('/')->getContent();
