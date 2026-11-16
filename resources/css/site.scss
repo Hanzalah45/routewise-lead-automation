@@ -641,3 +641,13 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 .pv-faq summary::after { content: '+'; position: absolute; inset-inline-end: 0.3rem; top: 50%; transform: translateY(-50%); font: 400 1.6rem/1 var(--bs-font-sans-serif); color: #6a6d66; }
 .pv-faq details[open] summary::after { content: '\2212'; }
 .pv-faq p { margin: 0 0 1.4rem; color: #4d514b; max-width: 56ch; font-size: 1.05rem; }
+
+// Labels: sentence case in the text face, no tracking. The all-caps spaced monospace label is a template tell; mono stays only for times, scores and rules.
+.pv-kicker, .label { font-family: var(--bs-font-sans-serif); text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; color: var(--brand); }
+.pv-dark .pv-kicker, .on-ink .label, .site-footer h2 { color: #a9c9b8; }
+.site-footer h2 { font-family: var(--bs-font-sans-serif); text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; }
+.d-src, .pv-case dt, .pv-case .d-src { font-family: var(--bs-font-sans-serif); text-transform: none; letter-spacing: 0; font-size: 0.85rem; font-weight: 600; color: #62655f; }
+.d-time small, .pv-bigring .t small, .pv-mail .age small, .d-phone b, .pv-float small, .rail .t, .mark { text-transform: none; letter-spacing: 0; }
+.d-phone b { font-size: 0.82rem; }
+.pv-bigring .t small, .d-time small { font-size: 0.8rem; color: #6a6d66; }
+.pv-job .rule { font-family: var(--bs-font-sans-serif); font-size: 0.8rem; letter-spacing: 0; padding: 0.2rem 0.55rem; border-radius: 0.35rem; }
