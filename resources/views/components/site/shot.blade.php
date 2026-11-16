@@ -12,4 +12,4 @@
 <img src="{{ asset("images/product/{$image}-2000.webp") }}"
      srcset="{{ asset("images/product/{$image}-1000.webp") }} 1000w, {{ asset("images/product/{$image}-2000.webp") }} 2000w"
      sizes="{{ $sizes }}" width="{{ $w }}" height="{{ $h }}" alt="{{ $alt }}"
-     @if($eager) fetchpriority="high" @else loading="lazy" decoding="async" @endif>
+     @if($eager) fetchpriority="high" @else loading="lazy" decoding="async" @endif {{ $attributes }}>

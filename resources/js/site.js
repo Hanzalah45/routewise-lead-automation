@@ -1,4 +1,4 @@
-// Marketing site behaviour. Every page still works without this file; it only adds the menu, dropdown, tabs and form feedback.
+// Marketing site behaviour. Every page still works without this file; it only adds the menu, dropdown and form feedback.
 
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
@@ -41,32 +41,6 @@ document.addEventListener('keydown', (e) => {
         toggle?.setAttribute('aria-expanded', 'false');
         toggle?.focus();
     }
-});
-
-// Tabs (home page "How it works"). Without this script every panel is simply shown, one after the other.
-$$('[data-tabs]').forEach((box) => {
-    const tabs = $$('[role=tab]', box);
-    const panels = $$('[role=tabpanel]', box);
-    const select = (tab, focus = false) => {
-        tabs.forEach((t) => {
-            const on = t === tab;
-            t.setAttribute('aria-selected', String(on));
-            t.tabIndex = on ? 0 : -1;
-        });
-        panels.forEach((p) => { p.hidden = p.id !== tab.getAttribute('aria-controls'); });
-        if (focus) tab.focus();
-    };
-    box.classList.add('is-tabs');
-    tabs.forEach((tab, i) => {
-        tab.addEventListener('click', () => select(tab));
-        tab.addEventListener('keydown', (e) => {
-            const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-            if (move) { e.preventDefault(); select(tabs[(i + move + tabs.length) % tabs.length], true); }
-            if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
-            if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
-        });
-    });
-    select(tabs[0]);
 });
 
 // Forms: show that something is happening, and stop double submits
