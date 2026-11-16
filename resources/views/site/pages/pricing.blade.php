@@ -10,8 +10,13 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Pricing</p>
+        @if(config('site.pilot.enabled'))
+        <h1>Free to try, <em>then a founding pilot</em></h1>
+        <p class="lede">Start with 14 free days. If it fits, the first customers can join a founding pilot with setup help. Regular paid plans are not announced yet, and nothing is charged without your explicit consent.</p>
+        @else
         <h1>Free to try, <em>paid plans are not open yet</em></h1>
         <p class="lede">We would rather say that than print prices for something you cannot buy. When paid plans exist, their prices appear here first, and nothing is charged without your explicit consent.</p>
+        @endif
     </div>
 </section>
 
@@ -33,12 +38,22 @@
                 </div>
             </div>
             <div class="col-lg-6">
+                @if(config('site.pilot.enabled'))
+                @php($pilot = config('site.pilot'))
+                <div class="plan-col">
+                    <p class="label">{{ $pilot['name'] }}</p>
+                    <div class="price">{{ $pilot['price'] }}</div>
+                    <p class="fine">For {{ $pilot['term'] }}. {{ $pilot['users'] }} on the workspace. @foreach($pilot['points'] as $point){{ $point }}. @endforeach</p>
+                    <div class="mt-3"><a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">Ask for a pilot place</a></div>
+                </div>
+                @else
                 <div class="plan-col is-future">
                     <p class="label" style="color:var(--muted)">{{ $paid['name'] }}</p>
                     <div class="price">{{ $paid['price'] ?? 'Not announced yet' }}</div>
                     <p class="fine">{{ $paid['note'] }}</p>
                     <div class="mt-3"><a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">{{ $paid['cta'] }}</a></div>
                 </div>
+                @endif
             </div>
         </div>
     </div>
@@ -80,7 +95,7 @@
             <li><span>Do I need a card for the trial?</span><p>No. We do not ask for one and have no way to charge you.</p></li>
             <li><span>What happens after 14 days?</span><p>The workspace becomes read-only. You can still see your leads and manage your account. Nothing is deleted.</p></li>
             <li><span>Can I get my data out?</span><p>Leads and contacts export as CSV files from inside the app (managers and above can do it), and every person can download the data held about them from the Security page. For deals and activity history, email us through the contact form and we will send it.</p></li>
-            <li><span>Is there a contract?</span><p>Nothing to sign, because no paid plan exists. Our <a href="{{ route('site.terms') }}">draft terms</a> cover the trial.</p></li>
+            <li><span>Is there a contract?</span><p>Nothing to sign for the trial. For the pilot you see the price and the cancellation terms before you pay. Our <a href="{{ route('site.terms') }}">draft terms</a> cover the trial.</p></li>
         </ul>
     </div>
 </section>

@@ -83,6 +83,8 @@ class MarketingSiteTest extends TestCase
 
     public function test_pricing_comes_from_the_plan_configuration_and_never_invents_a_price(): void
     {
+        // With the founding pilot switched off, the page shows only the trial and says paid plans are not announced.
+        config(['site.pilot.enabled' => false]);
         $this->get('/pricing')->assertOk()->assertSee('Free for 14 days')->assertSee('Not announced yet')->assertDontSee('$')->assertSee('No card');
 
         $plans = config('site.plans');

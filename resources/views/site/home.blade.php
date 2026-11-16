@@ -54,6 +54,12 @@
     </div>
 </section>
 
+{{-- Customers (real logos only; empty until a customer agrees) --}}
+@php($logos = collect(config('site.customer_logos')))
+@if($logos->isNotEmpty())
+<div class="pv-wrap"><div class="pv-logos" aria-label="Customers"><p>Used by</p><ul>@foreach($logos as $l)<li>@if(!empty($l['url']))<a href="{{ $l['url'] }}" rel="noopener"><img src="{{ asset($l['logo']) }}" alt="{{ $l['name'] }}" height="32"></a>@else<img src="{{ asset($l['logo']) }}" alt="{{ $l['name'] }}" height="32">@endif</li>@endforeach</ul></div></div>
+@endif
+
 {{-- Where enquiries come from --}}
 <div class="pv-wrap">
     <div class="pv-sources" aria-label="Where enquiries come from">
@@ -244,6 +250,51 @@
             <div class="pv-acts"><span class="is-ok">Consent given</span><span>Export</span><span>Erase</span></div>
         </div>
     </div>
+</section>
+
+{{-- 8c. Customers in their words: shown only when there are real, approved quotes --}}
+@php($quotes = collect(config('site.testimonials'))->where('approved', true)->values())
+@if($quotes->isNotEmpty())
+<section class="pv-panel pv-sand pv-reveal" id="customers">
+    <p class="pv-kicker">In their words</p>
+    <h2 class="pv-h2" style="max-width:20ch">What customers say <span>about answering faster</span></h2>
+    <div class="pv-quotes">
+        @foreach($quotes as $q)
+        <figure class="pv-quote"><blockquote>“{{ $q['quote'] }}”</blockquote><figcaption><b>{{ $q['name'] }}</b>{{ $q['role'] }}, {{ $q['business'] }}</figcaption></figure>
+        @endforeach
+    </div>
+</section>
+@endif
+
+{{-- 8d. Pricing --}}
+@php($pilot = config('site.pilot'))
+<section class="pv-panel pv-white pv-reveal" id="pricing">
+    <p class="pv-kicker">Pricing</p>
+    <h2 class="pv-h2" style="max-width:20ch">Try it free <span>then start as a founding pilot</span></h2>
+    <div class="pv-plans">
+        <div class="pv-plan">
+            <h3>Free trial</h3>
+            <div class="pv-price">Free<span> for 14 days</span></div>
+            <ul>
+                <li>No card asked</li>
+                <li>Every tool in the portal tour</li>
+                <li>Your workspace becomes read-only afterwards, and nothing is deleted</li>
+            </ul>
+            @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@else<a class="btn btn-ink btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>@endif
+        </div>
+        @if($pilot['enabled'])
+        <div class="pv-plan is-featured">
+            <h3>{{ $pilot['name'] }}</h3>
+            <div class="pv-price">{{ $pilot['price'] }}<span> for {{ $pilot['term'] }}</span></div>
+            <ul>
+                <li>{{ $pilot['users'] }} on the workspace</li>
+                @foreach($pilot['points'] as $point)<li>{{ $point }}</li>@endforeach
+            </ul>
+            <a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">Ask for a pilot place</a>
+        </div>
+        @endif
+    </div>
+    <p class="fine" style="margin-top:1.5rem">Full details on the <a href="{{ route('site.pricing') }}">pricing page</a>.</p>
 </section>
 
 {{-- 9. Questions --}}

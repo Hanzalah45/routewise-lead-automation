@@ -48,3 +48,8 @@ Left out on purpose: customer logos, ratings, customer stories, pricing teaser (
 Not yet on screen in the video (the portal has them, a recording of each is still to be made): the inbox, follow-ups and meetings, the booking page, calls, and the team pages. They are described in text on those scenes.
 
 Seeking inside the video needs a web server that answers byte-range requests (Apache, nginx, any real host). PHP's built-in `artisan serve` does not, so in local development the jump buttons start from the beginning.
+
+## Pricing, customer logos and customer quotes (added 17 Nov)
+
+- **Pricing** is on the home page and the pricing page: the 14-day free trial and the founding pilot (USD 49 a month per workspace, 60 days, up to 5 people, setup help, weekly check-in, provider charges separate, terms shown before payment). The figures come from the owner's go-to-market plan and live in `config/site.php` (`pilot`); `SITE_PILOT_PRICE` changes the price line and `SITE_PILOT_ENABLED=false` removes the pilot.
+- **Customer logos and quotes** have their own sections, and they appear by themselves when `config/site.php` has real entries in `customer_logos` and `testimonials` (a quote needs `'approved' => true`). Both lists are empty now. They must never hold a company or a person that has not agreed in writing, and no one writes a quote for a customer. A test checks that nothing shows while the lists are empty and that an unapproved quote never shows.

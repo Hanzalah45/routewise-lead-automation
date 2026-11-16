@@ -65,6 +65,28 @@ return [
         ],
     ],
 
+    // The founding pilot offered to the first customers (the owner's decision of 9 Nov 2026). The price line can be changed with SITE_PILOT_PRICE.
+    'pilot' => [
+        'enabled' => (bool) env('SITE_PILOT_ENABLED', true),
+        'name' => 'Founding pilot',
+        'price' => env('SITE_PILOT_PRICE', 'USD 49 a month per workspace'),
+        'term' => '60 days',
+        'users' => 'Up to 5 people',
+        'points' => [
+            'We help you set it up',
+            'A weekly check-in with us',
+            'WhatsApp, SMS and email provider charges are separate',
+            'You see the price and the cancellation terms before you pay',
+        ],
+    ],
+
+    // Real customers only. Both lists are empty on purpose: the sections appear on the home page by themselves once a real, approved entry is added.
+    // Never add a logo or a quote that a real customer has not agreed to in writing, and never write one for them.
+    //   customer_logos: ['name' => 'Acme Dental', 'logo' => 'images/customers/acme.svg', 'url' => 'https://acme.example']
+    //   testimonials:   ['quote' => '...', 'name' => 'Dr Sara Khan', 'role' => 'Owner', 'business' => 'Acme Dental', 'approved' => true]
+    'customer_logos' => [],
+    'testimonials' => [],
+
     // status: available | built | planned
     'integrations' => [
         ['name' => 'Signed webhooks', 'group' => 'Intake', 'status' => 'available', 'note' => 'HMAC-SHA256 signature and timestamp. Works with anything that can send a POST.'],

@@ -780,3 +780,23 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 .pv-audit time { color: #6a6d66; margin-inline-end: 0.5rem; }
 .pv-acts span { font-weight: 600; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 2px solid #cfc9b9; }
 .pv-acts span.is-ok { border-color: #1f6b50; color: #1f6b50; }
+
+// ---------------------------------------------------------------- customer logos, quotes and pricing (shown only when real)
+.pv-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 2.2rem; padding: 1.2rem 0; border-top: 1px solid var(--rule); }
+.pv-logos p { margin: 0; font-weight: 600; color: var(--brand); }
+.pv-logos ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.4rem; margin: 0; padding: 0; }
+.pv-logos img { display: block; height: 2rem; width: auto; filter: grayscale(1); opacity: 0.75; }
+.pv-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.25rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.pv-quote { margin: 0; background: #fff; border-radius: 0.8rem; padding: 1.6rem; box-shadow: 0 1px 2px rgba(20, 23, 21, 0.06), 0 24px 48px -28px rgba(20, 23, 21, 0.4); }
+.pv-quote blockquote { margin: 0 0 1.2rem; font: 600 1.25rem/1.4 var(--display); letter-spacing: -0.012em; }
+.pv-quote figcaption { color: #62655f; font-size: 0.95rem; }
+.pv-quote figcaption b { display: block; color: var(--ink); }
+.pv-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.25rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.pv-plan { border: 1px solid #d3cdbd; border-radius: 0.9rem; padding: clamp(1.4rem, 3vw, 2rem); background: #fff; display: flex; flex-direction: column; }
+.pv-plan.is-featured { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), 0 24px 48px -30px rgba(19, 78, 58, 0.6); }
+.pv-plan h3 { font-size: 1.25rem; margin: 0 0 0.6rem; }
+.pv-price { font: 700 2.2rem/1.1 var(--display); letter-spacing: -0.025em; margin-bottom: 1.2rem; }
+.pv-price span { font: 400 1rem var(--bs-font-sans-serif); letter-spacing: 0; color: #62655f; }
+.pv-plan ul { list-style: none; margin: 0 0 1.6rem; padding: 0; display: grid; gap: 0.6rem; flex: 1; }
+.pv-plan li { display: flex; gap: 0.6rem; color: #3f433e; }
+.pv-plan li::before { content: ''; flex: none; width: 0.45rem; height: 0.45rem; margin-top: 0.55rem; border-radius: 50%; background: var(--brand); }

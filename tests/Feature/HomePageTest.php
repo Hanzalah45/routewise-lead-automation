@@ -27,6 +27,27 @@ class HomePageTest extends TestCase
         }
     }
 
+    public function test_pricing_shows_the_trial_and_the_founding_pilot(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Try it free')->assertSee('Founding pilot')->assertSee('USD 49 a month per workspace');
+
+        config(['site.pilot.enabled' => false]);
+        $this->get('/')->assertOk()->assertDontSee('Founding pilot');
+    }
+
+    public function test_customer_logos_and_quotes_appear_only_when_a_real_approved_entry_exists(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('In their words')->assertDontSee('Used by');
+
+        config(['site.testimonials' => [
+            ['quote' => 'Approved quote text', 'name' => 'Real Person', 'role' => 'Owner', 'business' => 'Real Clinic', 'approved' => true],
+            ['quote' => 'Draft quote not approved', 'name' => 'Someone', 'role' => 'Owner', 'business' => 'Other', 'approved' => false],
+        ]]);
+        config(['site.customer_logos' => [['name' => 'Real Clinic', 'logo' => 'brand/routewise-logo-clear.png']]]);
+
+        $this->get('/')->assertOk()->assertSee('In their words')->assertSee('Approved quote text')->assertDontSee('Draft quote not approved')->assertSee('Used by');
+    }
+
     public function test_the_walkthrough_button_follows_the_video_file(): void
     {
         $html = $this->get('/')->getContent();
