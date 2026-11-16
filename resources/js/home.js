@@ -97,6 +97,27 @@ $$('[data-trades]').forEach((box) => {
     select(tabs[0]);
 });
 
+// The portal tour: each job jumps the video to its chapter, and the current chapter lights up while it plays
+$$('[data-tour]').forEach((box) => {
+    const video = box.querySelector('video');
+    const buttons = $$('[data-seek]', box);
+    if (!video || !buttons.length) { buttons.forEach((b) => { b.disabled = true; }); return; }
+    // chapter start (seconds) and the job it lights; job 4 ("Talk and book") shares the lead-record scene with job 3
+    const chapters = [{ t: 4, job: 0 }, { t: 12, job: 1 }, { t: 27, job: 2 }, { t: 50, job: 4 }, { t: 89, job: 5 }];
+    const light = () => {
+        const t = video.currentTime;
+        let active = -1;
+        chapters.forEach((c) => { if (t >= c.t - 0.2) active = c.job; });
+        buttons.forEach((b, i) => b.classList.toggle('is-active', i === active));
+    };
+    const seek = (to) => {
+        const go = () => { video.currentTime = to; video.play().catch(() => {}); };
+        if (video.readyState > 0) go(); else { video.addEventListener('loadedmetadata', go, { once: true }); video.load(); }
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => seek(Number(b.dataset.seek))));
+    video.addEventListener('timeupdate', light);
+});
+
 // 4. Small details: header shadow once scrolled, numbers that count up, windows that tilt a little, the walkthrough video
 const header = document.querySelector('.site-header');
 if (header) {

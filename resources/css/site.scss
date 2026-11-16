@@ -755,3 +755,28 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
   .pv-stage .pv-win, .pv-bigwin .pv-win { transform: none !important; }
   .js .pv-mail, .js .pv-path li { opacity: 1; transform: none; transition: none; }
 }
+
+// ---------------------------------------------------------------- portal tour index and team controls (17 Nov)
+.pv-tour { display: grid; grid-template-columns: minmax(0, 5.4fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.pv-jobs { list-style: none; margin: 0; padding: 0; border-top: 1px solid #cfc9b9; }
+.pv-jobs button { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 0.9rem; width: 100%; text-align: start; background: none; border: 0; border-bottom: 1px solid #cfc9b9; border-inline-start: 3px solid transparent; padding: 1.1rem 0.7rem; cursor: pointer; color: inherit; transition: background-color 0.2s, border-color 0.2s; }
+.pv-jobs button:hover { background: rgba(19, 78, 58, 0.05); }
+.pv-jobs button.is-active { background: rgba(19, 78, 58, 0.08); border-inline-start-color: var(--brand); }
+.pv-jobs .n { font: 500 0.85rem 'IBM Plex Mono', monospace; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid #b9b3a3; display: grid; place-items: center; color: #4d514b; }
+.pv-jobs .is-active .n { background: var(--brand); color: #fff; border-color: var(--brand); }
+.pv-jobs .t b { display: block; font: 650 1.25rem/1.2 var(--display); letter-spacing: -0.015em; }
+.pv-jobs .t em { display: block; font-style: normal; color: #4d514b; margin: 0.3rem 0 0.55rem; font-size: 1rem; line-height: 1.45; }
+.pv-jobs .t i { display: inline-block; font-style: normal; font-size: 0.8rem; background: #e7efe9; color: #1c4a38; padding: 0.15rem 0.55rem; border-radius: 0.35rem; margin: 0 0.35rem 0.3rem 0; }
+.pv-jobs .at { font: 400 0.85rem 'IBM Plex Mono', monospace; color: #6a6d66; padding-top: 0.2rem; direction: ltr; unicode-bidi: isolate; }
+.pv-player { position: sticky; top: 6rem; }
+.pv-player video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 0.7rem; background: #0f3a2c; box-shadow: 0 2px 4px rgba(20, 23, 21, 0.08), 0 30px 60px -24px rgba(20, 23, 21, 0.5); }
+@media (max-width: 991.98px) { .pv-tour { grid-template-columns: 1fr; } .pv-player { position: static; order: -1; } }
+
+.pv-controls { background: #fff; border-radius: 0.8rem; padding: clamp(1.2rem, 3vw, 2rem); box-shadow: 0 1px 2px rgba(20, 23, 21, 0.06), 0 30px 60px -28px rgba(20, 23, 21, 0.4); }
+.pv-roles, .pv-acts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pv-roles span { font-weight: 600; padding: 0.55rem 1.1rem; border-radius: 0.6rem; background: #e7efe9; color: #1c4a38; }
+.pv-roles span.is-on { background: var(--brand); color: #fff; }
+.pv-audit { list-style: none; margin: 1.4rem 0; padding: 1.1rem 0; border-block: 1px solid #ece8de; display: grid; gap: 0.6rem; font: 400 0.9rem 'IBM Plex Mono', monospace; color: #4d514b; }
+.pv-audit time { color: #6a6d66; margin-inline-end: 0.5rem; }
+.pv-acts span { font-weight: 600; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 2px solid #cfc9b9; }
+.pv-acts span.is-ok { border-color: #1f6b50; color: #1f6b50; }

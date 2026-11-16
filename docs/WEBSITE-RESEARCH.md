@@ -50,3 +50,27 @@ Not measured: vCita (blocked the browser), Dynamics 365 (page did not render), O
 ## What applies to Routewise
 
 Logos, testimonials, prices and customer numbers are not available, so those sections are left out rather than invented.
+
+## Which sections the 33 home pages have (counted from their headings, 17 Nov 2026)
+
+Counts are approximate: a section was counted when a page had a heading or block clearly doing that job. Figures are out of the 33 pages read.
+
+| Section | Pages | What it is for | Who skips it |
+|---|---|---|---|
+| Hero with one call to action | 33 | Say what it is, and give the first step | none |
+| Product picture, big and early | 33 | Prove it is real software | none |
+| Trust strip (logos, customer counts, ratings) | about 25 | "Others use it" | very young products |
+| Feature blocks, three to six, each with a screen | 33 | Show what it does | none |
+| AI or automation block | about 22 | Look current | small field-service brands |
+| Final call to action | about 30 | Catch the visitor who read to the end | a few suites that use only the footer |
+| Customer stories or quotes | about 14 | Social proof in words | products with no customers to quote |
+| Integrations | about 13 | "It fits what I use" | single-purpose tools |
+| By industry, role or team size | about 11 | "This is for me" | one-audience tools |
+| One big value statement | about 8 | A pause that says the idea in one breath | most suites |
+| Pricing teaser | about 7 | Remove price fear | products that hide pricing |
+| Security or data control | about 6 | Reassure larger buyers | small-business tools |
+| FAQ | about 5 | Answer the last doubts | most |
+| Developer or API | about 2 | Talk to builders | everyone but developer tools |
+| Changelog or news | about 2 | Show it keeps improving | most |
+
+What this means for a product with no logos, stories or prices yet: skip trust logos, customer stories and pricing; keep hero, product picture, feature blocks, industries, integrations (as "where enquiries come from"), FAQ and the final call to action; add a short portal tour, because showing how it is used is what the missing proof would otherwise do.

@@ -13,11 +13,11 @@
     <div class="pv-wrap">
         <div>
             <h1>Every enquiry answered<br><span>None left to chance</span></h1>
-            <p class="lede">Routewise gives each new enquiry an owner and a deadline, moves it to the next person if nobody replies, and keeps the reason for every step.</p>
+            <p class="lede">Every new enquiry gets an owner and a deadline. If nobody replies, it moves to the next person. The reason for every step is kept.</p>
             <div class="pv-ctas">
                 @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@endif
                 <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>
-                @if(file_exists(public_path('videos/walkthrough.mp4')))<button type="button" class="pv-watch" data-video-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg>Watch the walkthrough</button>@endif
+                @if(file_exists(public_path('videos/portal-tour.mp4')))<button type="button" class="pv-watch" data-video-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg>Watch the portal tour</button>@endif
             </div>
             <p class="fine pv-micro">14 days free, no card asked @if(config('routewise.public_demo'))· <a href="{{ route('login') }}">Open the live demo</a>@endif</p>
         </div>
@@ -99,7 +99,7 @@
         <div>
             <p class="pv-kicker">Every enquiry gets an owner</p>
             <h2 class="pv-h2">The moment it arrives, <span>someone is responsible</span></h2>
-            <p class="pv-sub">Routewise reads the message, scores it, and gives it to the right person by area, type of work and who has room today. The reason is saved with it.</p>
+            <p class="pv-sub">Routewise reads the message and scores it. Then it picks a person by area, work type and who has room today. The reason is saved with it.</p>
             <ul class="pv-points">
                 <li>Scoring rules you can read and change</li>
                 <li>Routing by region, segment and daily capacity</li>
@@ -116,7 +116,7 @@
         <div>
             <p class="pv-kicker">The response clock</p>
             <h2 class="pv-h2">A deadline starts <span>and if it passes, the next person is told</span></h2>
-            <p class="pv-sub">You decide how long a hot, warm or cold enquiry may wait, and whether the clock only runs in working hours. A missed deadline moves the enquiry on, alerts the people you chose, and stays on the record.</p>
+            <p class="pv-sub">You set how long a hot, warm or cold enquiry may wait. Working hours are optional. A miss moves the enquiry on and alerts your managers. It stays on the record.</p>
             <a class="pv-link" href="{{ route('site.platform') }}#routing">How the response clock works</a>
         </div>
         <div class="pv-clock">
@@ -133,6 +133,28 @@
     </div>
 </section>
 
+{{-- 4b. The portal tour: 13 tools in 6 jobs, each one a jump point in the video --}}
+<section class="pv-panel pv-white pv-reveal" id="tour">
+    <p class="pv-kicker">The portal tour</p>
+    <h2 class="pv-h2" style="max-width:22ch">13 tools, six jobs, <span>one screen at a time</span></h2>
+    <p class="pv-sub">Watch the real portal in under two minutes. Or jump straight to the part you care about.</p>
+    <div class="pv-tour" data-tour style="margin-top:clamp(2rem,4vw,3rem)">
+        <ol class="pv-jobs">
+            <li><button type="button" data-seek="4"><span class="n">1</span><span class="t"><b>Capture</b><em>Forms, lead ads and WhatsApp land in one list. Duplicates are linked and spam is flagged.</em><i>Lead sources</i></span><span class="at">0:04</span></button></li>
+            <li><button type="button" data-seek="12"><span class="n">2</span><span class="t"><b>Understand</b><em>Each enquiry is scored on rules you write and read for what the customer wants.</em><i>Scoring rules</i><i>Message reading</i></span><span class="at">0:12</span></button></li>
+            <li><button type="button" data-seek="27"><span class="n">3</span><span class="t"><b>Assign and time</b><em>Each one gets an owner and a reply deadline. If nobody answers, the next person is told.</em><i>Routing</i><i>Response clock</i></span><span class="at">0:27</span></button></li>
+            <li><button type="button" data-seek="27"><span class="n">4</span><span class="t"><b>Talk and book</b><em>Email and WhatsApp threads, drafted replies, reminders, meetings and calls sit on the lead.</em><i>Inbox and replies</i><i>Follow-ups and meetings</i><i>Calls</i></span><span class="at">0:27</span></button></li>
+            <li><button type="button" data-seek="50"><span class="n">5</span><span class="t"><b>Track</b><em>Contacts, companies, a deals board, reports and simple rules for the routine.</em><i>Contacts and deals</i><i>Pipeline report</i><i>Automations</i></span><span class="at">0:50</span></button></li>
+            <li><button type="button" data-seek="89"><span class="n">6</span><span class="t"><b>Team and privacy</b><em>Five roles decide who sees what. Every change is logged.</em><i>Roles and audit log</i><i>Privacy tools</i></span><span class="at">1:29</span></button></li>
+        </ol>
+        <div class="pv-player">
+            @if(file_exists(public_path('videos/portal-tour.mp4')))
+            <video controls playsinline preload="none"@if(file_exists(public_path('videos/portal-tour.jpg'))) poster="{{ asset('videos/portal-tour.jpg') }}"@endif><source src="{{ asset('videos/portal-tour.mp4') }}" type="video/mp4"></video>
+            @endif
+        </div>
+    </div>
+</section>
+
 {{-- 5. One complete history --}}
 <section class="pv-panel pv-white pv-reveal">
     <div class="pv-stackhead">
@@ -141,7 +163,7 @@
             <h2 class="pv-h2" style="max-width:22ch">Who it came from, what they asked, <span>and what happened next</span></h2>
         </div>
         <div>
-            <p class="pv-sub" style="margin-top:0">Every lead becomes one contact and one deal in the built-in CRM, with notes, calls, meetings and tasks. No copying between sheets.</p>
+            <p class="pv-sub" style="margin-top:0">Each lead becomes one contact and one deal. Notes, calls, meetings and tasks live with it. Nothing is copied between sheets.</p>
             <a class="pv-link" href="{{ route('site.platform') }}#crm">See the CRM</a>
         </div>
     </div>
@@ -159,7 +181,7 @@
         <div>
             <p class="pv-kicker">The owner’s view</p>
             <h2 class="pv-h2">See whether your team <span>is actually following up</span></h2>
-            <p class="pv-sub">How fast enquiries get a first reply, how many are inside the deadline, what is overdue right now, and which source gets answered quickest.</p>
+            <p class="pv-sub">See how fast enquiries get a first reply. See what is overdue right now. See which source gets answered quickest.</p>
             <a class="pv-link" href="{{ route('site.platform') }}#reports">Reports</a>
         </div>
         <div class="pv-stage">
@@ -178,7 +200,7 @@
             <h2 class="pv-h2" style="max-width:20ch">From enquiry to booked, <span>on one board</span></h2>
         </div>
         <div>
-            <p class="pv-sub" style="margin-top:0">Every enquiry that passes intake lands here as a deal that already has its owner. Move it with the menu on its card, rename the stages, set the odds, and see open and weighted value for each one.</p>
+            <p class="pv-sub" style="margin-top:0">Every enquiry lands here as a deal that already has its owner. Move it with the menu on its card. Rename the stages and set the odds. See open and weighted value for each stage.</p>
         </div>
     </div>
     <div class="pv-bigwin"><div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Deals</span></div><x-site.shot image="deals" sizes="(min-width: 1240px) 1100px, 100vw" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu" /></div></div>
@@ -200,6 +222,26 @@
             <div class="pv-case" role="tabpanel" id="p-home" aria-labelledby="t-home"><div class="d-src">Arrives mid-morning, website form</div><q>Water is leaking under the kitchen sink. Can someone come today?</q><dl><dt>Scored</dt><dd>Hot: emergency and today are read as buying intent</dd><dt>Given to</dt><dd>Whoever covers the area and has room, on the fast track</dd><dt>If no reply</dt><dd>Moves to the next owner and the managers you chose are alerted</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the home services setup</a></div>
             <div class="pv-case" role="tabpanel" id="p-salon" aria-labelledby="t-salon"><div class="d-src">Arrives from a link in bio</div><q>Do you have a bridal package for 12 March? How much for four people?</q><dl><dt>Scored</dt><dd>Warm to hot: a date and a price question</dd><dt>Given to</dt><dd>Reception, by who has the fewest open enquiries today</dd><dt>If no reply</dt><dd>Moves to the salon manager before the customer asks elsewhere</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the salon setup</a></div>
             <div class="pv-case" role="tabpanel" id="p-property" aria-labelledby="t-property"><div class="d-src">Arrives on WhatsApp</div><q>Is the two-bedroom on Palm Street still available? I can view it tomorrow.</q><dl><dt>Scored</dt><dd>Hot: availability asked, a viewing offered</dd><dt>Given to</dt><dd>The agent who covers that area</dd><dt>If no reply</dt><dd>Moves to the team lead with a fresh deadline</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the property setup</a></div>
+        </div>
+    </div>
+</section>
+
+{{-- 8b. Team and privacy --}}
+<section class="pv-panel pv-sage pv-reveal">
+    <div class="pv-split">
+        <div>
+            <p class="pv-kicker">Team and privacy</p>
+            <h2 class="pv-h2">Who sees what stays in your hands <span>and every change is logged</span></h2>
+            <p class="pv-sub">Give each person the right role. Keep consent on the record. Export or erase a person’s data when asked.</p>
+        </div>
+        <div class="pv-controls">
+            <div class="pv-roles"><span class="is-on">Owner</span><span>Admin</span><span>Manager</span><span>Member</span><span>Viewer</span></div>
+            <ul class="pv-audit">
+                <li><time>10:11</time> Nadia changed Imran’s role to Manager</li>
+                <li><time>10:14</time> Imran exported 12 contacts</li>
+                <li><time>10:20</time> Consent withdrawn, reminders stopped</li>
+            </ul>
+            <div class="pv-acts"><span class="is-ok">Consent given</span><span>Export</span><span>Erase</span></div>
         </div>
     </div>
 </section>
@@ -230,10 +272,10 @@
 
 </div>
 
-@if(file_exists(public_path('videos/walkthrough.mp4')))
-<dialog class="pv-dialog" data-video aria-label="Routewise walkthrough video">
+@if(file_exists(public_path('videos/portal-tour.mp4')))
+<dialog class="pv-dialog" data-video aria-label="Routewise portal tour video">
     <form method="dialog"><button class="pv-dialog-close" aria-label="Close video">&times;</button></form>
-    <video controls playsinline preload="none"@if(file_exists(public_path('videos/walkthrough.jpg'))) poster="{{ asset('videos/walkthrough.jpg') }}"@endif><source src="{{ asset('videos/walkthrough.mp4') }}" type="video/mp4"></video>
+    <video controls playsinline preload="none"@if(file_exists(public_path('videos/portal-tour.jpg'))) poster="{{ asset('videos/portal-tour.jpg') }}"@endif><source src="{{ asset('videos/portal-tour.mp4') }}" type="video/mp4"></video>
 </dialog>
 @endif
 @endsection

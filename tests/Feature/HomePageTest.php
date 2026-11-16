@@ -30,7 +30,7 @@ class HomePageTest extends TestCase
     public function test_the_walkthrough_button_follows_the_video_file(): void
     {
         $html = $this->get('/')->getContent();
-        $exists = file_exists(public_path('videos/walkthrough.mp4'));
+        $exists = file_exists(public_path('videos/portal-tour.mp4'));
 
         $this->assertSame($exists, str_contains($html, 'data-video-open'));
         $this->assertSame($exists, str_contains($html, 'dialog class="pv-dialog"'));
