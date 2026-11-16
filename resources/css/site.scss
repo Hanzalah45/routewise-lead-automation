@@ -651,3 +651,27 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 .d-phone b { font-size: 0.82rem; }
 .pv-bigring .t small, .d-time small { font-size: 0.8rem; color: #6a6d66; }
 .pv-job .rule { font-family: var(--bs-font-sans-serif); font-size: 0.8rem; letter-spacing: 0; padding: 0.2rem 0.55rem; border-radius: 0.35rem; }
+
+// ---------------------------------------------------------------- final review pass (17 Nov): four-AI and 33-site comparison
+.pv-hero h1 span, .pv-h2 span { color: #6f736b; }                       // grey half now passes contrast on the warm page
+.pv-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.8rem; padding: 1.2rem 0 1.4rem; border-top: 1px solid var(--rule); }
+.pv-sources p { margin: 0; font-weight: 600; color: var(--brand); }
+.pv-sources ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0; padding: 0; }
+.pv-sources li { color: #3f433e; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.pv-sources li::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--brand); }
+.pv-stackhead { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: end; margin-bottom: clamp(2rem, 4vw, 3rem); }
+@media (max-width: 991.98px) { .pv-stackhead { grid-template-columns: 1fr; } }
+.pv-bigwin { max-width: 62rem; margin-inline: auto; }
+.pv-bigwin .pv-win { box-shadow: 0 1px 2px rgba(20, 23, 21, 0.06), 0 16px 32px -10px rgba(20, 23, 21, 0.2), 0 50px 90px -30px rgba(20, 23, 21, 0.4); }
+.pv-bigring { width: min(11rem, 60%); }
+.pv-bigring .t { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.pv-path { max-width: 46rem; gap: 1.5rem; }
+.pv-path li { text-align: start; padding: 2.1rem 0.25rem 0; font-size: 0.97rem; line-height: 1.45; }
+.pv-path li::before { inset-inline-start: 0.25rem; margin-inline-start: 0; }
+.pv-path::before { inset-inline: 0.8rem 14%; top: 0.62rem; }
+.pv-path .tt { display: block; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.85rem; color: #6a6d66; margin-bottom: 0.15rem; }
+.pv-path b { font: 650 1.15rem/1.25 var(--display); letter-spacing: -0.012em; margin-bottom: 0.2rem; }
+.pv-job .rule { background: #e6efe9; color: #1c4a38; }
+.pv-clock { justify-items: start; gap: 1.8rem; }
+@media (max-width: 767.98px) { .pv-path { grid-template-columns: 1fr; } .pv-path::before { display: none; } }
+.d-phone b { color: #134e3a; }

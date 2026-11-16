@@ -21,7 +21,7 @@
             <p class="fine pv-micro">14 days free, no card asked. @if(config('routewise.public_demo'))<a href="{{ route('login') }}">Open the live demo</a>.@endif</p>
         </div>
 
-        <div class="app" data-demo data-step="5" role="img" aria-label="An animated example: a new dental enquiry arrives, is scored, given to the receptionist with a five-minute deadline, moves to the practice manager when the deadline passes, and is answered.">
+        <div class="app" data-demo data-step="5" role="img" aria-label="An animated example: a new dental enquiry arrives, is scored, given to the receptionist with a five-minute deadline, and is answered on time.">
             <div class="pv-win">
                 <div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Enquiries</span></div>
                 <div class="app-body">
@@ -31,29 +31,41 @@
                             <span class="d-name">Sarah Ahmed</span>
                             <span class="d-msg">“Hi, I'd like a dental cleaning this week. Is Thursday free?”</span>
                             <div class="d-chips"><em class="hot">Hot · 82</em><em>Asks for an appointment</em><em>Wants it this week</em><em>Phone given</em></div>
-                            <div class="d-owner"><span class="d-av b" data-av>I</span><span><b data-owner>Imran, practice manager</b></span></div>
+                            <div class="d-owner"><span class="d-av" data-av>N</span><span><b data-owner>Nadia, reception</b></span></div>
                         </div>
                         <ul class="d-log">
                             <li>10:02 · Received and scored</li>
                             <li>10:03 · Given to Nadia, 5 minutes to reply</li>
-                            <li class="is-bad">10:08 · Deadline passed</li>
-                            <li>10:08 · Moved to Imran, fresh 5 minutes</li>
-                            <li class="is-ok">10:09 · Imran replied, booked Thursday</li>
+                            <li class="is-ok">10:06 · Nadia replied in 2 min 48 s</li>
                         </ul>
                     </div>
                     <div class="d-side">
                         <div class="d-ring">
                             <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="d-track" cx="60" cy="60" r="52" fill="none" stroke-width="6"/><circle class="d-arc" data-arc cx="60" cy="60" r="52" fill="none" stroke-width="6" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
-                            <div class="d-time" data-time>00:07<small>to reply</small></div>
+                            <div class="d-time" data-time>02:48<small>to reply</small></div>
                         </div>
-                        <div class="d-state" data-state>Replied and booked</div>
+                        <div class="d-state" data-state>Answered on time</div>
                     </div>
                 </div>
             </div>
-            <div class="d-phone"><b>ESCALATED TO YOU</b><span class="d-av b">I</span><span>Sarah Ahmed, dental cleaning. Nobody has replied in 5 minutes.</span></div>
+            <div class="d-phone"><b>New enquiry for you</b><span class="d-av">N</span><span>Sarah Ahmed, dental cleaning. Reply within 5 minutes.</span></div>
         </div>
     </div>
 </section>
+
+{{-- Where enquiries come from --}}
+<div class="pv-wrap">
+    <div class="pv-sources" aria-label="Where enquiries come from">
+        <p>Enquiries arrive from</p>
+        <ul>
+            <li>Website forms</li>
+            <li>Meta lead ads</li>
+            <li>Google lead ads</li>
+            <li>WhatsApp</li>
+            <li>Any tool that can send a signed request</li>
+        </ul>
+    </div>
+</div>
 
 <div class="pv-wrap">
 
@@ -66,10 +78,10 @@
             <p class="pv-sub">Messages land in a shared inbox, a spreadsheet or a phone. Everyone assumes someone else has it. By the time anyone looks, the customer has booked somewhere else.</p>
         </div>
         <div class="pv-inbox" aria-label="An example inbox where nobody has replied">
-            <div class="pv-mail"><span class="d-av">S</span><div><b>Sarah Ahmed</b><span>Dental cleaning this week? Is Thursday free?</span></div><div class="age"><span data-age="8137">2:15:37</span><small>unanswered</small></div></div>
-            <div class="pv-mail"><span class="d-av">T</span><div><b>Tom Becker</b><span>Water leaking under the sink, can someone come today?</span></div><div class="age"><span data-age="3920">1:05:20</span><small>unanswered</small></div></div>
-            <div class="pv-mail"><span class="d-av">N</span><div><b>Nadia Aziz</b><span>Bridal package for 12 March, how much for four?</span></div><div class="age"><span data-age="1305">0:21:45</span><small>unanswered</small></div></div>
-            <div class="pv-mail"><span class="d-av">O</span><div><b>Omar Said</b><span>Is the two-bedroom on Palm Street still available?</span></div><div class="age"><span data-age="640">0:10:40</span><small>unanswered</small></div></div>
+            <div class="pv-mail"><span class="d-av">S</span><div><b>Sarah Ahmed</b><span>Dental cleaning this week? Is Thursday free?</span></div><div class="age"><span>2 h 15 min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">T</span><div><b>Tom Becker</b><span>Water leaking under the sink, can someone come today?</span></div><div class="age"><span>1 h 5 min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">N</span><div><b>Nadia Aziz</b><span>Bridal package for 12 March, how much for four?</span></div><div class="age"><span>22 min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">O</span><div><b>Omar Said</b><span>Is the two-bedroom on Palm Street still available?</span></div><div class="age"><span>11 min</span><small>no reply</small></div></div>
         </div>
     </div>
 </section>
@@ -78,10 +90,10 @@
 <section class="pv-panel pv-sand pv-reveal">
     <div class="pv-split is-flip">
         <div class="pv-assign" aria-label="Four enquiries, each given to a person with the reason">
-            <div class="pv-job"><div><b>Sarah Ahmed · dental cleaning</b><span>Website form</span><br><span class="rule">covers this area · has room today</span></div><span class="pv-who"><span class="d-av">N</span>Nadia</span></div>
-            <div class="pv-job"><div><b>Tom Becker · leaking sink</b><span>Website form</span><br><span class="rule">emergency work · on-call first</span></div><span class="pv-who"><span class="d-av b">J</span>Jo</span></div>
-            <div class="pv-job"><div><b>Nadia Aziz · bridal package</b><span>Link in bio</span><br><span class="rule">bookings · fewest open today</span></div><span class="pv-who"><span class="d-av">M</span>Mira</span></div>
-            <div class="pv-job"><div><b>Omar Said · two-bedroom viewing</b><span>WhatsApp</span><br><span class="rule">Palm Street area · agent</span></div><span class="pv-who"><span class="d-av b">H</span>Hana</span></div>
+            <div class="pv-job"><div><b>Sarah Ahmed · dental cleaning</b><span>Website form</span><br><span class="rule">Because Nadia covers this area and has room today</span></div><span class="pv-who"><span class="d-av">N</span>Nadia</span></div>
+            <div class="pv-job"><div><b>Tom Becker · leaking sink</b><span>Website form</span><br><span class="rule">Because Jo is on call for emergencies</span></div><span class="pv-who"><span class="d-av b">J</span>Jo</span></div>
+            <div class="pv-job"><div><b>Nadia Aziz · bridal package</b><span>Link in bio</span><br><span class="rule">Because Mira has the fewest open enquiries today</span></div><span class="pv-who"><span class="d-av">M</span>Mira</span></div>
+            <div class="pv-job"><div><b>Omar Said · two-bedroom viewing</b><span>WhatsApp</span><br><span class="rule">Because Hana is the agent for Palm Street</span></div><span class="pv-who"><span class="d-av b">H</span>Hana</span></div>
         </div>
         <div>
             <p class="pv-kicker">Every enquiry gets an owner</p>
@@ -112,9 +124,9 @@
                 <div class="t">05:00<small>to first reply</small></div>
             </div>
             <ol class="pv-path">
-                <li><b>Nadia</b>Gets the enquiry and the clock</li>
-                <li class="late"><b>Time up</b>The miss is recorded</li>
-                <li><b>Imran</b>A fresh deadline starts</li>
+                <li><span class="tt">0:00</span><b>Nadia gets it</b>The enquiry, the reason, and a 5-minute clock</li>
+                <li class="late"><span class="tt">5:00</span><b>Time is up</b>The miss is recorded on the lead and the managers you chose are alerted</li>
+                <li><span class="tt">5:00</span><b>Imran gets it</b>A fresh deadline starts and the first miss stays on the record</li>
             </ol>
         </div>
     </div>
@@ -122,18 +134,21 @@
 
 {{-- 5. One complete history --}}
 <section class="pv-panel pv-white pv-reveal">
-    <div class="pv-split is-flip">
-        <div class="pv-stage">
-            <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Lead</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 992px) 700px, 100vw" alt="A Routewise lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
-            <div class="pv-float is-hot" style="inset-inline-start:-1.2rem;top:18%"><small>Score</small><b>Hot · 75</b></div>
-            <div class="pv-float" style="inset-inline-end:-1rem;bottom:14%"><small>Reason</small><b style="font-size:0.98rem">Asks for pricing and a demo today</b></div>
-        </div>
+    <div class="pv-stackhead">
         <div>
             <p class="pv-kicker">One complete history</p>
-            <h2 class="pv-h2">Who it came from, what they asked, <span>and what happened next.</span></h2>
-            <p class="pv-sub">Every lead becomes one contact and one deal in the built-in CRM, with notes, calls, meetings and tasks. No copying between sheets.</p>
+            <h2 class="pv-h2" style="max-width:22ch">Who it came from, what they asked, <span>and what happened next.</span></h2>
+        </div>
+        <div>
+            <p class="pv-sub" style="margin-top:0">Every lead becomes one contact and one deal in the built-in CRM, with notes, calls, meetings and tasks. No copying between sheets.</p>
             <a class="pv-link" href="{{ route('site.platform') }}#crm">See the CRM</a>
         </div>
+    </div>
+    <div class="pv-stage pv-bigwin">
+        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Lead</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A Routewise lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
+        <div class="pv-float is-hot" style="inset-inline-start:-1.2rem;top:16%"><small>Score</small><b>Hot · 75</b></div>
+        <div class="pv-float" style="inset-inline-start:-1.2rem;bottom:20%"><small>Reason</small><b style="font-size:0.98rem">Asks for pricing and a demo today</b></div>
+        <div class="pv-float" style="inset-inline-end:-1.2rem;top:30%"><small>Owner and deadline</small><b style="font-size:0.98rem">Sam Ortega · due in 14 min</b></div>
     </div>
 </section>
 
@@ -156,14 +171,16 @@
 
 {{-- 7. The board --}}
 <section class="pv-panel pv-sand pv-reveal">
-    <div class="pv-split is-flip">
-        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Deals</span></div><x-site.shot image="deals" sizes="(min-width: 992px) 700px, 100vw" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu" /></div>
+    <div class="pv-stackhead">
         <div>
             <p class="pv-kicker">The pipeline</p>
-            <h2 class="pv-h2">From enquiry to booked, <span>on one board.</span></h2>
-            <p class="pv-sub">Move a deal with the menu on its card. Rename the stages, set the odds, and see open and weighted value for every stage.</p>
+            <h2 class="pv-h2" style="max-width:20ch">From enquiry to booked, <span>on one board.</span></h2>
+        </div>
+        <div>
+            <p class="pv-sub" style="margin-top:0">Every enquiry that passes intake lands here as a deal that already has its owner. Move it with the menu on its card, rename the stages, set the odds, and see open and weighted value for each one.</p>
         </div>
     </div>
+    <div class="pv-bigwin"><div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Deals</span></div><x-site.shot image="deals" sizes="(min-width: 1240px) 1100px, 100vw" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu" /></div></div>
 </section>
 
 {{-- 8. For your kind of business --}}
@@ -178,10 +195,10 @@
             <button type="button" role="tab" id="t-property" aria-controls="p-property" aria-selected="false" tabindex="-1">Property<small>Viewings and enquiries</small></button>
         </div>
         <div>
-            <div class="pv-case" role="tabpanel" id="p-clinic" aria-labelledby="t-clinic"><div class="d-src">Arrives at 9 pm, website form</div><q>Hi, I'd like a dental cleaning this week. Is Thursday free?</q><dl><dt>Scored</dt><dd>Hot: asks for an appointment, wants it this week</dd><dt>Given to</dt><dd>Reception, with a 5-minute deadline that starts when the front desk opens</dd><dt>If no reply</dt><dd>Moves to the practice manager and stays on the record</dd></dl></div>
-            <div class="pv-case" role="tabpanel" id="p-home" aria-labelledby="t-home"><div class="d-src">Arrives mid-morning, website form</div><q>Water is leaking under the kitchen sink. Can someone come today?</q><dl><dt>Scored</dt><dd>Hot: emergency and today are read as buying intent</dd><dt>Given to</dt><dd>Whoever covers the area and has room, on the fast track</dd><dt>If no reply</dt><dd>Moves to the next owner and the managers you chose are alerted</dd></dl></div>
-            <div class="pv-case" role="tabpanel" id="p-salon" aria-labelledby="t-salon"><div class="d-src">Arrives from a link in bio</div><q>Do you have a bridal package for 12 March? How much for four people?</q><dl><dt>Scored</dt><dd>Warm to hot: a date and a price question</dd><dt>Given to</dt><dd>Reception, by who has the fewest open enquiries today</dd><dt>If no reply</dt><dd>Moves to the salon manager before the customer asks elsewhere</dd></dl></div>
-            <div class="pv-case" role="tabpanel" id="p-property" aria-labelledby="t-property"><div class="d-src">Arrives on WhatsApp</div><q>Is the two-bedroom on Palm Street still available? I can view it tomorrow.</q><dl><dt>Scored</dt><dd>Hot: availability asked, a viewing offered</dd><dt>Given to</dt><dd>The agent who covers that area</dd><dt>If no reply</dt><dd>Moves to the team lead with a fresh deadline</dd></dl></div>
+            <div class="pv-case" role="tabpanel" id="p-clinic" aria-labelledby="t-clinic"><div class="d-src">Arrives at 9 pm, website form</div><q>Hi, I'd like a dental cleaning this week. Is Thursday free?</q><dl><dt>Scored</dt><dd>Hot: asks for an appointment, wants it this week</dd><dt>Given to</dt><dd>Reception, with a 5-minute deadline that starts when the front desk opens</dd><dt>If no reply</dt><dd>Moves to the practice manager and stays on the record</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the clinic setup</a></div>
+            <div class="pv-case" role="tabpanel" id="p-home" aria-labelledby="t-home"><div class="d-src">Arrives mid-morning, website form</div><q>Water is leaking under the kitchen sink. Can someone come today?</q><dl><dt>Scored</dt><dd>Hot: emergency and today are read as buying intent</dd><dt>Given to</dt><dd>Whoever covers the area and has room, on the fast track</dd><dt>If no reply</dt><dd>Moves to the next owner and the managers you chose are alerted</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the home services setup</a></div>
+            <div class="pv-case" role="tabpanel" id="p-salon" aria-labelledby="t-salon"><div class="d-src">Arrives from a link in bio</div><q>Do you have a bridal package for 12 March? How much for four people?</q><dl><dt>Scored</dt><dd>Warm to hot: a date and a price question</dd><dt>Given to</dt><dd>Reception, by who has the fewest open enquiries today</dd><dt>If no reply</dt><dd>Moves to the salon manager before the customer asks elsewhere</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the salon setup</a></div>
+            <div class="pv-case" role="tabpanel" id="p-property" aria-labelledby="t-property"><div class="d-src">Arrives on WhatsApp</div><q>Is the two-bedroom on Palm Street still available? I can view it tomorrow.</q><dl><dt>Scored</dt><dd>Hot: availability asked, a viewing offered</dd><dt>Given to</dt><dd>The agent who covers that area</dd><dt>If no reply</dt><dd>Moves to the team lead with a fresh deadline</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the property setup</a></div>
         </div>
     </div>
 </section>

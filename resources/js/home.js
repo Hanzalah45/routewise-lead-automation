@@ -17,15 +17,13 @@ if ('IntersectionObserver' in window && !reduce) {
     revealables.forEach((el) => el.classList.add('in'));
 }
 
-// 2. The hero demo: an enquiry arrives, is scored, gets an owner, the clock runs, it is missed, moves on, and is answered
+// 2. The hero demo: an enquiry arrives, is scored, gets an owner, the clock runs, and the owner replies in time
 const demo = document.querySelector('[data-demo]');
 if (demo) {
     const C = 2 * Math.PI * 52;
     const arc = demo.querySelector('[data-arc]');
     const time = demo.querySelector('[data-time]');
     const state = demo.querySelector('[data-state]');
-    const owner = demo.querySelector('[data-owner]');
-    const av = demo.querySelector('[data-av]');
     const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.max(0, Math.floor(s % 60))).padStart(2, '0');
     const setRing = (left, colour) => {
         arc.setAttribute('stroke-dasharray', String(C));
@@ -37,13 +35,13 @@ if (demo) {
     const after = (ms, fn) => timers.push(setTimeout(fn, ms));
     let raf = 0;
 
-    const countDown = (ms, done) => {
+    const countDown = (ms, stopAt, done) => {
         const t0 = performance.now();
         const tick = (now) => {
             const f = Math.min(1, (now - t0) / ms);
-            const left = 300 * (1 - f);
+            const left = 300 - (300 - stopAt) * f;
             time.firstChild.textContent = fmt(left);
-            setRing(left, f > 0.6 ? '#b0481f' : '#1f6b50');
+            setRing(left, '#1f6b50');
             if (f < 1) raf = requestAnimationFrame(tick); else done();
         };
         raf = requestAnimationFrame(tick);
@@ -51,19 +49,15 @@ if (demo) {
 
     const finished = () => {
         step(5);
-        owner.textContent = 'Imran, practice manager';
-        av.textContent = 'I'; av.classList.add('b');
-        time.firstChild.textContent = '00:07';
-        state.textContent = 'Replied and booked';
-        setRing(300, '#1f6b50');
+        time.firstChild.textContent = '02:48';
+        state.textContent = 'Answered on time';
+        setRing(168, '#1f6b50');
     };
 
     const play = () => {
         cancelAnimationFrame(raf);
         timers.splice(0).forEach(clearTimeout);
         step(0);
-        owner.textContent = 'Nadia, reception';
-        av.textContent = 'N'; av.classList.remove('b');
         time.firstChild.textContent = '05:00';
         state.textContent = 'Waiting for a reply';
         setRing(300, '#1f6b50');
@@ -72,16 +66,10 @@ if (demo) {
         after(2600, () => {
             step(3);
             state.textContent = 'Clock running';
-            countDown(3400, () => {
-                step(4);
-                time.firstChild.textContent = '00:00';
-                state.textContent = 'Missed: moved to Imran';
-                owner.textContent = 'Imran, practice manager';
-                av.textContent = 'I'; av.classList.add('b');
-                after(2200, () => {
-                    finished();
-                    after(4800, play);
-                });
+            countDown(3200, 168, () => {
+                step(5);
+                state.textContent = 'Answered on time';
+                after(5200, play);
             });
         });
     };
@@ -89,23 +77,7 @@ if (demo) {
     if (reduce) finished(); else play();
 }
 
-// 3. The inbox that ages: the unanswered times keep counting
-const ages = $$('[data-age]');
-if (ages.length && !reduce) {
-    const start = ages.map((el) => Number(el.dataset.age));
-    const t0 = Date.now();
-    const draw = () => {
-        const dt = Math.floor((Date.now() - t0) / 1000);
-        ages.forEach((el, i) => {
-            const s = start[i] + dt;
-            el.textContent = Math.floor(s / 3600) + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-        });
-    };
-    draw();
-    setInterval(draw, 1000);
-}
-
-// 4. The trades switcher
+// 3. The trades switcher
 $$('[data-trades]').forEach((box) => {
     const tabs = $$('[role=tab]', box);
     const panels = $$('[role=tabpanel]', box);
