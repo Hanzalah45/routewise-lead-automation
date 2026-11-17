@@ -35,6 +35,18 @@ class HomePageTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('Founding pilot');
     }
 
+    public function test_the_founder_note_appears_only_after_the_owner_approves_it(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('From the founder')->assertDontSee('Why we are starting with a small pilot');
+
+        config(['site.founder.approved' => true]);
+        $html = $this->get('/')->assertOk()->assertSee('From the founder')->assertSee('Why we are starting with a small pilot')->assertSee('Founder, CoreHives')->getContent();
+        $this->assertStringNotContainsString('pv-founder-photo', $html);                   // no photo until a real one is set
+
+        config(['site.founder.photo' => 'images/founder/hanzalah.jpg']);
+        $this->get('/')->assertOk()->assertSee('pv-founder-photo', false)->assertSee('images/founder/hanzalah.jpg', false);
+    }
+
     public function test_customer_logos_and_quotes_appear_only_when_a_real_approved_entry_exists(): void
     {
         $this->get('/')->assertOk()->assertDontSee('In their words')->assertDontSee('Used by');

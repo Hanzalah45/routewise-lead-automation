@@ -80,6 +80,21 @@ return [
         ],
     ],
 
+    // The founder note on the home page (after pricing). It stays hidden until the owner has read the text and set SITE_FOUNDER_APPROVED=true.
+    // 'photo' is a path under public/ to a real photograph of the person named, ideally square, about 400 x 400 px. Never use an AI-generated face.
+    // Write only facts that are true. No invented history, credentials or numbers.
+    'founder' => [
+        'approved' => (bool) env('SITE_FOUNDER_APPROVED', false),
+        'name' => 'Hanzalah',
+        'role' => 'Founder, CoreHives',
+        'photo' => env('SITE_FOUNDER_PHOTO'),
+        'title' => 'Why we are starting with a small pilot',
+        'note' => [
+            'Routewise is built by CoreHives. Before a wider launch we are opening a small founding pilot, so we can set each workspace up with you and learn from how your team uses it.',
+            'You will see the price and the cancellation terms before you pay. If something does not fit your kind of enquiry, tell us. That is what the pilot is for.',
+        ],
+    ],
+
     // Real customers only. Both lists are empty on purpose: the sections appear on the home page by themselves once a real, approved entry is added.
     // Never add a logo or a quote that a real customer has not agreed to in writing, and never write one for them.
     //   customer_logos: ['name' => 'Acme Dental', 'logo' => 'images/customers/acme.svg', 'url' => 'https://acme.example']

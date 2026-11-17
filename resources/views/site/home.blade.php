@@ -327,6 +327,22 @@
     <p class="fine" style="margin-top:1.5rem">Full details on the <a href="{{ route('site.pricing') }}">pricing page</a>.</p>
 </section>
 
+{{-- Founder note: appears only after the owner has approved the text (and a real photo, if one is set) --}}
+@php($founder = config('site.founder'))
+@if(($founder['approved'] ?? false) && ! empty($founder['note']))
+<section class="pv-panel pv-sand pv-reveal" id="founder">
+    <div class="pv-founder">
+        @if(! empty($founder['photo']))<img class="pv-founder-photo" src="{{ asset($founder['photo']) }}" width="112" height="112" loading="lazy" alt="{{ $founder['name'] }}, {{ $founder['role'] }}">@endif
+        <div>
+            <p class="pv-kicker">From the founder</p>
+            <h2 class="pv-h2" style="max-width:24ch">{{ $founder['title'] }}</h2>
+            @foreach($founder['note'] as $paragraph)<p class="pv-sub">{{ $paragraph }}</p>@endforeach
+            <p class="pv-founder-sign"><b>{{ $founder['name'] }}</b>{{ $founder['role'] }}</p>
+        </div>
+    </div>
+</section>
+@endif
+
 {{-- 9. Questions --}}
 <section class="pv-panel pv-white pv-reveal">
     <p class="pv-kicker">Questions</p>

@@ -791,6 +791,12 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 .pv-quote blockquote { margin: 0 0 1.2rem; font: 600 1.25rem/1.4 var(--display); letter-spacing: -0.012em; }
 .pv-quote figcaption { color: #62655f; font-size: 0.95rem; }
 .pv-quote figcaption b { display: block; color: var(--ink); }
+.pv-founder { display: flex; gap: clamp(1.25rem, 3vw, 2.5rem); align-items: flex-start; }
+.pv-founder > div { min-width: 0; max-width: 46rem; }
+.pv-founder-photo { width: 7rem; height: 7rem; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 1px 2px rgba(20, 23, 21, 0.1), 0 14px 30px -14px rgba(20, 23, 21, 0.45); }
+.pv-founder-sign { margin: 1.25rem 0 0; color: #62655f; font-size: 0.95rem; }
+.pv-founder-sign b { display: block; color: var(--ink); }
+@media (max-width: 575.98px) { .pv-founder { flex-direction: column; } }
 .pv-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.25rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
 .pv-plan { border: 1px solid #d3cdbd; border-radius: 0.9rem; padding: clamp(1.4rem, 3vw, 2rem); background: #fff; display: flex; flex-direction: column; }
 .pv-plan.is-featured { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), 0 24px 48px -30px rgba(19, 78, 58, 0.6); }
