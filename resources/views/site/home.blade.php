@@ -19,7 +19,7 @@
                 <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>
                 @if(file_exists(public_path('videos/portal-tour.mp4')))<button type="button" class="pv-watch" data-video-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg>Watch the portal tour</button>@endif
             </div>
-            <p class="fine pv-micro">14 days free, no card asked @if(config('routewise.public_demo'))· <a href="{{ route('login') }}">Open the live demo</a>@endif</p>
+            <p class="fine pv-micro">14 days free, no card needed @if(config('routewise.public_demo'))· <a href="{{ route('login') }}">Open the live demo</a>@endif</p>
         </div>
 
         <div class="app" data-demo data-step="5" role="img" aria-label="An animated example: a new dental enquiry arrives, is scored, given to the receptionist with a five-minute deadline, and is answered on time.">
@@ -37,7 +37,7 @@
                         <ul class="d-log">
                             <li>10:02 · Received and scored</li>
                             <li>10:03 · Given to Nadia, 5 minutes to reply</li>
-                            <li class="is-ok">10:06 · Nadia replied in 2&nbsp;min 48&nbsp;s</li>
+                            <li class="is-ok">10:05 · Nadia replied in 2&nbsp;min 48&nbsp;s</li>
                         </ul>
                     </div>
                     <div class="d-side">
@@ -165,7 +165,7 @@
     <div class="pv-tour" data-tour style="margin-top:clamp(2rem,4vw,3rem)">
         <ol class="pv-jobs">
             <li><button type="button" data-seek="4"><span class="n">1</span><span class="t"><b>Capture</b><em>Forms, lead ads and WhatsApp land in one list. Duplicates are linked and spam is flagged.</em><i>Lead sources</i></span><span class="at">0:04</span></button></li>
-            <li><button type="button" data-seek="12"><span class="n">2</span><span class="t"><b>Understand</b><em>Each enquiry is scored on rules you write and read for what the customer wants.</em><i>Scoring rules</i><i>Message reading</i></span><span class="at">0:12</span></button></li>
+            <li><button type="button" data-seek="12"><span class="n">2</span><span class="t"><b>Understand</b><em>Each enquiry is scored on rules you set, and the message is read for what the customer wants.</em><i>Scoring rules</i><i>Message reading</i></span><span class="at">0:12</span></button></li>
             <li><button type="button" data-seek="27"><span class="n">3</span><span class="t"><b>Assign and time</b><em>Each one gets an owner and a reply deadline. If nobody answers, the next person is told.</em><i>Routing</i><i>Response clock</i></span><span class="at">0:27</span></button></li>
             <li><button type="button" data-seek="43"><span class="n">4</span><span class="t"><b>Talk and book</b><em>Email and WhatsApp threads, drafted replies, reminders, meetings and calls sit on the lead.</em><i>Inbox and replies</i><i>Follow-ups and meetings</i><i>Calls</i></span><span class="at">0:43</span></button></li>
             <li><button type="button" data-seek="50"><span class="n">5</span><span class="t"><b>Track</b><em>Contacts, companies, a deals board, reports and simple rules for the routine.</em><i>Contacts and deals</i><i>Pipeline report</i><i>Automations</i></span><span class="at">0:50</span></button></li>
@@ -193,9 +193,9 @@
     </div>
     <div class="pv-stage pv-bigwin">
         <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Lead</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A Routewise lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
-        <div class="pv-float is-hot" style="inset-inline-start:-1.2rem;top:16%"><small>Score</small><b>Hot · 75</b></div>
-        <div class="pv-float" style="inset-inline-start:-1.2rem;bottom:20%"><small>Reason</small><b style="font-size:0.98rem">Asks for pricing and a demo today</b></div>
-        <div class="pv-float" style="inset-inline-end:-1.2rem;top:30%"><small>Owner and deadline</small><b style="font-size:0.98rem">Sam Ortega · due in 14&nbsp;min</b></div>
+        <div class="pv-float is-hot" style="inset-inline-start:-5.2rem;top:14%"><small>Score</small><b>Hot · 75</b></div>
+        <div class="pv-float" style="inset-inline-start:2rem;bottom:-1.4rem"><small>Reason</small><b style="font-size:0.98rem">Asks for pricing and a demo today</b></div>
+        <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>Owner and deadline</small><b style="font-size:0.98rem">Sam Ortega · due in 14&nbsp;min</b></div>
     </div>
 </section>
 
@@ -210,8 +210,8 @@
         </div>
         <div class="pv-stage">
             <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Dashboard</span></div><x-site.shot image="dashboard" sizes="(min-width: 992px) 700px, 100vw" alt="The Routewise dashboard: leads received, hot leads, a speed-to-lead panel with median first contact, share within the deadline and overdue leads, lead flow by day and a funnel" /></div>
-            <div class="pv-float is-ok" style="inset-inline-start:-1.4rem;bottom:12%"><small>Within the deadline</small><b><span data-count="76">76</span>%</b></div>
-            <div class="pv-float" style="inset-inline-end:-1rem;top:16%"><small>Median first contact</small><b><span data-count="17">17</span>&nbsp;min</b></div>
+            <div class="pv-float is-ok" style="inset-inline-start:2rem;bottom:-1.4rem"><small>Within the deadline</small><b><span data-count="76">76</span>%</b></div>
+            <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>Median first contact</small><b><span data-count="17">17</span>&nbsp;min</b></div>
         </div>
     </div>
 </section>
@@ -224,7 +224,7 @@
             <h2 class="pv-h2" style="max-width:20ch">From enquiry to booked, <span>on one board</span></h2>
         </div>
         <div>
-            <p class="pv-sub" style="margin-top:0">Every enquiry lands here as a deal that already has its owner. Move it with the menu on its card. Rename the stages and set the odds. See open and weighted value for each stage.</p>
+            <p class="pv-sub" style="margin-top:0">Every enquiry lands here as a deal that already has its owner. Move it with the menu on its card. Rename the stages and set the win chance for each. See open and weighted value for each stage.</p>
         </div>
     </div>
     <div class="pv-bigwin"><div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Deals</span></div><x-site.shot image="deals" sizes="(min-width: 1240px) 1100px, 100vw" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu" /></div></div>
@@ -306,7 +306,7 @@
             <h3>Free trial</h3>
             <div class="pv-price">Free<span> for 14 days</span></div>
             <ul>
-                <li>No card asked</li>
+                <li>No card needed</li>
                 <li>Every tool in the portal tour</li>
                 <li>Your workspace becomes read-only afterwards, and nothing is deleted</li>
             </ul>
@@ -336,7 +336,7 @@
         <details><summary>What happens when nobody answers in time?</summary><p>The enquiry moves to the next best owner who has room, a fresh deadline starts, and the miss stays on the record. The people you chose are alerted by email, and by Slack or WhatsApp where you have connected them.</p></details>
         <details><summary>Where can enquiries come from?</summary><p>Your website forms and any tool that can send a secure web request, Meta and Google lead ads, and WhatsApp. Duplicates are linked and spam is flagged.</p></details>
         <details><summary>Who decides how long a reply may take?</summary><p>You do. Set a deadline for hot, warm and cold enquiries, choose working hours, and decide who is alerted when one is missed.</p></details>
-        <details><summary>How does the free trial work?</summary><p>Fourteen days, no card asked. See the <a href="{{ route('site.pricing') }}">pricing page</a> for the details.</p></details>
+        <details><summary>How does the free trial work?</summary><p>Fourteen days, no card needed. See the <a href="{{ route('site.pricing') }}">pricing page</a> for the details.</p></details>
     </div>
 </section>
 
