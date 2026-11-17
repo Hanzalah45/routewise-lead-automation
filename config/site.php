@@ -84,7 +84,7 @@ return [
     // 'photo' is a path under public/ to a real photograph of the person named, ideally square, about 400 x 400 px. Never use an AI-generated face.
     // Write only facts that are true. No invented history, credentials or numbers.
     'founder' => [
-        'approved' => (bool) env('SITE_FOUNDER_APPROVED', false),
+        'approved' => (bool) env('SITE_FOUNDER_APPROVED', true),   // approved by the owner on 17 Nov 2026; set SITE_FOUNDER_APPROVED=false to hide it
         'name' => 'Hanzalah',
         'role' => 'CTO and co-founder, CoreHives',
         'photo' => env('SITE_FOUNDER_PHOTO', 'images/founder/hanzalah.jpg'),

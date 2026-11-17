@@ -37,9 +37,10 @@ class HomePageTest extends TestCase
 
     public function test_the_founder_note_appears_only_after_the_owner_approves_it(): void
     {
+        config(['site.founder.approved' => false]);
         $this->get('/')->assertOk()->assertDontSee('From the team')->assertDontSee('Why we are starting with a small pilot');
 
-        config(['site.founder.approved' => true, 'site.founder.photo' => null]);
+        config(['site.founder.approved' => true,'site.founder.photo' => null]);
         $html =$this->get('/')->assertOk()->assertSee('From the team')->assertSee('Why we are starting with a small pilot')->assertSee('CTO and co-founder, CoreHives')->getContent();
         $this->assertStringNotContainsString('pv-founder-photo', $html);                   // no photo until a real one is set
 
