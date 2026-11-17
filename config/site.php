@@ -87,7 +87,7 @@ return [
         'approved' => (bool) env('SITE_FOUNDER_APPROVED', false),
         'name' => 'Hanzalah',
         'role' => 'CTO and co-founder, CoreHives',
-        'photo' => env('SITE_FOUNDER_PHOTO'),
+        'photo' => env('SITE_FOUNDER_PHOTO', 'images/founder/hanzalah.jpg'),
         'title' => 'Why we are starting with a small pilot',
         'note' => [
             'Routewise is built by CoreHives. Before a wider launch we are opening a small founding pilot, so we can set each workspace up with you and learn from how your team uses it.',
