@@ -334,7 +334,7 @@
     <div class="pv-founder">
         @if(! empty($founder['photo']))<img class="pv-founder-photo" src="{{ asset($founder['photo']) }}" width="112" height="112" loading="lazy" alt="{{ $founder['name'] }}, {{ $founder['role'] }}">@endif
         <div>
-            <p class="pv-kicker">From the founder</p>
+            <p class="pv-kicker">From the team</p>
             <h2 class="pv-h2" style="max-width:24ch">{{ $founder['title'] }}</h2>
             @foreach($founder['note'] as $paragraph)<p class="pv-sub">{{ $paragraph }}</p>@endforeach
             <p class="pv-founder-sign"><b>{{ $founder['name'] }}</b>{{ $founder['role'] }}</p>

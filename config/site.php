@@ -86,7 +86,7 @@ return [
     'founder' => [
         'approved' => (bool) env('SITE_FOUNDER_APPROVED', false),
         'name' => 'Hanzalah',
-        'role' => 'Founder, CoreHives',
+        'role' => 'CTO and co-founder, CoreHives',
         'photo' => env('SITE_FOUNDER_PHOTO'),
         'title' => 'Why we are starting with a small pilot',
         'note' => [
