@@ -12,7 +12,7 @@ class HomePageTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         $positions = [];
-        foreach (['Every enquiry answered', 'Enquiries arrive from', 'A missed enquiry is a missed booking', 'The moment it arrives', 'A deadline starts', 'Who it came from', 'See whether your team', 'From enquiry to', 'Different work', 'What people ask', 'See your own enquiries on the clock'] as $marker) {
+        foreach (['Every enquiry gets an owner','Enquiries arrive from', 'A missed enquiry is a missed booking', 'The moment it arrives', 'A deadline starts', 'Who it came from', 'See whether your team', 'From enquiry to', 'Different work', 'What people ask', 'See your own enquiries on the clock'] as $marker) {
             $pos = strpos($html, $marker);
             $this->assertNotFalse($pos, "Home page is missing: {$marker}");
             $positions[] = $pos;

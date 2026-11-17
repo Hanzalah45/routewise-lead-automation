@@ -12,8 +12,8 @@
 <section class="pv-hero">
     <div class="pv-wrap">
         <div>
-            <h1>Every enquiry answered<br><span>None left to chance</span></h1>
-            <p class="lede">Every new enquiry gets an owner and a deadline. If nobody replies, it moves to the next person. The reason for every step is kept.</p>
+            <h1>Every enquiry gets an owner<br><span>and a deadline</span></h1>
+            <p class="lede">If nobody replies in time, it moves to the next person. The reason for every step is kept.</p>
             <div class="pv-ctas">
                 @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">Start free trial</a>@endif
                 <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>
