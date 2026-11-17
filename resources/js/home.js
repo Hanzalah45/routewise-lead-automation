@@ -103,7 +103,7 @@ $$('[data-tour]').forEach((box) => {
     const buttons = $$('[data-seek]', box);
     if (!video || !buttons.length) { buttons.forEach((b) => { b.disabled = true; }); return; }
     // chapter start (seconds) and the job it lights; job 4 ("Talk and book") shares the lead-record scene with job 3
-    const chapters = [{ t: 4, job: 0 }, { t: 12, job: 1 }, { t: 27, job: 2 }, { t: 50, job: 4 }, { t: 89, job: 5 }];
+    const chapters = [{ t: 4, job: 0 }, { t: 12, job: 1 }, { t: 27, job: 2 }, { t: 43, job: 3 }, { t: 50, job: 4 }, { t: 89, job: 5 }];
     const light = () => {
         const t = video.currentTime;
         let active = -1;

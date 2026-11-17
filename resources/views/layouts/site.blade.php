@@ -49,9 +49,9 @@
                 <li>
                     <button class="m-link" type="button" data-dropdown aria-expanded="false" aria-controls="sub-product" @if(request()->routeIs('site.platform', 'site.integrations', 'site.security')) aria-current="page" @endif>Product <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                     <ul class="m-sub" id="sub-product">
-                        <li><a href="{{ route('site.platform') }}"><strong>Platform</strong><span>What exists today and what does not</span></a></li>
-                        <li><a href="{{ route('site.integrations') }}"><strong>Integrations</strong><span>Every connection, with its real status</span></a></li>
-                        <li><a href="{{ route('site.security') }}"><strong>Security</strong><span>What we do, and what we have not done</span></a></li>
+                        <li><a href="{{ route('site.platform') }}"><strong>Platform</strong><span>Every tool, from capture to reports</span></a></li>
+                        <li><a href="{{ route('site.integrations') }}"><strong>Integrations</strong><span>How enquiries and messages reach you</span></a></li>
+                        <li><a href="{{ route('site.security') }}"><strong>Security</strong><span>Roles, audit log and privacy</span></a></li>
                     </ul>
                 </li>
                 <li><a class="m-link" href="{{ route('site.solutions') }}" @if(request()->routeIs('site.solutions')) aria-current="page" @endif>Solutions</a></li>

@@ -31,7 +31,7 @@
                             <div class="d-src">Website form · 10:02</div>
                             <span class="d-name">Sarah Ahmed</span>
                             <span class="d-msg">“Hi, I’d like a dental cleaning this week. Is Thursday free?”</span>
-                            <div class="d-chips"><em class="hot">Hot · 82</em><em>Asks for an appointment</em><em>Wants it this week</em><em>Phone given</em></div>
+                            <div class="d-chips"><em class="hot">Hot · 82</em><em>Asks for an appointment</em><em>Wants it this week</em><em>Phone number given</em></div>
                             <div class="d-owner"><span class="d-av" data-av>N</span><span><b data-owner>Nadia, reception</b></span></div>
                         </div>
                         <ul class="d-log">
@@ -74,7 +74,7 @@
             <li>Meta lead ads</li>
             <li>Google lead ads</li>
             <li>WhatsApp</li>
-            <li>Any tool that can send a signed request</li>
+            <li>Any tool that can send a secure web request</li>
         </ul>
     </div>
 </div>
@@ -87,12 +87,12 @@
         <div>
             <p class="pv-kicker">The problem</p>
             <h2 class="pv-h2">A missed enquiry is a missed booking <span>and nobody knows it happened</span></h2>
-            <p class="pv-sub">Messages land in a shared inbox, a spreadsheet or a phone. Everyone assumes someone else has it. By the time anyone looks, the customer has booked somewhere else.</p>
+            <p class="pv-sub">Messages land in a shared inbox, a spreadsheet or a phone. Everyone assumes someone else has it. By the time anyone looks, the customer may have booked somewhere else.</p>
         </div>
         <div class="pv-inbox" aria-label="An example inbox where nobody has replied">
             <div class="pv-mail"><span class="d-av">S</span><div><b>Sarah Ahmed</b><span>Dental cleaning this week? Is Thursday free?</span></div><div class="age"><span>2&nbsp;h 15&nbsp;min</span><small>no reply</small></div></div>
             <div class="pv-mail"><span class="d-av">T</span><div><b>Tom Becker</b><span>Water leaking under the sink, can someone come today?</span></div><div class="age"><span>1&nbsp;h 5&nbsp;min</span><small>no reply</small></div></div>
-            <div class="pv-mail"><span class="d-av">N</span><div><b>Nadia Aziz</b><span>Bridal package for 12 March, how much for four?</span></div><div class="age"><span>22&nbsp;min</span><small>no reply</small></div></div>
+            <div class="pv-mail"><span class="d-av">L</span><div><b>Layla Aziz</b><span>Bridal package for 12 March, how much for four?</span></div><div class="age"><span>22&nbsp;min</span><small>no reply</small></div></div>
             <div class="pv-mail"><span class="d-av">O</span><div><b>Omar Said</b><span>Is the two-bedroom on Palm Street still available?</span></div><div class="age"><span>11&nbsp;min</span><small>no reply</small></div></div>
         </div>
     </div>
@@ -102,11 +102,11 @@
 <section class="pv-evidence pv-reveal" aria-label="What research says about reply speed">
     <figure>
         <p class="pv-fig">Nearly 7×</p>
-        <figcaption>as likely to reach a decision maker when a company contacts a new online enquiry within an hour rather than later.</figcaption>
+        <figcaption>as likely to have a real conversation with a decision maker when a company replies to an online enquiry within an hour, compared with one that waits an hour longer.</figcaption>
     </figure>
     <figure>
         <p class="pv-fig">23%</p>
-        <figcaption>of the 2,241 US companies audited never replied to a test enquiry. The average reply took 42 hours.</figcaption>
+        <figcaption>of the 2,241 US companies audited never replied to a test enquiry. Those that did reply took 42 hours on average.</figcaption>
     </figure>
     <p class="pv-cite">Source: James Oldroyd, Kristina McElheran and David Elkington, <a href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads" rel="noopener">“The Short Life of Online Sales Leads”</a>, Harvard Business Review, March 2011. It studied online sales enquiries at US companies, not clinics, and measured conversations, not sales.</p>
 </section>
@@ -117,7 +117,7 @@
         <div class="pv-assign" aria-label="Four enquiries, each given to a person with the reason">
             <div class="pv-job"><div><b>Sarah Ahmed · dental cleaning</b><span>Website form</span><br><span class="rule">Because Nadia covers this area and has room today</span></div><span class="pv-who"><span class="d-av">N</span>Nadia</span></div>
             <div class="pv-job"><div><b>Tom Becker · leaking sink</b><span>Website form</span><br><span class="rule">Because Jo is on call for emergencies</span></div><span class="pv-who"><span class="d-av b">J</span>Jo</span></div>
-            <div class="pv-job"><div><b>Nadia Aziz · bridal package</b><span>Link in bio</span><br><span class="rule">Because Mira has the fewest open enquiries today</span></div><span class="pv-who"><span class="d-av">M</span>Mira</span></div>
+            <div class="pv-job"><div><b>Layla Aziz · bridal package</b><span>Link in bio</span><br><span class="rule">Because Mira has the fewest open enquiries today</span></div><span class="pv-who"><span class="d-av">M</span>Mira</span></div>
             <div class="pv-job"><div><b>Omar Said · two-bedroom viewing</b><span>WhatsApp</span><br><span class="rule">Because Hana is the agent for Palm Street</span></div><span class="pv-who"><span class="d-av b">H</span>Hana</span></div>
         </div>
         <div>
@@ -167,7 +167,7 @@
             <li><button type="button" data-seek="4"><span class="n">1</span><span class="t"><b>Capture</b><em>Forms, lead ads and WhatsApp land in one list. Duplicates are linked and spam is flagged.</em><i>Lead sources</i></span><span class="at">0:04</span></button></li>
             <li><button type="button" data-seek="12"><span class="n">2</span><span class="t"><b>Understand</b><em>Each enquiry is scored on rules you write and read for what the customer wants.</em><i>Scoring rules</i><i>Message reading</i></span><span class="at">0:12</span></button></li>
             <li><button type="button" data-seek="27"><span class="n">3</span><span class="t"><b>Assign and time</b><em>Each one gets an owner and a reply deadline. If nobody answers, the next person is told.</em><i>Routing</i><i>Response clock</i></span><span class="at">0:27</span></button></li>
-            <li><button type="button" data-seek="27"><span class="n">4</span><span class="t"><b>Talk and book</b><em>Email and WhatsApp threads, drafted replies, reminders, meetings and calls sit on the lead.</em><i>Inbox and replies</i><i>Follow-ups and meetings</i><i>Calls</i></span><span class="at">0:27</span></button></li>
+            <li><button type="button" data-seek="43"><span class="n">4</span><span class="t"><b>Talk and book</b><em>Email and WhatsApp threads, drafted replies, reminders, meetings and calls sit on the lead.</em><i>Inbox and replies</i><i>Follow-ups and meetings</i><i>Calls</i></span><span class="at">0:43</span></button></li>
             <li><button type="button" data-seek="50"><span class="n">5</span><span class="t"><b>Track</b><em>Contacts, companies, a deals board, reports and simple rules for the routine.</em><i>Contacts and deals</i><i>Pipeline report</i><i>Automations</i></span><span class="at">0:50</span></button></li>
             <li><button type="button" data-seek="89"><span class="n">6</span><span class="t"><b>Team and privacy</b><em>Five roles decide who sees what. Every change is logged.</em><i>Roles and audit log</i><i>Privacy tools</i></span><span class="at">1:29</span></button></li>
         </ol>
@@ -233,7 +233,7 @@
 {{-- 8. For your kind of business --}}
 <section class="pv-panel pv-white pv-reveal">
     <p class="pv-kicker">For your kind of business</p>
-    <h2 class="pv-h2" style="max-width:22ch">Different work <span>the same enquiry that must not wait</span></h2>
+    <h2 class="pv-h2" style="max-width:22ch">Different work, <span>the same enquiry that must not wait</span></h2>
     <div class="pv-trades" data-trades style="margin-top:clamp(2rem,4vw,3rem)">
         <div class="pv-tabs" role="tablist" aria-label="Kind of business">
             <button type="button" role="tab" id="t-clinic" aria-controls="p-clinic" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Clinics<small>Appointment requests</small></span></button>
@@ -300,7 +300,7 @@
 @php($pilot = config('site.pilot'))
 <section class="pv-panel pv-white pv-reveal" id="pricing">
     <p class="pv-kicker">Pricing</p>
-    <h2 class="pv-h2" style="max-width:20ch">Try it free <span>then start as a founding pilot</span></h2>
+    <h2 class="pv-h2" style="max-width:20ch">Try it free, <span>then start as a founding pilot</span></h2>
     <div class="pv-plans">
         <div class="pv-plan">
             <h3>Free trial</h3>
@@ -334,7 +334,7 @@
     <div class="pv-faq" style="margin-top:clamp(1.5rem,3vw,2.5rem)">
         <details><summary>Does it replace my CRM?</summary><p>It can. Every lead becomes a contact and a deal in the built-in CRM, with notes, calls, meetings, tasks and a pipeline report. If you already use another CRM, leads can still be sent to it.</p></details>
         <details><summary>What happens when nobody answers in time?</summary><p>The enquiry moves to the next best owner who has room, a fresh deadline starts, and the miss stays on the record. The people you chose are alerted by email, and by Slack or WhatsApp where you have connected them.</p></details>
-        <details><summary>Where can enquiries come from?</summary><p>Your website forms and any tool that can send a signed request, Meta and Google lead ads, and WhatsApp. Duplicates are linked and spam is flagged.</p></details>
+        <details><summary>Where can enquiries come from?</summary><p>Your website forms and any tool that can send a secure web request, Meta and Google lead ads, and WhatsApp. Duplicates are linked and spam is flagged.</p></details>
         <details><summary>Who decides how long a reply may take?</summary><p>You do. Set a deadline for hot, warm and cold enquiries, choose working hours, and decide who is alerted when one is missed.</p></details>
         <details><summary>How does the free trial work?</summary><p>Fourteen days, no card asked. See the <a href="{{ route('site.pricing') }}">pricing page</a> for the details.</p></details>
     </div>
