@@ -43,6 +43,8 @@ with source "Website form" and the page she came from.
    5-minute fast track whatever its score.
 4. If business hours are on, the clock only runs inside them; closed days (holidays) are skipped.
 
+A person can also set their own hot, warm or cold choice. It is kept apart from the calculated score, with who, when and why, and a re-score never overwrites it.
+
 **What a person sees:** a score, a tier (hot, warm, cold), the rules that fired, and a deadline time.
 
 **Example:** Mrs Khan's message has "pain" and "today". The system marks it hot with high urgency. Deadline: 10:05.
@@ -173,6 +175,29 @@ Closing cancels open follow-ups, stops alerts and escalation, and takes the lead
 
 ---
 
+## Flow 10b. Calls, review and coaching (Zoom Phone)
+
+**Starts when:** Zoom Phone is connected and a call happens with a lead (or the owner uses the dialer inside the app, which is off until an admin switches it on).
+1. The call is matched to the lead by phone number and logged. Unmatched calls and missed calls go to their own queues.
+2. If recording is allowed for the country (it is off until the business sets a policy), managers can play it through the app; the Zoom token never reaches the browser.
+3. A transcript and an AI call summary can be added.
+4. A manager marks the call **reviewed** with a note (the note also goes on the lead), or scores it on a scorecard and leaves a **coaching note** for that lead owner.
+5. The lead owner sees their own coaching notes on the Coaching page and presses "I have read it". Opening the page does not count as read.
+
+**Example:** Imran's call with Mrs Khan is logged. The manager reviews it: "Good opening, ask about her insurance earlier." Imran sees the note and confirms.
+
+**Not proven:** built and tested with faked Zoom and AI responses; awaiting real Zoom credentials.
+
+---
+
+## Flow 10c. AI help (optional, always labelled)
+
+- **Suggest a draft:** on the email and WhatsApp boxes, one press writes a draft reply into the box. A person reads, changes and sends it. The product never sends an AI draft by itself.
+- **Lead qualification:** by default a rule-based reader labelled "not AI". An admin can switch on OpenAI or Anthropic; the message is treated as untrusted text and a provider failure never blocks a lead.
+- No AI provider has been called live yet. Nothing is sent to an AI provider on the public demo.
+
+---
+
 ## Flow 11. Built-in CRM
 
 **Starts when:** a lead arrives.
@@ -193,7 +218,7 @@ Built and tested with faked responses; **not yet run on live vendor accounts**.
 
 - A public booking page lets a customer pick a time; the meeting is created and the owner reminded (60 minutes before, default).
 - Each person has a private calendar subscription address, so meetings show in their own calendar (read-only; two-way Google and Outlook sync is not built).
-- A no-show can be followed up with a planned reminder.
+- A no-show can be followed up with a planned reminder, and one press writes a "pick a new time" email (with the booking link) into the email box. A person reads it and sends it.
 
 ---
 

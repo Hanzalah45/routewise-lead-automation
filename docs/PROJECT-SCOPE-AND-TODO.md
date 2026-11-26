@@ -1,6 +1,6 @@
 # Project scope, what is done, what is left
 
-Last updated: 27 Nov 2026. Product working name in the code: **Routewise**. New name chosen by the owner: **HizFlow** (hizflow.com; the rename in the code and site is still to do, see section 6).
+Last updated: 27 Nov 2026. Product working name in the code: **Routewise**. New name chosen by the owner: **HizFlow** (hizflow.com; the rename in the code and site is still to do, see section 7).
 
 How to read this file: `[x]` = built and covered by tests, `[ ]` = not done. Statuses come from `docs/MODULE-CHECKLIST.md` (13 Nov 2026), `docs/CRM-FEATURE-MATRIX.md`, `docs/NEXT-STEPS.md` and the work done up to 17 Nov 2026. They were read from those documents, not re-tested screen by screen today. "Built" never means "run on a live vendor account" unless it says so.
 
@@ -52,7 +52,13 @@ Stack: Laravel 13, PHP 8.3, Blade, Bootstrap 5 + SCSS (public website), Tailwind
 - [x] Saved replies (text and email), filled with name, owner and business
 - [x] Internal notes, and "tell a teammate" (mentions) on a note
 - [x] Staff alerts (email, WhatsApp), each person's own quiet hours (Settings > My alerts)
-- [x] Zoom calls (dialer, summaries); recording off until a country policy exists
+- [x] Slack alerts (a channel message for hot leads and missed deadlines, with a "send a test message" button)
+- [x] Zoom Phone: calls reported to the lead, a dialer inside the app (off by default), recordings played through the app for managers only, transcripts and AI call summaries.
+  Recording is off until a country policy exists. Built and tested with faked Zoom and AI responses; awaiting real Zoom credentials
+- [x] Call review: a manager marks a call reviewed with a note, queues for unreviewed, unmatched and missed calls, scorecards and **coaching notes** for a lead owner (Coaching page)
+- [x] AI help, always labelled and never sent by itself: "Suggest a draft" on the email and WhatsApp boxes (a person reads and sends it), and optional AI lead qualification
+  (the default reader is rule-based and labelled "not AI"; OpenAI or Anthropic can be switched on). No AI provider has ever been called live
+- [x] A person's own hot, warm or cold choice kept apart from the calculated score, with who, when and why
 
 ### D. Follow-up
 - [x] Follow-up tasks and reminders
@@ -62,6 +68,7 @@ Stack: Laravel 13, PHP 8.3, Blade, Bootstrap 5 + SCSS (public website), Tailwind
 
 ### E. Booking and calendar
 - [x] Online booking page, reminders, no-show follow-up (`docs/BOOKING-PAGE.md`)
+- [x] After a no-show: a "new time" email draft with the booking link, written into the email box for a person to read and send
 - [x] Meetings, and a private calendar subscription address per person
 - [x] Installable phone app (web app with an offline page)
 
@@ -123,7 +130,7 @@ Order is a proposal; the owner decides.
 - [ ] Manual merge of two ordinary leads, undo of a merge
 - [ ] Close many leads at once
 - [ ] Push notifications for the phone app
-- [ ] Slack alerts for breached deadlines
+- [ ] Public Integrations page still lists Slack as "planned" although the alerts are built; update `config/site.php` and the page
 - [ ] Voice-note transcription
 - [ ] Translations (right-to-left layout is already done)
 - [ ] Multi-location (check what clients need first)
@@ -139,6 +146,9 @@ None of these have been run against the real service:
 - [ ] Email through a real provider (Resend or similar); today it is tested with a fake mailer
 - [ ] n8n Cloud (tested in one n8n version on a desktop machine only)
 - [ ] Stripe billing in live mode
+- [ ] Slack with a real incoming-webhook address
+- [ ] Zoom Phone with real credentials (dialer, recordings, transcripts)
+- [ ] An AI provider (OpenAI or Anthropic) for qualification, draft replies, transcription and call summaries
 - [ ] Twilio or another SMS provider (with #6)
 
 ## 7. To do: brand, website, legal, operations
