@@ -101,6 +101,7 @@ class AppServiceProvider extends ServiceProvider
 
         // The red number on "Today" in the new menu: leads still waiting for a first reply whose deadline has passed. Same on every page, never filtered.
         // Counted at most once every 15 seconds per person: it runs on every page, and on a workspace with a very large lead table that scan is the slowest part of a page.
+        View::composer('layouts.shell', fn ($view) => $view->with('navMentions', auth()->check() && app(\App\Support\CurrentWorkspace::class)->get() ? \App\Models\Mention::for(auth()->user())->unread()->count() : 0));
         View::composer('layouts.shell', fn ($view) => $view->with('navOverdue', auth()->check()
             ? \Illuminate\Support\Facades\Cache::remember('nav-overdue:'.auth()->id().':'.(app(\App\Support\CurrentWorkspace::class)->get()?->id ?? 0), app()->environment('testing') ? 0 : 15, fn () => Lead::visible()->whereNull('first_response_at')->whereNotIn('status', [Lead::STATUS_SPAM, Lead::STATUS_DUPLICATE, Lead::STATUS_HELD])
                 ->where(fn ($q) => $q->where('first_response_due_at', '<', now())->orWhere(fn ($x) => $x->whereNull('first_response_due_at')->where('escalation_level', '>=', 2)))->count())

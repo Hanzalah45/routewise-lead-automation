@@ -82,7 +82,7 @@
             <form method="post" action="{{ route('leads.note', $lead->uuid) }}" class="max-w-2xl rounded-2xl border border-line bg-surface p-3 focus-within:border-accent">
                 @csrf
                 <label for="note-body" class="sr-only">Write a note</label>
-                <textarea id="note-body" name="body" rows="2" maxlength="1000" required aria-label="Note about this lead (required)" placeholder="Write a note about this lead…" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>
+                <textarea id="note-body" name="body" rows="2" maxlength="1000" required aria-label="Note about this lead (required)" placeholder="Write a note about this lead… (type @ and a teammate's name to tell them)" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>
                 @error('body')<p class="px-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
                 @php
                     $people = \App\Services\Leads\Mentions::people(auth()->user());

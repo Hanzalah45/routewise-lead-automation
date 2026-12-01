@@ -23,6 +23,34 @@ class Mentions
         return $workspace ? $workspace->users()->where('users.id', '!=', $me->id)->orderBy('users.name')->get(['users.id', 'users.name', 'users.email']) : collect();
     }
 
+    /**
+     * The teammates named with @ inside a note: "@Mia Manager" (full name) or "@Mia" when only one member has that first name. Case does not matter.
+     * Someone who cannot be matched without guessing (two Mias, "@Mi") is left out, never guessed. The writer is never included.
+     *
+     * @return Collection<int,User>
+     */
+    public static function named(string $text, User $me): Collection
+    {
+        if (! str_contains($text, '@')) {
+            return collect();
+        }
+        $people = self::people($me);
+        $first = fn (User $u) => mb_strtolower((string) preg_split('/\s+/u', trim($u->name))[0]);
+        $firstCounts = $people->countBy($first);
+        // Longest names first, so "@Mia Manager" is not read as just "@Mia".
+        $found = collect();
+        foreach ($people->sortByDesc(fn (User $u) => mb_strlen($u->name)) as $person) {
+            $full = preg_quote(trim($person->name), '/');
+            $firstName = preg_quote($first($person), '/');
+            $pattern = $firstCounts[$first($person)] === 1 ? "(?:{$full}|{$firstName})" : $full;
+            if (preg_match('/(?<![\p{L}\p{N}_.])@'.$pattern.'(?![\p{L}\p{N}_])/iu', $text)) {
+                $found->push($person);
+            }
+        }
+
+        return $found->unique('id')->values();
+    }
+
     /** Whether this person could open the lead themselves, by the same rules the lists use. */
     public static function canOpen(Lead $lead, User $person): bool
     {

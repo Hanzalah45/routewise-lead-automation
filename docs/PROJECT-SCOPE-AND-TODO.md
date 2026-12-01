@@ -103,13 +103,13 @@ Stack: Laravel 13, PHP 8.3, Blade, Bootstrap 5 + SCSS (public website), Tailwind
 
 ## 4. Modules that are partly done
 
-- [ ] Automation builder: add "lead replied" and "no reply after N hours" triggers
+- [x] Automation builder: "lead replied" and "no reply after N hours" triggers - built 1 Dec 2026
 - [ ] Call tracking numbers (with the two-way SMS line)
 - [ ] AI call insights (Zoom summaries exist, nothing more)
-- [ ] Consent, opt-out and do-not-contact for leads (WhatsApp STOP exists for staff)
-- [ ] Calendar view of meetings and tasks (lists and the Today queue exist, no calendar grid)
+- [x] Consent, opt-out and do-not-contact for leads - do-not-contact list built 1 Dec 2026 (Settings > Do not contact; WhatsApp STOP also works)
+- [x] Calendar view of meetings and tasks - month grid built 1 Dec 2026 (/calendar)
 - [ ] Two-way email sync with a person's own mailbox (inbound address only)
-- [ ] Win rate by source
+- [x] Win rate by source - deals won, lost and win rate in the Source report, 1 Dec 2026
 - [ ] Support channel and the onboarding call for clients (operating task)
 
 ## 5. To do: product
@@ -122,15 +122,16 @@ Order is a proposal; the owner decides.
 - [ ] Email parsing into a lead (Angi, Thumbtack, Yelp, Google Local Services)
 - [ ] Zapier, Make and Google Sheets connectors
 - [ ] Two-way Google and Outlook calendar sync (needs the owner's app approval)
-- [ ] Tags on contacts, companies and deals
+- [x] Tags on contacts, companies and deals - built 1 Dec 2026, with a tag filter on the Contacts and Companies lists
 - [ ] More than one pipeline
-- [ ] Attachments on a lead
-- [ ] Filter by a custom field, custom fields in CSV import and on contacts and deals
-- [ ] In-app inbox and `@name` in the text for mentions
+- [x] Attachments on a lead - built 1 Dec 2026 (private disk, 10 MB a file, 20 a lead)
+- [x] Filter the Leads list by a custom field - built 1 Dec 2026
+- [ ] Custom fields in CSV import and on contacts and deals
+- [x] In-app inbox and `@name` in the text for mentions - built 1 Dec 2026, see docs/MENTIONS.md
 - [x] Manual merge of two ordinary leads, undo of a merge (30 days) - built 1 Dec 2026, see docs/MERGE-DUPLICATES.md
-- [ ] Close many leads at once
+- [x] Close many leads at once - built 1 Dec 2026 ("Close selected" on the Leads list)
 - [ ] Push notifications for the phone app
-- [ ] Public Integrations page still lists Slack as "planned" although the alerts are built; update `config/site.php` and the page
+- [x] Public Integrations page: Slack is now marked built (1 Dec 2026)
 - [ ] Voice-note transcription
 - [ ] Translations (right-to-left layout is already done)
 - [ ] Multi-location (check what clients need first)

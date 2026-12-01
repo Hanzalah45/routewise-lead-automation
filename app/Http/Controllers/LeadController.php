@@ -155,13 +155,33 @@ class LeadController extends Controller
             }
         }
 
-        $lead->record('note', $body, ['by' => $me->name] + ($person ? ['mention' => $person->name, 'mention_user_id' => $person->id] : []));
-        if ($person) {
-            \App\Models\OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'kind' => 'mention', 'recipient' => $person->email, 'subject' => "{$me->name} mentioned you on {$lead->fullName()}",
-                'body' => "{$me->name} wrote on {$lead->fullName()} and asked you to look:\n\n\"{$body}\"\n\nOpen the lead: ".route('leads.focus', $lead->uuid)]);
+        // Anyone named with @ inside the text is told too, but only if they can open the lead; the others are named in the answer, never told.
+        $told = collect($person ? [$person] : []);
+        $cannot = [];
+        foreach (\App\Services\Leads\Mentions::named($body, $me) as $named) {
+            if ($told->contains('id', $named->id)) {
+                continue;
+            }
+            \App\Services\Leads\Mentions::canOpen($lead, $named) ? $told->push($named) : $cannot[] = $named->name;
         }
 
-        return back()->with('status', $person ? "Note saved. {$person->name} will be told." : 'Note saved.');
+        $lead->record('note', $body, ['by' => $me->name] + ($told->isNotEmpty() ? ['mention' => $told->pluck('name')->implode(', '), 'mention_user_id' => $told->first()->id] : []));
+        foreach ($told as $who) {
+            \App\Models\OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'kind' => 'mention', 'recipient' => $who->email, 'subject' => "{$me->name} mentioned you on {$lead->fullName()}",
+                'body' => "{$me->name} wrote on {$lead->fullName()} and asked you to look:
+
+\"{$body}\"
+
+Open the lead: ".route('leads.focus', $lead->uuid)]);
+            \App\Models\Mention::create(['user_id' => $who->id, 'lead_id' => $lead->id, 'by_name' => mb_substr($me->name, 0, 100), 'excerpt' => \Illuminate\Support\Str::limit($body, 280)]);
+        }
+
+        $text = $told->isEmpty() ? 'Note saved.' : 'Note saved. '.$told->pluck('name')->join(', ', ' and ').($told->count() === 1 ? ' will' : ' will all').' be told.';
+        if ($cannot) {
+            $text .= ' '.collect($cannot)->join(', ', ' and ').(count($cannot) === 1 ? ' cannot' : ' cannot').' open this lead, so '.(count($cannot) === 1 ? 'they were' : 'they were').' not told.';
+        }
+
+        return back()->with('status', $text);
     }
 
     public function retry(Request $request, Lead $lead, CrmSyncService $sync): RedirectResponse

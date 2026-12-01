@@ -21,6 +21,7 @@
         ['Leads', route('leads.list'), 'leads*', 'M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 19v-1a4 4 0 0 0-3-3.9M16 4.2a3.5 3.5 0 0 1 0 6.6'],
         ['Pipeline', route('deals.focus'), 'deals*', 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v5h-4z'],
         ['Inbox', route('inbox.focus'), 'inbox*', 'M21 12.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8M3 8l9 6 9-6'],
+        ['Mentions', route('mentions.index'), 'mentions*', 'M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
         ['Calls', route('calls.focus'), 'calls*', 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z'],
         ['Settings', route('settings.hub'), 'settings*', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'],
     ];
@@ -28,7 +29,8 @@
     // calls page). For everyone else it was an empty screen in a place of honour; Settings still lists it, under "Connect your tools".
     $showCalls = \App\Services\Calls\ZoomConnection::isConnected() || request()->is('calls*')
         || \Illuminate\Support\Facades\Cache::remember('nav-calls:'.(app(\App\Support\CurrentWorkspace::class)->id() ?? 0), app()->environment('testing') ? 0 : 60, fn () => \App\Models\CallRecord::exists());
-    $nav = array_values(array_filter($nav, fn ($item) => $item[0] !== 'Calls' || $showCalls));
+    // "Mentions" shows only while something is waiting (or on its own page), so most people never see an empty place of honour.
+    $nav = array_values(array_filter($nav, fn ($item) => ($item[0] !== 'Calls' || $showCalls) && ($item[0] !== 'Mentions' || ($navMentions ?? 0) > 0 || request()->is('mentions*'))));
     $user = auth()->user();
 @endphp
 <body class="min-h-dvh bg-canvas text-ink" x-data="shell">
@@ -58,6 +60,9 @@
                     {{ $label }}
                     @if ($label === 'Today' && ($navOverdue ?? 0) > 0)
                         <span data-nav-badge title="Leads past their reply deadline" class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $navOverdue }}</span>
+                    @endif
+                    @if ($label === 'Mentions' && ($navMentions ?? 0) > 0)
+                        <span data-nav-badge title="Teammates who asked you to look at a lead" class="ms-auto rounded-md bg-accent-soft px-1.5 text-[11px] font-semibold text-accent">{{ $navMentions }}</span>
                     @endif
                 </a>
             @endforeach
@@ -133,13 +138,14 @@
             @yield('content')
         </main>
         {{-- Phone: the same six places as a bottom bar with big tap targets --}}
-        <nav class="sticky bottom-0 z-20 grid {{ count($nav) === 6 ? 'grid-cols-6' : 'grid-cols-5' }} border-t border-line bg-surface/95 backdrop-blur md:hidden pb-[env(safe-area-inset-bottom)]" aria-label="Main">
+        <nav class="sticky bottom-0 z-20 grid {{ [5 => 'grid-cols-5', 6 => 'grid-cols-6', 7 => 'grid-cols-7'][count($nav)] ?? 'grid-cols-5' }} border-t border-line bg-surface/95 backdrop-blur md:hidden pb-[env(safe-area-inset-bottom)]" aria-label="Main">
             @foreach ($nav as [$label, $href, $match, $icon])
                 @php($on = request()->routeIs($match) || request()->is($match))
                 <a href="{{ $href }}" class="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium {{ $on ? 'text-accent' : 'text-ink-3' }}">
                     <span class="relative">
                         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
                         @if ($label === 'Today' && ($navOverdue ?? 0) > 0)<span data-nav-badge title="Leads past their reply deadline" class="absolute -end-2.5 -top-1.5 rounded-full bg-late px-1 text-[11px] font-semibold leading-4 text-late-ink">{{ $navOverdue }}</span>@endif
+                        @if ($label === 'Mentions' && ($navMentions ?? 0) > 0)<span data-nav-badge title="Teammates who asked you to look at a lead" class="absolute -end-2.5 -top-1.5 rounded-full bg-accent px-1 text-[11px] font-semibold leading-4 text-accent-ink">{{ $navMentions }}</span>@endif
                     </span>
                     {{ $label }}
                 </a>

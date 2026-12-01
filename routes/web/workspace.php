@@ -51,6 +51,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::post('/leads/bulk-assign', [\App\Http\Controllers\BulkAssignController::class, 'store'])->middleware(['can:act', 'throttle:20,1'])->name('leads.bulk-assign.store');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
+    Route::get('/mentions', [\App\Http\Controllers\MentionController::class, 'index'])->name('mentions.index');
+    Route::get('/mentions/{mention}/open', [\App\Http\Controllers\MentionController::class, 'open'])->whereNumber('mention')->name('mentions.open');
+    Route::post('/mentions/read-all', [\App\Http\Controllers\MentionController::class, 'readAll'])->middleware('throttle:30,1')->name('mentions.read-all');
     Route::get('/calendar', \App\Http\Controllers\MonthCalendarController::class)->name('calendar.month');
     Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
     Route::get('/meetings/{meeting}/ics', [\App\Http\Controllers\MeetingController::class, 'ics'])->name('meetings.ics');
