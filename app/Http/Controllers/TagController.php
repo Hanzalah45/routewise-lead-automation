@@ -15,7 +15,7 @@ class TagController extends Controller
     public function index(): View
     {
         return view('tags.index', [
-            'tags' => Tag::withCount('leads')->orderBy('name')->paginate(\App\Support\Paging::size())->withQueryString(),
+            'tags' => Tag::withCount(['leads', 'contacts', 'companies', 'deals'])->orderBy('name')->paginate(\App\Support\Paging::size())->withQueryString(),
             'total' => Tag::count(),
         ]);
     }

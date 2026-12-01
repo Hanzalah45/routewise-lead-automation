@@ -32,7 +32,7 @@ class Trash
             default => 'deal',
         };
         $row = (array) DB::table(self::TABLES[$kind])->where('id', $record->id)->first();
-        $payload = ['row' => $row];
+        $payload = ['row' => $row, 'tag_ids' => DB::table('taggables')->where('taggable_type', $record::class)->where('taggable_id', $record->id)->pluck('tag_id')->all()];
 
         if ($kind === 'contact') {
             $payload['activities'] = $this->rows('activities', fn ($q) => $q->where('contact_id', $record->id)->whereNull('deal_id'));   // deleted along with the contact
@@ -117,6 +117,11 @@ class Trash
             }
             foreach ($d['amount_changes'] ?? [] as $c) {
                 DB::table('deal_amount_changes')->insert($c);
+            }
+            // Tags come back too, but only those that still exist.
+            $modelClass = ['contact' => Contact::class, 'company' => Company::class, 'deal' => Deal::class][$item->kind];
+            foreach (DB::table('tags')->whereIn('id', $d['tag_ids'] ?? [])->pluck('id') as $tagId) {
+                DB::table('taggables')->insertOrIgnore(['tag_id' => $tagId, 'taggable_type' => $modelClass, 'taggable_id' => $row['id']]);
             }
 
             // What lost its link to this record when it was deleted gets it back, but only where nothing else has been linked in the meantime.

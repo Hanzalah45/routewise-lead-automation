@@ -10,7 +10,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Tags</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Short labels your team puts on leads, such as "VIP" or "Quote sent", and filters by on the Leads page. Add a tag on any lead. Here you rename or delete them: renaming changes it on every lead, deleting only removes the label, never the leads.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Short labels your team puts on leads, contacts, companies and deals, such as "VIP" or "Quote sent", and filters by on the Leads page. Add a tag on any lead. Here you rename or delete them: renaming changes it on every lead, deleting only removes the label, never the leads.</p>
     </header>
 
     <section class="border-t border-line" aria-label="Your tags">
@@ -20,7 +20,7 @@
                 <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3 md:px-8">
                     <div class="min-w-0 flex-1 basis-56">
                         <a href="{{ route('leads.list', ['tag' => $t->name]) }}" class="block truncate text-[15px] font-semibold hover:underline">{{ $t->name }}</a>
-                        <span class="text-[12.5px] text-ink-3">{{ number_format($t->leads_count) }} {{ $t->leads_count === 1 ? 'lead' : 'leads' }}</span>
+                        <span class="text-[12.5px] text-ink-3">{{ number_format($t->leads_count) }} {{ $t->leads_count === 1 ? 'lead' : 'leads' }}@if ($t->contacts_count) · {{ number_format($t->contacts_count) }} {{ $t->contacts_count === 1 ? 'contact' : 'contacts' }}@endif @if ($t->companies_count) · {{ number_format($t->companies_count) }} {{ $t->companies_count === 1 ? 'company' : 'companies' }}@endif @if ($t->deals_count) · {{ number_format($t->deals_count) }} {{ $t->deals_count === 1 ? 'deal' : 'deals' }}@endif</span>
                     </div>
                     <div class="ms-auto flex flex-wrap items-center gap-2">
                         <details class="relative" x-data="closer" @keydown.escape="close">

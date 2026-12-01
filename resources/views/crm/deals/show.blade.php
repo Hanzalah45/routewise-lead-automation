@@ -38,6 +38,7 @@
         <div class="min-w-0 flex-1 px-5 py-6 md:px-8"><div class="max-w-2xl">@include('crm.partials.activities', ['subject' => $deal, 'action' => route('deals.activities.store', $deal)])</div></div>
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this deal">
+            @include('crm.partials.tags', ['record' => $deal, 'routeBase' => 'deals'])
             @if ($canAct)
             <form method="post" action="{{ route('deals.move', $deal) }}" novalidate class="mb-8 grid gap-2.5">
                 @csrf

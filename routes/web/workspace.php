@@ -158,6 +158,10 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/deals/{deal}/move', [DealController::class, 'move'])->name('deals.move');
         Route::delete('/deals/{deal}', [DealController::class, 'destroy'])->name('deals.destroy');
         Route::post('/deals/{deal}/activities', [ActivityController::class, 'forDeal'])->middleware('throttle:60,1')->name('deals.activities.store');
+        foreach (['contact' => 'contacts', 'company' => 'companies', 'deal' => 'deals'] as $one => $many) {
+            Route::post("/{$many}/{{$one}}/tags", [\App\Http\Controllers\Crm\RecordTagController::class, $one])->middleware('throttle:60,1')->name("{$many}.tags.store");
+            Route::delete("/{$many}/{{$one}}/tags/{tag}", [\App\Http\Controllers\Crm\RecordTagController::class, 'remove'.ucfirst($one)])->whereNumber('tag')->middleware('throttle:60,1')->name("{$many}.tags.destroy");
+        }
 
         Route::post('/activities/{activity}/toggle', [ActivityController::class, 'toggle'])->name('activities.toggle');
         Route::post('/calls/{call}/contact', [CallController::class, 'contact'])->name('calls.contact');

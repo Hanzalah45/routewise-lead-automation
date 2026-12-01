@@ -28,6 +28,21 @@ class Tag extends Model
         return $this->belongsToMany(Lead::class, 'lead_tag');
     }
 
+    public function contacts(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+    {
+        return $this->morphedByMany(Contact::class, 'taggable');
+    }
+
+    public function companies(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+    {
+        return $this->morphedByMany(Company::class, 'taggable');
+    }
+
+    public function deals(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+    {
+        return $this->morphedByMany(Deal::class, 'taggable');
+    }
+
     /** Tidies what a person typed: no edge spaces, one space between words. */
     public static function clean(string $name): string
     {

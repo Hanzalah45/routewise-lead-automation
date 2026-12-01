@@ -54,6 +54,7 @@
         </div></div>
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this company">
+            @include('crm.partials.tags', ['record' => $company, 'routeBase' => 'companies'])
             <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
             <dl class="mt-4 grid gap-4 text-[13.5px]">
                 @foreach ([['Domain', $company->domain], ['Industry', $company->industry], ['Country', $company->country], ['Owner', $company->owner?->name]] as [$label, $value])

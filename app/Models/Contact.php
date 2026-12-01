@@ -50,4 +50,9 @@ class Contact extends Model
     {
         return collect(preg_split('/\s+/', $this->fullName()))->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
     }
+
+    public function tags(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable')->orderBy('tags.name');
+    }
 }

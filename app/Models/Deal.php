@@ -67,4 +67,9 @@ class Deal extends Model
     {
         return $this->status === 'open';
     }
+
+    public function tags(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable')->orderBy('tags.name');
+    }
 }

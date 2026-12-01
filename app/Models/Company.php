@@ -28,4 +28,9 @@ class Company extends Model
     {
         return $this->hasMany(Deal::class);
     }
+
+    public function tags(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable')->orderBy('tags.name');
+    }
 }

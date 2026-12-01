@@ -39,6 +39,7 @@ class DeleteCrmRecord
                 \App\Models\Activity::where('contact_id', $record->id)->whereNotNull('deal_id')->update(['contact_id' => null]);
             }
 
+            DB::table('taggables')->where('taggable_type', $record::class)->where('taggable_id', $record->id)->delete();   // the trash copy remembers the tags
             $record->delete();
             AuditLog::record("crm.{$label}_deleted", $actor, null, ['name' => $name]);
 
