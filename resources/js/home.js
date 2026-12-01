@@ -97,6 +97,35 @@ $$('[data-trades]').forEach((box) => {
     select(tabs[0]);
 });
 
+// The Capture video: the big play button starts it, the chapters jump to their scene, and the current chapter shows how far it has played
+$$('[data-cv]').forEach((box) => {
+    const video = box.querySelector('video');
+    const play = box.querySelector('[data-cv-play]');
+    const buttons = $$('[data-cv-seek]', box);
+    if (!video) return;
+    const starts = buttons.map((b) => Number(b.dataset.cvSeek));
+    const go = (to) => {
+        const run = () => { if (to != null) video.currentTime = to; video.play().catch(() => {}); };
+        if (video.readyState > 0 || to == null) run(); else { video.addEventListener('loadedmetadata', run, { once: true }); video.load(); }
+    };
+    play?.addEventListener('click', () => go(null));
+    buttons.forEach((b, i) => b.addEventListener('click', () => { box.classList.add('is-playing'); go(starts[i]); }));
+    video.addEventListener('play', () => box.classList.add('is-playing'));
+    const light = () => {
+        const t = video.currentTime;
+        let active = -1;
+        starts.forEach((s, i) => { if (t >= s - 0.2) active = i; });
+        buttons.forEach((b, i) => {
+            const end = i + 1 < starts.length ? starts[i + 1] : (video.duration || starts[i] + 1);
+            b.classList.toggle('is-active', i === active);
+            b.style.setProperty('--p', i === active ? String(Math.max(0, Math.min(1, (t - starts[i]) / Math.max(1, end - starts[i])))) : (i < active ? '1' : '0'));
+            if (i === active) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+    };
+    video.addEventListener('timeupdate', light);
+    video.addEventListener('seeked', light);
+});
+
 // The portal tour: each job jumps the video to its chapter, and the current chapter lights up while it plays
 $$('[data-tour]').forEach((box) => {
     const video = box.querySelector('video');

@@ -157,6 +157,37 @@
     </div>
 </section>
 
+{{-- 4a. Capture, in full: a real screen recording of the first job. Shown only when the file exists. --}}
+@if(file_exists(public_path('videos/tour-capture.mp4')))
+@php($captureChapters = [[3, 'One address for every source'], [10, 'Set up a website form'], [24, 'A visitor fills in your form'], [63, 'It arrives in your list'], [67, 'One page per enquiry'], [78, 'Send it twice, it is linked']])
+<section class="pv-panel pv-dark pv-reveal cv" id="capture-video" data-cv>
+    <div class="cv-head">
+        <div>
+            <p class="pv-kicker">{{ __('Video') }} · {{ __('Capture') }}</p>
+            <h2 class="pv-h2" style="max-width:20ch">{{ __('Watch one enquiry arrive,') }} <span>{{ __('from your website to your list') }}</span></h2>
+        </div>
+        <div>
+            <p class="pv-sub" style="margin-top:0">{{ __('A real screen recording of HizFlow, not a mock-up. It follows one enquiry through the first job.') }}</p>
+            <p class="cv-meta"><span>1:49</span><span>{{ __('No sound needed: every step is captioned.') }}</span></p>
+        </div>
+    </div>
+    <div class="cv-stage">
+        <div class="pv-win cv-win">
+            <div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Capture') }}</span></div>
+            <div class="cv-player">
+                <video controls playsinline preload="none" poster="{{ asset('videos/tour-capture.jpg') }}" aria-label="{{ __('Capture video') }}"><source src="{{ asset('videos/tour-capture.mp4') }}" type="video/mp4"></video>
+                <button type="button" class="cv-play" data-cv-play aria-label="{{ __('Play the Capture video') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>{{ __('Watch the video') }}</span></button>
+            </div>
+        </div>
+    </div>
+    <ol class="cv-chapters" aria-label="{{ __('Chapters') }}">
+        @foreach($captureChapters as $i => [$at, $title])
+        <li><button type="button" data-cv-seek="{{ $at }}"><span class="n">{{ $i + 1 }}</span><b>{{ __($title) }}</b><span class="at">{{ intdiv($at, 60) }}:{{ str_pad((string) ($at % 60), 2, '0', STR_PAD_LEFT) }}</span><i class="bar" aria-hidden="true"></i></button></li>
+        @endforeach
+    </ol>
+</section>
+@endif
+
 {{-- 4b. The portal tour: 13 tools in 6 jobs, each one a jump point in the video --}}
 <section class="pv-panel pv-white pv-reveal" id="tour">
     <p class="pv-kicker">{{ __('The portal tour') }}</p>
