@@ -210,8 +210,8 @@
         </div>
         <div class="pv-stage">
             <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>HizFlow · Dashboard</span></div><x-site.shot image="dashboard" sizes="(min-width: 992px) 700px, 100vw" alt="The HizFlow dashboard: leads received, hot leads, a speed-to-lead panel with median first contact, share within the deadline and overdue leads, lead flow by day and a funnel" /></div>
-            <div class="pv-float is-ok" style="inset-inline-start:2rem;bottom:-1.4rem"><small>Within the deadline</small><b><span data-count="76">76</span>%</b></div>
-            <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>Median first contact</small><b><span data-count="17">17</span>&nbsp;min</b></div>
+            <div class="pv-float is-ok" style="inset-inline-start:2rem;bottom:-1.4rem"><small>Within the deadline · example</small><b><span data-count="76">76</span>%</b></div>
+            <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>Median first contact · example</small><b><span data-count="17">17</span>&nbsp;min</b></div>
         </div>
     </div>
 </section>
