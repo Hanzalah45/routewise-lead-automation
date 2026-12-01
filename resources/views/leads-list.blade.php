@@ -11,7 +11,8 @@
     $current = \App\Models\SavedView::clean(request()->query());
     $activeView = $current === [] ? null : $views->first(fn ($v) => $v->params === $current);
     $chip = 'inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] font-medium transition';
-    $canSelect = $canExport || $canReassign;
+    $canClose = auth()->user()->canAct();
+    $canSelect = $canExport || $canReassign || $canClose;
     $statusOptions = ['' => 'Any status ('.number_format($total).')', 'attention' => 'Needs attention ('.number_format($attention).')'];
     foreach (['synced' => 'In CRM', 'retrying' => 'Retrying', 'dead' => 'Needs attention', 'held' => 'Held: no consent', 'duplicate' => 'Duplicates', 'spam' => 'Spam'] as $k => $text) { $statusOptions[$k] = $text.' ('.number_format($counts[$k] ?? 0).')'; }
     $select = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent';
@@ -143,6 +144,7 @@
                 <input type="hidden" name="selected" value="1">
                 @if ($canExport)<button type="submit" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Export selected (CSV)</button>@endif
                 @if ($canReassign)<button type="submit" formaction="{{ route('leads.bulk-assign') }}" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Give selected to someone…</button>@endif
+                @if ($canClose)<button type="submit" formaction="{{ route('leads.bulk-close') }}" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Close selected…</button>@endif
                 <span class="text-[12.5px] text-ink-3">Tick leads on the left. If none is ticked, nothing happens.@if ($canExport) Export takes up to 500 leads.@endif @if ($canReassign) Giving takes up to {{ \App\Http\Controllers\BulkAssignController::MAX }} at a time.@endif</span>
             </form>
         @endif

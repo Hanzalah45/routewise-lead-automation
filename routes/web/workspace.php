@@ -46,6 +46,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::get('/leads/list', \App\Http\Controllers\LeadsListController::class)->name('leads.list');
     // Give several ticked leads to one person: a page to check the list and choose, then the change. Registered before "/leads/{lead}" so the word is never read as a lead.
     Route::get('/leads/bulk-assign', [\App\Http\Controllers\BulkAssignController::class, 'show'])->middleware(['can:act', 'throttle:60,1'])->name('leads.bulk-assign');
+    Route::get('/leads/bulk-close', [\App\Http\Controllers\BulkCloseController::class, 'show'])->middleware(['can:act', 'throttle:60,1'])->name('leads.bulk-close');
+    Route::post('/leads/bulk-close', [\App\Http\Controllers\BulkCloseController::class, 'store'])->middleware(['can:act', 'throttle:20,1'])->name('leads.bulk-close.store');
     Route::post('/leads/bulk-assign', [\App\Http\Controllers\BulkAssignController::class, 'store'])->middleware(['can:act', 'throttle:20,1'])->name('leads.bulk-assign.store');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
