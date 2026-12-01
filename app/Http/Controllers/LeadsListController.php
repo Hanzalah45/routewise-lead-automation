@@ -27,6 +27,7 @@ class LeadsListController extends Controller
             'sources' => LeadSource::orderBy('name')->get(),
             'owners' => Owner::orderBy('name')->get(),
             'tags' => \App\Models\Tag::orderBy('name')->pluck('name'),
+            'customFields' => \App\Models\CustomField::orderBy('position')->orderBy('id')->get(),
             'views' => \App\Models\SavedView::orderBy('name')->get(),
             'canAct' => $request->user()->canAct(),
             'canExport' => $request->user()->can('export'),

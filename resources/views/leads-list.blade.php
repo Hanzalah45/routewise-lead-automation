@@ -6,7 +6,7 @@
     $initials = fn ($l) => strtoupper(mb_substr($l->first_name ?: $l->email, 0, 1).mb_substr($l->last_name ?? '', 0, 1));
     $tierDot = ['hot' => 'bg-late', 'warm' => 'bg-warn', 'cold' => 'bg-ink-3'];
     $needs = [\App\Models\Lead::STATUS_DEAD, \App\Models\Lead::STATUS_RETRYING, \App\Models\Lead::STATUS_HELD];
-    $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla', 'temperature', 'from', 'to', 'tag', 'since']);
+    $filtering = request()->hasAny(['q', 'status', 'tier', 'owner', 'source', 'sla', 'temperature', 'from', 'to', 'tag', 'since', 'field', 'fv']);
     // Saved views: the one whose filters are exactly the ones on screen is highlighted.
     $current = \App\Models\SavedView::clean(request()->query());
     $activeView = $current === [] ? null : $views->first(fn ($v) => $v->params === $current);
@@ -73,7 +73,7 @@
                             'owner' => 'Owner: '.($val === 'none' ? 'unassigned' : ($owners->firstWhere('id', $val)?->name ?? $val)),
                             'source' => 'Source: '.($sources->firstWhere('id', $val)?->name ?? $val),
                             'sla' => 'Reply status: '.(['open' => 'waiting for a reply', 'breached' => 'missed the deadline'][$val] ?? $val),
-                            'q' => 'Search: "'.$val.'"', 'tag' => 'Tag: '.$val, 'tier' => 'Score band: '.$val, 'status' => 'Status: '.$val, default => ucfirst($k).': '.$val,
+                            'q' => 'Search: "'.$val.'"', 'tag' => 'Tag: '.$val, 'field' => 'Field: '.($customFields->firstWhere('id', (int) $val)?->name ?? $val), 'fv' => 'Value: '.$val, 'tier' => 'Score band: '.$val, 'status' => 'Status: '.$val, default => ucfirst($k).': '.$val,
                         })->implode(' · ') }}</p>
                         <div>
                             <label for="view-name" class="mb-1 block text-[13px] font-medium text-ink-2">Name<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> (required)</span></label>
@@ -99,6 +99,15 @@
         <x-ui.pick name="sla" label="Reply status" :value="request('sla')" :options="['' => 'Any reply status', 'open' => 'Waiting for a reply', 'breached' => 'Missed the deadline']"/>
         <x-ui.pick name="since" label="Received" :value="request('since')" :options="['' => 'Any time', 'today' => 'Today', '7' => 'Last 7 days', '30' => 'Last 30 days']"/>
         @if ($tags->isNotEmpty() || request('tag'))<x-ui.pick name="tag" label="Tag" :value="request('tag')" :options="collect(['' => 'Any tag'])->union($tags->mapWithKeys(fn ($n) => [$n => $n])->all())->all()"/>@endif
+        @if ($customFields->isNotEmpty())
+            <x-ui.pick name="field" label="Your own field" :value="request('field')" :options="collect(['' => 'Any of your fields'])->union($customFields->pluck('name', 'id')->all())->all()"/>
+            @if (request('field'))
+                @php($pickedField = $customFields->firstWhere('id', (int) request('field')))
+                <label for="fv" class="sr-only">Value of {{ $pickedField?->name ?? 'the field' }}</label>
+                <input id="fv" type="text" name="fv" value="{{ is_string(request('fv')) ? request('fv') : '' }}" maxlength="100" list="fv-options" placeholder="{{ $pickedField?->kind === 'yes_no' ? 'yes or no' : 'Value' }}" class="h-10 w-40 rounded-xl border border-line bg-surface-2 px-3 text-[13.5px] outline-none placeholder:text-ink-3 focus:border-accent">
+                @if ($pickedField?->kind === 'choice')<datalist id="fv-options">@foreach ((array) $pickedField->options as $opt)<option value="{{ $opt }}"></option>@endforeach</datalist>@endif
+            @endif
+        @endif
         <button class="sr-only" type="submit">Apply</button>
         @if ($filtering)<a href="{{ route('leads.list') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>@endif
     </form>

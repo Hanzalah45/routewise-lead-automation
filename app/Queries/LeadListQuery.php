@@ -34,6 +34,32 @@ class LeadListQuery
         return $this->filtered($filters);
     }
 
+    /**
+     * Narrows to leads whose own field (leads.custom) has a value. A field that does not exist (any more) matches nothing, rather than being ignored.
+     * Text fields match part of the text; number, date, choice and yes/no fields match exactly. With a field but no value, only leads that have any value for it.
+     */
+    private function customField(Builder $q, string $fieldId, string $value): void
+    {
+        $field = ctype_digit($fieldId) ? \App\Models\CustomField::find((int) $fieldId) : null;
+        if (! $field) {
+            $q->whereRaw('1 = 0');
+
+            return;
+        }
+        $expr = \App\Support\SqlDialect::jsonText('leads.custom', '"'.$field->id.'"');
+        if ($value === '') {
+            $q->whereRaw("{$expr} IS NOT NULL AND {$expr} <> ''");
+
+            return;
+        }
+        match ($field->kind) {
+            'text' => $q->whereRaw("lower({$expr}) LIKE ? ESCAPE '!'", ['%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($value)).'%']),
+            'number' => is_numeric($value) ? $q->whereRaw("({$expr} + 0) = (? + 0)", [$value]) : $q->whereRaw('1 = 0'),
+            'yes_no' => in_array(strtolower($value), ['yes', '1', 'true'], true) ? $q->whereRaw("{$expr} IN (1, '1', 'true')") : $q->whereRaw("{$expr} IN (0, '0', 'false')"),
+            default => $q->whereRaw("{$expr} = ?", [$value]),
+        };
+    }
+
     private function filtered(array $f): Builder
     {
         $q = Lead::visible()->with(['owner', 'source', 'tags']);
@@ -44,6 +70,9 @@ class LeadListQuery
             $tagId
                 ? $q->whereIn('leads.id', \Illuminate\Support\Facades\DB::table('lead_tag')->where('tag_id', $tagId)->select('lead_id'))
                 : $q->whereRaw('1 = 0');
+        }
+        if (($fieldId = $f['field'] ?? null) !== null && $fieldId !== '') {
+            $this->customField($q, (string) $fieldId, trim((string) ($f['fv'] ?? '')));
         }
         if ($since = $f['since'] ?? null) {
             $days = ['today' => 1, '7' => 7, '30' => 30][$since] ?? null;
