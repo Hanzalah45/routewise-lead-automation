@@ -155,13 +155,13 @@ None of these have been run against the real service:
 
 ## 7. To do: brand, website, legal, operations
 
-- [ ] **Rename Routewise to HizFlow.** Change only what people see (site, app screens, emails, manifest, offline page, legal pages, README). Keep internal names (`config('routewise')`, `ROUTEWISE_*` env keys, webhook header names) so integrations and tests do not break. About 1,000 mentions in about 300 files; most are internal.
+- [x] **Rename Routewise to HizFlow (done 1 Dec 2026 for everything people see).** Change only what people see (site, app screens, emails, manifest, offline page, legal pages, README). Keep internal names (`config('routewise')`, `ROUTEWISE_*` env keys, webhook header names) so integrations and tests do not break. About 1,000 mentions in about 300 files; most are internal.
 - [ ] Domain hizflow.com (owner buys; not bought by the assistant). UK IPO and WIPO trademark checks for "HIZFLOW"; USPTO search showed no HIZFLOW or HIZFLO mark on 27 Nov 2026
 - [ ] Logo and brand images (`public/brand/routewise-*.png`), social image, favicon
 - [ ] Legal facts only the owner can give: legal entity name, registered address, governing law and courts, hosting company and country, email provider, refund rule. Then a lawyer review before the "(draft)" banner is removed (`SITE_LEGAL_FINAL`)
 - [ ] USD 49 pilot price confirmed, and what happens on day 61 of the pilot
 - [x] Dashboard figures on the home page (76%, 17 min) labelled as an example - 1 Dec 2026
-- [ ] "Lead" versus "enquiry": one word across the site
+- [x] "Lead" versus "enquiry": the public website says enquiry, the product says lead, with a note in the manual and on the Leads page (1 Dec 2026)
 - [x] Inner pages (Platform, Integrations, Security and the rest) share the home page's rounded panels - 1 Dec 2026
 - [ ] SEO pass (see `docs/SEO.md`)
 - [x] Dark theme for the marketing site - built 1 Dec 2026: a light and a dark theme, a button in the header, follows the system setting until a person chooses
