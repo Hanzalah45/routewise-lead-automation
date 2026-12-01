@@ -97,33 +97,65 @@ $$('[data-trades]').forEach((box) => {
     select(tabs[0]);
 });
 
-// The Capture video: the big play button starts it, the chapters jump to their scene, and the current chapter shows how far it has played
+// The journey videos: tabs pick a job, the big play button starts it, chapters jump to their scene and show how far they have played,
+// and at the end the next video is one click away. #video-<job> in the address opens that job.
 $$('[data-cv]').forEach((box) => {
-    const video = box.querySelector('video');
-    const play = box.querySelector('[data-cv-play]');
-    const buttons = $$('[data-cv-seek]', box);
-    if (!video) return;
-    const starts = buttons.map((b) => Number(b.dataset.cvSeek));
-    const go = (to) => {
-        const run = () => { if (to != null) video.currentTime = to; video.play().catch(() => {}); };
-        if (video.readyState > 0 || to == null) run(); else { video.addEventListener('loadedmetadata', run, { once: true }); video.load(); }
+    const tabs = $$('[data-cv-tab]', box);
+    const panels = $$('[data-cv-panel]', box);
+    const mmss = (n) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+    const show = (id, focus = false) => {
+        tabs.forEach((t) => { const on = t.dataset.cvTab === id; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+        panels.forEach((pn) => { const on = pn.dataset.cvPanel === id; pn.classList.toggle('is-current', on); if (!on) pn.querySelector('video')?.pause(); });
     };
-    play?.addEventListener('click', () => go(null));
-    buttons.forEach((b, i) => b.addEventListener('click', () => { box.classList.add('is-playing'); go(starts[i]); }));
-    video.addEventListener('play', () => box.classList.add('is-playing'));
-    const light = () => {
-        const t = video.currentTime;
-        let active = -1;
-        starts.forEach((s, i) => { if (t >= s - 0.2) active = i; });
-        buttons.forEach((b, i) => {
-            const end = i + 1 < starts.length ? starts[i + 1] : (video.duration || starts[i] + 1);
-            b.classList.toggle('is-active', i === active);
-            b.style.setProperty('--p', i === active ? String(Math.max(0, Math.min(1, (t - starts[i]) / Math.max(1, end - starts[i])))) : (i < active ? '1' : '0'));
-            if (i === active) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    tabs.forEach((t, i) => {
+        t.addEventListener('click', () => show(t.dataset.cvTab));
+        t.addEventListener('keydown', (e) => {
+            const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+            if (to === null) return;
+            e.preventDefault();
+            show(tabs[(to + tabs.length) % tabs.length].dataset.cvTab, true);
         });
-    };
-    video.addEventListener('timeupdate', light);
-    video.addEventListener('seeked', light);
+    });
+    panels.forEach((panel) => {
+        const video = panel.querySelector('video');
+        const play = panel.querySelector('[data-cv-play]');
+        const end = panel.querySelector('.cv-end');
+        const buttons = $$('[data-cv-seek]', panel);
+        if (!video) return;
+        const starts = buttons.map((b) => Number(b.dataset.cvSeek));
+        const go = (to) => {
+            const run = () => { if (to != null) video.currentTime = to; video.play().catch(() => {}); };
+            if (video.readyState > 0 || to == null) run(); else { video.addEventListener('loadedmetadata', run, { once: true }); video.load(); }
+        };
+        play?.addEventListener('click', () => go(null));
+        buttons.forEach((b, i) => b.addEventListener('click', () => { panel.classList.add('is-playing'); if (end) end.hidden = true; go(starts[i]); }));
+        video.addEventListener('play', () => { panel.classList.add('is-playing'); if (end) end.hidden = true; });
+        video.addEventListener('ended', () => { if (end) end.hidden = false; });
+        end?.querySelector('[data-cv-again]')?.addEventListener('click', () => { end.hidden = true; go(0); });
+        end?.querySelector('[data-cv-next]')?.addEventListener('click', (e) => {
+            const id = e.currentTarget.dataset.cvNext;
+            show(id);
+            const nx = box.querySelector('[data-cv-panel="' + id + '"] [data-cv-play]');
+            nx?.click();
+        });
+        const light = () => {
+            const t = video.currentTime;
+            let active = -1;
+            starts.forEach((s, i) => { if (t >= s - 0.2) active = i; });
+            buttons.forEach((b, i) => {
+                const stop = i + 1 < starts.length ? starts[i + 1] : (video.duration || starts[i] + 1);
+                b.classList.toggle('is-active', i === active);
+                b.style.setProperty('--p', i === active ? String(Math.max(0, Math.min(1, (t - starts[i]) / Math.max(1, stop - starts[i])))) : (i < active ? '1' : '0'));
+                if (i === active) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+            });
+        };
+        video.addEventListener('timeupdate', light);
+        video.addEventListener('seeked', light);
+        void mmss;
+    });
+    const fromHash = (location.hash.match(/^#video-([a-z]+)$/) || [])[1];
+    if (fromHash && tabs.some((t) => t.dataset.cvTab === fromHash)) { show(fromHash); box.scrollIntoView(); }
+    else show(tabs[0]?.dataset.cvTab);
 });
 
 // The portal tour: each job jumps the video to its chapter, and the current chapter lights up while it plays

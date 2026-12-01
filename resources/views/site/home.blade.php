@@ -157,34 +157,49 @@
     </div>
 </section>
 
-{{-- 4a. Capture, in full: a real screen recording of the first job. Shown only when the file exists. --}}
-@if(file_exists(public_path('videos/tour-capture.mp4')))
-@php($captureChapters = [[3, 'One address for every source'], [10, 'Set up a website form'], [24, 'A visitor fills in your form'], [63, 'It arrives in your list'], [67, 'One page per enquiry'], [78, 'Send it twice, it is linked']])
-<section class="pv-panel pv-dark pv-reveal cv" id="capture-video" data-cv>
+{{-- 4a. The journey videos: one real screen recording for each of the six jobs, in tabs. A job whose file is missing is left out. --}}
+@php($journeys = collect(config('journeys'))->filter(fn ($j) => file_exists(public_path('videos/journey-'.$j['id'].'.mp4')))->values())
+@if($journeys->isNotEmpty())
+<section class="pv-panel pv-dark pv-reveal cv" id="videos" data-cv>
     <div class="cv-head">
         <div>
-            <p class="pv-kicker">{{ __('Video') }} · {{ __('Capture') }}</p>
-            <h2 class="pv-h2" style="max-width:20ch">{{ __('Watch one enquiry arrive,') }} <span>{{ __('from your website to your list') }}</span></h2>
+            <p class="pv-kicker">{{ __('Video guide') }}</p>
+            <h2 class="pv-h2" style="max-width:20ch">{{ __('Watch the whole journey,') }} <span>{{ __('one job at a time') }}</span></h2>
         </div>
         <div>
-            <p class="pv-sub" style="margin-top:0">{{ __('A real screen recording of HizFlow, not a mock-up. It follows one enquiry through the first job.') }}</p>
-            <p class="cv-meta"><span>1:49</span><span>{{ __('No sound needed: every step is captioned.') }}</span></p>
+            <p class="pv-sub" style="margin-top:0">{{ __('Six videos of the real product, one for each job. No sound needed: every step is captioned.') }}</p>
         </div>
     </div>
-    <div class="cv-stage">
-        <div class="pv-win cv-win">
-            <div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Capture') }}</span></div>
-            <div class="cv-player">
-                <video controls playsinline preload="none" poster="{{ asset('videos/tour-capture.jpg') }}" aria-label="{{ __('Capture video') }}"><source src="{{ asset('videos/tour-capture.mp4') }}" type="video/mp4"></video>
-                <button type="button" class="cv-play" data-cv-play aria-label="{{ __('Play the Capture video') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>{{ __('Watch the video') }}</span></button>
+    <div class="cv-tabs" role="tablist" aria-label="{{ __('Pick a job') }}">
+        @foreach($journeys as $i => $j)
+        <button type="button" role="tab" id="cvtab-{{ $j['id'] }}" aria-controls="cvpanel-{{ $j['id'] }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" data-cv-tab="{{ $j['id'] }}"><span class="n">{{ $i + 1 }}</span><b>{{ __($j['name']) }}</b><span class="at">{{ intdiv($j['duration'], 60) }}:{{ str_pad((string) ($j['duration'] % 60), 2, '0', STR_PAD_LEFT) }}</span></button>
+        @endforeach
+    </div>
+    @foreach($journeys as $i => $j)
+    @php($next = $journeys[$i + 1] ?? null)
+    <div class="cv-panel{{ $i === 0 ? ' is-current' : '' }}" id="cvpanel-{{ $j['id'] }}" role="tabpanel" aria-labelledby="cvtab-{{ $j['id'] }}" data-cv-panel="{{ $j['id'] }}">
+        <p class="cv-blurb">{{ __($j['blurb']) }}</p>
+        <div class="cv-stage">
+            <div class="pv-win cv-win">
+                <div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow') }} · {{ __($j['name']) }}</span></div>
+                <div class="cv-player">
+                    <video controls playsinline preload="none" poster="{{ asset('videos/journey-'.$j['id'].'.jpg') }}" aria-label="{{ __(':name video', ['name' => __($j['name'])]) }}"><source src="{{ asset('videos/journey-'.$j['id'].'.mp4') }}" type="video/mp4"></video>
+                    <button type="button" class="cv-play" data-cv-play aria-label="{{ __('Play the :name video', ['name' => __($j['name'])]) }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>{{ __('Watch the video') }}</span></button>
+                    <div class="cv-end" hidden>
+                        @if($next)<button type="button" class="cv-next" data-cv-next="{{ $next['id'] }}">{{ __('Next video: :name', ['name' => __($next['name'])]) }}</button>@endif
+                        <button type="button" class="cv-again" data-cv-again>{{ __('Watch again') }}</button>
+                    </div>
+                </div>
             </div>
         </div>
+        <p class="cv-in">{{ __('In this video') }}</p>
+        <ol class="cv-chapters">
+            @foreach($j['chapters'] as $k => [$at, $title])
+            <li><button type="button" data-cv-seek="{{ $at }}"><span class="n">{{ $k + 1 }}</span><b>{{ __($title) }}</b><span class="at">{{ intdiv($at, 60) }}:{{ str_pad((string) ($at % 60), 2, '0', STR_PAD_LEFT) }}</span><i class="bar" aria-hidden="true"></i></button></li>
+            @endforeach
+        </ol>
     </div>
-    <ol class="cv-chapters" aria-label="{{ __('Chapters') }}">
-        @foreach($captureChapters as $i => [$at, $title])
-        <li><button type="button" data-cv-seek="{{ $at }}"><span class="n">{{ $i + 1 }}</span><b>{{ __($title) }}</b><span class="at">{{ intdiv($at, 60) }}:{{ str_pad((string) ($at % 60), 2, '0', STR_PAD_LEFT) }}</span><i class="bar" aria-hidden="true"></i></button></li>
-        @endforeach
-    </ol>
+    @endforeach
 </section>
 @endif
 
