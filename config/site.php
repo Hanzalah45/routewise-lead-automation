@@ -110,7 +110,7 @@ return [
         ['name' => 'HizFlow CRM (built in)', 'group' => 'CRM', 'status' => 'available', 'note' => 'The default destination: leads become contacts, companies and deals in your workspace, with a pipeline board, tasks, CSV import and export.'],
         ['name' => 'WhatsApp Business (Cloud API)', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Needs your own Meta business account. Built from Meta\'s documentation and tested with signed fake payloads, not a live number.'],
         ['name' => 'Email notifications', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Verification, password reset and invitations, tested with a fake mailer. Not yet sent through a real mail provider.'],
-        ['name' => 'Slack', 'group' => 'Messaging', 'status' => 'planned', 'note' => 'Alerts for breached response deadlines.'],
+        ['name' => 'Slack', 'group' => 'Messaging', 'status' => 'built', 'note' => 'A channel message for hot leads and missed deadlines, with a "Send a test message" button. Uses a Slack incoming-webhook address; built and tested with a fake Slack, not yet tried on a live workspace.'],
         ['name' => 'Google Sheets', 'group' => 'Data', 'status' => 'planned', 'note' => 'Export.'],
     ],
 
