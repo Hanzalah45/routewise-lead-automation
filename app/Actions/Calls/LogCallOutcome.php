@@ -7,6 +7,7 @@ use App\Exceptions\RuleViolation;
 use App\Models\AuditLog;
 use App\Models\CallRecord;
 use App\Models\User;
+use App\Support\Say;
 use Illuminate\Support\Carbon;
 
 /**
@@ -36,7 +37,7 @@ class LogCallOutcome
         $call->forceFill(['outcome' => $outcome, 'outcome_note' => $note, 'outcome_by' => $actor->id, 'outcome_at' => now()])->save();
 
         $lead = $call->lead;
-        $lead->record('call_outcome', "{$actor->name} recorded the outcome of a call: ".CallRecord::OUTCOMES[$outcome].($note ? ". Note: {$note}" : '.'), ['call' => $call->uuid, 'outcome' => $outcome]);
+        $lead->record('call_outcome', Say::t(':name recorded the outcome of a call: :outcome.', ['name' => $actor->name, 'outcome' => CallRecord::OUTCOMES[$outcome]], words: ['outcome'])->and($note ? Say::t('Note: :note', ['note' => $note]) : null), ['call' => $call->uuid, 'outcome' => $outcome]);
         if ($outcome === 'callback') {
             $this->followUps->handle($lead, 'call', $callbackAt, $note ?: 'Callback asked for on a call', $actor);
         }

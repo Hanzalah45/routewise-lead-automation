@@ -23,8 +23,8 @@ class ContactRequestReceived extends Notification
         return (new MailMessage)
             ->replyTo($r->email, $r->name)
             ->subject('['.config('app.name').'] '.(ContactRequest::INTERESTS[$r->interest] ?? 'Contact').': '.$r->name)
-            ->line("From: {$r->name} <{$r->email}>".($r->company ? " ({$r->company})" : ''))
-            ->line('Team size: '.($r->team_size ?? 'not given'))
+            ->line($r->company ? __('From: :name <:email> (:company)', ['name' => $r->name, 'email' => $r->email, 'company' => $r->company]) : __('From: :name <:email>', ['name' => $r->name, 'email' => $r->email]))
+            ->line(__('Team size: :size', ['size' => $r->team_size ?? __('not given')]))
             ->line($r->message);
     }
 }

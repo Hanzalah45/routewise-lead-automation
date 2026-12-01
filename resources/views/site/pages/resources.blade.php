@@ -16,11 +16,11 @@
     <div class="wrap">
         <div class="feature-article">
             <div>
-                <p class="label">Start here · {{ $lead['minutes'] }} min read</p>
-                <h2 class="mt-3"><a href="{{ route('site.article', $lead['slug']) }}">{{ $lead['title'] }}</a></h2>
+                <p class="label">{{ __('Start here · :minutes min read', ['minutes' => $lead['minutes']]) }}</p>
+                <h2 class="mt-3"><a href="{{ route('site.article', $lead['slug']) }}">{{ __($lead['title']) }}</a></h2>
             </div>
             <div>
-                <p class="lede">{{ $lead['summary'] }}</p>
+                <p class="lede">{{ __($lead['summary']) }}</p>
                 <a class="link-arrow" href="{{ route('site.article', $lead['slug']) }}">{{ __('Read the guide') }}</a>
             </div>
         </div>
@@ -34,8 +34,8 @@
             @foreach($articles as $i => $a)
                 <li>
                     <span class="mono muted">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                    <div><a href="{{ route('site.article', $a['slug']) }}">{{ $a['title'] }}</a><p>{{ $a['summary'] }}</p></div>
-                    <span class="fine">{{ $a['minutes'] }} min</span>
+                    <div><a href="{{ route('site.article', $a['slug']) }}">{{ __($a['title']) }}</a><p>{{ __($a['summary']) }}</p></div>
+                    <span class="fine">{{ __(':minutes min', ['minutes' => $a['minutes']]) }}</span>
                 </li>
             @endforeach
         </ul>

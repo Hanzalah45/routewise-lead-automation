@@ -7,6 +7,7 @@ use App\Models\ConnectorDelivery;
 use App\Models\Lead;
 use App\Services\Crm\CrmPermanentException;
 use App\Services\Crm\CrmTransientException;
+use App\Support\Say;
 
 /**
  * Copies each saved lead to the workspace's own tools, one delivery per lead and tool, with a log and retries.
@@ -114,7 +115,7 @@ class ConnectorPush
 
         $d->update(['status' => 'sent', 'attempts' => $attempts, 'delivered_at' => now(), 'external_id' => mb_substr($externalId, 0, 120), 'error' => null, 'http_status' => 200, 'next_attempt_at' => null]);
         $connector->forceFill(['last_ok_at' => now(), 'last_error' => null, 'last_error_at' => null])->saveQuietly();
-        $lead->record('connector_sent', "A copy was sent to {$connector->name} ({$connector->label()}).", ['connector' => $connector->uuid]);
+        $lead->record('connector_sent', Say::t('A copy was sent to :name (:label).', ['name' => $connector->name, 'label' => $connector->label()], ['label']), ['connector' => $connector->uuid]);
 
         return true;
     }
@@ -125,7 +126,7 @@ class ConnectorPush
         $c->forceFill(['last_error' => $why, 'last_error_at' => now()])->saveQuietly();
         if ($permanent || $attempts >= self::MAX_ATTEMPTS) {
             $d->update(['status' => 'dead', 'attempts' => $attempts, 'error' => $why, 'http_status' => $status, 'next_attempt_at' => null]);
-            $lead->record('connector_failed', "The copy to {$c->name} ({$c->label()}) did not go through: {$why}", ['connector' => $c->uuid]);
+            $lead->record('connector_failed', Say::t('The copy to :name (:label) did not go through: :why', ['name' => $c->name, 'label' => $c->label(), 'why' => $why], ['label']), ['connector' => $c->uuid]);
 
             return;
         }

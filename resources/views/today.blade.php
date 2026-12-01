@@ -31,7 +31,7 @@
         })($r['lead']->source?->name ?? ''),
         'events' => collect($r['events'])->map(fn ($e) => [
             'id' => $e->id,
-            'text' => \Illuminate\Support\Str::limit(\App\Support\HumanEvent::text((string) $e->message), 70),
+            'text' => \Illuminate\Support\Str::limit($e->friendly(), 70),
             'when' => \Illuminate\Support\Carbon::parse($e->created_at)->diffForHumans(null, true, true),
         ])->all(),
     ])->values();

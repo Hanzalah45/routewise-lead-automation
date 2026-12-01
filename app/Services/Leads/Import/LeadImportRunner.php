@@ -15,6 +15,7 @@ use App\Services\Leads\LeadPipeline;
 use App\Support\CsvSafe;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Storage;
+use App\Support\Say;
 
 /**
  * Runs a confirmed import, row by row, inside the current workspace. Every row ends up created, updated, skipped or failed, and every row that
@@ -146,7 +147,7 @@ class LeadImportRunner
         if (! empty($c['custom']) && $lead->erased_at === null) {
             $lead->forceFill(['custom' => $c['custom']])->save();   // the workspace's own fields from the file
         }
-        $lead->record('imported', "Imported from {$import->filename} by {$actor->name}.");
+        $lead->record('imported', Say::t('Imported from :file by :name.', ['file' => $import->filename, 'name' => $actor->name]));
 
         if ($lead->status === Lead::STATUS_ROUTED) {
             $lead = $this->crm->sync($lead);
@@ -187,14 +188,14 @@ class LeadImportRunner
         }
         if ($changes === []) {
             if ($newCustom !== []) {
-                $lead->record('import_filled', "Empty fields filled from {$import->filename} by {$actor->name}: ".implode(', ', $names).'.');
+                $lead->record('import_filled', Say::t('Empty fields filled from :file by :name: :fields.', ['file' => $import->filename, 'name' => $actor->name, 'fields' => implode(', ', $names)]));
             }
 
             return $newCustom !== [];
         }
 
         $lead->update($changes);
-        $lead->record('import_filled', "Empty fields filled from {$import->filename} by {$actor->name}: ".implode(', ', array_keys($changes)).'.');
+        $lead->record('import_filled', Say::t('Empty fields filled from :file by :name: :fields.', ['file' => $import->filename, 'name' => $actor->name, 'fields' => implode(', ', array_keys($changes))]));
 
         return true;
     }

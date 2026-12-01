@@ -140,9 +140,14 @@ class Lead extends Model
         return $name !== '' ? $name : ($this->email ?? 'Unknown lead');
     }
 
-    public function record(string $type, string $message, array $meta = []): LeadEvent
+    /** $message is plain English text, or a Say that is stored as English and shown in each reader's language (see LeadEvent::text()). */
+    public function record(string $type, string|\App\Support\Say $message, array $meta = []): LeadEvent
     {
-        return $this->events()->create(['type' => $type, 'message' => $message, 'meta' => $meta ?: null]);
+        if ($message instanceof \App\Support\Say) {
+            $meta['say'] = $message->toArray();
+        }
+
+        return $this->events()->create(['type' => $type, 'message' => (string) $message, 'meta' => $meta ?: null]);
     }
 
     /** True while the first-response clock is running and nobody has answered yet. */

@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Lead;
 use App\Models\LeadMerge;
 use App\Models\User;
+use App\Support\Say;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -91,8 +92,11 @@ class MergeLeads
             $when = app(\App\Support\WorkspaceTime::class)->show($other->received_at, 'j M Y, H:i') ?? 'earlier';
             $created = [];
             if (filled($other->message)) {
-                $label = $how === 'duplicate' ? "Second enquiry, received {$when}: " : "From the merged lead {$other->fullName()}, received {$when}: ";
-                $created[] = $into->record('note', $label.trim((string) $other->message), ['by' => $actor->name, 'merged_from' => $other->id])->id;
+                $said = trim((string) $other->message);
+                $label = $how === 'duplicate'
+                    ? Say::t('Second enquiry, received :when: :message', ['when' => $when, 'message' => $said])
+                    : Say::t('From the merged lead :lead, received :when: :message', ['lead' => $other->fullName(), 'when' => $when, 'message' => $said]);
+                $created[] = $into->record('note', $label, ['by' => $actor->name, 'merged_from' => $other->id])->id;
             }
 
             // Tags: the other lead's tags join, and the ones that are new to this lead are remembered.

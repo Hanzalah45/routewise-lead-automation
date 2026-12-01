@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Say;
 use App\Exceptions\RuleViolation;
 use App\Models\Meeting;
 use App\Models\OutboxMessage;
@@ -111,7 +112,7 @@ class PublicBookingController extends Controller
             if ($m->isOpen() && $m->starts_at->isFuture()) {
                 $m->update(['status' => 'cancelled', 'outcome' => 'Cancelled by the customer']);
                 $lead = $m->lead;
-                $lead->record('meeting_cancelled', "{$lead->fullName()} cancelled \"{$m->title}\" (".app(WorkspaceTime::class)->show($m->starts_at).') using the link in their email.', ['meeting' => $m->uuid]);
+                $lead->record('meeting_cancelled', Say::t(':name cancelled ":title" (:when) using the link in their email.', ['name' => $lead->fullName(), 'title' => (string) $m->title, 'when' => app(WorkspaceTime::class)->show($m->starts_at)]), ['meeting' => $m->uuid]);
                 if ($m->owner?->email) {
                     OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $m->owner->email, 'subject' => "Booking cancelled: {$lead->fullName()}",
                         'body' => "{$lead->fullName()} cancelled \"{$m->title}\" for ".app(WorkspaceTime::class)->show($m->starts_at).'. The time is free again.']);

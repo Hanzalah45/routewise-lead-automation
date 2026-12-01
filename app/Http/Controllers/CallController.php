@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Say;
 use App\Actions\Calls\LogCallOutcome;
 use App\Actions\Calls\ScoreCall;
 use App\Models\AuditLog;
@@ -52,7 +53,9 @@ class CallController extends Controller
         }
 
         $call->forceFill(['lead_id' => $lead->id, 'match_state' => 'manual', 'logged_at' => null])->save();
-        $lead->record('call_attached', "{$request->user()->name} attached a ".strtolower($call->direction === 'unknown' ? '' : $call->direction.' ').'call to this lead.', ['call' => $call->uuid]);
+        $lead->record('call_attached', $call->direction === 'unknown'
+            ? Say::t(':user attached a call to this lead.', ['user' => $request->user()->name])
+            : Say::t(':user attached a :direction call to this lead.', ['user' => $request->user()->name, 'direction' => strtolower((string) $call->direction)], words: ['direction']), ['call' => $call->uuid]);
         AuditLog::record('call.attached', $request->user(), $call, ['lead' => $lead->uuid]);
 
         return back()->with('status', __('Call attached to :full_name.', ['full_name' => $lead->fullName()]));
@@ -62,7 +65,9 @@ class CallController extends Controller
     {
         $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
         $call->forceFill(['review_status' => 'reviewed', 'reviewed_by' => $request->user()->id, 'reviewed_at' => now(), 'review_note' => $data['note'] ?? null])->save();
-        $call->lead?->record('call_reviewed', "{$request->user()->name} reviewed a call".(filled($data['note'] ?? null) ? ': '.$data['note'] : '.'), ['call' => $call->uuid]);
+        $call->lead?->record('call_reviewed', filled($data['note'] ?? null)
+            ? Say::t(':user reviewed a call: :note', ['user' => $request->user()->name, 'note' => (string) $data['note']])
+            : Say::t(':user reviewed a call.', ['user' => $request->user()->name]), ['call' => $call->uuid]);
         AuditLog::record('call.reviewed', $request->user(), $call);
 
         return back()->with('status', __('Call marked as reviewed.'));

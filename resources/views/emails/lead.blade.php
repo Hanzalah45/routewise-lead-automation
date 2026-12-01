@@ -2,4 +2,4 @@
 
 --
 {!! $senderName !!}, {!! $workspaceName !!}
-You can reply to this email to answer {!! $senderName !!} directly.
+{!! __('You can reply to this email to answer :name directly.', ['name' => $senderName]) !!}

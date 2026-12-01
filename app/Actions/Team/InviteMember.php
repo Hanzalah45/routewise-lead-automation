@@ -16,7 +16,7 @@ class InviteMember
     {
         $alreadyMember = $workspace->memberships()->where('status', 'active')->whereHas('user', fn ($q) => $q->where('email', $email))->exists();
         if ($alreadyMember) {
-            throw RuleViolation::onField('email', 'That person is already a member of this workspace.');
+            throw RuleViolation::onField('email', __('That person is already a member of this workspace.'));
         }
 
         app(\App\Services\Billing\Entitlements::class)->ensureCanAdd('members', 1, $workspace);

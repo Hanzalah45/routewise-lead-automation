@@ -6,6 +6,7 @@ use App\Models\Lead;
 use App\Models\User;
 use App\Services\Leads\LeadNormalizer;
 use App\Services\Leads\LeadScorer;
+use App\Support\Say;
 
 class RescoreLead
 {
@@ -17,7 +18,7 @@ class RescoreLead
         $result = $this->scorer->score($this->normalizer->normalise($lead->raw_payload ?? []));
         $before = $lead->score;
         $lead->update(['score' => $result['score'], 'tier' => $result['spam'] ? 'spam' : $result['tier'], 'score_breakdown' => $result['breakdown']]);
-        $lead->record('rescored', "Re-scored by {$actor->name}: {$before} to {$lead->score}.");
+        $lead->record('rescored', Say::t('Re-scored by :name: :before to :score.', ['name' => $actor->name, 'before' => (string) $before, 'score' => (string) $lead->score]));
 
         return $lead;
     }

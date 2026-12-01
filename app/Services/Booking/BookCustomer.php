@@ -2,6 +2,7 @@
 
 namespace App\Services\Booking;
 
+use App\Support\Say;
 use App\Exceptions\RuleViolation;
 use App\Models\Lead;
 use App\Models\LeadSource;
@@ -69,7 +70,7 @@ class BookCustomer
         $meeting = Meeting::create(['lead_id' => $target->id, 'owner_id' => $target->owner_id, 'title' => $this->settings->title(), 'starts_at' => $start,
             'ends_at' => $start->copy()->addMinutes($this->settings->minutes()), 'location' => $this->settings->where() ?: null, 'booked_via' => 'page']);
         $meeting->setRelation('owner', $target->owner);
-        $target->record('meeting_booked', "{$target->fullName()} booked \"{$meeting->title}\" for {$when} on the booking page.", ['meeting' => $meeting->uuid]);
+        $target->record('meeting_booked', Say::t(':name booked ":title" for :when on the booking page.', ['name' => $target->fullName(), 'title' => (string) $meeting->title, 'when' => (string) $when]), ['meeting' => $meeting->uuid]);
 
         if ($target->owner?->email) {
             OutboxMessage::create(['lead_id' => $target->id, 'channel' => 'email', 'recipient' => $target->owner->email, 'subject' => "New booking: {$target->fullName()}",

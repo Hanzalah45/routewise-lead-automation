@@ -4,6 +4,7 @@ namespace App\Services\Crm;
 
 use App\Models\CrmSyncAttempt;
 use App\Models\Lead;
+use App\Support\Say;
 use Illuminate\Support\Carbon;
 
 /**
@@ -61,7 +62,7 @@ class CrmSyncService
             'sync_attempts' => $attempt, 'next_retry_at' => null, 'last_error' => null,
         ]);
         $this->log($lead, $attempt, 'success', 200, $ms, null);
-        $lead->record('synced', "Saved to the CRM (contact {$lead->crm_contact_id}, deal {$dealId}) on attempt {$attempt}.");
+        $lead->record('synced', Say::t('Saved to the CRM (contact :contact, deal :deal) on attempt :attempt.', ['contact' => (string) $lead->crm_contact_id, 'deal' => (string) $dealId, 'attempt' => $attempt]));
 
         $lead->refresh();
         try {   // copies to the workspace's own tools are queued; whatever happens there never undoes or blocks saving the lead
@@ -81,7 +82,7 @@ class CrmSyncService
             return $lead;
         }
         $lead->update(['status' => Lead::STATUS_ROUTED, 'sync_attempts' => 0, 'next_retry_at' => null]);
-        $lead->record('manual_retry', "Retry requested by {$by}.");
+        $lead->record('manual_retry', Say::t('Retry requested by :name.', ['name' => $by]));
 
         return $this->sync($lead->refresh());
     }
@@ -104,7 +105,7 @@ class CrmSyncService
         if ($attempt >= $max) {
             $this->log($lead, $attempt, 'retry', $e->status, $ms, $e->getMessage());
             $lead->update(['status' => Lead::STATUS_DEAD, 'sync_attempts' => $attempt, 'next_retry_at' => null, 'last_error' => $e->getMessage()]);
-            $lead->record('dead', "Gave up after {$attempt} attempts: {$e->getMessage()} Use Retry now once the CRM is healthy.");
+            $lead->record('dead', Say::t('Gave up after :attempt attempts: :error', ['attempt' => $attempt, 'error' => $e->getMessage()])->and(Say::t('Use Retry now once the CRM is healthy.')));
 
             return $lead->refresh();
         }
@@ -115,7 +116,7 @@ class CrmSyncService
 
         $this->log($lead, $attempt, 'retry', $e->status, $ms, $e->getMessage());
         $lead->update(['status' => Lead::STATUS_RETRYING, 'sync_attempts' => $attempt, 'next_retry_at' => $next, 'last_error' => $e->getMessage()]);
-        $lead->record('retry_scheduled', "Attempt {$attempt} failed: {$e->getMessage()} Next attempt in {$wait}s.");
+        $lead->record('retry_scheduled', Say::t('Attempt :attempt failed: :error', ['attempt' => $attempt, 'error' => $e->getMessage()])->and(Say::t('Next attempt in :wait.', ['wait' => $wait.'s'])));
 
         return $lead->refresh();
     }
@@ -124,7 +125,7 @@ class CrmSyncService
     {
         $this->log($lead, $attempt, 'permanent_failure', $status, $ms, $message);
         $lead->update(['status' => Lead::STATUS_DEAD, 'sync_attempts' => $attempt, 'next_retry_at' => null, 'last_error' => $message]);
-        $lead->record('dead', "Not retried: {$message}");
+        $lead->record('dead', Say::t('Not retried: :message', ['message' => $message]));
 
         return $lead->refresh();
     }

@@ -61,7 +61,8 @@ class OutboxDelivery
                 return $this->finish($row, 'skipped', 'The recipient is not a valid email address.');
             }
             try {
-                Mail::to($row->recipient)->send(new NotificationEmail($row->subject, $row->body));
+                // The text was written in the recipient's language when the alert was queued; the fixed lines around it are written in it now.
+                \App\Support\Say::inLocale(\App\Support\Say::localeForEmail((string) $row->recipient), fn () => Mail::to($row->recipient)->send(new NotificationEmail($row->subject, $row->body)));
 
                 return $this->finish($row, 'sent');
             } catch (\Throwable $e) {

@@ -7,6 +7,7 @@ use App\Services\Crm\CrmException;
 use App\Services\Crm\CrmGateway;
 use App\Services\Leads\LeadRouter;
 use Illuminate\Support\Carbon;
+use App\Support\Say;
 
 /**
  * Speed to lead. The clock starts when a lead is routed to an owner and stops at the first contact a person records.
@@ -68,7 +69,14 @@ class SlaService
         ]);
 
         $why = $lead->fast_track ? 'fast track: buying intent with high urgency' : "{$lead->tier} lead";
-        $lead->record('sla_started', ($lead->owner ? "{$lead->owner->name} has" : 'Nobody has this lead yet. It needs').' '.$minutes.' minute'.($minutes === 1 ? '' : 's')." to make first contact ({$why}), due {$this->when($due)}.", ['due' => $due->toIso8601String(), 'minutes' => $minutes]);
+        $p = ['why' => $why, 'when' => $this->when($due)];
+        $say = match (true) {
+            $lead->owner !== null && $minutes === 1 => Say::t(':name has 1 minute to make first contact (:why), due :when.', $p + ['name' => $lead->owner->name], ['why']),
+            $lead->owner !== null => Say::t(':name has :count minutes to make first contact (:why), due :when.', $p + ['name' => $lead->owner->name, 'count' => $minutes], ['why']),
+            $minutes === 1 => Say::t('Nobody has this lead yet. It needs 1 minute to make first contact (:why), due :when.', $p, ['why']),
+            default => Say::t('Nobody has this lead yet. It needs :count minutes to make first contact (:why), due :when.', $p + ['count' => $minutes], ['why']),
+        };
+        $lead->record('sla_started', $say, ['due' => $due->toIso8601String(), 'minutes' => $minutes]);
     }
 
     /** A person records the first real contact (call, WhatsApp, email). Later calls change nothing. */
@@ -84,7 +92,14 @@ class SlaService
         $minutes = round($lead->received_at->diffInSeconds($at, true) / 60, 1);
 
         $lead->update(['first_response_at' => $at, 'first_response_by' => $by, 'first_response_channel' => $channel, 'sla_status' => $late ? 'breached' : 'met']);
-        $lead->record('contacted', "{$by} made first contact by {$channel} {$minutes} min after the lead arrived".($late ? ' (after the deadline)' : ' (within the deadline)').($note ? ": {$note}" : '.'), ['channel' => $channel]);
+        $p = ['by' => $by, 'channel' => $channel, 'minutes' => (string) $minutes, 'note' => (string) $note];
+        $say = match (true) {
+            $late && (bool) $note => Say::t(':by made first contact by :channel :minutes min after the lead arrived (after the deadline): :note', $p, ['channel']),
+            $late => Say::t(':by made first contact by :channel :minutes min after the lead arrived (after the deadline).', $p, ['channel']),
+            (bool) $note => Say::t(':by made first contact by :channel :minutes min after the lead arrived (within the deadline): :note', $p, ['channel']),
+            default => Say::t(':by made first contact by :channel :minutes min after the lead arrived (within the deadline).', $p, ['channel']),
+        };
+        $lead->record('contacted', $say, ['channel' => $channel]);
 
         return $lead->refresh();
     }
@@ -128,7 +143,12 @@ class SlaService
     {
         $previous = $lead->owner;
         $minutes = $this->minutesFor($lead);
-        $lead->record('sla_breached', ($previous ? "{$previous->name} did not make first contact" : 'Nobody made first contact, and nobody had the lead,')." within {$minutes} minute".($minutes === 1 ? '' : 's').'.');
+        $lead->record('sla_breached', match (true) {
+            $previous !== null && $minutes === 1 => Say::t(':name did not make first contact within 1 minute.', ['name' => $previous->name]),
+            $previous !== null => Say::t(':name did not make first contact within :count minutes.', ['name' => $previous->name, 'count' => $minutes]),
+            $minutes === 1 => Say::t('Nobody made first contact, and nobody had the lead, within 1 minute.'),
+            default => Say::t('Nobody made first contact, and nobody had the lead, within :count minutes.', ['count' => $minutes]),
+        });
 
         $reassignOn = $this->settings->reassignOnMiss();
         // The reassign switch is about moving a lead away from the person who has it; a lead nobody has is always offered to the router again.
@@ -146,13 +166,15 @@ class SlaService
             }
 
             if ($newOwner) {
-                $lead->record('escalated', ($previous ? "Reassigned from {$previous->name} to {$newOwner->name}" : "Given to {$newOwner->name}")." ({$choice['reason']}) with {$window} minutes to respond.");
+                $lead->record('escalated', $previous
+                    ? Say::t('Reassigned from :from to :to (:reason) with :window minutes to respond.', ['from' => $previous->name, 'to' => $newOwner->name, 'reason' => $choice['reason'], 'window' => $window])
+                    : Say::t('Given to :to (:reason) with :window minutes to respond.', ['to' => $newOwner->name, 'reason' => $choice['reason'], 'window' => $window]));
             } elseif (! $previous) {
-                $lead->record('escalated', "Still nobody is available, so the lead stays unassigned. The next deadline is in {$window} minutes.");
+                $lead->record('escalated', Say::t('Still nobody is available, so the lead stays unassigned. The next deadline is in :window minutes.', ['window' => $window]));
             } elseif (! $reassignOn) {
-                $lead->record('escalated', "Reassigning is switched off, so {$previous->name} keeps the lead and has {$window} more minutes.");
+                $lead->record('escalated', Say::t('Reassigning is switched off, so :name keeps the lead and has :window more minutes.', ['name' => $previous->name, 'window' => $window]));
             } else {
-                $lead->record('escalated', "No other owner is available, so {$previous->name} keeps the lead and has {$window} more minutes.");
+                $lead->record('escalated', Say::t('No other owner is available, so :name keeps the lead and has :window more minutes.', ['name' => $previous->name, 'window' => $window]));
             }
             $this->recordAlerts($lead, $this->alerts->missedFirst($lead->refresh(), $previous, $newOwner, $minutes, $window, $reassignOn));
         });
@@ -170,7 +192,7 @@ class SlaService
             \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $choice, $now) {
                 $lead->update(['owner_id' => $choice['owner']->id, 'routed_at' => $now]);
                 \App\Models\FollowUp::where('lead_id', $lead->id)->where('status', 'open')->update(['owner_id' => $choice['owner']->id]);
-                $lead->record('routed', "Nobody had this lead until now. {$choice['reason']}");
+                $lead->record('routed', Say::t('Nobody had this lead until now. :reason', ['reason' => $choice['reason']]));
                 $this->start($lead->refresh(), $now, true);
                 $this->alerts->arrived($lead->refresh());
             });
@@ -181,7 +203,9 @@ class SlaService
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($lead, $now) {
             $lead->update(['escalation_level' => 2, 'first_response_due_at' => null, 'escalated_at' => $now]);
-            $lead->record('escalated_manager', 'Still no first contact after the second deadline. '.($lead->owner ? "The lead stays with {$lead->owner->name}." : 'The lead is still unassigned.'));
+            $lead->record('escalated_manager', $lead->owner
+                ? Say::t('Still no first contact after the second deadline. The lead stays with :name.', ['name' => $lead->owner->name])
+                : Say::t('Still no first contact after the second deadline. The lead is still unassigned.'));
             $this->recordAlerts($lead, $this->alerts->missedSecond($lead));
         });
     }
@@ -201,7 +225,7 @@ class SlaService
             $this->crm()->upsertContact($lead->refresh()->load('owner', 'source'));
             $lead->record('crm_owner_updated', 'CRM contact owner updated after the escalation.');
         } catch (CrmException $e) {
-            $lead->record('crm_owner_update_failed', 'Owner changed here, but the CRM update failed: '.$e->getMessage());
+            $lead->record('crm_owner_update_failed', Say::t('Owner changed here, but the CRM update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

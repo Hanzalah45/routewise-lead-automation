@@ -8,6 +8,7 @@ use App\Models\ContactBlock;
 use App\Models\FollowUp;
 use App\Models\Lead;
 use App\Models\User;
+use App\Support\Say;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,7 +38,10 @@ class DoNotContact
                 $cancelled = FollowUp::where('lead_id', $l->id)->where('status', 'open')
                     ->update(['status' => 'cancelled', 'completed_at' => now(), 'completed_by' => $actor->id, 'outcome' => 'The person asked not to be contacted']);
                 $l->forceFill(['consent' => false])->save();
-                $l->record('do_not_contact', "{$actor->name} put this person on the do-not-contact list".($reason ? ": {$reason}" : '.').($cancelled ? " {$cancelled} planned follow-up".($cancelled === 1 ? ' was' : 's were').' cancelled.' : ''), ['by' => $actor->name]);
+                $l->record('do_not_contact', ($reason
+                    ? Say::t(':name put this person on the do-not-contact list: :reason', ['name' => $actor->name, 'reason' => $reason])
+                    : Say::t(':name put this person on the do-not-contact list.', ['name' => $actor->name])
+                )->and($cancelled ? ($cancelled === 1 ? Say::t('1 planned follow-up was cancelled.') : Say::t(':count planned follow-ups were cancelled.', ['count' => $cancelled])) : null), ['by' => $actor->name]);
                 $marked++;
             }
             AuditLog::record('lead.do_not_contact', $actor, $lead, ['leads' => $marked]);
@@ -58,7 +62,10 @@ class DoNotContact
             foreach (Lead::query()->whereNull('erased_at')->where($column, $value)->get() as $l) {
                 FollowUp::where('lead_id', $l->id)->where('status', 'open')->update(['status' => 'cancelled', 'completed_at' => now(), 'completed_by' => $actor->id, 'outcome' => 'The person asked not to be contacted']);
                 $l->forceFill(['consent' => false])->save();
-                $l->record('do_not_contact', "{$actor->name} added this person's {$kind} to the do-not-contact list".($reason ? ": {$reason}" : '.'), ['by' => $actor->name]);
+                $l->record('do_not_contact', ($reason
+                    ? Say::t(":name added this person's :kind to the do-not-contact list: :reason", ['name' => $actor->name, 'kind' => $kind, 'reason' => $reason], words: ['kind'])
+                    : Say::t(":name added this person's :kind to the do-not-contact list.", ['name' => $actor->name, 'kind' => $kind], words: ['kind'])
+                ), ['by' => $actor->name]);
                 $marked++;
             }
             AuditLog::record('contact_block.added', $actor, null, ['kind' => $kind, 'leads' => $marked]);
@@ -80,7 +87,7 @@ class DoNotContact
             foreach ($this->leadsOf($lead) as $l) {
                 if ($l->consent === false) {
                     $l->forceFill(['consent' => null])->save();
-                    $l->record('contact_allowed', "{$actor->name} took this person off the do-not-contact list. Messages by email can be sent again; WhatsApp needs their agreement first.", ['by' => $actor->name]);
+                    $l->record('contact_allowed', Say::t(':name took this person off the do-not-contact list. Messages by email can be sent again; WhatsApp needs their agreement first.', ['name' => $actor->name]), ['by' => $actor->name]);
                     $changed++;
                 }
             }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Say;
 use App\Actions\Leads\CreateManualLead;
 use App\Actions\Leads\MarkLeadSpam;
 use App\Actions\Leads\ReassignLead;
@@ -114,7 +115,7 @@ class LeadController extends Controller
             return;
         }
         $lead->forceFill(['review_requested_at' => now()])->save();
-        $lead->record('review_requested', "{$request->user()->name} asked for a review by {$channel}.");
+        $lead->record('review_requested', Say::t(':user asked for a review by :channel.', ['user' => $request->user()->name, 'channel' => $channel], words: ['channel']));
     }
 
     /** Suggests a reply. Nothing is sent: the text goes into the normal form for the person to change and send. */
@@ -122,7 +123,7 @@ class LeadController extends Controller
     {
         $channel = $request->validate(['channel' => ['required', 'in:'.implode(',', \App\Services\Ai\ReplyDrafter::CHANNELS)]])['channel'];
         $draft = $drafter->draft($lead, $channel, $request->user());
-        $lead->record('draft_suggested', "{$request->user()->name} asked for a {$channel} draft ({$draft['label']}). Nothing was sent.", ['channel' => $channel, 'provider' => $draft['label']]);
+        $lead->record('draft_suggested', Say::t(':user asked for a :channel draft (:provider). Nothing was sent.', ['user' => $request->user()->name, 'channel' => $channel, 'provider' => (string) $draft['label']], words: ['channel']), ['channel' => $channel, 'provider' => $draft['label']]);
         \App\Models\AuditLog::record('lead.draft_suggested', $request->user(), $lead, ['channel' => $channel, 'provider' => $draft['label'], 'ai' => $draft['is_ai']]);
 
         return back()->with('draft', ['channel' => $channel] + $draft);

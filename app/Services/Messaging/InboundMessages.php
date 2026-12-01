@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Email\InboundEmailConnection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
+use App\Support\Say;
 
 /**
  * Files a message a customer sent: onto the lead when exactly one open lead has the sender's address, otherwise into a review queue where a
@@ -96,7 +97,9 @@ class InboundMessages
             } catch (UniqueConstraintViolationException) {
                 continue;
             }
-            $lead->record('email_sent', "{$staff} emailed {$address}".($subject ? ": {$subject}" : '.').' (copied from their own mailbox)', ['channel' => 'email', 'copied' => true]);
+            $lead->record('email_sent', $subject
+                ? Say::t(':name emailed :address: :subject (copied from their own mailbox)', ['name' => $staff, 'address' => $address, 'subject' => $subject])
+                : Say::t(':name emailed :address. (copied from their own mailbox)', ['name' => $staff, 'address' => $address]), ['channel' => 'email', 'copied' => true]);
             app(\App\Services\Engage\SlaService::class)->markContacted($lead->refresh(), $staff, 'email', 'sent an email from their own mailbox');
             \App\Services\Engage\HandoverDetector::clear($lead->refresh(), $staff);
             $stored++;
@@ -138,7 +141,7 @@ class InboundMessages
             : $this->conversations->recordInbound($lead, $message->body, $message->external_id);
 
         $message->forceFill(['state' => 'attached', 'lead_id' => $lead->id, 'resolved_by' => $by->id, 'resolved_at' => now()])->save();
-        $lead->record('message_attached', "{$by->name} attached a {$message->channel} message from {$message->from_address} to this lead.", ['unmatched' => $message->uuid]);
+        $lead->record('message_attached', Say::t(':name attached a :channel message from :from to this lead.', ['name' => $by->name, 'channel' => $message->channel, 'from' => $message->from_address], ['channel']), ['unmatched' => $message->uuid]);
     }
 
     /** Text only. HTML is stripped; quoted earlier mail (lines starting with ">" and everything after "On ... wrote:") is cut. */

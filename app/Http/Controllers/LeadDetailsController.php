@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Say;
 use App\Models\CustomField;
 use App\Models\Lead;
 use App\Services\Leads\CustomValues;
@@ -26,7 +27,7 @@ class LeadDetailsController extends Controller
             return back()->with('status', __('Nothing changed.'));
         }
         $lead->forceFill(['custom' => $after === [] ? null : $after])->save();
-        $lead->record('details_updated', "{$request->user()->name} updated: ".implode(', ', $changed).'.');
+        $lead->record('details_updated', Say::t(':user updated: :fields.', ['user' => $request->user()->name, 'fields' => implode(', ', $changed)]));
 
         return back()->with('status', __('Details saved.'));
     }

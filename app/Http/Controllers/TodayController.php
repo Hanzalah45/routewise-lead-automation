@@ -98,9 +98,10 @@ class TodayController extends Controller
             return [];
         }
         $ranked = \Illuminate\Support\Facades\DB::table('lead_events')->whereIn('lead_id', $leadIds)
-            ->selectRaw('id, lead_id, message, created_at, row_number() over (partition by lead_id order by id desc) as rn');
+            ->selectRaw('id, lead_id, message, meta, created_at, row_number() over (partition by lead_id order by id desc) as rn');
 
         return \Illuminate\Support\Facades\DB::query()->fromSub($ranked, 'e')->where('rn', '<=', 3)->orderBy('lead_id')->orderByDesc('id')->get()
+            ->map(fn ($row) => (new \App\Models\LeadEvent)->forceFill((array) $row))
             ->groupBy('lead_id')->map(fn ($g) => $g->all())->all();
     }
 

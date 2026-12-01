@@ -6,6 +6,7 @@ use App\Exceptions\RuleViolation;
 use App\Models\FollowUp;
 use App\Models\Lead;
 use App\Models\User;
+use App\Support\Say;
 use App\Support\WorkspaceTime;
 use Illuminate\Support\Carbon;
 
@@ -37,7 +38,7 @@ class ScheduleFollowUp
         $followUp = FollowUp::create([
             'lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => $actor->id, 'kind' => $kind, 'due_at' => $dueAt, 'note' => $note ?: null,
         ] + $extra);
-        $lead->record('followup_scheduled', "{$actor->name} scheduled a ".strtolower(FollowUp::KINDS[$kind]).' for '.$this->time->show($dueAt).'.'.($note ? " Note: {$note}" : ''), ['follow_up' => $followUp->uuid, 'due_at' => $dueAt->toIso8601String()]);
+        $lead->record('followup_scheduled', Say::t(':name scheduled a :kind for :when.', ['name' => $actor->name, 'kind' => strtolower(FollowUp::KINDS[$kind]), 'when' => $this->time->show($dueAt)], words: ['kind'])->and($note ? Say::t('Note: :note', ['note' => $note]) : null), ['follow_up' => $followUp->uuid, 'due_at' => $dueAt->toIso8601String()]);
 
         return $followUp;
     }

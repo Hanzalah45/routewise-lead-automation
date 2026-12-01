@@ -6,6 +6,7 @@ use App\Exceptions\RuleViolation;
 use App\Models\Lead;
 use App\Models\Meeting;
 use App\Models\User;
+use App\Support\Say;
 use App\Support\WorkspaceTime;
 use Illuminate\Support\Carbon;
 
@@ -33,7 +34,7 @@ class ManageMeeting
             return Meeting::create(['lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => $actor->id, 'title' => $title, 'starts_at' => $startsAt, 'ends_at' => $endsAt,
                 'location' => $location ?: null, 'notes' => $notes ?: null]);
         });
-        $lead->record('meeting_scheduled', "{$actor->name} planned a meeting \"{$title}\" for ".$this->time->show($startsAt).' ('.$minutes.' min).', ['meeting' => $meeting->uuid]);
+        $lead->record('meeting_scheduled', Say::t(':name planned a meeting ":title" for :when (:minutes min).', ['name' => $actor->name, 'title' => $title, 'when' => $this->time->show($startsAt), 'minutes' => $minutes]), ['meeting' => $meeting->uuid]);
 
         return $meeting;
     }
@@ -47,7 +48,7 @@ class ManageMeeting
             $this->guardOverlap($meeting->owner_id, $startsAt, $endsAt, $meeting->id, $allowOverlap);
             $meeting->update(['starts_at' => $startsAt, 'ends_at' => $endsAt, 'reminded_at' => null, 'customer_reminded_at' => null, 'reschedules' => $meeting->reschedules + 1]);
         });
-        $meeting->lead->record('meeting_rescheduled', "{$actor->name} moved \"{$meeting->title}\" from ".$this->time->show($from).' to '.$this->time->show($startsAt).'.'.($reason ? " Reason: {$reason}" : ''),
+        $meeting->lead->record('meeting_rescheduled', Say::t(':name moved ":title" from :from to :to.', ['name' => $actor->name, 'title' => $meeting->title, 'from' => $this->time->show($from), 'to' => $this->time->show($startsAt)])->and($reason ? Say::t('Reason: :reason', ['reason' => $reason]) : null),
             ['meeting' => $meeting->uuid, 'from' => $from->toIso8601String(), 'to' => $startsAt->toIso8601String(), 'reason' => $reason]);
         if ($meeting->booked_via === 'page') {   // the customer chose this time themselves, so they are told when it changes
             app(\App\Services\Booking\CustomerMail::class)->moved($meeting->load('owner'), $meeting->lead);
@@ -60,7 +61,7 @@ class ManageMeeting
     {
         $this->mustBeOpen($meeting);
         $meeting->update(['status' => 'cancelled', 'outcome' => $reason ?: null]);
-        $meeting->lead->record('meeting_cancelled', "{$actor->name} cancelled \"{$meeting->title}\" (".$this->time->show($meeting->starts_at).').'.($reason ? " Reason: {$reason}" : ''), ['meeting' => $meeting->uuid]);
+        $meeting->lead->record('meeting_cancelled', Say::t(':name cancelled ":title" (:when).', ['name' => $actor->name, 'title' => $meeting->title, 'when' => $this->time->show($meeting->starts_at)])->and($reason ? Say::t('Reason: :reason', ['reason' => $reason]) : null), ['meeting' => $meeting->uuid]);
         if ($meeting->booked_via === 'page') {
             app(\App\Services\Booking\CustomerMail::class)->cancelled($meeting->load('owner'), $meeting->lead);
         }
@@ -76,7 +77,9 @@ class ManageMeeting
             throw RuleViolation::because(__('This meeting has not started yet. Cancel or move it instead.'));
         }
         $meeting->update(['status' => $held ? 'done' : 'no_show', 'outcome' => $outcome ?: null]);
-        $meeting->lead->record($held ? 'meeting_held' : 'meeting_no_show', $held ? "{$actor->name} recorded \"{$meeting->title}\" as held.".($outcome ? " Outcome: {$outcome}" : '') : "{$actor->name} recorded that the lead did not come to \"{$meeting->title}\".", ['meeting' => $meeting->uuid]);
+        $meeting->lead->record($held ? 'meeting_held' : 'meeting_no_show', $held
+            ? Say::t(':name recorded ":title" as held.', ['name' => $actor->name, 'title' => $meeting->title])->and($outcome ? Say::t('Outcome: :outcome', ['outcome' => $outcome]) : null)
+            : Say::t(':name recorded that the lead did not come to ":title".', ['name' => $actor->name, 'title' => $meeting->title]), ['meeting' => $meeting->uuid]);
         if (! $held) {
             $this->recoverNoShow($meeting, $actor);
         }

@@ -5,6 +5,7 @@ namespace App\Services\Engage;
 use App\Models\Lead;
 use App\Models\OutboxMessage;
 use Illuminate\Support\Str;
+use App\Support\Say;
 
 /**
  * Decides when a customer's reply needs a person. Wording rules only (no model decides this), so the outcome is predictable and testable.
@@ -36,7 +37,9 @@ class HandoverDetector
         }
 
         $lead->forceFill(['handover_reason' => $hit['reason'], 'handover_at' => now()] + ($hit['stop'] ? ['consent' => false] : []))->save();
-        $lead->record('handover_needed', 'This lead needs a person: '.$hit['reason'].($hit['stop'] ? ' No more automatic or manual messages will be allowed.' : '.'), ['reason' => $hit['reason'], 'stop' => $hit['stop']]);
+        $lead->record('handover_needed', $hit['stop']
+            ? Say::t('This lead needs a person: :reason', ['reason' => $hit['reason']], ['reason'])->and(Say::t('No more automatic or manual messages will be allowed.'))
+            : Say::t('This lead needs a person: :reason.', ['reason' => $hit['reason']], ['reason']), ['reason' => $hit['reason'], 'stop' => $hit['stop']]);
         if ($lead->owner) {
             OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $lead->owner->email, 'subject' => "{$lead->fullName()} needs a person: {$hit['reason']}", 'body' => Str::limit($reply, 200)]);
         }
@@ -50,6 +53,6 @@ class HandoverDetector
             return;
         }
         $lead->forceFill(['handover_reason' => null, 'handover_at' => null])->save();
-        $lead->record('handover_cleared', "{$by} took over: the lead no longer needs a person.");
+        $lead->record('handover_cleared', Say::t(':name took over: the lead no longer needs a person.', ['name' => $by]));
     }
 }

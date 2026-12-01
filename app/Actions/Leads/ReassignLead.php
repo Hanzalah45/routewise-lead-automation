@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Crm\CrmException;
 use App\Services\Crm\CrmGateway;
 use App\Services\Engage\SlaService;
+use App\Support\Say;
 
 class ReassignLead
 {
@@ -28,7 +29,10 @@ class ReassignLead
         $from = $previous?->name ?? 'nobody';
         $lead->record(
             'reassigned',
-            ($owner ? "Reassigned from {$from} to {$owner->name} by {$actor->name}." : "Unassigned from {$from} by {$actor->name}.").($reason ? " Reason: {$reason}" : ''),
+            ($owner
+                ? Say::t('Reassigned from :from to :owner by :name.', ['from' => $from, 'owner' => $owner->name, 'name' => $actor->name], words: $previous ? [] : ['from'])
+                : Say::t('Unassigned from :from by :name.', ['from' => $from, 'name' => $actor->name], words: $previous ? [] : ['from'])
+            )->and($reason ? Say::t('Reason: :reason', ['reason' => $reason]) : null),
             ['from_owner_id' => $previous?->id, 'to_owner_id' => $owner?->id, 'by' => $actor->id, 'reason' => $reason],
         );
         // A promise made to the old owner now belongs to the new one, with its history intact.
@@ -61,16 +65,16 @@ class ReassignLead
                 if ($lead->crm_deal_id) {
                     \App\Models\Deal::where('uuid', $lead->crm_deal_id)->update(['owner_id' => $lead->owner_id]);
                 }
-                $lead->record('crm_owner_updated', 'CRM contact owner updated.');
+                $lead->record('crm_owner_updated', Say::t('CRM contact owner updated.'));
 
                 return true;
             }
             $this->crm->upsertContact($lead->refresh()->load('owner', 'source'));
-            $lead->record('crm_owner_updated', 'CRM contact owner updated.');
+            $lead->record('crm_owner_updated', Say::t('CRM contact owner updated.'));
 
             return true;
         } catch (CrmException $e) {
-            $lead->record('crm_owner_update_failed', 'Owner changed here, but the CRM update failed: '.$e->getMessage());
+            $lead->record('crm_owner_update_failed', Say::t('Owner changed here, but the CRM update failed: :error', ['error' => $e->getMessage()]));
 
             return false;
         }

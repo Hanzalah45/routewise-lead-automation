@@ -2,6 +2,7 @@
 
 namespace App\Services\Calls;
 
+use App\Support\Say;
 use App\Models\CallIntent;
 use App\Models\CallRecord;
 use App\Models\FollowUp;
@@ -257,10 +258,15 @@ class ZoomEventProcessor
         $when = $this->time->show($call->started_at ?? $call->created_at);
         $who = $call->direction === 'inbound' ? 'Incoming call' : ($call->direction === 'outbound' ? 'Outgoing call' : 'Call');
         $text = match ($call->status) {
-            'missed' => "{$who} at {$when} was not answered".($call->result ? " ({$call->result})" : '').'.',
-            'rejected' => "{$who} at {$when} was rejected.",
-            'voicemail' => "{$who} at {$when} went to voicemail.",
-            default => "{$who} at {$when} was answered by the phone system".($call->talk_seconds ? ' and lasted '.$this->duration($call->talk_seconds) : '').'. Whether it was a real conversation is for a person to record.',
+            'missed' => $call->result
+                ? Say::t(':who at :when was not answered (:result).', ['who' => $who, 'when' => $when, 'result' => (string) $call->result], words: ['who'])
+                : Say::t(':who at :when was not answered.', ['who' => $who, 'when' => $when], words: ['who']),
+            'rejected' => Say::t(':who at :when was rejected.', ['who' => $who, 'when' => $when], words: ['who']),
+            'voicemail' => Say::t(':who at :when went to voicemail.', ['who' => $who, 'when' => $when], words: ['who']),
+            default => ($call->talk_seconds
+                ? Say::t(':who at :when was answered by the phone system and lasted :duration.', ['who' => $who, 'when' => $when, 'duration' => $this->duration($call->talk_seconds)], words: ['who'])
+                : Say::t(':who at :when was answered by the phone system.', ['who' => $who, 'when' => $when], words: ['who']))
+                ->and(Say::t('Whether it was a real conversation is for a person to record.')),
         };
         $lead->record('call_'.$call->status, $text, ['call' => $call->uuid, 'provider' => 'zoom']);
         $call->forceFill(['logged_at' => now()])->save();
@@ -280,7 +286,7 @@ class ZoomEventProcessor
         if (! FollowUp::where('lead_id', $lead->id)->where('status', 'open')->where('kind', 'call')->exists()) {
             $due = now()->addMinutes(CallSettings::callbackMinutes());
             $followUp = FollowUp::create(['lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => null, 'kind' => 'call', 'due_at' => $due, 'note' => 'Call back: an incoming call was missed']);
-            $lead->record('followup_scheduled', 'HizFlow scheduled a call back for '.$this->time->show($due).' because an incoming call was missed.', ['follow_up' => $followUp->uuid, 'call' => $call->uuid]);
+            $lead->record('followup_scheduled', Say::t('HizFlow scheduled a call back for :when because an incoming call was missed.', ['when' => $this->time->show($due)]), ['follow_up' => $followUp->uuid, 'call' => $call->uuid]);
         }
         $call->forceFill(['callback_scheduled' => true])->save();
     }

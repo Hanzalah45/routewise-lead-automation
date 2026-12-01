@@ -11,6 +11,12 @@ final class PageCatalog
     /** @return array<string,array{view:string,title:string,description:string,nav:?int,priority:string}> */
     public static function all(): array
     {
+        return array_map(fn (array $p) => ['title' => __($p['title']), 'description' => __($p['description'])] + $p, self::raw());
+    }
+
+    /** @return array<string,array> the entries in English */
+    public static function raw(): array
+    {
         return [
             'platform' => ['view' => 'site.pages.platform', 'title' => 'Platform', 'description' => 'How HizFlow receives, scores, routes and times every enquiry, shown on the real product, with what exists today kept apart from what does not.', 'nav' => 1, 'priority' => '0.9'],
             'solutions' => ['view' => 'site.pages.solutions', 'title' => 'Solutions', 'description' => 'Who does what in HizFlow: the person who replies, the manager and the person setting it up, and when it is and is not a fit today.', 'nav' => 2, 'priority' => '0.7'],

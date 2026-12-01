@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Lead;
 use App\Models\LeadMerge;
 use App\Models\User;
+use App\Support\Say;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -109,8 +110,8 @@ class UndoLeadMerge
 
             $merge->update(['undone_at' => now(), 'undone_by' => $actor->name]);
             $restored = Lead::findOrFail($back);
-            $restored->record('merge_undone', "{$actor->name} undid the merge: this lead is a separate lead again.", ['merge_id' => $merge->id]);
-            $survivor->record('merge_undone', "{$actor->name} undid the merge of {$restored->fullName()} into this lead. They are two leads again.", ['merge_id' => $merge->id]);
+            $restored->record('merge_undone', Say::t(':name undid the merge: this lead is a separate lead again.', ['name' => $actor->name]), ['merge_id' => $merge->id]);
+            $survivor->record('merge_undone', Say::t(':name undid the merge of :lead into this lead. They are two leads again.', ['name' => $actor->name, 'lead' => $restored->fullName()]), ['merge_id' => $merge->id]);
             AuditLog::record('lead.merge_undone', $actor, $survivor, ['restored_lead_id' => $back, 'how' => $merge->how]);
 
             return $restored;

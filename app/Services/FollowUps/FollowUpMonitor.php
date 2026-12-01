@@ -6,6 +6,7 @@ use App\Models\FollowUp;
 use App\Models\OutboxMessage;
 use App\Services\Engage\EngageSettings;
 use App\Support\WorkspaceTime;
+use App\Support\Say;
 
 /**
  * Run by the scheduler every minute, inside one workspace at a time. Two things happen, each once per follow-up:
@@ -32,7 +33,7 @@ class FollowUpMonitor
             $f->update(['reminded_at' => now()]);
             $lead = $f->lead;
             $kind = strtolower(FollowUp::KINDS[$f->kind]);
-            $lead->record('followup_reminder', "A {$kind} follow-up for {$lead->fullName()} is due now (".$this->time->show($f->due_at).').');
+            $lead->record('followup_reminder', Say::t('A :kind follow-up for :name is due now (:when).', ['kind' => $kind, 'name' => $lead->fullName(), 'when' => $this->time->show($f->due_at)], ['kind']));
             if ($f->owner?->email) {
                 OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $f->owner->email, 'subject' => "Follow-up due: {$lead->fullName()}",
                     'body' => "A {$kind} was planned for ".$this->time->show($f->due_at).'.'.($f->note ? " Note: {$f->note}" : '')]);
@@ -44,7 +45,9 @@ class FollowUpMonitor
             $f->update(['escalated_at' => now()]);
             $lead = $f->lead;
             $who = $f->owner?->name ?? 'Nobody';
-            $lead->record('followup_overdue', "The {$f->kind} follow-up due ".$this->time->show($f->due_at)." is still open after ".self::graceMinutes()." minutes. Owner: {$who}. The manager was told (recorded in the outbox).");
+            $lead->record('followup_overdue', Say::t('The :kind follow-up due :when is still open after :minutes minutes.', ['kind' => $f->kind, 'when' => $this->time->show($f->due_at), 'minutes' => self::graceMinutes()], ['kind'])
+                ->and($f->owner?->name ? Say::t('Owner: :name.', ['name' => $who]) : Say::t('Owner: Nobody.'))
+                ->and(Say::t('The manager was told (recorded in the outbox).')));
             OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $this->settings->managerEmail(), 'subject' => "Follow-up overdue: {$lead->fullName()}",
                 'body' => "{$who} had a ".strtolower(FollowUp::KINDS[$f->kind]).' planned for '.$this->time->show($f->due_at).' and it is still open.']);
             $counts['escalated']++;

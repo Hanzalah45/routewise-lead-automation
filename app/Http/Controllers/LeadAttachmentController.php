@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Say;
 use App\Models\AuditLog;
 use App\Models\Lead;
 use App\Models\LeadAttachment;
@@ -48,7 +49,7 @@ class LeadAttachmentController extends Controller
 
         LeadAttachment::create(['lead_id' => $lead->id, 'uuid' => $uuid, 'name' => $name, 'path' => $path, 'mime' => mb_substr((string) ($file->getMimeType() ?: 'application/octet-stream'), 0, 100),
             'size' => (int) $file->getSize(), 'uploaded_by' => mb_substr($request->user()->name, 0, 100)]);
-        $lead->record('attachment_added', "{$request->user()->name} added the file \"{$name}\".");
+        $lead->record('attachment_added', Say::t(':user added the file ":file".', ['user' => $request->user()->name, 'file' => (string) $name]));
 
         return back()->with('status', __('File ":name" added.', ['name' => $name]));
     }
@@ -68,7 +69,7 @@ class LeadAttachmentController extends Controller
         abort_unless($attachment->lead_id === $lead->id, 404);
         $name = $attachment->name;
         $attachment->destroyWithFile();
-        $lead->record('attachment_removed', "{$request->user()->name} removed the file \"{$name}\".");
+        $lead->record('attachment_removed', Say::t(':user removed the file ":file".', ['user' => $request->user()->name, 'file' => (string) $name]));
 
         return back()->with('status', __('File ":name" removed.', ['name' => $name]));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use App\Support\Say;
 use App\Models\Lead;
 
 /**
@@ -47,7 +48,7 @@ class LeadQualifier
             $result = $this->normalise($provider->qualify($input));
         } catch (\Throwable $e) {
             report($e);
-            $lead->record('ai_failed', 'The AI provider could not be used ('.mb_substr($e->getMessage(), 0, 120).'). The rule-based reader answered instead.');
+            $lead->record('ai_failed', Say::t('The AI provider could not be used (:error). The rule-based reader answered instead.', ['error' => mb_substr($e->getMessage(), 0, 120)]));
             $provider = new RuleQualification();
             $result = $this->normalise($provider->qualify($input));
             $fallback = true;
@@ -60,7 +61,7 @@ class LeadQualifier
             'ai' => $result, 'ai_provider' => $provider->label(), 'qualified_at' => now(),
             'fast_track' => $this->isFastTrack($result, $lead),
         ]);
-        $lead->record('qualified', "{$provider->label()}: ".self::INTENT_LABELS[$result['intent']].", urgency {$result['urgency']}. {$result['summary']}", ['ai' => $result]);
+        $lead->record('qualified', Say::t(':provider: :intent, urgency :urgency. :summary', ['provider' => (string) $provider->label(), 'intent' => self::INTENT_LABELS[$result['intent']], 'urgency' => (string) $result['urgency'], 'summary' => (string) $result['summary']], words: ['intent', 'urgency']), ['ai' => $result]);
 
         return $result;
     }

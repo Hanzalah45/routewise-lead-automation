@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Billing\Entitlements;
 use App\Services\Crm\CrmSyncService;
 use App\Services\Leads\LeadPipeline;
+use App\Support\Say;
 
 /**
  * A person enters a lead by hand. It goes through the same pipeline as a webhook lead (store, spam and duplicate checks,
@@ -38,7 +39,7 @@ class CreateManualLead
 
         $lead = $this->pipeline->ingest(LeadSource::manual(), $payload);
         $lead->update(['created_by' => $actor->id]);
-        $lead->record('created_manual', "Entered by {$actor->name}.");
+        $lead->record('created_manual', Say::t('Entered by :name.', ['name' => $actor->name]));
 
         if ($lead->status === Lead::STATUS_ROUTED) {   // what the webhook does after intake: save it to the CRM
             $lead = $this->crm->sync($lead);

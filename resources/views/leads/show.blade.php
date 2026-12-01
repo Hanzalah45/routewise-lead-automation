@@ -248,7 +248,7 @@
                 @if ($eventsTotal > $lead->events->count())<p class="mt-1 text-[12.5px] text-ink-3">Showing the newest {{ $lead->events->count() }} of {{ number_format($eventsTotal) }} events. <a href="{{ request()->fullUrlWithQuery(['history' => min(400, $historySize + 40)]) }}" class="font-medium text-accent hover:underline">Show 40 more</a></p>@endif
                 <ul class="mt-3 grid gap-2" role="list">
                     @foreach ($lead->events as $event)
-                        <li class="grid grid-cols-[96px_1fr] gap-3 text-[13px]"><span class="clock text-ink-3">{{ app(\App\Support\WorkspaceTime::class)->show($event->created_at, 'j M, H:i:s') }}</span><span class="min-w-0 break-words">{{ $event->message }}</span></li>
+                        <li class="grid grid-cols-[96px_1fr] gap-3 text-[13px]"><span class="clock text-ink-3">{{ app(\App\Support\WorkspaceTime::class)->show($event->created_at, 'j M, H:i:s') }}</span><span class="min-w-0 break-words">{{ $event->text() }}</span></li>
                     @endforeach
                 </ul>
             </section>

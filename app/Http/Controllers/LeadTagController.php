@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Say;
 use App\Models\Lead;
 use App\Models\Tag;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class LeadTagController extends Controller
             return back()->with('status', __('This lead already has the tag ":name".', ['name' => $tag->name]));
         }
         $lead->tags()->attach($tag->id);
-        $lead->record('tag_added', "{$request->user()->name} added the tag \"{$tag->name}\".");
+        $lead->record('tag_added', Say::t(':user added the tag ":tag".', ['user' => $request->user()->name, 'tag' => (string) $tag->name]));
 
         return back()->with('status', __('Tag ":name" added.', ['name' => $tag->name]));
     }
@@ -40,7 +41,7 @@ class LeadTagController extends Controller
     public function destroy(Request $request, Lead $lead, Tag $tag): RedirectResponse
     {
         if ($lead->tags()->detach($tag->id) > 0) {
-            $lead->record('tag_removed', "{$request->user()->name} removed the tag \"{$tag->name}\".");
+            $lead->record('tag_removed', Say::t(':user removed the tag ":tag".', ['user' => $request->user()->name, 'tag' => (string) $tag->name]));
         }
 
         return back()->with('status', __('Tag ":name" removed from this lead.', ['name' => $tag->name]));

@@ -10,6 +10,7 @@ use App\Services\Engage\SlaService;
 use App\Services\Messaging\ConversationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Support\Say;
 
 /**
  * Inbound lead pipeline: store -> spam check -> consent -> duplicate check -> score -> route -> notify.
@@ -59,7 +60,7 @@ class LeadPipeline
                 }
             } catch (\Throwable $e) {
                 report($e);
-                $lead->record('engage_failed', 'Qualification, response clock or instant reply failed: '.mb_substr($e->getMessage(), 0, 140).'. The lead itself was kept and routed.');
+                $lead->record('engage_failed', Say::t('Qualification, response clock or instant reply failed: :error.', ['error' => mb_substr($e->getMessage(), 0, 140)])->and(Say::t('The lead itself was kept and routed.')));
             }
         }
 
@@ -88,33 +89,33 @@ class LeadPipeline
                 'status' => Lead::STATUS_RECEIVED,
                 'received_at' => now(),
             ]);
-            $lead->record('received', "Received from {$source->name}.", ['source' => $source->slug]);
+            $lead->record('received', Say::t('Received from :source.', ['source' => $source->name]), ['source' => $source->slug]);
 
             if ($result['spam']) {
                 $lead->update(['status' => Lead::STATUS_SPAM]);
-                $lead->record('spam', 'Marked as spam: '.collect($result['breakdown'])->firstWhere('key', 'spam_signal')['detail'].'. Not sent to the CRM.');
+                $lead->record('spam', Say::t('Marked as spam: :detail.', ['detail' => collect($result['breakdown'])->firstWhere('key', 'spam_signal')['detail']])->and(Say::t('Not sent to the CRM.')));
 
                 return $lead;
             }
 
             if (\App\Models\ContactBlock::matches($n['email_normalized'], $n['phone_e164'])) {
                 $lead->update(['status' => Lead::STATUS_HELD, 'consent' => false]);
-                $lead->record('held', 'This person is on your do-not-contact list, so the enquiry is stored but not routed, alerted or sent anywhere.');
+                $lead->record('held', Say::t('This person is on your do-not-contact list, so the enquiry is stored but not routed, alerted or sent anywhere.'));
 
                 return $lead;
             }
 
             if ($n['consent'] === false) {
                 $lead->update(['status' => Lead::STATUS_HELD]);
-                $lead->record('held', 'The lead did not consent to be contacted, so it is stored but not routed or sent to the CRM.');
+                $lead->record('held', Say::t('The lead did not consent to be contacted, so it is stored but not routed or sent to the CRM.'));
 
                 return $lead;
             }
 
             if ($original = $this->findDuplicate($lead)) {
                 $lead->update(['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $original->id]);
-                $lead->record('duplicate', "Duplicate of lead #{$original->id} ({$original->fullName()}). Not sent again.", ['original' => $original->uuid]);
-                $original->record('duplicate_seen', "Another submission arrived from the same person (lead #{$lead->id}).");
+                $lead->record('duplicate', Say::t('Duplicate of lead #:id (:name). Not sent again.', ['id' => $original->id, 'name' => $original->fullName()]), ['original' => $original->uuid]);
+                $original->record('duplicate_seen', Say::t('Another submission arrived from the same person (lead #:id).', ['id' => $lead->id]));
                 if ($live && $original->owner?->email) {   // the person is writing again: the owner who is working this lead should know
                     \App\Models\OutboxMessage::create(['lead_id' => $original->id, 'channel' => 'email', 'recipient' => $original->owner->email, 'kind' => 'arrived',
                         'subject' => "{$original->fullName()} wrote again", 'body' => 'A new message came in from the same person: '.\Illuminate\Support\Str::limit((string) $lead->message, 200)]);
@@ -123,7 +124,7 @@ class LeadPipeline
                 return $lead;
             }
 
-            $lead->record('scored', "Scored {$lead->score} ({$lead->tier}).", ['breakdown' => $result['breakdown']]);
+            $lead->record('scored', Say::t('Scored :score (:tier).', ['score' => $lead->score, 'tier' => (string) $lead->tier], ['tier']), ['breakdown' => $result['breakdown']]);
 
             $choice = $this->router->choose($lead);
             $lead->update(['owner_id' => $choice['owner']?->id, 'status' => Lead::STATUS_ROUTED, 'routed_at' => now()]);

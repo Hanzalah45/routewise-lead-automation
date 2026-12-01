@@ -6,6 +6,7 @@ use App\Exceptions\RuleViolation;
 use App\Models\FollowUp;
 use App\Models\Lead;
 use App\Models\User;
+use App\Support\Say;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,7 +28,10 @@ class CloseLead
             $cancelled = FollowUp::where('lead_id', $lead->id)->where('status', 'open')
                 ->update(['status' => 'cancelled', 'completed_at' => now(), 'completed_by' => $actor->id, 'outcome' => 'The lead was closed: '.Lead::CLOSE_REASONS[$reason]]);
             $lead->update(['closed_at' => now(), 'closed_reason' => $reason, 'closed_by' => mb_substr($actor->name, 0, 80)]);
-            $lead->record('lead_closed', "{$actor->name} closed this lead: ".Lead::CLOSE_REASONS[$reason].'.'.($note ? " Note: {$note}" : '').($cancelled ? " {$cancelled} planned follow-up".($cancelled === 1 ? ' was' : 's were').' cancelled.' : '').($lead->first_response_at === null ? ' Nobody had made first contact.' : ''), ['reason' => $reason]);
+            $lead->record('lead_closed', Say::t(':name closed this lead: :reason.', ['name' => $actor->name, 'reason' => Lead::CLOSE_REASONS[$reason]], words: ['reason'])
+                ->and($note ? Say::t('Note: :note', ['note' => $note]) : null)
+                ->and($cancelled ? ($cancelled === 1 ? Say::t('1 planned follow-up was cancelled.') : Say::t(':count planned follow-ups were cancelled.', ['count' => $cancelled])) : null)
+                ->and($lead->first_response_at === null ? Say::t('Nobody had made first contact.') : null), ['reason' => $reason]);
 
             return $lead->refresh();
         });

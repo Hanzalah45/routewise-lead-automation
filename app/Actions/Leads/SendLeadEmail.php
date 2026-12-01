@@ -9,6 +9,7 @@ use App\Models\Message;
 use App\Models\User;
 use App\Services\Engage\SlaService;
 use App\Support\CurrentWorkspace;
+use App\Support\Say;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -70,11 +71,11 @@ class SendLeadEmail
         ]);
 
         if ($status === 'failed') {
-            $lead->record('message_failed', "Email from {$actor->name} could not be sent: {$error}");
+            $lead->record('message_failed', Say::t('Email from :name could not be sent: :error', ['name' => $actor->name, 'error' => (string) $error]));
         } elseif ($status === 'recorded') {
-            $lead->record('email_recorded', "Email from {$actor->name} was recorded but not delivered: email sending is switched off, so nothing left HizFlow.");
+            $lead->record('email_recorded', Say::t('Email from :name was recorded but not delivered: email sending is switched off, so nothing left HizFlow.', ['name' => $actor->name]));
         } else {
-            $lead->record('email_sent', "{$actor->name} emailed {$lead->email}: {$subject}", ['message' => $message->id]);
+            $lead->record('email_sent', Say::t(':name emailed :email: :subject', ['name' => $actor->name, 'email' => (string) $lead->email, 'subject' => $subject]), ['message' => $message->id]);
             $this->sla->markContacted($lead->refresh(), $actor->name, 'email', 'sent an email');
             \App\Services\Engage\HandoverDetector::clear($lead->refresh(), $actor->name);
         }

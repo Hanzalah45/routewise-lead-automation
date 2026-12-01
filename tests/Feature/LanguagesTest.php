@@ -197,4 +197,17 @@ class LanguagesTest extends TestCase
             $this->assertArrayHasKey($key, $source, "Missing from lang/_source.json: {$key}");
         }
     }
+
+    public function test_the_built_in_form_messages_exist_in_every_language(): void
+    {
+        $english = require base_path('vendor/laravel/framework/src/Illuminate/Translation/lang/en/validation.php');
+
+        foreach (['ur', 'ar', 'hi', 'es', 'de', 'fr'] as $code) {
+            $own = require base_path("lang/{$code}/validation.php");
+            $this->assertSame(array_keys($english), array_keys($own), "{$code}: validation keys differ");
+            $this->assertNotSame($english['required'], $own['required'], "{$code}: validation.required is still English");
+            $this->assertStringContainsString(':attribute', $own['required'], "{$code}: validation.required lost its placeholder");
+            $this->assertNotSame(trans('validation.required', ['attribute' => 'x'], 'en'), trans('validation.required', ['attribute' => 'x'], $code));
+        }
+    }
 }

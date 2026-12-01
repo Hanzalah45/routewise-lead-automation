@@ -9,6 +9,7 @@ use App\Services\Ai\LeadQualifier;
 use App\Services\Engage\EngageSettings;
 use App\Services\Engage\SlaService;
 use Illuminate\Support\Str;
+use App\Support\Say;
 
 /**
  * The lead's conversation: an instant first reply, replies from the lead, and messages from agents.
@@ -44,15 +45,15 @@ class ConversationService
         }
         // A public form can name any phone number, so the instant reply has a daily ceiling per workspace: it cannot be turned into a way to message strangers in bulk.
         if (Message::where('kind', 'auto')->where('created_at', '>=', now()->subDay())->count() >= self::AUTO_REPLY_PER_DAY) {
-            $lead->record('autoreply_skipped', 'The instant reply was not sent: this workspace reached its daily limit of '.self::AUTO_REPLY_PER_DAY.' automatic replies.');
+            $lead->record('autoreply_skipped', Say::t('The instant reply was not sent: this workspace reached its daily limit of :limit automatic replies.', ['limit' => self::AUTO_REPLY_PER_DAY]));
 
             return null;
         }
 
         $message = $this->deliver($lead, $this->firstMessage($lead), 'auto', 'HizFlow assistant');
         $lead->record('autoreply', $message->status === 'failed'
-            ? "The instant reply could not be sent: {$message->error}"
-            : ($this->channel()->isSimulated() ? 'Instant reply recorded (simulated, nothing was sent).' : 'Instant reply sent on WhatsApp.'));
+            ? Say::t('The instant reply could not be sent: :error', ['error' => (string) $message->error])
+            : ($this->channel()->isSimulated() ? Say::t('Instant reply recorded (simulated, nothing was sent).') : Say::t('Instant reply sent on WhatsApp.')));
 
         return $message;
     }
@@ -72,10 +73,10 @@ class ConversationService
     {
         $message = $this->deliver($lead, trim($body), 'manual', $by);
         if ($message->status === 'failed') {
-            $lead->record('message_failed', "Message from {$by} could not be sent: {$message->error}");
+            $lead->record('message_failed', Say::t('Message from :name could not be sent: :error', ['name' => $by, 'error' => (string) $message->error]));
         } elseif (! in_array($message->status, ['sent', 'delivered', 'read'], true)) {
             // Honest state: a message that was only recorded (no WhatsApp connected, or a simulated channel) reached nobody, so it is not first contact.
-            $lead->record('message_recorded', "Message from {$by} was recorded but not delivered: WhatsApp is not connected, so nothing was sent. It does not count as first contact.");
+            $lead->record('message_recorded', Say::t('Message from :name was recorded but not delivered: WhatsApp is not connected, so nothing was sent. It does not count as first contact.', ['name' => $by]));
         } else {
             $this->sla->markContacted($lead->refresh(), $by, 'whatsapp', 'sent a WhatsApp message');
             \App\Services\Engage\HandoverDetector::clear($lead->refresh(), $by);
@@ -95,14 +96,15 @@ class ConversationService
         if (self::isOptOut($body)) {   // a plain STOP is a withdrawal of consent: nothing more is sent, and the planned reminders are cancelled
             $lead->forceFill(['consent' => false])->save();
             $cancelled = \App\Models\FollowUp::where('lead_id', $lead->id)->where('status', 'open')->update(['status' => 'cancelled', 'completed_at' => now(), 'outcome' => 'The person asked us to stop.']);
-            $lead->record('opted_out', 'The lead replied "'.Str::limit($body, 40).'" on WhatsApp, which means stop. Consent is withdrawn: no more messages or emails will be sent to them.'.($cancelled ? " {$cancelled} planned follow-up".($cancelled === 1 ? ' was' : 's were').' cancelled.' : ''));
+            $lead->record('opted_out', Say::t('The lead replied ":reply" on WhatsApp, which means stop. Consent is withdrawn: no more messages or emails will be sent to them.', ['reply' => Str::limit($body, 40)])
+                ->and($cancelled ? ($cancelled === 1 ? Say::t('1 planned follow-up was cancelled.') : Say::t(':count planned follow-ups were cancelled.', ['count' => $cancelled])) : null));
             if ($lead->owner?->email) {
                 OutboxMessage::create(['lead_id' => $lead->id, 'channel' => 'email', 'recipient' => $lead->owner->email, 'subject' => "{$lead->fullName()} asked to stop", 'body' => 'They replied STOP. Do not contact them again.']);
             }
 
             return $message;
         }
-        $lead->record('customer_replied', 'The lead replied on WhatsApp: '.Str::limit($body, 110));
+        $lead->record('customer_replied', Say::t('The lead replied on WhatsApp: :text', ['text' => Str::limit($body, 110)]));
         \App\Services\FollowUps\ChaseStopper::onReply($lead, 'WhatsApp');
         app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.replied', $lead->refresh(), "lead:{$lead->id}:replied:{$message->id}");
 
@@ -130,7 +132,9 @@ class ConversationService
             'lead_id' => $lead->id, 'direction' => 'in', 'channel' => 'email', 'kind' => 'inbound', 'subject' => $subject, 'body' => Str::limit(trim($body), 5000, ''),
             'status' => 'received', 'sender' => $lead->fullName(), 'reply_to' => $from, 'external_id' => $externalId,
         ]);
-        $lead->record('customer_replied', 'The lead replied by email'.($subject ? ": {$subject}" : '.').' '.Str::limit(trim($body), 90), ['channel' => 'email']);
+        $lead->record('customer_replied', $subject
+            ? Say::t('The lead replied by email: :subject :text', ['subject' => $subject, 'text' => Str::limit(trim($body), 90)])
+            : Say::t('The lead replied by email. :text', ['text' => Str::limit(trim($body), 90)]), ['channel' => 'email']);
         \App\Services\FollowUps\ChaseStopper::onReply($lead, 'email');
         app(\App\Services\Automation\AutomationRunner::class)->dispatch('lead.replied', $lead->refresh(), "lead:{$lead->id}:replied:{$message->id}");
 
