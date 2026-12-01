@@ -126,7 +126,10 @@ class SmallGapsTest extends TestCase
         $this->actingAs($member)->get('/leads/list')->assertSee('name="ids[]"', false)->assertDontSee('Export selected')->assertSee('Give selected to someone');
         \App\Models\Setting::put(\App\Support\RecordVisibility::REASSIGN_KEY, '0');
         app(\App\Support\RecordVisibility::class)->flush();
-        $this->actingAs($member)->get('/leads/list')->assertDontSee('name="ids[]"', false)->assertDontSee('Export selected')->assertDontSee('Give selected to someone');
+        // The ticks are still there because they can close leads; only the export and hand-over buttons are gone.
+        $this->actingAs($member)->get('/leads/list')->assertSee('name="ids[]"', false)->assertSee('Close selected')->assertDontSee('Export selected')->assertDontSee('Give selected to someone');
+        // A viewer can do none of the three, so nothing to tick.
+        $this->actingAs(User::factory()->viewer()->create())->get('/leads/list')->assertDontSee('name="ids[]"', false)->assertDontSee('Close selected');
     }
 
     // ------------------------------------------------------------------ leaving
