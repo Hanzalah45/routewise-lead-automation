@@ -86,7 +86,7 @@ class PersonData
             'leads' => $leads, 'contacts' => $contacts, 'mock_contacts' => $mock, 'unmatched' => $unmatched, 'trash' => $trash, 'merges' => $merges, 'deal_ids' => $dealIds,
             'counts' => [
                 'leads' => $leads->count(), 'contacts' => $contacts->count(),
-                'messages' => $count('messages', 'lead_id', $leadIds), 'events' => $count('lead_events', 'lead_id', $leadIds),
+                'messages' => $count('messages', 'lead_id', $leadIds), 'files' => $count('lead_attachments', 'lead_id', $leadIds), 'events' => $count('lead_events', 'lead_id', $leadIds),
                 'follow_ups' => $count('follow_ups', 'lead_id', $leadIds), 'meetings' => $count('meetings', 'lead_id', $leadIds),
                 'calls' => $count('call_records', 'lead_id', $leadIds), 'notes' => $count('activities', 'contact_id', $contactIds),
                 'deals' => count($dealIds), 'unmatched' => $unmatched->count(), 'in_trash' => $trash->count(), 'merge_copies' => $merges->count(), 'demo_crm' => $mock->count(),
@@ -138,6 +138,13 @@ class PersonData
 
         DB::transaction(function () use ($id, $found, $leadIds, $contactIds, $names, $identifiers, &$done) {
             $now = now();
+
+            // Files kept on their leads (the file and its row) go with the person.
+            if ($leadIds) {
+                foreach (\App\Models\LeadAttachment::whereIn('lead_id', $leadIds)->get() as $file) {
+                    $file->destroyWithFile();
+                }
+            }
 
             // Leads: the row stays, the person goes.
             foreach ($found['leads'] as $lead) {

@@ -140,6 +140,7 @@
             @include('leads.partials.review')
             @include('leads.partials.rebook')
             @include('leads.partials.tags')
+            @include('leads.partials.attachments')
             @include('leads.partials.details')
             @if ($lead->isClosed())
             <div class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" role="status">

@@ -92,6 +92,7 @@ class EndedWorkspaces
         $rows = 0;
         $peopleIds = DB::table('workspace_user')->where('workspace_id', $workspace->id)->pluck('user_id')->all();
         $leadIds = DB::table('leads')->where('workspace_id', $workspace->id)->pluck('id');
+        \Illuminate\Support\Facades\Storage::disk('local')->deleteDirectory('attachments/'.$workspace->id);   // the files kept on its leads
 
         DB::transaction(function () use ($workspace, $leadIds, &$rows) {
             // The few tables that hang off a lead and carry no workspace column of their own.

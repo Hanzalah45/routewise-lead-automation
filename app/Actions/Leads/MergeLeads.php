@@ -23,7 +23,7 @@ class MergeLeads
     /** Columns copied onto the lead that stays only where it has nothing. */
     private const FILL = ['phone', 'phone_e164', 'company', 'company_domain', 'job_title', 'country'];
     /** Tables whose rows move to the lead that stays. */
-    public const MOVE = ['lead_events', 'messages', 'follow_ups', 'meetings', 'call_records', 'outbox_messages', 'call_intents'];
+    public const MOVE = ['lead_events', 'messages', 'follow_ups', 'meetings', 'call_records', 'outbox_messages', 'call_intents', 'lead_attachments'];
     /** Tables whose rows are deleted with the lead by the database; they are copied so an undo can bring them back. */
     public const COPY = ['crm_sync_attempts', 'connector_deliveries'];
     /** Tables whose rows only lose their link when the lead goes; an undo gives the link back. */

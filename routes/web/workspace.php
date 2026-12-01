@@ -83,6 +83,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/leads/import/{import}/problems', [LeadImportController::class, 'problems'])->name('leads.import.problems');
     });
     Route::get('/leads/{lead:uuid}', [LeadController::class, 'show'])->name('leads.show');
+    Route::get('/leads/{lead:uuid}/files/{attachment}', [\App\Http\Controllers\LeadAttachmentController::class, 'download'])->middleware('throttle:120,1')->name('leads.files.download');
     Route::get('/leads/{lead:uuid}/focus', \App\Http\Controllers\LeadFocusController::class)->name('leads.focus');
     Route::middleware('can:act')->prefix('/leads/{lead:uuid}')->name('leads.')->group(function () {
         Route::post('/retry', [LeadController::class, 'retry'])->middleware('throttle:30,1')->name('retry');
@@ -97,6 +98,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/details', [\App\Http\Controllers\LeadDetailsController::class, 'update'])->middleware('throttle:60,1')->name('details');
         Route::post('/merge', [\App\Http\Controllers\LeadMergeController::class, 'store'])->middleware('throttle:30,1')->name('merge');
         Route::post('/merge-duplicates', [\App\Http\Controllers\LeadMergeController::class, 'all'])->middleware('throttle:30,1')->name('merge-duplicates');
+        Route::post('/files', [\App\Http\Controllers\LeadAttachmentController::class, 'store'])->middleware('throttle:30,1')->name('files.store');
+        Route::delete('/files/{attachment}', [\App\Http\Controllers\LeadAttachmentController::class, 'destroy'])->middleware('throttle:60,1')->name('files.destroy');
         Route::post('/do-not-contact', [\App\Http\Controllers\ContactBlockController::class, 'block'])->middleware('throttle:30,1')->name('do-not-contact');
         Route::post('/allow-contact', [\App\Http\Controllers\ContactBlockController::class, 'allow'])->middleware('throttle:30,1')->name('allow-contact');
         Route::post('/merge-another', [\App\Http\Controllers\LeadMergeController::class, 'another'])->middleware('throttle:30,1')->name('merge-another');
