@@ -30,3 +30,6 @@ Thumbs.db
 /CLAUDE.md
 /AGENTS.md
 /docs/portfolio/*.md
+
+# local env copies must never be committed
+.env.bak*
