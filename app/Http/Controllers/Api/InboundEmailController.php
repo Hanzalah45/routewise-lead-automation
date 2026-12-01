@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
  *   body    {"from": "Name <a@b.example>", "subject": "...", "text": "...", "message_id": "<id@host>"}   ("html" is accepted when there is no "text")
  *           Add "to" and "cc" (a string or a list) when the mail was copied (BCC) from a team member's own mailbox: when "from" is a team
  *           member or lead owner of the workspace, the mail is logged as an email TO each recipient who is exactly one open lead.
- * An unknown key is 404; a bad or missing signature is 401 and stores nothing. This is a Routewise format, not a provider's: it has never
+ * An unknown key is 404; a bad or missing signature is 401 and stores nothing. This is a HizFlow format, not a provider's: it has never
  * received mail from a live mail service, only the tests and a local script.
  */
 class InboundEmailController extends Controller

@@ -6,9 +6,9 @@ use App\Models\User;
 use App\Models\Workspace;
 
 /**
- * What Routewise needs from a payment provider, so no provider is baked into the app. A real provider implements this, is listed in
- * BillingManager, and is chosen with ROUTEWISE_BILLING_PROVIDER. Card details never touch Routewise: checkout happens on the
- * provider's page and Routewise only learns the outcome from the provider's signed webhook.
+ * What HizFlow needs from a payment provider, so no provider is baked into the app. A real provider implements this, is listed in
+ * BillingManager, and is chosen with ROUTEWISE_BILLING_PROVIDER. Card details never touch HizFlow: checkout happens on the
+ * provider's page and HizFlow only learns the outcome from the provider's signed webhook.
  */
 interface BillingProvider
 {

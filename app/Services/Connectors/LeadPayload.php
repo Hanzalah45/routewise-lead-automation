@@ -39,8 +39,8 @@ class LeadPayload
     public static function note(Lead $lead): string
     {
         $p = self::for($lead);
-        $lines = ['New enquiry from Routewise'];
-        foreach (['source' => 'Source', 'tier' => 'Temperature', 'score' => 'Score', 'owner' => 'Owner in Routewise'] as $k => $label) {
+        $lines = ['New enquiry from HizFlow'];
+        foreach (['source' => 'Source', 'tier' => 'Temperature', 'score' => 'Score', 'owner' => 'Owner in HizFlow'] as $k => $label) {
             if (filled($p[$k] ?? null)) {
                 $lines[] = "{$label}: {$p[$k]}";
             }
@@ -48,7 +48,7 @@ class LeadPayload
         if (filled($p['message'])) {
             $lines[] = 'Message: '.mb_substr((string) $p['message'], 0, 1500);
         }
-        $lines[] = 'Open in Routewise: '.$p['routewise_url'];
+        $lines[] = 'Open in HizFlow: '.$p['routewise_url'];
 
         return implode("\n", $lines);
     }

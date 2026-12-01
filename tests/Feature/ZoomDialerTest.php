@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Tests\Support\SetsUpRoutewise;
 use Tests\TestCase;
 
-/** The Zoom Phone dialer inside Routewise: when it is shown, what the page may load, and who a call is credited to. Nothing here talks to Zoom. */
+/** The Zoom Phone dialer inside HizFlow: when it is shown, what the page may load, and who a call is credited to. Nothing here talks to Zoom. */
 class ZoomDialerTest extends TestCase
 {
     use RefreshDatabase, SetsUpRoutewise;
@@ -71,7 +71,7 @@ class ZoomDialerTest extends TestCase
             ->assertSee('Call here')->assertSee('data-dial-number="+14155550142"', false);
         $csp = $page->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("frame-src 'self' https://applications.zoom.us", $csp);
-        $this->assertStringContainsString("frame-ancestors 'none'", $csp, 'Routewise itself still cannot be framed');
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp, 'HizFlow itself still cannot be framed');
         $this->assertStringNotContainsString('unsafe-eval', $csp);
         $this->assertMatchesRegularExpression('/<script nonce="[A-Za-z0-9_-]+">\s*\(\(\) => \{\s*const ORIGIN/', $page->getContent(), 'the dialer script carries the page nonce');
         $this->assertStringContainsString("e.origin !== ORIGIN || e.source !== frame.contentWindow", $page->getContent(), 'only Zoom\'s own frame may send messages');
@@ -119,7 +119,7 @@ class ZoomDialerTest extends TestCase
         $this->ringOutbound('d-1');
         $call = CallRecord::where('provider_call_id', 'd-1')->firstOrFail();
         $this->assertSame([$this->lead->id, $agent->id], [$call->lead_id, $call->placed_by]);
-        $this->actingAs($agent)->get("/leads/{$this->lead->uuid}")->assertSee('Placed from Routewise by Alex Agent');
+        $this->actingAs($agent)->get("/leads/{$this->lead->uuid}")->assertSee('Placed from HizFlow by Alex Agent');
     }
 
     public function test_a_call_with_no_recent_press_or_another_lead_or_an_old_press_is_credited_to_nobody(): void
@@ -133,7 +133,7 @@ class ZoomDialerTest extends TestCase
 
         $this->ringOutbound('d-2');
         $this->assertNull(CallRecord::where('provider_call_id', 'd-2')->firstOrFail()->placed_by);
-        $this->actingAs($agent)->get("/leads/{$this->lead->uuid}")->assertDontSee('Placed from Routewise');
+        $this->actingAs($agent)->get("/leads/{$this->lead->uuid}")->assertDontSee('Placed from HizFlow');
     }
 
     public function test_the_calls_page_switch_turns_the_dialer_on_and_off(): void
@@ -142,7 +142,7 @@ class ZoomDialerTest extends TestCase
         $this->actingAs($manager)->put('/call-settings', ['embedded_dialer' => '1', 'callback_minutes' => 30, 'rubric' => 'Be kind | 10'])->assertSessionHas('status');
         Setting::flush();
         $this->assertTrue(CallSettings::embeddedDialer());
-        $this->actingAs($manager)->get('/calls')->assertSee('Show the Zoom Phone dialer inside Routewise');
+        $this->actingAs($manager)->get('/calls')->assertSee('Show the Zoom Phone dialer inside HizFlow');
 
         $this->actingAs($manager)->put('/call-settings', ['callback_minutes' => 30, 'rubric' => 'Be kind | 10'])->assertSessionHas('status');
         Setting::flush();

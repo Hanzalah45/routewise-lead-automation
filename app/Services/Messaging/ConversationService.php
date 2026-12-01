@@ -49,7 +49,7 @@ class ConversationService
             return null;
         }
 
-        $message = $this->deliver($lead, $this->firstMessage($lead), 'auto', 'Routewise assistant');
+        $message = $this->deliver($lead, $this->firstMessage($lead), 'auto', 'HizFlow assistant');
         $lead->record('autoreply', $message->status === 'failed'
             ? "The instant reply could not be sent: {$message->error}"
             : ($this->channel()->isSimulated() ? 'Instant reply recorded (simulated, nothing was sent).' : 'Instant reply sent on WhatsApp.'));

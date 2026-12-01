@@ -1,8 +1,8 @@
-# Routewise: lead-to-CRM automation
+# HizFlow: lead-to-CRM automation
 
-![Routewise](public/brand/routewise-logo.png)
+![HizFlow](public/brand/routewise-logo.png)
 
-Routewise receives leads from forms, ad platforms and automation tools through **signed webhooks**, cleans and de-duplicates them, **scores** them with explainable rules, **routes** each one to the right owner, and **saves it to a CRM** with retries when the CRM is down. Every step is logged and visible in an operations dashboard.
+HizFlow receives leads from forms, ad platforms and automation tools through **signed webhooks**, cleans and de-duplicates them, **scores** them with explainable rules, **routes** each one to the right owner, and **saves it to a CRM** with retries when the CRM is down. Every step is logged and visible in an operations dashboard.
 
 A CoreHives portfolio project. All people, companies and leads in the demo data are invented. The CRM is a bundled mock and notifications are only recorded: **nothing leaves the application.**
 
@@ -50,11 +50,11 @@ Production sources get random secrets (`whsec_` + 40 characters) shown once in t
 
 ## n8n
 
-Two importable workflows are in [`n8n/`](n8n): a generic website form and a Typeform response, each mapping fields, signing with HMAC-SHA256, posting to Routewise and retrying 3 times. See [docs/N8N.md](docs/N8N.md). Both were imported and run inside n8n 2.35.7 (lead created, repeat de-duplicated); the failure/retry branch was not exercised there. See the verification note in that file.
+Two importable workflows are in [`n8n/`](n8n): a generic website form and a Typeform response, each mapping fields, signing with HMAC-SHA256, posting to HizFlow and retrying 3 times. See [docs/N8N.md](docs/N8N.md). Both were imported and run inside n8n 2.35.7 (lead created, repeat de-duplicated); the failure/retry branch was not exercised there. See the verification note in that file.
 
 ## Where leads go
 
-By default every lead becomes a contact, a company and a deal in Routewise's own CRM (driver `native`). The sync service talks to a `CrmGateway` (two methods: `upsertContact`, `createDeal`). The only other implementation is the bundled Mock CRM (`ROUTEWISE_CRM_DRIVER=mock`), a sandbox for demos and tests. Adapters for outside CRMs were removed: Routewise does not connect to other CRMs.
+By default every lead becomes a contact, a company and a deal in HizFlow's own CRM (driver `native`). The sync service talks to a `CrmGateway` (two methods: `upsertContact`, `createDeal`). The only other implementation is the bundled Mock CRM (`ROUTEWISE_CRM_DRIVER=mock`), a sandbox for demos and tests. Adapters for outside CRMs were removed: HizFlow does not connect to other CRMs.
 
 ## Calibrating the scoring rules on real outcomes
 
@@ -76,7 +76,7 @@ php artisan test
 
 ## Limitations (honest list)
 
-- **The built-in CRM is early.** No email sync, custom fields or mobile app. The Mock CRM is a demo sandbox only; Routewise does not connect to outside CRMs.
+- **The built-in CRM is early.** No email sync, custom fields or mobile app. The Mock CRM is a demo sandbox only; HizFlow does not connect to outside CRMs.
 - **Scoring rules are examples.** There is no real conversion data in this project. `routewise:calibrate` exists so the rules can be checked against real won/lost outcomes once you have them.
 - **Retries** run from the scheduler, the worker loop, or after page visits and incoming leads. If none of those happen (idle app, nothing running), nothing is retried until one does.
 - **n8n:** see docs/N8N.md for exactly what was and was not run inside n8n.

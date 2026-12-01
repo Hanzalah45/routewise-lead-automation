@@ -3,7 +3,7 @@
 namespace App\Services\Connectors;
 
 /**
- * Routewise's servers call the web address an admin types, so that address must never reach back into a private network (internal services, cloud metadata,
+ * HizFlow's servers call the web address an admin types, so that address must never reach back into a private network (internal services, cloud metadata,
  * localhost). Rules: https only, no user name or password in it, an ordinary port, and every address the name resolves to must be a public one.
  * The check runs when the address is saved AND again at every send, and the send is pinned to the address that was checked, so a name that later
  * points somewhere private is refused.

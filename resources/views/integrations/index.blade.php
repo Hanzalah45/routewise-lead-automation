@@ -15,7 +15,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Integrations</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Connect Routewise to the tools you already use. You do not need all of them: your website form is enough to start. Each card says what you get, how it stands right now, and the steps to connect it. Where a step needs someone technical, you can send them this page.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Connect HizFlow to the tools you already use. You do not need all of them: your website form is enough to start. Each card says what you get, how it stands right now, and the steps to connect it. Where a step needs someone technical, you can send them this page.</p>
     </header>
 
     <div class="shrink-0 border-t border-line">
@@ -69,7 +69,7 @@
                             @if ($inboundUrl)
                                 <p class="mt-5 text-[13px] text-ink-2"><b>For developers:</b> post each customer email here as JSON (<span class="clock">from, subject, text, message_id</span>), signed with the header <span class="clock">X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body</span>:</p>
                                 <p id="inbound-url" class="{{ $mono }} mt-2">{{ $inboundUrl }}</p>
-                                <p class="mt-4 text-[13px] text-ink-2"><b>Emails you write yourself:</b> if the mail service passes on mail sent to one of your own addresses (for example log@yourcompany.com), copy that address (BCC) on any email you send to a customer from your own mailbox. Routewise saves it on that customer's page as an email from you, and the first one counts as first contact. The developer adds the fields <span class="clock">to</span> and <span class="clock">cc</span> to the post. Mail from a team member's address is treated as a message to the customer; everything else is treated as a message from a customer.</p>
+                                <p class="mt-4 text-[13px] text-ink-2"><b>Emails you write yourself:</b> if the mail service passes on mail sent to one of your own addresses (for example log@yourcompany.com), copy that address (BCC) on any email you send to a customer from your own mailbox. HizFlow saves it on that customer's page as an email from you, and the first one counts as first contact. The developer adds the fields <span class="clock">to</span> and <span class="clock">cc</span> to the post. Mail from a team member's address is treated as a message to the customer; everything else is treated as a message from a customer.</p>
                                 <div class="mt-2"><x-ui.confirm-delete :action="route('integrations.inbound.disconnect')" message="This address stops accepting mail." label="Remove" confirm="Yes, remove"/></div>
                             @endif
                         @else
@@ -112,7 +112,7 @@
                             @endif
 
                             <h3 class="{{ $h }} mt-8">Call history and recordings (Server-to-Server OAuth app)</h3>
-                            <p class="mt-2 text-[13px] text-ink-2">Optional. Lets Routewise read call history to fill in missed events and play recordings for managers. Create a Server-to-Server OAuth app in the Zoom App Marketplace and copy its three values.</p>
+                            <p class="mt-2 text-[13px] text-ink-2">Optional. Lets HizFlow read call history to fill in missed events and play recordings for managers. Create a Server-to-Server OAuth app in the Zoom App Marketplace and copy its three values.</p>
                             <form method="post" action="{{ route('integrations.zoom.api') }}" autocomplete="off" novalidate class="mt-4 grid gap-4 sm:grid-cols-3">@csrf
                                 <x-ui.f-input name="account_id" id="zm-acc" label="Account ID" required minlength="5" maxlength="60" pattern="[A-Za-z0-9_\-]+" :value="\App\Services\Calls\ZoomConnection::accountId()"/>
                                 <x-ui.f-input name="client_id" id="zm-cid" label="Client ID" required minlength="5" maxlength="80" pattern="[A-Za-z0-9_\-]+" :value="\App\Services\Calls\ZoomConnection::clientId()"/>
@@ -147,9 +147,9 @@
                             @php($alertTemplate = \App\Services\Messaging\WhatsAppConnection::alertTemplate())
                             <div class="mt-6 border-t border-line pt-5">
                                 <h3 class="text-[13.5px] font-semibold">WhatsApp alerts to your own team</h3>
-                                <p class="mt-1 text-[13px] text-ink-3">Optional. Lets Routewise also tell your own team on WhatsApp when a lead arrives. Each person has to agree first (you tick that on their Lead owners page), and you choose the steps on the Alerts page. WhatsApp only lets a business start a conversation with a message that Meta has approved, so you need to create one such message in Meta first. In Meta, make a new template of the type <b class="font-medium text-ink-2">Utility</b>, in the language you choose below, with exactly this text, and wait for approval:</p>
+                                <p class="mt-1 text-[13px] text-ink-3">Optional. Lets HizFlow also tell your own team on WhatsApp when a lead arrives. Each person has to agree first (you tick that on their Lead owners page), and you choose the steps on the Alerts page. WhatsApp only lets a business start a conversation with a message that Meta has approved, so you need to create one such message in Meta first. In Meta, make a new template of the type <b class="font-medium text-ink-2">Utility</b>, in the language you choose below, with exactly this text, and wait for approval:</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-3" x-data="copyBtn" data-target="wa-alert-text"><p id="wa-alert-text" class="{{ $mono }} min-w-0 flex-1 break-words">{{ \App\Services\Messaging\WhatsAppConnection::ALERT_TEMPLATE_TEXT }}</p><button type="button" @click="copy" class="{{ $btn ?? 'inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-3' }}" x-text="label">Copy</button></div>
-                                <p class="mt-2 text-[12.5px] text-ink-3">@{{1}} is the person's first name and @{{2}} is the alert. Meta bills each alert to your own WhatsApp Business account, and Routewise adds nothing. Nobody gets more than 20 a day.</p>
+                                <p class="mt-2 text-[12.5px] text-ink-3">@{{1}} is the person's first name and @{{2}} is the alert. Meta bills each alert to your own WhatsApp Business account, and HizFlow adds nothing. Nobody gets more than 20 a day.</p>
                                 <form method="post" action="{{ route('integrations.whatsapp.alert') }}" autocomplete="off" novalidate class="mt-4 grid gap-4 sm:grid-cols-2">@csrf
                                     <x-ui.f-input name="alert_template" id="wa-alert-template" label="Alert template name" maxlength="512" pattern="[a-z0-9_]+" :value="$alertTemplate['name'] ?? ''" hint="The name Meta shows once it is approved. Leave empty to switch WhatsApp alerts off."/>
                                     <x-ui.f-input name="alert_language" id="wa-alert-lang" label="Alert template language" maxlength="5" placeholder="en_US" :value="$alertTemplate['language'] ?? ''" hint="The code Meta shows, like en or en_US."/>

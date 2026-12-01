@@ -74,8 +74,8 @@ class SourceController extends Controller
         $stamp = Str::lower(Str::random(5));
         $payload = [
             'name' => 'Test Lead', 'email' => "test.lead+{$stamp}@routewise-demo.example", 'phone' => '+1 415 555 0100',
-            'company' => 'Routewise Test Co', 'job_title' => 'Director of Sales', 'country' => 'US',
-            'message' => 'Test lead sent from the Routewise dashboard. Please ignore. We would like pricing and a demo.', 'consent' => true,
+            'company' => 'HizFlow Test Co', 'job_title' => 'Director of Sales', 'country' => 'US',
+            'message' => 'Test lead sent from the HizFlow dashboard. Please ignore. We would like pricing and a demo.', 'consent' => true,
             'external_id' => "dashboard-test-{$stamp}",
         ];
         $body = json_encode($payload);

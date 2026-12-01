@@ -16,7 +16,7 @@
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <a href="{{ route('sources.index') }}" class="-my-3 inline-block py-3 text-[13px] text-ink-3 transition hover:text-ink"><span class="inline-block rtl:rotate-180" aria-hidden="true">&larr;</span> Lead sources</a>
         <h1 class="mt-3 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Connect {{ $source->name }}</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Every enquiry from this source lands in Routewise the moment it is sent, with the person owning it and the reply timer running.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Every enquiry from this source lands in HizFlow the moment it is sent, with the person owning it and the reply timer running.</p>
     </header>
 
     @unless ($admin)<p class="mx-5 mb-3 rounded-xl bg-surface-3 px-4 py-2.5 text-[13px] text-ink-2 md:mx-8" role="note">Read-only. Only admins can change how a source is connected.</p>@endunless
@@ -99,7 +99,7 @@
     <section class="border-t border-line px-5 py-6 md:px-8" aria-label="Facebook and Instagram">
         <h2 class="{{ $h }}">Facebook and Instagram lead ads</h2>
         @if (blank(config('routewise.meta.app_secret')) || blank(config('routewise.meta.verify_token')))
-            <p class="mt-2 max-w-2xl text-[14px] text-ink-2">Not available on this server yet. The person who runs Routewise has to connect it to a Meta app first.</p>
+            <p class="mt-2 max-w-2xl text-[14px] text-ink-2">Not available on this server yet. The person who runs HizFlow has to connect it to a Meta app first.</p>
         @else
             <p class="mt-2 max-w-2xl text-[14px] text-ink-2">When someone fills in a lead form on your Facebook or Instagram ad, they arrive here within seconds, with the ad and campaign they came from.</p>
             @if ($source->meta_page_id)
@@ -123,7 +123,7 @@
                     </div>
                     <div><button type="submit" class="h-10 rounded-xl border border-line-strong px-5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">{{ $source->meta_page_id ? 'Replace the token' : 'Connect the Page' }}</button></div>
                 </form>
-                <p class="mt-3 max-w-2xl text-[12.5px] text-ink-3">One-time setup for whoever runs Routewise: in the Meta app's Webhooks settings, subscribe to <b class="font-medium">leadgen</b> for Pages with the address <code class="break-all">{{ url('/api/v1/meta/leads') }}</code> and the verify token set on the server.</p>
+                <p class="mt-3 max-w-2xl text-[12.5px] text-ink-3">One-time setup for whoever runs HizFlow: in the Meta app's Webhooks settings, subscribe to <b class="font-medium">leadgen</b> for Pages with the address <code class="break-all">{{ url('/api/v1/meta/leads') }}</code> and the verify token set on the server.</p>
             @endif
         @endif
     </section>

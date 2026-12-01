@@ -33,7 +33,7 @@ return new class extends Migration
             $table->string('kind', 12);                   // auto, manual, inbound
             $table->text('body');
             $table->string('status', 12);                 // recorded (simulated), sent, delivered, read, failed, received
-            $table->string('sender')->nullable();         // agent name, "Routewise assistant" or the lead
+            $table->string('sender')->nullable();         // agent name, "HizFlow assistant" or the lead
             $table->string('external_id')->nullable()->index();
             $table->string('error')->nullable();
             $table->timestamps();

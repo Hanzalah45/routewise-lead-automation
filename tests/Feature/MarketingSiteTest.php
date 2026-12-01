@@ -209,7 +209,7 @@ class MarketingSiteTest extends TestCase
             $this->assertNotEmpty($imgs[0], "{$path} should show the product");
             foreach ($imgs[0] as $tag) {
                 if (str_contains($tag, "/brand/")) {   // the logo: a named brand mark, checked for dimensions and a real file below
-                    $this->assertStringContainsString("alt=\"Routewise\"", $tag);
+                    $this->assertStringContainsString("alt=\"HizFlow\"", $tag);
                     $this->assertFileExists(public_path("brand/routewise-logo-clear.png"));
                     continue;
                 }

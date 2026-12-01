@@ -8,7 +8,7 @@ use App\Services\Crm\MapsCrmErrors;
 
 /**
  * HubSpot, with the client's own private-app token. Finds the contact by email. A person who is already in HubSpot is NOT changed (their own data is not overwritten):
- * Routewise only adds a note to them. A new person is created with the standard fields only, so no custom property has to exist in the client's account.
+ * HizFlow only adds a note to them. A new person is created with the standard fields only, so no custom property has to exist in the client's account.
  */
 class HubSpotAdapter implements Adapter
 {

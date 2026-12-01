@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 /**
  * "Chase them if they go quiet": a few follow-up reminders planned in one go (for example tomorrow, in 3 days and in 7 days, each at 09:00 in the
- * workspace's time). Routewise never sends the messages, it reminds the owner. When the customer replies on any channel the rest of the chase is
+ * workspace's time). HizFlow never sends the messages, it reminds the owner. When the customer replies on any channel the rest of the chase is
  * cancelled by itself (see ChaseStopper), so nobody is chased who already answered.
  */
 class PlanChase

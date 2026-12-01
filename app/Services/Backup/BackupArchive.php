@@ -98,7 +98,7 @@ class BackupArchive
         }
         $bytes = (string) file_get_contents($path);
         if (! str_starts_with($bytes, self::MAGIC)) {
-            throw new RuntimeException('This is not a Routewise backup file.');
+            throw new RuntimeException('This is not a HizFlow backup file.');
         }
         try {
             $gz = $this->encrypter()->decrypt(substr($bytes, strlen(self::MAGIC)), false);

@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Tests\Support\SetsUpRoutewise;
 use Tests\TestCase;
 
-/** Automatic logging with honest labels: what each message on a timeline really is, and a team member's own email copied to Routewise. */
+/** Automatic logging with honest labels: what each message on a timeline really is, and a team member's own email copied to HizFlow. */
 class MessageLoggingTest extends TestCase
 {
     use RefreshDatabase, SetsUpRoutewise;
@@ -62,13 +62,13 @@ class MessageLoggingTest extends TestCase
     {
         $lead = $this->lead('priya@bright.example');
         $lines = [
-            'Automatic reply · WhatsApp · Recorded only: nothing was sent to WhatsApp (practice mode)' => $this->msg($lead, ['kind' => 'auto', 'sender' => 'Routewise assistant', 'status' => 'recorded']),
+            'Automatic reply · WhatsApp · Recorded only: nothing was sent to WhatsApp (practice mode)' => $this->msg($lead, ['kind' => 'auto', 'sender' => 'HizFlow assistant', 'status' => 'recorded']),
             'Sam Seller · WhatsApp · Sent to WhatsApp (not yet delivered)' => $this->msg($lead, ['status' => 'sent']),
             'Sam Seller · WhatsApp · Delivered' => $this->msg($lead, ['status' => 'delivered']),
             'Sam Seller · WhatsApp · Read by the customer' => $this->msg($lead, ['status' => 'read']),
             'Sam Seller · WhatsApp · Not sent: WhatsApp refused the message' => $this->msg($lead, ['status' => 'failed', 'error' => 'WhatsApp refused the message.']),
             'Sam Seller · Email · Handed to the mail service (not proof it arrived)' => $this->msg($lead, ['channel' => 'email', 'status' => 'sent']),
-            'Sam Seller · Email · Recorded only: nothing left Routewise because email sending is switched off' => $this->msg($lead, ['channel' => 'email', 'status' => 'recorded']),
+            'Sam Seller · Email · Recorded only: nothing left HizFlow because email sending is switched off' => $this->msg($lead, ['channel' => 'email', 'status' => 'recorded']),
             'Priya Nair wrote · WhatsApp' => $this->msg($lead, ['direction' => 'in', 'kind' => 'inbound', 'sender' => 'Priya Nair', 'status' => 'received']),
             'The customer wrote · Email' => $this->msg($lead, ['direction' => 'in', 'channel' => 'email', 'kind' => 'inbound', 'sender' => null, 'status' => 'received']),
         ];
@@ -85,7 +85,7 @@ class MessageLoggingTest extends TestCase
         $lead = $this->lead('priya@bright.example');
         $this->msg($lead, ['status' => 'failed', 'error' => 'WhatsApp refused the message.', 'body' => 'FAILEDTEXT']);
         $this->msg($lead, ['status' => 'delivered', 'body' => 'DELIVEREDTEXT']);
-        $this->msg($lead, ['kind' => 'auto', 'sender' => 'Routewise assistant', 'status' => 'sent', 'body' => 'AUTOTEXT']);
+        $this->msg($lead, ['kind' => 'auto', 'sender' => 'HizFlow assistant', 'status' => 'sent', 'body' => 'AUTOTEXT']);
 
         $page = $this->actingAs($this->admin)->get("/leads/{$lead->uuid}/focus")->assertOk()
             ->assertSee('Sam Seller · WhatsApp · Not sent: WhatsApp refused the message')
@@ -122,7 +122,7 @@ class MessageLoggingTest extends TestCase
         $this->assertStringContainsString('class="flex min-h-0 w-full shrink-0 flex-col border-line xl:w-[360px]', $list, 'with nothing open the list is the whole page');
     }
 
-    // ------------------------------------------------------------------ a team member's own email, copied to Routewise
+    // ------------------------------------------------------------------ a team member's own email, copied to HizFlow
 
     public function test_an_email_a_team_member_sent_from_their_own_mailbox_lands_on_the_customer_and_counts_as_first_contact(): void
     {

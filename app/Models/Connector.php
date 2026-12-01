@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 
-/** A tool outside Routewise (HubSpot, Pipedrive, a web address) that receives a copy of every lead once it is saved. Credentials are encrypted and never shown again. */
+/** A tool outside HizFlow (HubSpot, Pipedrive, a web address) that receives a copy of every lead once it is saved. Credentials are encrypted and never shown again. */
 class Connector extends Model
 {
     use BelongsToWorkspace, HasPublicUuid;

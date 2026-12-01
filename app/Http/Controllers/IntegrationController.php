@@ -60,10 +60,10 @@ class IntegrationController extends Controller
         if (! \App\Actions\Leads\SendLeadEmail::delivers()) {
             AuditLog::record('integration.email_tested', $user, null, ['ok' => false, 'reason' => 'not_connected']);
 
-            return back()->with('error', 'Email is not connected on this server yet, so nothing was sent. Ask whoever looks after your Routewise server to connect an email service, then try again.');
+            return back()->with('error', 'Email is not connected on this server yet, so nothing was sent. Ask whoever looks after your HizFlow server to connect an email service, then try again.');
         }
         try {
-            \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\NotificationEmail('Routewise test email', "This is a test from Routewise.\n\nIf you can read this, email from Routewise reaches you. Nothing else is needed."));
+            \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\NotificationEmail('HizFlow test email', "This is a test from HizFlow.\n\nIf you can read this, email from HizFlow reaches you. Nothing else is needed."));
         } catch (\Throwable $e) {
             AuditLog::record('integration.email_tested', $user, null, ['ok' => false, 'reason' => class_basename($e)]);
 
@@ -125,7 +125,7 @@ class IntegrationController extends Controller
         $url = \App\Services\Notifications\SlackConnection::url();
         abort_if($url === null, 404);
         try {
-            $r = \Illuminate\Support\Facades\Http::timeout(10)->post($url, ['text' => 'Routewise test message from '.$request->user()->name.'. If you can read this, alerts can reach this channel.']);
+            $r = \Illuminate\Support\Facades\Http::timeout(10)->post($url, ['text' => 'HizFlow test message from '.$request->user()->name.'. If you can read this, alerts can reach this channel.']);
             $ok = $r->successful();
             $error = 'Slack answered '.$r->status().'.';
         } catch (\Throwable) {

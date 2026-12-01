@@ -24,8 +24,8 @@
             ['plug', 'Integrations', 'Phone, WhatsApp, email and Slack.', route('integrations.index'), true],
             ['plug', 'Calls', 'Calls from your phone system, call scorecards and call rules.', route('calls.index'), true],
             ['globe', 'Lead sources', 'Where your leads come from, and their addresses.', route('sources.index'), true],
-            ['down', 'Deliveries', 'Every request that reached Routewise, including ones it turned away.', route('deliveries.index'), true],
-            ['send', 'Outbox', 'Messages and alerts Routewise sent or tried to send.', route('outbox.index'), true],
+            ['down', 'Deliveries', 'Every request that reached HizFlow, including ones it turned away.', route('deliveries.index'), true],
+            ['send', 'Outbox', 'Messages and alerts HizFlow sent or tried to send.', route('outbox.index'), true],
         ]],
         ['How leads are handled', [
             ['clock', 'Response time', 'How fast a first reply is expected, and what happens when it is missed.', route('engage.settings'), true],
@@ -53,7 +53,7 @@
         ['Your account', [
             ['lock', 'Security', 'Two-step sign-in, and a copy of your own data.', route('security.show'), true],
             ['bell', 'My calendar', 'Show your meetings in Google, Outlook or Apple Calendar, kept up to date.', route('calendar.settings'), true],
-            ['bell', 'Phone app', 'Put Routewise on your home screen so it opens like an app.', route('phone-app'), true],
+            ['bell', 'Phone app', 'Put HizFlow on your home screen so it opens like an app.', route('phone-app'), true],
             ['bell', 'My alerts', 'Quiet hours, and which courtesy emails you want. Deadline alerts are never switched off.', route('my-alerts.edit'), true],
         ]],
     ];
@@ -70,7 +70,7 @@
 <div class="min-h-0 flex-1 overflow-y-auto">
     <header class="px-5 pt-6 pb-5 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Settings</h1>
-        <p class="mt-1 text-[14px] text-ink-2">Everything else in Routewise lives here, grouped by what you are trying to do.</p>
+        <p class="mt-1 text-[14px] text-ink-2">Everything else in HizFlow lives here, grouped by what you are trying to do.</p>
     </header>
 
     <div class="grid gap-x-10 gap-y-9 border-t border-line px-5 py-7 md:px-8 lg:grid-cols-2">

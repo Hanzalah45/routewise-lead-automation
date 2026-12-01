@@ -1,7 +1,7 @@
 {
   "id": "/today",
-  "name": "Routewise",
-  "short_name": "Routewise",
+  "name": "HizFlow",
+  "short_name": "HizFlow",
   "description": "Reply to every enquiry on time. Leads, reply timers, follow-ups and meetings.",
   "start_url": "/today",
   "scope": "/",

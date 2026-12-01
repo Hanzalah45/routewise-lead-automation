@@ -26,5 +26,5 @@
     <li>Blaming a person before checking that the lead reached the right one.</li>
 </ul>
 
-<p>Routewise runs this clock for you: <a href="{{ route('site.platform') }}#routing">deadlines per tier, working hours and escalation</a>.</p>
+<p>HizFlow runs this clock for you: <a href="{{ route('site.platform') }}#routing">deadlines per tier, working hours and escalation</a>.</p>
 @endsection

@@ -8,8 +8,8 @@
     <meta name="theme-color" content="#0E1726">
     <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Routewise">
-    <title>@yield('title', 'Today') · Routewise</title>
+    <meta name="apple-mobile-web-app-title" content="HizFlow">
+    <title>@yield('title', 'Today') · HizFlow</title>
     <script nonce="{{ $cspNonce ?? '' }}">
         try { var t = localStorage.getItem('rw-theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); if (localStorage.getItem('rw-nav') === 'closed') document.documentElement.classList.add('nav-closed'); } catch (e) {}
     </script>
@@ -41,7 +41,7 @@
             <span class="grid size-7 place-items-center rounded-lg bg-ink text-canvas">
                 <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg>
             </span>
-            <span class="text-[15px] font-semibold tracking-tight">Routewise</span>
+            <span class="text-[15px] font-semibold tracking-tight">HizFlow</span>
         </a>
         <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Hide the menu" title="Hide the menu">
             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="rtl:hidden" d="M15 6l-6 6 6 6"/><path class="hidden rtl:inline" d="M9 6l6 6-6 6"/></svg>

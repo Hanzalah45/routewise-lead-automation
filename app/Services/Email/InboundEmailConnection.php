@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 
 /**
- * A workspace's inbound-email address for replies. Routewise does not read mailboxes: a mail service that can forward incoming mail as a
+ * A workspace's inbound-email address for replies. HizFlow does not read mailboxes: a mail service that can forward incoming mail as a
  * signed HTTP request (or an automation tool such as n8n) posts it to this address. The address carries a random key that picks the
  * workspace; the shared secret signs the body so nobody else can post into it. The secret is stored encrypted and never shown again.
  */

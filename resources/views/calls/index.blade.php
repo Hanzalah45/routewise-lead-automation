@@ -80,7 +80,7 @@
             @error('settings')<p class="mt-3 max-w-3xl rounded-xl bg-late-soft px-4 py-2.5 text-[13px] text-late" role="alert">{{ $message }}</p>@enderror
             <form method="post" action="{{ route('calls.settings') }}" novalidate class="mt-4 grid max-w-4xl gap-6 lg:grid-cols-2">@csrf @method('PUT')
                 <div class="lg:col-span-2">
-                    <label class="flex cursor-pointer items-center gap-2.5 text-[14px]"><input type="hidden" name="embedded_dialer" value="0"><input type="checkbox" name="embedded_dialer" value="1" class="size-4 accent-[var(--accent)]" @checked(old('embedded_dialer', \App\Support\CallSettings::embeddedDialer()))>Show the Zoom Phone dialer inside Routewise</label>
+                    <label class="flex cursor-pointer items-center gap-2.5 text-[14px]"><input type="hidden" name="embedded_dialer" value="0"><input type="checkbox" name="embedded_dialer" value="1" class="size-4 accent-[var(--accent)]" @checked(old('embedded_dialer', \App\Support\CallSettings::embeddedDialer()))>Show the Zoom Phone dialer inside HizFlow</label>
                     <p class="mt-1.5 max-w-3xl text-[12.5px] text-ink-3">Turn on only after Zoom is set up for it: the "Zoom Phone Smart Embed" app is installed in your Zoom account with this site's address in its approved domains, "Automatically Call From Third Party Apps" is on in Zoom Phone settings, and each person is signed in to the Zoom desktop app. Without that the dialer panel stays empty.</p>
                 </div>
                 <div class="grid content-start gap-4">

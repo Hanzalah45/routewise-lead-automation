@@ -11,7 +11,7 @@ use Illuminate\Http\Client\ConnectionException;
 /**
  * A web address the client controls (Zapier, Make, n8n, or a Google Apps Script that adds a row to a Sheet). Receives one JSON message per lead.
  * Safety: the address is checked again at every send (see SafeUrl), the call is pinned to the address that was checked, redirects are not followed
- * and the answer is never read back into Routewise beyond its status code. Each message is signed so the receiver can tell it came from Routewise.
+ * and the answer is never read back into HizFlow beyond its status code. Each message is signed so the receiver can tell it came from HizFlow.
  */
 class WebhookAdapter implements Adapter
 {
@@ -40,7 +40,7 @@ class WebhookAdapter implements Adapter
 
     public function test(array $secrets): string
     {
-        $this->send($secrets, ['event' => 'routewise.test', 'message' => 'This is a test from Routewise. No lead was sent.']);
+        $this->send($secrets, ['event' => 'routewise.test', 'message' => 'This is a test from HizFlow. No lead was sent.']);
 
         return 'The web address answered. A test message (no lead) was sent to it.';
     }

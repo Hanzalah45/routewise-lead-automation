@@ -60,7 +60,7 @@ class WebsiteFormTest extends TestCase
 
         $r->assertStatus(303)->assertRedirect(route('forms.thanks', $this->form->slug));
         $this->assertSame(1, Lead::count());
-        $this->get(route('forms.thanks', $this->form->slug))->assertOk()->assertSee('Thank you. We have your message and will reply soon.')->assertDontSee('Routewise');
+        $this->get(route('forms.thanks', $this->form->slug))->assertOk()->assertSee('Thank you. We have your message and will reply soon.')->assertDontSee('HizFlow');
 
         $this->form->update(['thanks_message' => 'Thanks! Dr Amit will call you within the hour.']);
         $this->get(route('forms.thanks', $this->form->slug))->assertSee('Dr Amit will call you');

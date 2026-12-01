@@ -7,7 +7,7 @@
     <div class="wrap">
         <p class="label">Platform</p>
         <h1>One path for every lead, <em>with the working shown</em></h1>
-        <p class="lede">Routewise sits between where leads come from and where your team works. Each stage below is shown on the real product with demo data. What is built but unproven, and what is only planned, is kept on its own page.</p>
+        <p class="lede">HizFlow sits between where leads come from and where your team works. Each stage below is shown on the real product with demo data. What is built but unproven, and what is only planned, is kept on its own page.</p>
     </div>
 </section>
 
@@ -50,7 +50,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <p class="label">Scoring <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">A score a salesperson can argue with</h2>
                         <div class="mt-4">
-                            <x-site.plate image="scoring" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise scoring rules page with point values, switches and a simulator that lists the rules that fired for a sample lead">
+                            <x-site.plate image="scoring" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow scoring rules page with point values, switches and a simulator that lists the rules that fired for a sample lead">
                                 Scoring rules and the simulator, on demo data.
                             </x-site.plate>
                         </div>
@@ -66,7 +66,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <p class="label">Routing and the clock <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">An owner, a deadline, and a record of misses</h2>
                         <div class="mt-4">
-                            <x-site.plate image="sla" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise response SLA settings with deadlines per tier, an explanation of how escalation works and a business-hours switch">
+                            <x-site.plate image="sla" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow response SLA settings with deadlines per tier, an explanation of how escalation works and a business-hours switch">
                                 Response deadlines, escalation and working hours, on demo data.
                             </x-site.plate>
                         </div>
@@ -83,7 +83,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <p class="label">Dashboard <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">See where leads wait</h2>
                         <div class="mt-4">
-                            <x-site.plate image="dashboard" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise dashboard with lead counts, speed-to-lead figures, a lead flow chart by tier and a funnel from received to saved in the CRM">
+                            <x-site.plate image="dashboard" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow dashboard with lead counts, speed-to-lead figures, a lead flow chart by tier and a funnel from received to saved in the CRM">
                                 The dashboard on demo data: speed to lead, what needs attention, and the funnel.
                             </x-site.plate>
                         </div>
@@ -100,7 +100,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <h2 class="display mt-2">Leads land in a CRM that is already built in</h2>
                         <p class="lede mt-3">A lead becomes a contact, a company and a deal inside your workspace, once, with no duplicates. No outside CRM is needed.</p>
                         <div class="mt-4">
-                            <x-site.plate image="deals" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each showing its deal count, total value and weighted value, and cards with a stage menu">
+                            <x-site.plate image="deals" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow deals board with columns for New, Qualified, Proposal, Negotiation and Won, each showing its deal count, total value and weighted value, and cards with a stage menu">
                                 The deals board on demo data.
                             </x-site.plate>
                         </div>
@@ -121,7 +121,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <p class="label">Pipeline report <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">Read the pipeline you have entered</h2>
                         <div class="mt-4">
-                            <x-site.plate image="pipeline-report" sizes="(min-width: 992px) 860px, 100vw" alt="The Routewise pipeline report with open deals, weighted value, win rate, an open pipeline table by stage, a forecast by expected close month and which sources become won deals">
+                            <x-site.plate image="pipeline-report" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow pipeline report with open deals, weighted value, win rate, an open pipeline table by stage, a forecast by expected close month and which sources become won deals">
                                 The pipeline report on demo data.
                             </x-site.plate>
                         </div>

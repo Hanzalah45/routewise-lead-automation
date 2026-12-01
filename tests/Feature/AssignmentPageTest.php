@@ -109,7 +109,7 @@ class AssignmentPageTest extends TestCase
 
         $this->actingAs($this->admin)->get("/leads/{$lead->uuid}")->assertOk()
             ->assertSee('Why.')->assertSee('covers DE')->assertSee('How leads are assigned')
-            ->assertSee('What happens next.')->assertSee('If nobody makes contact by')->assertSee('Routewise tries to give the lead to the next best owner')->assertSee('stays with Dan Cole if nobody is free')->assertSee('Change this');
+            ->assertSee('What happens next.')->assertSee('If nobody makes contact by')->assertSee('HizFlow tries to give the lead to the next best owner')->assertSee('stays with Dan Cole if nobody is free')->assertSee('Change this');
     }
 
     public function test_the_next_step_follows_the_reassign_switch(): void
@@ -117,7 +117,7 @@ class AssignmentPageTest extends TestCase
         Setting::put('sla.reassign_on_miss', '0');
         $lead = $this->lead();
 
-        $this->actingAs($this->admin)->get("/leads/{$lead->uuid}")->assertOk()->assertSee('the lead stays with Dan Cole')->assertDontSee('Routewise tries to give the lead');
+        $this->actingAs($this->admin)->get("/leads/{$lead->uuid}")->assertOk()->assertSee('the lead stays with Dan Cole')->assertDontSee('HizFlow tries to give the lead');
     }
 
     public function test_after_the_first_miss_the_sentence_is_about_the_second_deadline(): void

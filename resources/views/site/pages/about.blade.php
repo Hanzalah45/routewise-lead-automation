@@ -7,7 +7,7 @@
     <div class="wrap">
         <p class="label">About</p>
         <h1>Small software, <em>honest about itself</em></h1>
-        <p class="lede">Routewise is built by {{ config('site.company') }}. It does one job well: get each new lead to the right person quickly, and make the speed visible.</p>
+        <p class="lede">HizFlow is built by {{ config('site.company') }}. It does one job well: get each new lead to the right person quickly, and make the speed visible.</p>
     </div>
 </section>
 
@@ -30,8 +30,8 @@
         <div class="split">
             <p class="statement">Early, working, and <em>not yet proven</em> by paying customers.</p>
             <div class="stack-lg">
-                <p>Routewise has a free trial, a public demo and an automated test suite. It does not yet have a roster of customers, a third-party security audit or a live-verified WhatsApp connection, and we would rather you heard that from us.</p>
-                <p>Routewise now includes a built-in CRM in an early form. Where it goes next (better forecasting, a visual workflow builder, email sync) is a plan, listed as such on the <a href="{{ route('site.availability') }}">availability page</a>, not a feature.</p>
+                <p>HizFlow has a free trial, a public demo and an automated test suite. It does not yet have a roster of customers, a third-party security audit or a live-verified WhatsApp connection, and we would rather you heard that from us.</p>
+                <p>HizFlow now includes a built-in CRM in an early form. Where it goes next (better forecasting, a visual workflow builder, email sync) is a plan, listed as such on the <a href="{{ route('site.availability') }}">availability page</a>, not a feature.</p>
                 <p><a class="btn btn-ink" href="{{ route('site.contact') }}">Talk to us</a></p>
             </div>
         </div>

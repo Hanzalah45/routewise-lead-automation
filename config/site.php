@@ -90,7 +90,7 @@ return [
         'photo' => env('SITE_FOUNDER_PHOTO', 'images/founder/hanzalah.jpg'),
         'title' => 'Why we are starting with a small pilot',
         'note' => [
-            'Routewise is built by CoreHives. Before a wider launch we are opening a small founding pilot, so we can set each workspace up with you and learn from how your team uses it.',
+            'HizFlow is built by CoreHives. Before a wider launch we are opening a small founding pilot, so we can set each workspace up with you and learn from how your team uses it.',
             'You will see the price and the cancellation terms before you pay. If something does not fit your kind of enquiry, tell us. That is what the pilot is for.',
         ],
     ],
@@ -107,7 +107,7 @@ return [
         ['name' => 'Signed webhooks', 'group' => 'Intake', 'status' => 'available', 'note' => 'HMAC-SHA256 signature and timestamp. Works with anything that can send a POST.'],
         ['name' => 'n8n', 'group' => 'Intake', 'status' => 'available', 'note' => 'Example workflows included. Run inside a real n8n (one version, on a desktop machine); not tried on n8n Cloud.'],
         ['name' => 'Zapier and Make', 'group' => 'Intake', 'status' => 'planned', 'note' => 'No dedicated app yet. A webhook step works if it can sign the request.'],
-        ['name' => 'Routewise CRM (built in)', 'group' => 'CRM', 'status' => 'available', 'note' => 'The default destination: leads become contacts, companies and deals in your workspace, with a pipeline board, tasks, CSV import and export.'],
+        ['name' => 'HizFlow CRM (built in)', 'group' => 'CRM', 'status' => 'available', 'note' => 'The default destination: leads become contacts, companies and deals in your workspace, with a pipeline board, tasks, CSV import and export.'],
         ['name' => 'WhatsApp Business (Cloud API)', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Needs your own Meta business account. Built from Meta\'s documentation and tested with signed fake payloads, not a live number.'],
         ['name' => 'Email notifications', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Verification, password reset and invitations, tested with a fake mailer. Not yet sent through a real mail provider.'],
         ['name' => 'Slack', 'group' => 'Messaging', 'status' => 'planned', 'note' => 'Alerts for breached response deadlines.'],

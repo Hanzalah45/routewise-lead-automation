@@ -140,7 +140,7 @@ class IntegrationsPageTest extends TestCase
     {
         $page = $this->actingAs($this->admin)->get('/settings/integrations')->assertOk();
 
-        foreach (['Your website form and other tools', 'WhatsApp', 'Email from Routewise', 'Customer replies by email', 'Alerts in Slack', 'Phone calls (Zoom Phone)', 'Calendars'] as $title) {
+        foreach (['Your website form and other tools', 'WhatsApp', 'Email from HizFlow', 'Customer replies by email', 'Alerts in Slack', 'Phone calls (Zoom Phone)', 'Calendars'] as $title) {
             $page->assertSee($title);
         }
         $page->assertSee('What you get:')->assertSee('Right now:')->assertSee('How to connect it')->assertSee('Technical details, for whoever sets this up')
@@ -158,7 +158,7 @@ class IntegrationsPageTest extends TestCase
 
         config(['mail.default' => 'smtp']);
         $this->actingAs($this->admin)->post('/settings/integrations/email/test')->assertSessionHas('status');
-        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NotificationEmail::class, fn ($m) => $m->hasTo($this->admin->email) && $m->subjectLine === 'Routewise test email');
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NotificationEmail::class, fn ($m) => $m->hasTo($this->admin->email) && $m->subjectLine === 'HizFlow test email');
         $this->assertSame(2, AuditLog::where('action', 'integration.email_tested')->count());
     }
 

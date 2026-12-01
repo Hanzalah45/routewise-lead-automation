@@ -95,7 +95,7 @@ class ZoomApiTest extends TestCase
 
     public function test_a_new_unanswered_call_whose_result_is_worded_unexpectedly_still_syncs(): void
     {
-        // Seen live (3 Nov 2026): a new row with a result Routewise does not know gave a null status and failed the whole sync.
+        // Seen live (3 Nov 2026): a new row with a result HizFlow does not know gave a null status and failed the whole sync.
         $this->lead();
         $this->fakeZoom([$this->row('odd-1', ['call_result' => 'Hang Up', 'answer_start_time' => null, 'duration' => 0, 'has_recording' => false])]);
 

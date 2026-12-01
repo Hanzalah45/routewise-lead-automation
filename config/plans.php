@@ -37,7 +37,7 @@ return [
             'features' => ['custom_roles' => true, 'whatsapp_alerts' => true],
             'limits' => ['members' => 25, 'leads_per_month' => 10000, 'sources' => 20, 'contacts' => 100000, 'automations' => 50],
         ],
-        // The company running Routewise for itself, and the public demo: no limits.
+        // The company running HizFlow for itself, and the public demo: no limits.
         'internal' => ['name' => 'Internal', 'purchasable' => false, 'draft' => false, 'features' => ['custom_roles' => true, 'whatsapp_alerts' => true], 'limits' => ['members' => null, 'leads_per_month' => null, 'sources' => null, 'contacts' => null, 'automations' => null]],
         'demo' => ['name' => 'Public demo', 'purchasable' => false, 'draft' => false, 'features' => ['custom_roles' => true, 'whatsapp_alerts' => true], 'limits' => ['members' => null, 'leads_per_month' => null, 'sources' => null, 'contacts' => null, 'automations' => null]],
         // A paid period or trial that ended: everything stays visible, nothing can be changed.

@@ -1,5 +1,5 @@
 /*
- * Routewise service worker. It does one job: when a person opens the installed app with no connection, they see a clear "you are offline" page
+ * HizFlow service worker. It does one job: when a person opens the installed app with no connection, they see a clear "you are offline" page
  * instead of a browser error. It deliberately stores NO customer data: pages, lead lists and API answers are never cached, so a shared or lost
  * phone cannot show an old lead list, and signing out leaves nothing behind. Only the offline page and its icon are kept.
  */

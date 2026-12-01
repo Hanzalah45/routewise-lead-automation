@@ -202,7 +202,7 @@
             <form method="post" action="{{ route('leads.chase', $lead->uuid) }}" class="mt-6 grid gap-2.5 rounded-2xl border border-line p-3.5" aria-label="Plan a chase">
                 @csrf
                 <p class="text-[13.5px] font-medium">Chase them if they go quiet</p>
-                <p class="text-[12.5px] text-ink-3">Plans reminders for you. Routewise sends nothing. If the customer replies, the rest of the chase is cancelled by itself.</p>
+                <p class="text-[12.5px] text-ink-3">Plans reminders for you. HizFlow sends nothing. If the customer replies, the rest of the chase is cancelled by itself.</p>
                 <label class="text-[12.5px] font-medium text-ink-2" for="ch-preset">When <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
                 <select id="ch-preset" name="preset" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Actions\FollowUps\PlanChase::PRESETS as $k => $p)<option value="{{ $k }}">{{ $p['label'] }}</option>@endforeach</select>
                 <label class="text-[12.5px] font-medium text-ink-2" for="ch-kind">How <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>

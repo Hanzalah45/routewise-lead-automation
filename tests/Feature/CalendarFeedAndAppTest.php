@@ -220,7 +220,7 @@ class CalendarFeedAndAppTest extends TestCase
     public function test_the_app_files_exist_and_are_consistent(): void
     {
         $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
-        $this->assertSame('Routewise', $manifest['name']);
+        $this->assertSame('HizFlow', $manifest['name']);
         $this->assertSame('standalone', $manifest['display']);
         $this->assertSame('/today', $manifest['start_url']);
         $purposes = [];
@@ -261,7 +261,7 @@ class CalendarFeedAndAppTest extends TestCase
     {
         foreach ([$this->admin, $this->member, User::factory()->viewer()->create()] as $u) {
             $this->actingAs($u)->get('/settings/calendar')->assertOk()->assertSee('My calendar');
-            $this->actingAs($u)->get('/settings/phone-app')->assertOk()->assertSee('Install Routewise')->assertSee('Add to Home Screen');
+            $this->actingAs($u)->get('/settings/phone-app')->assertOk()->assertSee('Install HizFlow')->assertSee('Add to Home Screen');
             $this->actingAs($u)->get('/settings')->assertOk()->assertSee('My calendar')->assertSee('Phone app');
         }
     }

@@ -95,7 +95,7 @@ class MondayReportTest extends TestCase
     public function test_an_automatic_reply_is_never_counted_as_first_contact(): void
     {
         $lead = $this->lead(['sla_status' => 'pending', 'first_response_due_at' => now()->addHour()]);
-        \App\Models\Message::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'direction' => 'out', 'kind' => 'auto', 'sender' => 'Routewise', 'body' => 'Thanks for contacting us', 'status' => 'sent']);
+        \App\Models\Message::create(['lead_id' => $lead->id, 'channel' => 'whatsapp', 'direction' => 'out', 'kind' => 'auto', 'sender' => 'HizFlow', 'body' => 'Thanks for contacting us', 'status' => 'sent']);
 
         $r = $this->report();
 

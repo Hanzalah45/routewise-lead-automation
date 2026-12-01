@@ -9,7 +9,7 @@ use Illuminate\Mail\Mailables\Envelope;
 
 /**
  * A plain-text email from a person at the workspace to a lead. It is sent from the platform's address with the person's name, and replies go
- * to the person's own address: Routewise does not read mailboxes, so a reply arrives in their ordinary inbox and not in this app.
+ * to the person's own address: HizFlow does not read mailboxes, so a reply arrives in their ordinary inbox and not in this app.
  */
 class LeadEmail extends Mailable
 {

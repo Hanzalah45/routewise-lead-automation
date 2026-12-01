@@ -74,7 +74,7 @@ return [
     | to reuse the pipeline. First attempt is inline; retries run from `leads:sync-pending` with backoff.
     */
     'crm' => [
-        // native (Routewise's own CRM, default) | mock (demo sandbox for demos and tests).
+        // native (HizFlow's own CRM, default) | mock (demo sandbox for demos and tests).
         'driver' => env('ROUTEWISE_CRM_DRIVER', 'native'),
         'base_url' => env('ROUTEWISE_CRM_URL'),   // mock driver only: empty = call the bundled Mock CRM in-process
         'token' => env('ROUTEWISE_CRM_TOKEN', 'mock-crm-demo-token'),

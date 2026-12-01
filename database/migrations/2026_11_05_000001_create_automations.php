@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Automations: "when this happens, and these conditions hold, do these things inside Routewise". Every run is recorded, and a run is
+ * Automations: "when this happens, and these conditions hold, do these things inside HizFlow". Every run is recorded, and a run is
  * unique per automation and event, so a repeated event never does the same work twice.
  */
 return new class extends Migration

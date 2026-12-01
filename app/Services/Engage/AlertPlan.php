@@ -11,7 +11,7 @@ use App\Models\Setting;
  *   missed_second  the second deadline passed too
  * Each moment has a few switches: the assigned owner, the previous owner (first miss only), the manager address from the
  * Response time page, any named people, and Slack. Stored per workspace as one small JSON setting per moment. A workspace that never
- * saved anything gets the defaults, which are exactly what Routewise did before alerts could be edited.
+ * saved anything gets the defaults, which are exactly what HizFlow did before alerts could be edited.
  */
 class AlertPlan
 {

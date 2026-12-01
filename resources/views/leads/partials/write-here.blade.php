@@ -1,4 +1,4 @@
-{{-- Writing to the customer from inside Routewise. The email and WhatsApp boxes live on the full lead page; this block says so and links straight to them. --}}
+{{-- Writing to the customer from inside HizFlow. The email and WhatsApp boxes live on the full lead page; this block says so and links straight to them. --}}
 @php
     $canMail = auth()->user()->canAct() && ! $lead->erased_at && \App\Actions\Leads\SendLeadEmail::canEmail($lead);
     $canChat = auth()->user()->canAct() && ! $lead->erased_at && app(\App\Services\Messaging\ConversationService::class)->canMessage($lead);

@@ -5,7 +5,7 @@
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Meetings</h1>
-        <p class="mt-1 text-[14px] text-ink-2">Meetings planned with leads, in {{ $time->zone() }}. This is Routewise's own list: nothing is written to Google or Outlook, and nobody is invited by it.</p>
+        <p class="mt-1 text-[14px] text-ink-2">Meetings planned with leads, in {{ $time->zone() }}. This is HizFlow's own list: nothing is written to Google or Outlook, and nobody is invited by it.</p>
     </header>
 
     <nav class="flex gap-1 overflow-x-auto px-5 pb-3 md:px-8" aria-label="Meeting lists">

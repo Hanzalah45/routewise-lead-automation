@@ -44,7 +44,7 @@
             <div class="mt-1.5" x-data="copyBtn" data-target="dev-note">
                 <pre id="dev-note" class="whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-4 text-[13px] leading-5 text-ink-2">Hello,
 
-Please connect our website enquiry form to Routewise, so each new enquiry is sent there the moment it is submitted.
+Please connect our website enquiry form to HizFlow, so each new enquiry is sent there the moment it is submitted.
 
 Send a signed POST request to: {{ $base }}/{{ $slug }}
 Fields: name, email or phone (one is required), company, message, consent.

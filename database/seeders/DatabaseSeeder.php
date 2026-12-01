@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
         // Everything below belongs to one clearly labelled demo workspace (never mixed with customer workspaces).
         $workspace = Workspace::firstOrNew(['slug' => config('routewise.demo_workspace_slug')]);
         if (! $workspace->exists) {
-            $workspace->forceFill(['name' => 'Routewise demo', 'country' => 'US', 'timezone' => 'UTC', 'plan' => 'demo', 'is_demo' => true, 'status' => 'active'])->save();
+            $workspace->forceFill(['name' => 'HizFlow demo', 'country' => 'US', 'timezone' => 'UTC', 'plan' => 'demo', 'is_demo' => true, 'status' => 'active'])->save();
         }
         foreach ([[$admin, 'owner'], [$agent, 'member']] as [$user, $role]) {
             $user->forceFill(['email_verified_at' => now(), 'current_workspace_id' => $workspace->id])->save();

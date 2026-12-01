@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Billing records. Platform-level on purpose (no tenant scope): the people who operate Routewise need to see every workspace's
+ * Billing records. Platform-level on purpose (no tenant scope): the people who operate HizFlow need to see every workspace's
  * subscription, while customers only ever reach their own through their workspace. No card data is stored anywhere here.
  */
 return new class extends Migration

@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 /**
  * The pipeline board: for each stage, its deals and totals. Open stages list every deal; won and lost stages list the most recent
- * ones so the board stays readable. Amounts are summed per currency, never converted, because Routewise has no exchange rates.
+ * ones so the board stays readable. Amounts are summed per currency, never converted, because HizFlow has no exchange rates.
  */
 class DealBoard
 {

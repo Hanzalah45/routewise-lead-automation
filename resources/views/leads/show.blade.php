@@ -39,7 +39,7 @@
     <div class="shrink-0 space-y-3 px-5 pb-4 empty:hidden md:px-8">
         @if ($lead->handover_at)
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="alert">
-                <p class="min-w-0 flex-1"><b>Needs a person.</b> {{ $lead->handover_reason }}. Flagged {{ $lead->handover_at->diffForHumans() }}. Routewise does not reply to this on its own.</p>
+                <p class="min-w-0 flex-1"><b>Needs a person.</b> {{ $lead->handover_reason }}. Flagged {{ $lead->handover_at->diffForHumans() }}. HizFlow does not reply to this on its own.</p>
                 @if ($canAct)<form method="post" action="{{ route('leads.handled', $lead) }}">@csrf<button type="submit" class="{{ $btn }} bg-surface">Mark as handled</button></form>@endif
             </div>
         @endif
@@ -256,7 +256,7 @@
             <section class="border-t border-line px-5 py-6 lg:px-6" aria-label="CRM save attempts">
                 <h2 class="{{ $h }}">Saving to the CRM</h2>
                 @if ($lead->attempts->isEmpty())
-                    <p class="mt-3 text-[13.5px] text-ink-3">Routewise has not tried to save this lead to the CRM yet.</p>
+                    <p class="mt-3 text-[13.5px] text-ink-3">HizFlow has not tried to save this lead to the CRM yet.</p>
                 @else
                     <ul class="mt-3" role="list">
                         @foreach ($lead->attempts as $a)

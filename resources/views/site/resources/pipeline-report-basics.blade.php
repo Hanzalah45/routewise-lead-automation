@@ -34,5 +34,5 @@
     <li>Once a quarter, look at win rate by source.</li>
 </ol>
 
-<p>The Routewise <a href="{{ route('site.platform') }}#crm">pipeline report</a> shows each of these figures, with counts beside the numbers and a note that the weighted value is not a prediction.</p>
+<p>The HizFlow <a href="{{ route('site.platform') }}#crm">pipeline report</a> shows each of these figures, with counts beside the numbers and a note that the weighted value is not a prediction.</p>
 @endsection

@@ -25,7 +25,7 @@ class CallSettings
         return Setting::get('calls.auto_callback') === '1';
     }
 
-    /** Whether the Zoom Phone dialer is shown inside Routewise. Off until an admin has set Zoom up for it (see the Calls page). */
+    /** Whether the Zoom Phone dialer is shown inside HizFlow. Off until an admin has set Zoom up for it (see the Calls page). */
     public static function embeddedDialer(): bool
     {
         return Setting::get('calls.embedded_dialer') === '1';

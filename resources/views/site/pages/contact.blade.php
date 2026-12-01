@@ -1,6 +1,6 @@
 @extends('layouts.site')
 @section('title', 'Contact and demo')
-@section('description', 'Book a Routewise demo, ask a question or tell us what you need from paid plans. We reply by email.')
+@section('description', 'Book a HizFlow demo, ask a question or tell us what you need from paid plans. We reply by email.')
 
 @section('content')
 <section class="page-hero">

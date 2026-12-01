@@ -43,7 +43,7 @@ class HealthCommand extends Command
         }
         $appUrl = (string) config('app.url');
         try {
-            Mail::raw("Routewise needs attention ({$appUrl}):\n\n- ".implode("\n- ", $bad)."\n\nThis message repeats at most once an hour.", fn ($m) => $m->to($to)->subject('Routewise health: attention needed'));
+            Mail::raw("HizFlow needs attention ({$appUrl}):\n\n- ".implode("\n- ", $bad)."\n\nThis message repeats at most once an hour.", fn ($m) => $m->to($to)->subject('HizFlow health: attention needed'));
         } catch (Throwable $e) {
             report($e);
         }

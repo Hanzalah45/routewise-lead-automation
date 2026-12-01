@@ -1,4 +1,4 @@
-{{-- Email to a lead. Says exactly what happened to each message; replies go to the sender's own inbox, not into Routewise. --}}
+{{-- Email to a lead. Says exactly what happened to each message; replies go to the sender's own inbox, not into HizFlow. --}}
 @php
     $emails = $lead->messages->where('channel', 'email');
     $canEmail = \App\Actions\Leads\SendLeadEmail::canEmail($lead);
@@ -10,7 +10,7 @@
 @endphp
 <section class="border-t border-line px-5 py-6 lg:px-6" id="email" aria-label="Email">
     <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Email</h2>
-    <p class="mt-1 text-[12.5px] text-ink-3">Customer replies appear here only when forwarded to the inbound address. Routewise does not read mailboxes.</p>
+    <p class="mt-1 text-[12.5px] text-ink-3">Customer replies appear here only when forwarded to the inbound address. HizFlow does not read mailboxes.</p>
     @unless ($delivers)
         <p class="mt-3 rounded-xl bg-warn-soft px-3 py-2 text-[13px] text-warn">Email sending is switched off for this workspace, so an email written here is saved on the lead and marked not delivered. Ask your admin to turn email sending on.</p>
     @endunless

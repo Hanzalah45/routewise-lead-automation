@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * "Is Routewise working, and if not, which part?" The answer an uptime monitor and the operator need, with no customer data in it: only
+ * "Is HizFlow working, and if not, which part?" The answer an uptime monitor and the operator need, with no customer data in it: only
  * counts, ages and yes/no. Overall status: down (the database cannot be read), degraded (something needs attention), ok.
  */
 class HealthCheck

@@ -224,7 +224,7 @@ class ZoomEventProcessor
     }
 
     /**
-     * Credits a call to the person who pressed "Call here" on that lead in Routewise a few minutes before it started. Only for calls that are not
+     * Credits a call to the person who pressed "Call here" on that lead in HizFlow a few minutes before it started. Only for calls that are not
      * known to be incoming, and only a hint: the call itself is what the phone system reported.
      */
     private function creditPlacer(CallRecord $call): void
@@ -280,7 +280,7 @@ class ZoomEventProcessor
         if (! FollowUp::where('lead_id', $lead->id)->where('status', 'open')->where('kind', 'call')->exists()) {
             $due = now()->addMinutes(CallSettings::callbackMinutes());
             $followUp = FollowUp::create(['lead_id' => $lead->id, 'owner_id' => $lead->owner_id, 'created_by' => null, 'kind' => 'call', 'due_at' => $due, 'note' => 'Call back: an incoming call was missed']);
-            $lead->record('followup_scheduled', 'Routewise scheduled a call back for '.$this->time->show($due).' because an incoming call was missed.', ['follow_up' => $followUp->uuid, 'call' => $call->uuid]);
+            $lead->record('followup_scheduled', 'HizFlow scheduled a call back for '.$this->time->show($due).' because an incoming call was missed.', ['follow_up' => $followUp->uuid, 'call' => $call->uuid]);
         }
         $call->forceFill(['callback_scheduled' => true])->save();
     }

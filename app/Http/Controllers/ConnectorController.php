@@ -19,7 +19,7 @@ use Illuminate\View\View;
 
 /**
  * Settings > Your other tools (admins and owners): copy every saved lead to the client's own HubSpot, Pipedrive or a web address (Zapier, Make, Google Sheet).
- * Routewise stays the place where leads are answered; these tools only receive a copy. Details are encrypted and never shown again once saved.
+ * HizFlow stays the place where leads are answered; these tools only receive a copy. Details are encrypted and never shown again once saved.
  */
 class ConnectorController extends Controller
 {

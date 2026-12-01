@@ -12,7 +12,7 @@
         @if (session('signing_secret'))
             <div class="mb-5 rounded-xl border border-line-strong bg-surface-2 px-4 py-4" role="status">
                 <p class="text-[14px] font-medium">Signing key</p>
-                <p class="mt-1 text-[12.5px] text-ink-3">Your receiver can use it to check a message really came from Routewise. It is shown only now.</p>
+                <p class="mt-1 text-[12.5px] text-ink-3">Your receiver can use it to check a message really came from HizFlow. It is shown only now.</p>
                 <input type="text" readonly value="{{ session('signing_secret') }}" aria-label="Signing key" class="mt-3 h-11 w-full select-all rounded-lg border border-line bg-surface px-3 font-mono text-[13px]">
             </div>
         @endif
@@ -58,7 +58,7 @@
             @endif
 
             <h2 class="mt-8 text-[15px] font-semibold">Remove this tool</h2>
-            <div class="mt-2"><x-ui.confirm-delete :action="route('connectors.destroy', $connector->uuid)" message="Routewise stops sending leads to this tool. Leads already copied stay in that tool." label="Remove" confirm="Yes, remove it"/></div>
+            <div class="mt-2"><x-ui.confirm-delete :action="route('connectors.destroy', $connector->uuid)" message="HizFlow stops sending leads to this tool. Leads already copied stay in that tool." label="Remove" confirm="Yes, remove it"/></div>
         @endif
 
         @if ($kind === 'webhook')

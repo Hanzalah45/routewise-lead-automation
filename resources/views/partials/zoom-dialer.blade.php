@@ -1,5 +1,5 @@
-{{-- The Zoom Phone dialer inside Routewise (Zoom's "Smart Embed" iframe). Shown only when the workspace turned it on, Zoom is connected and the person may act.
-     Routewise puts a number into the dialer with postMessage and listens to its call events, accepting messages only from Zoom's own origin.
+{{-- The Zoom Phone dialer inside HizFlow (Zoom's "Smart Embed" iframe). Shown only when the workspace turned it on, Zoom is connected and the person may act.
+     HizFlow puts a number into the dialer with postMessage and listens to its call events, accepting messages only from Zoom's own origin.
      Message names are from Zoom's Smart Embed guide; they have not yet been exercised against a live Zoom account. --}}
 @auth
 @php($tw = $tw ?? false)
@@ -39,7 +39,7 @@
     frame.addEventListener('load', () => {
         setTimeout(() => {
             ready = true;
-            // Routewise gets calls, recordings and logs from the Zoom account itself, so the widget is asked not to log or search on its own.
+            // HizFlow gets calls, recordings and logs from the Zoom account itself, so the widget is asked not to log or search on its own.
             post('zp-init-config', { enableSavingLog: false, enableAutoLog: false, enableContactSearching: false, enableContactMatching: false, enableAISummary: false, disableInactiveTabCallEvent: true });
             waiting.splice(0).forEach((fn) => fn());
         }, WIDGET_START_MS);

@@ -24,7 +24,7 @@
 
         <div class="app" data-demo data-step="5" role="img" aria-label="An animated example: a new dental enquiry arrives, is scored, given to the receptionist with a five-minute deadline, and is answered on time.">
             <div class="pv-win">
-                <div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Enquiries</span></div>
+                <div class="pv-win-bar"><i></i><i></i><i></i><span>HizFlow · Enquiries</span></div>
                 <div class="app-body">
                     <div class="d-feed">
                         <div class="d-lead">
@@ -123,7 +123,7 @@
         <div>
             <p class="pv-kicker">Every enquiry gets an owner</p>
             <h2 class="pv-h2">The moment it arrives, <span>someone is responsible</span></h2>
-            <p class="pv-sub">Routewise reads the message and scores it. Then it picks a person by area, work type and who has room today. The reason is saved with it.</p>
+            <p class="pv-sub">HizFlow reads the message and scores it. Then it picks a person by area, work type and who has room today. The reason is saved with it.</p>
             <ul class="pv-points">
                 <li>Scoring rules you can read and change</li>
                 <li>Routing by region, segment and daily capacity</li>
@@ -192,7 +192,7 @@
         </div>
     </div>
     <div class="pv-stage pv-bigwin">
-        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Lead</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A Routewise lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
+        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>HizFlow · Lead</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A HizFlow lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
         <div class="pv-float is-hot" style="inset-inline-start:-5.2rem;top:14%"><small>Score</small><b>Hot · 75</b></div>
         <div class="pv-float" style="inset-inline-start:2rem;bottom:-1.4rem"><small>Reason</small><b style="font-size:0.98rem">Asks for pricing and a demo today</b></div>
         <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>Owner and deadline</small><b style="font-size:0.98rem">Sam Ortega · due in 14&nbsp;min</b></div>
@@ -209,7 +209,7 @@
             <a class="pv-link" href="{{ route('site.platform') }}#reports">Reports</a>
         </div>
         <div class="pv-stage">
-            <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Dashboard</span></div><x-site.shot image="dashboard" sizes="(min-width: 992px) 700px, 100vw" alt="The Routewise dashboard: leads received, hot leads, a speed-to-lead panel with median first contact, share within the deadline and overdue leads, lead flow by day and a funnel" /></div>
+            <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>HizFlow · Dashboard</span></div><x-site.shot image="dashboard" sizes="(min-width: 992px) 700px, 100vw" alt="The HizFlow dashboard: leads received, hot leads, a speed-to-lead panel with median first contact, share within the deadline and overdue leads, lead flow by day and a funnel" /></div>
             <div class="pv-float is-ok" style="inset-inline-start:2rem;bottom:-1.4rem"><small>Within the deadline</small><b><span data-count="76">76</span>%</b></div>
             <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>Median first contact</small><b><span data-count="17">17</span>&nbsp;min</b></div>
         </div>
@@ -227,7 +227,7 @@
             <p class="pv-sub" style="margin-top:0">Every enquiry lands here as a deal that already has its owner. Move it with the menu on its card. Rename the stages and set the win chance for each. See open and weighted value for each stage.</p>
         </div>
     </div>
-    <div class="pv-bigwin"><div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>Routewise · Deals</span></div><x-site.shot image="deals" sizes="(min-width: 1240px) 1100px, 100vw" alt="The Routewise deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu" /></div></div>
+    <div class="pv-bigwin"><div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>HizFlow · Deals</span></div><x-site.shot image="deals" sizes="(min-width: 1240px) 1100px, 100vw" alt="The HizFlow deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu" /></div></div>
 </section>
 
 {{-- 8. For your kind of business --}}
@@ -370,7 +370,7 @@
 </div>
 
 @if(file_exists(public_path('videos/portal-tour.mp4')))
-<dialog class="pv-dialog" data-video aria-label="Routewise portal tour video">
+<dialog class="pv-dialog" data-video aria-label="HizFlow portal tour video">
     <form method="dialog"><button class="pv-dialog-close" aria-label="Close video">&times;</button></form>
     <video controls playsinline preload="none"@if(file_exists(public_path('videos/portal-tour.jpg'))) poster="{{ asset('videos/portal-tour.jpg') }}"@endif><source src="{{ asset('videos/portal-tour.mp4') }}" type="video/mp4"></video>
 </dialog>

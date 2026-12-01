@@ -1,7 +1,7 @@
 // Checks the n8n workflow files without n8n:
 //   1. structure: valid JSON, unique node names, every connection points at a real node
 //   2. behaviour: runs each workflow's "Build payload" Code node and applies the same HMAC-SHA256 the Crypto node is
-//      configured for, then POSTs to a running Routewise and expects 201.
+//      configured for, then POSTs to a running HizFlow and expects 201.
 // This proves the payload mapping and the signature scheme match the app. It does NOT run n8n itself.
 // Usage: node tools/verify-n8n-flow.mjs <baseUrl>
 import { createHmac } from 'node:crypto';
@@ -48,7 +48,7 @@ for (const c of cases) {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=${out.t},v1=${v1}` }, body: out.body,
     });
     const json = await res.json().catch(() => ({}));
-    ok(res.status === 201 && json.id, `${c.file}: Routewise accepted the lead (HTTP ${res.status}, status=${json.status}, tier=${json.tier})`);
+    ok(res.status === 201 && json.id, `${c.file}: HizFlow accepted the lead (HTTP ${res.status}, status=${json.status}, tier=${json.tier})`);
 
     const again = await fetch(`${base}/api/v1/webhooks/${c.source}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=${out.t},v1=${v1}` }, body: out.body,

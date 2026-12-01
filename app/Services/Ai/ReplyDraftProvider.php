@@ -2,7 +2,7 @@
 
 namespace App\Services\Ai;
 
-/** Writes a draft reply for a person to read, change and send. A draft is never sent by the provider or by Routewise. */
+/** Writes a draft reply for a person to read, change and send. A draft is never sent by the provider or by HizFlow. */
 interface ReplyDraftProvider
 {
     /**

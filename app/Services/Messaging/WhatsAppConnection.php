@@ -47,9 +47,9 @@ class WhatsAppConnection
 
     /**
      * The one template used for alerts to your own team. Create it in Meta as a UTILITY template with exactly this text and this name
-     * in the language chosen below; Routewise fills the two blanks. Meta approves it, usually within hours.
+     * in the language chosen below; HizFlow fills the two blanks. Meta approves it, usually within hours.
      */
-    public const ALERT_TEMPLATE_TEXT = 'Hello {{1}}, Routewise alert: {{2}}. Please open Routewise to respond.';
+    public const ALERT_TEMPLATE_TEXT = 'Hello {{1}}, HizFlow alert: {{2}}. Please open HizFlow to respond.';
 
     /** @return array{name:string,language:string}|null */
     public static function alertTemplate(): ?array

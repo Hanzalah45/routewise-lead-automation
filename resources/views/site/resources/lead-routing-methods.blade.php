@@ -35,5 +35,5 @@
 <h2>Check it</h2>
 <p>After two weeks, list leads by owner and by time to first reply. If one owner's leads wait much longer than another's, the problem is usually the rule, not the person.</p>
 
-<p>Routewise routes in this order (region, segment, remaining capacity, then reassignment on a missed deadline). See <a href="{{ route('site.platform') }}#routing">how routing and the response clock work</a> or the <a href="{{ route('site.solutions') }}">solutions overview</a>.</p>
+<p>HizFlow routes in this order (region, segment, remaining capacity, then reassignment on a missed deadline). See <a href="{{ route('site.platform') }}#routing">how routing and the response clock work</a> or the <a href="{{ route('site.solutions') }}">solutions overview</a>.</p>
 @endsection

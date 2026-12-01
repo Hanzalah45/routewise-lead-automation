@@ -5,7 +5,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Your other tools</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Already use HubSpot or Pipedrive, or keep leads in a Google Sheet? Routewise can send a copy of every new lead there while your team answers them here. A copy is made once, when the lead is saved. Later changes are not sent, and nothing flows back.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Already use HubSpot or Pipedrive, or keep leads in a Google Sheet? HizFlow can send a copy of every new lead there while your team answers them here. A copy is made once, when the lead is saved. Later changes are not sent, and nothing flows back.</p>
     </header>
 
     <div class="w-full min-w-0 max-w-3xl border-t border-line px-5 py-6 md:px-8">

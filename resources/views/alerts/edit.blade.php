@@ -104,7 +104,7 @@
 
                         <div class="mt-3 max-w-3xl">
                             @unless ($waReady)@if ($p['whatsapp'])<input type="hidden" name="{{ $key }}[whatsapp]" value="1">@endif @endunless
-                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[whatsapp]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.whatsapp") : $p['whatsapp']) @disabled(! $waReady)><span>Also send on WhatsApp to owners who allowed it<span class="block text-[12.5px] text-ink-3">{{ $waReady ? 'Each owner is set on the Lead owners page. Meta charges your WhatsApp Business account for each alert; Routewise adds nothing. Nobody gets more than 20 a day.' : ($waPlan ? 'Not available yet: connect WhatsApp and save the alert template under Integrations.' : 'Not part of your plan. It is included in Growth: see Plan and usage.') }}</span></span></label>
+                            <label class="{{ $box }}"><input type="checkbox" name="{{ $key }}[whatsapp]" value="1" class="{{ $chk }}" @checked($old ? old("{$key}.whatsapp") : $p['whatsapp']) @disabled(! $waReady)><span>Also send on WhatsApp to owners who allowed it<span class="block text-[12.5px] text-ink-3">{{ $waReady ? 'Each owner is set on the Lead owners page. Meta charges your WhatsApp Business account for each alert; HizFlow adds nothing. Nobody gets more than 20 a day.' : ($waPlan ? 'Not available yet: connect WhatsApp and save the alert template under Integrations.' : 'Not part of your plan. It is included in Growth: see Plan and usage.') }}</span></span></label>
                         </div>
 
                         @if ($key === 'missed_first')

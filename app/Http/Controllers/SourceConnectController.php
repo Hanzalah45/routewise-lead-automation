@@ -110,7 +110,7 @@ class SourceConnectController extends Controller
         }
         $response = app(\Illuminate\Contracts\Http\Kernel::class)->handle(\Illuminate\Http\Request::create(
             $source->formUrl(), 'POST', [], [], [], $headers,
-            json_encode(['name' => 'Test Visitor', 'email' => "test.visitor+{$stamp}@routewise-demo.example", 'phone' => '+1 415 555 0100', 'message' => 'Test message from the Routewise form check. Please ignore.', 'consent' => true, 'utm_source' => 'form-test', 'page_url' => 'https://example.test/contact'])
+            json_encode(['name' => 'Test Visitor', 'email' => "test.visitor+{$stamp}@routewise-demo.example", 'phone' => '+1 415 555 0100', 'message' => 'Test message from the HizFlow form check. Please ignore.', 'consent' => true, 'utm_source' => 'form-test', 'page_url' => 'https://example.test/contact'])
         ));
         app()->instance('request', $original);
 

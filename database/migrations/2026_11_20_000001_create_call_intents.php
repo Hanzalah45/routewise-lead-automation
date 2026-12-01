@@ -5,8 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * "Someone pressed Call here on this lead" (the dialer inside Routewise). When the phone system later reports a call to that lead a few minutes
- * after, the call is credited to that person: call_records.placed_by. It is a hint written by Routewise, never proof that the call happened.
+ * "Someone pressed Call here on this lead" (the dialer inside HizFlow). When the phone system later reports a call to that lead a few minutes
+ * after, the call is credited to that person: call_records.placed_by. It is a hint written by HizFlow, never proof that the call happened.
  */
 return new class extends Migration
 {

@@ -1,14 +1,14 @@
-# Routewise user manual
+# HizFlow user manual
 
-For the person who runs the business, not the person who builds websites. Read the first three parts and you can use Routewise today.
+For the person who runs the business, not the person who builds websites. Read the first three parts and you can use HizFlow today.
 
-## 1. What Routewise does
+## 1. What HizFlow does
 
 When someone asks about your business (a web form, a message, a call), that is a **lead**. Most businesses lose leads because nobody
 answered fast enough, or nobody knew whose job it was.
 
-Routewise fixes both. Every lead gets **an owner** (a person who is responsible) and **a deadline** (how long that person has to reply).
-If nobody replies in time, Routewise tells the right people and can hand the lead to somebody else. Everything it decides has a reason
+HizFlow fixes both. Every lead gets **an owner** (a person who is responsible) and **a deadline** (how long that person has to reply).
+If nobody replies in time, HizFlow tells the right people and can hand the lead to somebody else. Everything it decides has a reason
 written next to it, so you can always ask "why".
 
 ## 2. Words you will see
@@ -17,21 +17,21 @@ written next to it, so you can always ask "why".
 |------|---------------|
 | Lead | A person who asked about your business. |
 | Lead owner | A person leads are given to: "the person who handles it". Not the same as the **Account owner** role below. |
-| Person / login | Someone who can sign in to Routewise. A lead owner does not have to have a login. |
+| Person / login | Someone who can sign in to HizFlow. A lead owner does not have to have a login. |
 | Role | What a login may do: Account owner, Admin, Manager, Member, Viewer (see part 8). |
 | Deadline | The time a first reply is expected. It counts down on every lead. |
 | Hot / warm / cold | How promising a lead looks. A score of 70 or more is hot, 35 or more is warm, the rest are cold. |
 | Source | Where leads come from (your website form, an ad, a partner). |
 | Alert | A message telling someone a lead arrived or a deadline was missed. |
 | Outbox | The list of every alert, with what happened to it (sent, waiting, skipped, failed). |
-| Workspace | Your business's own space in Routewise. Nobody outside it can see your leads. |
+| Workspace | Your business's own space in HizFlow. Nobody outside it can see your leads. |
 | Practice leads | Made-up leads you can load at sign-up to explore. They are labelled, and you remove them in one click. |
 
 ## 3. Your first 30 minutes
 
 1. **Sign up.** Open the website, press *Start free trial*, give your name, email and a password (10 to 72 characters with a letter and a number),
    and tick the box for the terms. You get 14 days free and no card is asked for.
-2. **Confirm your email.** Routewise sends a link. Open it. If nothing arrives, look in spam, then press *Send the link again*.
+2. **Confirm your email.** HizFlow sends a link. Open it. If nothing arrives, look in spam, then press *Send the link again*.
 3. **Set up your workspace.** Name of your business, country, time zone, kind of business, team size and main goal. Tick
    *Load sample leads* if you want to look around first. You can change all of this later under *Settings, Workspace*.
 4. **Look at Today.** This is your home screen (part 4). You are already set up as the first lead owner, as the backup owner,
@@ -70,7 +70,7 @@ Everyone who is waiting for a first reply, with the time left, most urgent first
 - **Calls**: calls reported by your phone system. It appears in the menu only once Zoom Phone is connected or calls exist; until
   then it is under *Settings, Calls*. You do not need it to call leads: the **Call** button on a lead opens your own phone.
 
-## 5. The rules Routewise follows
+## 5. The rules HizFlow follows
 
 ### How fast a reply is expected (*Settings, Response time*)
 Default deadlines: hot lead 5 minutes, warm 30 minutes, cold 4 hours. A lead that shows buying intent with high urgency gets a 5-minute
@@ -110,7 +110,7 @@ There are two separate lists. This confuses almost everyone, so read it once.
 - **Lead owners** (*Settings, Lead owners*): the people leads are **given to**. Each has countries, a customer type and a daily limit. A lead
   owner does not need a login. Link a lead owner to a login if that person signs in.
 - **People and roles** (*Settings, People and roles*): the **logins**. Invite someone by email; they confirm and join. If email is not
-  connected yet, Routewise shows you the invitation link instead: **copy it straight away** and send it yourself. The message stays until
+  connected yet, HizFlow shows you the invitation link instead: **copy it straight away** and send it yourself. The message stays until
   you close it.
 
 **Roles**
@@ -132,17 +132,17 @@ admins and owners see all. *Teams* groups owners so a team shares its leads.
 
 ## 8. Connecting your tools (*Settings, Integrations*)
 
-Each card says what you get, how it stands right now, and the steps. Where a step needs someone technical, send them the page: the details they need are under **Technical details**. On the Email card, **Send me a test email** tells you whether email really works. Routewise also says on each card whether a connection has been **proven** against the real provider.
+Each card says what you get, how it stands right now, and the steps. Where a step needs someone technical, send them the page: the details they need are under **Technical details**. On the Email card, **Send me a test email** tells you whether email really works. HizFlow also says on each card whether a connection has been **proven** against the real provider.
 
 | Tool | What it gives you | What you need |
 |------|-------------------|---------------|
 | Email | Sign-in and invitation emails, alerts to your team, replies to leads | A mail account from your IT person (sending service). |
 | Slack | Hot-lead and missed-deadline alerts in a channel | A Slack "incoming webhook" address, pasted once. |
-| WhatsApp | Messages to and from leads, and alerts to your team who agreed | A WhatsApp Business account with Meta, plus approved message templates. Meta charges you for messages; Routewise adds nothing. |
+| WhatsApp | Messages to and from leads, and alerts to your team who agreed | A WhatsApp Business account with Meta, plus approved message templates. Meta charges you for messages; HizFlow adds nothing. |
 | Zoom Phone | Calls recorded on the lead | A Zoom app and its secret token. |
 | Lead forms | Leads from your website or tools | See part 3, step 6. |
 
-Not available: calendar sync (Routewise has its own Meetings list), WhatsApp **group** alerts (WhatsApp does not allow them).
+Not available: calendar sync (HizFlow has its own Meetings list), WhatsApp **group** alerts (WhatsApp does not allow them).
 
 ## 9. Plans and billing (*Settings, Plan and usage*)
 

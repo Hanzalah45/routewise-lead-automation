@@ -42,31 +42,31 @@ class IntegrationStatus
         return match ($i['key']) {
             'webhooks' => [
                 'title' => 'Your website form and other tools', 'status' => ['ok', 'Ready to use'],
-                'gives' => 'Every enquiry from your website form, or from a tool like Zapier or Make, becomes a lead in Routewise by itself, with an owner and a reply deadline.',
+                'gives' => 'Every enquiry from your website form, or from a tool like Zapier or Make, becomes a lead in HizFlow by itself, with an owner and a reply deadline.',
                 'now' => $sources === '0' ? 'No source is set up yet.' : $sources.($sources === '1' ? ' source is' : ' sources are').' set up. Last lead received: '.strtolower((string) ($i['facts']['Last lead received'] ?? 'none yet')).'.',
                 'steps' => ['Open Lead sources and create a source. A name like "Website enquiry form" is enough.', 'Copy the ready-made note on that page and send it to whoever looks after your website. They connect the form once.', 'Press "Send test lead" on the source to watch a lead arrive.'],
                 'skip' => null, 'link' => [route('sources.index'), 'Go to Lead sources'],
             ],
             'whatsapp' => [
                 'title' => 'WhatsApp', 'status' => $on ? ['ok', 'Connected'] : ['warn', 'Not connected yet'],
-                'gives' => 'Message your leads on WhatsApp from Routewise, and see their replies in the Inbox.',
+                'gives' => 'Message your leads on WhatsApp from HizFlow, and see their replies in the Inbox.',
                 'now' => $on ? 'Your WhatsApp number is saved. It has not been checked against a live number yet, so send a first message to yourself and look at the result.'
                     : 'Not connected. Messages to leads are saved in their conversation, marked as simulated, but nothing is sent to anyone.',
-                'steps' => ["Open a WhatsApp Business account with Meta if you do not have one. Opening it is free. Meta charges you for conversations; Routewise adds nothing.", "On Meta's WhatsApp setup page, copy two things: the Phone number ID and a permanent access token. If this is new to you, ask the person who set up your WhatsApp Business account.", 'In Meta, write a first-message template (the message a new lead gets) and wait for Meta to approve it. That usually takes a few hours.', 'An admin pastes the number ID, the token and the template name into the form on this card and saves it.'],
+                'steps' => ["Open a WhatsApp Business account with Meta if you do not have one. Opening it is free. Meta charges you for conversations; HizFlow adds nothing.", "On Meta's WhatsApp setup page, copy two things: the Phone number ID and a permanent access token. If this is new to you, ask the person who set up your WhatsApp Business account.", 'In Meta, write a first-message template (the message a new lead gets) and wait for Meta to approve it. That usually takes a few hours.', 'An admin pastes the number ID, the token and the template name into the form on this card and saves it.'],
                 'skip' => 'Not using WhatsApp with your leads? You can skip this card.', 'link' => null,
             ],
             'mail' => [
-                'title' => 'Email from Routewise', 'status' => $mailOff ? ['warn', 'Not working yet'] : ['ok', 'Connected, not tested'],
+                'title' => 'Email from HizFlow', 'status' => $mailOff ? ['warn', 'Not working yet'] : ['ok', 'Connected, not tested'],
                 'gives' => 'Sign-in and confirmation links, invitations to your team, and alerts by email. Without it, new people cannot confirm their email address and nobody gets email alerts.',
-                'now' => $mailOff ? 'No email service is connected on this Routewise server yet, so no email goes out. Routewise shows you invitation links to send yourself.'
+                'now' => $mailOff ? 'No email service is connected on this HizFlow server yet, so no email goes out. HizFlow shows you invitation links to send yourself.'
                     : 'An email service is connected. Press "Send me a test email" below to check that a message reaches you.',
-                'steps' => ['Ask whoever looks after your Routewise server, or your IT person, to connect an email sending service (for example Postmark, Mailgun, SendGrid, Amazon SES or your own SMTP account).', 'Ask them to set up your sender domain so that email reaches the inbox and not the spam folder.', 'Come back here and press "Send me a test email".'],
+                'steps' => ['Ask whoever looks after your HizFlow server, or your IT person, to connect an email sending service (for example Postmark, Mailgun, SendGrid, Amazon SES or your own SMTP account).', 'Ask them to set up your sender domain so that email reaches the inbox and not the spam folder.', 'Come back here and press "Send me a test email".'],
                 'skip' => null, 'link' => null,
             ],
             'mailbox' => [
                 'title' => 'Customer replies by email', 'status' => $optional,
                 'gives' => 'When a customer replies to one of your emails, the reply appears in the Inbox and on their lead.',
-                'now' => $on ? 'The address is ready. Customer replies reach Routewise once your email service forwards them to it.' : 'Not connected.',
+                'now' => $on ? 'The address is ready. Customer replies reach HizFlow once your email service forwards them to it.' : 'Not connected.',
                 'steps' => ['You need an email service that can forward replies (Postmark, Mailgun and SendGrid can) or a tool like Zapier or Make.', 'Choose a secret in the form below: at least 16 characters, like a password. Press "Save and show the address".', 'Give that address and the secret to your email service, or to your developer.'],
                 'skip' => 'Most small businesses can skip this at the start. You can still write to a lead from your own email with the Email button.', 'link' => null,
             ],
@@ -86,7 +86,7 @@ class IntegrationStatus
             ],
             default => [
                 'title' => 'Calendars', 'status' => ['neutral', 'Not available'],
-                'gives' => 'Routewise has its own Meetings list, with reminders and a file you can add to any calendar.',
+                'gives' => 'HizFlow has its own Meetings list, with reminders and a file you can add to any calendar.',
                 'now' => 'It does not read or write Google or Outlook calendars, and it never invites anyone by itself.',
                 'steps' => [], 'skip' => null, 'link' => [route('meetings.index'), 'Open Meetings'],
             ],
@@ -139,7 +139,7 @@ class IntegrationStatus
         $waiting = \App\Models\UnmatchedMessage::where('state', 'open')->count();
 
         return ['key' => 'mailbox', 'name' => 'Customer replies by email (inbound address)', 'state' => $on ? 'connected' : 'setup',
-            'summary' => 'Routewise does not read Gmail or Outlook mailboxes. Instead a mail service or automation tool forwards each customer email to a signed address, and it appears in the Inbox and on the lead. Mail from an address that matches exactly one lead joins that lead; anything else waits for a person. Built here; never fed by a live mail service.',
+            'summary' => 'HizFlow does not read Gmail or Outlook mailboxes. Instead a mail service or automation tool forwards each customer email to a signed address, and it appears in the Inbox and on the lead. Mail from an address that matches exactly one lead joins that lead; anything else waits for a person. Built here; never fed by a live mail service.',
             'facts' => $on ? ['Signing secret' => 'Stored encrypted, never shown again', 'Waiting for a person' => (string) $waiting, 'Proven against a mail service' => 'No. Only signed test requests have been received.'] : [],
             'needs' => ['A mail service with inbound parsing (Postmark, Mailgun, SendGrid and similar) or an automation tool such as n8n that can POST JSON with an HMAC signature.', 'A mailbox or alias that forwards customer replies to it.', 'Not built: Gmail or Outlook OAuth mailbox sync, threading by header, attachments.']];
     }
@@ -174,7 +174,7 @@ class IntegrationStatus
     private function calendar(): array
     {
         return ['key' => 'calendar', 'name' => 'Calendars', 'state' => 'notbuilt',
-            'summary' => 'Routewise has its own Meetings list: plan, move, cancel and close meetings with a lead, an overlap check per owner, a reminder to the owner and a downloadable .ics file. Nothing is written to Google or Outlook, nobody is invited by Routewise, and free/busy of a real calendar is not read.',
+            'summary' => 'HizFlow has its own Meetings list: plan, move, cancel and close meetings with a lead, an overlap check per owner, a reminder to the owner and a downloadable .ics file. Nothing is written to Google or Outlook, nobody is invited by HizFlow, and free/busy of a real calendar is not read.',
             'facts' => [], 'needs' => ['For two-way sync: a Google or Microsoft calendar app registration (OAuth) set up by the operator and the consent of each person. Not built.']];
     }
 

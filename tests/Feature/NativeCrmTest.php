@@ -18,7 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\SetsUpRoutewise;
 use Tests\TestCase;
 
-/** Routewise's own CRM: leads are saved into it, and people can manage contacts, companies, deals and activities. */
+/** HizFlow's own CRM: leads are saved into it, and people can manage contacts, companies, deals and activities. */
 class NativeCrmTest extends TestCase
 {
     use RefreshDatabase, SetsUpRoutewise;

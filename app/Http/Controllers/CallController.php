@@ -68,7 +68,7 @@ class CallController extends Controller
         return back()->with('status', 'Call marked as reviewed.');
     }
 
-    /** Plays a call recording through Routewise so the Zoom token never reaches the browser. Managers only; every play is audited. */
+    /** Plays a call recording through HizFlow so the Zoom token never reaches the browser. Managers only; every play is audited. */
     public function recording(Request $request, CallRecord $call, \App\Services\Calls\ZoomApi $api): \Symfony\Component\HttpFoundation\Response
     {
         abort_unless($call->has_recording && $api->configured(), 404);

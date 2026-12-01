@@ -22,5 +22,5 @@
 <h2>Rotate secrets</h2>
 <p>When a secret might have leaked, replace it. A good receiver lets you do that without touching other sources.</p>
 
-<p>The signing format Routewise uses is on the <a href="{{ route('site.platform') }}#intake">Platform page</a>.</p>
+<p>The signing format HizFlow uses is on the <a href="{{ route('site.platform') }}#intake">Platform page</a>.</p>
 @endsection

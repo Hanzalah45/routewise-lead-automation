@@ -44,7 +44,7 @@ class CallRecord extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
-    /** The person who pressed "Call here" in Routewise just before this call (a hint from Routewise, not from the phone system). */
+    /** The person who pressed "Call here" in HizFlow just before this call (a hint from HizFlow, not from the phone system). */
     public function placedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'placed_by');

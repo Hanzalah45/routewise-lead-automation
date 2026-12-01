@@ -11,7 +11,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Mock CRM</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">A sandbox used for demos and tests. Real leads go to Routewise's own CRM.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">A sandbox used for demos and tests. Real leads go to HizFlow's own CRM.</p>
     </header>
 
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">

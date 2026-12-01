@@ -43,8 +43,8 @@ class NextStep
             return "If nobody makes contact by {$due}: ".$this->plan->summary('missed_second', $this->plan->get('missed_second'), $userNames, false, $ownerNames)." The timer then stops and {$stays}.";
         }
 
-        // Routewise only TRIES to move it: there may be nobody free, in which case the lead stays where it is and the alerts still go out.
-        $move = (! $holder || $reassign) ? 'Routewise tries to give the lead to the next best owner ('.($holder ? 'it stays with '.$holder.' if nobody is free' : 'it stays unassigned if nobody is free').'). ' : $stays.'. ';
+        // HizFlow only TRIES to move it: there may be nobody free, in which case the lead stays where it is and the alerts still go out.
+        $move = (! $holder || $reassign) ? 'HizFlow tries to give the lead to the next best owner ('.($holder ? 'it stays with '.$holder.' if nobody is free' : 'it stays unassigned if nobody is free').'). ' : $stays.'. ';
 
         return "If nobody makes contact by {$due}, {$move}".$this->plan->summary('missed_first', $this->plan->get('missed_first'), $userNames, $reassign, $ownerNames);
     }

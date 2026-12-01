@@ -75,7 +75,7 @@ class LegalPagesTest extends TestCase
             $start = (int) strpos($html, 'class="wrap prose"');
             $body = substr($html, $start, (int) strpos($html, '</section>', $start) - $start);   // the legal text itself; the site header and footer are renamed with the rest of the website
             $this->assertStringContainsString('Zebrafish', $body, $path);
-            $this->assertStringNotContainsString('Routewise', $body, $path);
+            $this->assertStringNotContainsString('HizFlow', $body, $path);
             $this->assertStringContainsString('for Zebrafish', $html, $path.' meta description');
         }
     }

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Routewise's own CRM: companies, contacts, pipelines with stages, deals and activities. Every table is per workspace
+ * HizFlow's own CRM: companies, contacts, pipelines with stages, deals and activities. Every table is per workspace
  * (workspace_id, enforced by the BelongsToWorkspace model scope). workspace_id is nullable only because SQLite cannot add a
  * NOT NULL column later; the model layer refuses to save a row without one.
  */
@@ -41,7 +41,7 @@ return new class extends Migration
             $table->string('country', 2)->nullable();
             $table->foreignId('owner_id')->nullable()->constrained('owners')->nullOnDelete();
             $table->string('source', 80)->nullable();               // where it came from: a lead source slug, "import", "manual"
-            $table->json('properties')->nullable();                  // lead score and tier when it came from Routewise intake
+            $table->json('properties')->nullable();                  // lead score and tier when it came from HizFlow intake
             $table->timestamps();
             $table->unique(['workspace_id', 'email']);
             $table->index(['workspace_id', 'last_name']);

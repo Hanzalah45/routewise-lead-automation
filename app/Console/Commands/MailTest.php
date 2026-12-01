@@ -22,7 +22,7 @@ class MailTest extends Command
         }
 
         try {
-            Mail::raw('This is a test email from Routewise. If you can read it, sending works.', fn ($m) => $m->to($this->argument('to'))->subject('Routewise test email'));
+            Mail::raw('This is a test email from HizFlow. If you can read it, sending works.', fn ($m) => $m->to($this->argument('to'))->subject('HizFlow test email'));
         } catch (\Throwable $e) {
             $this->error('Sending failed: '.$e->getMessage());
 

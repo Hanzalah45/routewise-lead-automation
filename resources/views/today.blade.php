@@ -80,7 +80,7 @@
         </header>
 
         @if ($hasSample)
-            <p class="mx-5 mb-3 rounded-xl bg-accent-soft px-4 py-2 text-[13px] text-ink-2 md:mx-8" role="note"><b class="font-medium text-ink">You are looking at practice leads.</b> They let you explore Routewise and never reach your real customers. Alerts for them go to made-up people. <a href="{{ route('workspace.edit') }}#sample-data" class="font-medium text-accent underline">Remove them when you are ready</a>.</p>
+            <p class="mx-5 mb-3 rounded-xl bg-accent-soft px-4 py-2 text-[13px] text-ink-2 md:mx-8" role="note"><b class="font-medium text-ink">You are looking at practice leads.</b> They let you explore HizFlow and never reach your real customers. Alerts for them go to made-up people. <a href="{{ route('workspace.edit') }}#sample-data" class="font-medium text-accent underline">Remove them when you are ready</a>.</p>
         @endif
         @if ($sourceProblems->isNotEmpty())
             <div class="mx-5 mb-3 grid gap-0.5 rounded-xl bg-late-soft px-4 py-2 text-[13px] text-late md:mx-8" role="alert">

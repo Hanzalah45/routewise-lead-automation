@@ -49,7 +49,7 @@ class ConversationTest extends TestCase
         $lead = $this->lead();
 
         $m = $lead->messages->sole();
-        $this->assertSame(['out', 'auto', 'recorded', 'Routewise assistant'], [$m->direction, $m->kind, $m->status, $m->sender]);
+        $this->assertSame(['out', 'auto', 'recorded', 'HizFlow assistant'], [$m->direction, $m->kind, $m->status, $m->sender]);
         $this->assertStringContainsString('Hi Elena, thanks for contacting our sales team!', $m->body);
         $this->assertStringContainsString('Sam will reach out to you shortly.', $m->body);
         $this->assertStringContainsString('how many people would use it', $m->body, 'A buying lead is asked about team size and timing');

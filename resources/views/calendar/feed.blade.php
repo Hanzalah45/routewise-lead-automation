@@ -5,7 +5,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">My calendar</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Show your Routewise meetings in Google Calendar, Outlook or Apple Calendar. You add one private address there once, and your calendar keeps itself up to date: new, moved and cancelled meetings appear on their own. It is read only; changes you make in your calendar do not come back to Routewise.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Show your HizFlow meetings in Google Calendar, Outlook or Apple Calendar. You add one private address there once, and your calendar keeps itself up to date: new, moved and cancelled meetings appear on their own. It is read only; changes you make in your calendar do not come back to HizFlow.</p>
     </header>
 
     <div class="max-w-2xl border-t border-line px-5 py-6 md:px-8">
@@ -39,7 +39,7 @@
         </ol>
         <h2 class="mt-6 text-[15px] font-semibold">Good to know</h2>
         <ul class="mt-2 list-disc space-y-1.5 ps-5 text-[13.5px] text-ink-2">
-            <li>You see the meetings you are allowed to open in Routewise: the same ones as in the app. It has the meeting name, the person's name, the place and the time. It has no phone numbers or email addresses.</li>
+            <li>You see the meetings you are allowed to open in HizFlow: the same ones as in the app. It has the meeting name, the person's name, the place and the time. It has no phone numbers or email addresses.</li>
             <li>It shows the last 7 days and the next 90 days. Calendar apps refresh by themselves, often only every few hours (Google can take up to a day).</li>
             <li>Anyone who has the address can read your meetings. Do not share it. Your calendar company will also keep a copy of what it reads.</li>
         </ul>

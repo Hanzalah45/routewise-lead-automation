@@ -11,7 +11,7 @@ use App\Services\Crm\Native\ResolveCompany;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Saves leads into Routewise's own CRM (contacts, companies, deals in this workspace) instead of an outside CRM. It runs inside the
+ * Saves leads into HizFlow's own CRM (contacts, companies, deals in this workspace) instead of an outside CRM. It runs inside the
  * lead's workspace and in the same database, so there is no network call and nothing to retry for connectivity.
  * The ids it returns are the contact's and deal's public uuids; they are stored on the lead as before.
  */

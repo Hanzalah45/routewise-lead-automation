@@ -18,7 +18,7 @@ use Illuminate\View\View;
 /**
  * "My calendar": a private address a person adds to Google Calendar, Outlook or Apple Calendar so their meetings appear there and stay up to date.
  * The address is a secret (anyone who has it can read that person's meetings), so only a hash is kept, it is shown once, and it can be replaced or switched off.
- * The feed shows exactly the meetings that person may open in Routewise, nothing more, and holds no phone numbers or email addresses.
+ * The feed shows exactly the meetings that person may open in HizFlow, nothing more, and holds no phone numbers or email addresses.
  */
 class CalendarFeedController extends Controller
 {

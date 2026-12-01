@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Crypt;
 /**
  * Which CRM this workspace's leads go to, and with whose credentials.
  *
- * A workspace uses its OWN stored connection (credentials encrypted in its settings) and otherwise Routewise's own CRM (driver "native"). The bundled Mock CRM remains for demos and tests.
- * Platform-wide credentials from the environment apply only to a workspace marked plan "internal" (a company running Routewise
+ * A workspace uses its OWN stored connection (credentials encrypted in its settings) and otherwise HizFlow's own CRM (driver "native"). The bundled Mock CRM remains for demos and tests.
+ * Platform-wide credentials from the environment apply only to a workspace marked plan "internal" (a company running HizFlow
  * for itself), never to customers: otherwise every customer's leads would land in one CRM account.
  */
 class CrmConnection

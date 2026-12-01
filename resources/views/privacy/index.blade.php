@@ -50,7 +50,7 @@
                     <p class="mt-5 max-w-2xl rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="note">This address belongs to a member of your team. It cannot be erased here: remove them on the <a href="{{ route('members.index') }}" class="font-medium underline">People</a> page.</p>
                 @endif
                 @if ($externalCrm && $found['sent_to_crm'] > 0)
-                    <p class="mt-5 max-w-2xl rounded-xl bg-surface-2 px-4 py-3 text-[13.5px] text-ink-2" role="note">{{ $found['sent_to_crm'] }} of these leads {{ $found['sent_to_crm'] === 1 ? 'was' : 'were' }} sent to your CRM. If that is a CRM outside Routewise, delete the person there too: erasing here cannot reach it.</p>
+                    <p class="mt-5 max-w-2xl rounded-xl bg-surface-2 px-4 py-3 text-[13.5px] text-ink-2" role="note">{{ $found['sent_to_crm'] }} of these leads {{ $found['sent_to_crm'] === 1 ? 'was' : 'were' }} sent to your CRM. If that is a CRM outside HizFlow, delete the person there too: erasing here cannot reach it.</p>
                 @endif
 
                 <div class="mt-6 flex flex-wrap items-center gap-3">

@@ -35,7 +35,7 @@ class PrivacyController extends Controller
             'q' => $q, 'found' => $found, 'id' => $id, 'error' => $error,
             'recent' => AuditLog::with('user')->whereIn('action', ['privacy.exported', 'privacy.erased'])->orderByDesc('id')->limit(20)->get(),
             'nothing' => $found !== null && $this->isEmpty($found),
-            // Only a CRM running somewhere else holds copies that erasing here cannot reach; Routewise's own CRM is covered.
+            // Only a CRM running somewhere else holds copies that erasing here cannot reach; HizFlow's own CRM is covered.
             'externalCrm' => (($crm = \App\Services\Crm\CrmConnection::config())['driver'] ?? 'native') === 'mock' && filled($crm['base_url'] ?? null),
         ]);
     }

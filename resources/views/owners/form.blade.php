@@ -2,7 +2,7 @@
 @section('title', $owner->exists ? 'Edit '.$owner->name : 'Add lead owner')
 
 @section('content')
-<x-ui.form-page :title="$owner->exists ? 'Edit '.$owner->name : 'Add lead owner'" sub="A lead owner is a person new leads are given to. Routewise checks the country, then the customer type, then who has the fewest leads today."
+<x-ui.form-page :title="$owner->exists ? 'Edit '.$owner->name : 'Add lead owner'" sub="A lead owner is a person new leads are given to. HizFlow checks the country, then the customer type, then who has the fewest leads today."
     :action="$owner->exists ? route('owners.update', $owner) : route('owners.store')" :method="$owner->exists ? 'put' : 'post'" :back="route('owners.index')" submit="Save owner">
     <x-ui.f-input name="name" label="Name" :value="$owner->name" required minlength="2" maxlength="120" autocomplete="off"/>
     <x-ui.f-input name="email" label="Email" type="email" :value="$owner->email" required maxlength="190" autocomplete="off"/>

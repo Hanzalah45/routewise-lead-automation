@@ -20,7 +20,7 @@ class PipelineFocusController extends Controller
         $limits = collect((array) $request->query('show'))->filter(fn ($n, $id) => ctype_digit((string) $id) && ctype_digit((string) $n))->mapWithKeys(fn ($n, $id) => [(int) $id => (int) $n])->all();
         $columns = $board->columns($pipeline, $request->query('owner'), $limits);
 
-        // The money still to be won: open stages only, summed per currency (Routewise never converts currencies).
+        // The money still to be won: open stages only, summed per currency (HizFlow never converts currencies).
         $open = [];
         foreach ($columns->filter(fn ($c) => $c['stage']->kind === 'open') as $col) {
             foreach ($col['totals'] as $currency => $cents) {

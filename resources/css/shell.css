@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Routewise design tokens. Components use semantic names only; light and dark are two value sets of the same names. */
+/* HizFlow design tokens. Components use semantic names only; light and dark are two value sets of the same names. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {

@@ -11,7 +11,7 @@
 <div class="flex min-h-0 flex-1 flex-col md:overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Assignment</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Who gets the next lead, and why. Routewise does this by itself the moment a lead arrives; nobody has to press anything.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Who gets the next lead, and why. HizFlow does this by itself the moment a lead arrives; nobody has to press anything.</p>
     </header>
 
     <div class="grid gap-x-10 gap-y-8 border-t border-line px-5 py-7 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -22,7 +22,7 @@
                 <li><b class="font-medium text-ink">Who covers the country.</b> An owner with no countries listed covers anywhere. If nobody covers it, owners who cover anywhere are used.</li>
                 <li><b class="font-medium text-ink">Who handles this kind of customer.</b> Hot leads and senior job titles count as large; the rest as small and mid-size.</li>
                 <li><b class="font-medium text-ink">Fewest leads today.</b> The person with the fewest leads so far today gets it. A tie goes to the one added first.</li>
-                <li><b class="font-medium text-ink">If nobody qualifies.</b> @if ($catchAll)The lead goes to <b class="font-medium text-ink">{{ $catchAll->name }}</b>, the backup owner (never someone who is paused or away).@else The lead stays unassigned and the manager address is told. You can choose a backup owner on the Lead owners page. A lead nobody has still gets a deadline: when it passes, Routewise tries again and tells the manager address.@endif</li>
+                <li><b class="font-medium text-ink">If nobody qualifies.</b> @if ($catchAll)The lead goes to <b class="font-medium text-ink">{{ $catchAll->name }}</b>, the backup owner (never someone who is paused or away).@else The lead stays unassigned and the manager address is told. You can choose a backup owner on the Lead owners page. A lead nobody has still gets a deadline: when it passes, HizFlow tries again and tells the manager address.@endif</li>
             </ol>
             <p class="mt-5 text-[13px] text-ink-3">A lead that nobody answers in time moves to the next best owner by the same rules (see <a href="{{ route('alerts.edit') }}" class="underline">Alerts</a>). A manager or admin can also give any lead to someone by hand on its page.</p>
             @if ($canChange)

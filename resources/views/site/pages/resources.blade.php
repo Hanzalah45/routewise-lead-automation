@@ -8,7 +8,7 @@
     <div class="wrap">
         <p class="label">Resources</p>
         <h1>Guides written to be <em>useful on their own</em></h1>
-        <p class="lede">No gated downloads and no email wall. A few short pieces on the problems Routewise is built around.</p>
+        <p class="lede">No gated downloads and no email wall. A few short pieces on the problems HizFlow is built around.</p>
     </div>
 </section>
 

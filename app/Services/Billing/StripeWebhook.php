@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 /**
  * Verifies and applies Stripe webhooks. Signature scheme as documented by Stripe: header "t=<unix>,v1=<hex>[,v1=...]" where each v1 is
  * HMAC-SHA256 of "<t>.<raw body>" with the endpoint's signing secret, accepted within 5 minutes. Built from the documentation; only locally
- * signed test events have been applied. A repeated event id changes nothing. An invoice for a subscription Routewise has not linked yet is
+ * signed test events have been applied. A repeated event id changes nothing. An invoice for a subscription HizFlow has not linked yet is
  * answered with "retry later" so Stripe sends it again once the checkout event has arrived (events can arrive in either order).
  *
  *  checkout.session.completed    links the workspace to the Stripe customer and subscription and switches the plan on
@@ -143,7 +143,7 @@ class StripeWebhook
         $until = $sub->current_period_ends_at ? ' Your plan stays on until '.$sub->current_period_ends_at->format('j M Y').'.' : '';
         foreach (WorkspaceUser::with('user')->where('workspace_id', $workspace->id)->whereIn('role', ['owner', 'admin'])->where('status', 'active')->get() as $m) {
             if ($m->user?->email) {
-                OutboxMessage::create(['channel' => 'email', 'recipient' => $m->user->email, 'subject' => 'Payment failed for your Routewise plan', 'body' => 'The last payment did not go through. Open Billing and use "Manage billing" to update the card.'.$until]);
+                OutboxMessage::create(['channel' => 'email', 'recipient' => $m->user->email, 'subject' => 'Payment failed for your HizFlow plan', 'body' => 'The last payment did not go through. Open Billing and use "Manage billing" to update the card.'.$until]);
             }
         }
     }

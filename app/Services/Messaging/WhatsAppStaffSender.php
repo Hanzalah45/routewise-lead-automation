@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * Sends the one approved alert template to a team member's own number, from the workspace's own connected WhatsApp number (so Meta
- * bills the customer, never Routewise). Callers decide WHO may be messaged; this only sends.
+ * bills the customer, never HizFlow). Callers decide WHO may be messaged; this only sends.
  *
  * Built from Meta's public documentation and tested with faked responses. NOT run against a live WhatsApp Business account.
  */

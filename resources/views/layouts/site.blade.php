@@ -1,7 +1,7 @@
 @php
     $title = trim(html_entity_decode($__env->yieldContent('title'), ENT_QUOTES));
     $fullTitle = $title ? $title.' · '.config('app.name') : config('app.name').': every lead answered by the right person, on the clock';
-    $description = trim(html_entity_decode($__env->yieldContent('description'), ENT_QUOTES)) ?: 'Routewise scores each new lead, routes it to the right person, runs a first-response clock and keeps your CRM in sync, with the reason for every decision on the record.';
+    $description = trim(html_entity_decode($__env->yieldContent('description'), ENT_QUOTES)) ?: 'HizFlow scores each new lead, routes it to the right person, runs a first-response clock and keeps your CRM in sync, with the reason for every decision on the record.';
     $canonical = \App\Site\Seo::canonical(request());
     $crumbs = \App\Site\Seo::breadcrumbs(request());
     $indexable = \App\Site\Seo::indexable();
@@ -27,7 +27,7 @@
     <meta property="og:image" content="{{ $ogImage }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Routewise: every lead answered by the right person, on the clock">
+    <meta property="og:image:alt" content="HizFlow: every lead answered by the right person, on the clock">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $fullTitle }}">
     <meta name="twitter:description" content="{{ $description }}">
@@ -42,7 +42,7 @@
 
 <header class="site-header">
     <div class="wrap bar">
-        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/routewise-logo-clear.png') }}" width="1102" height="192" alt="Routewise"></a>
+        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/hizflow-logo-clear.svg') }}" width="1102" height="192" alt="HizFlow"></a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <nav class="site-nav" id="site-nav" aria-label="Main">
             <ul class="site-menu">
@@ -87,7 +87,7 @@
     <div class="wrap">
         <div class="row g-5">
             <div class="col-12 col-lg-4">
-                <a class="footer-logo" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/routewise-logo-clear-reversed.png') }}" width="1102" height="192" alt="Routewise" loading="lazy"></a>
+                <a class="footer-logo" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="1102" height="192" alt="HizFlow" loading="lazy"></a>
                 <p class="footer-desc">Lead response software with a built-in CRM.</p>
                 @if($signup)<a class="btn btn-saffron" href="{{ route('register') }}">Start free trial</a>@else<a class="btn btn-saffron" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a demo</a>@endif
             </div>

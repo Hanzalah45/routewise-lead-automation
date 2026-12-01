@@ -40,7 +40,7 @@ class InboundMessages
         }
         $subject = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags((string) ($payload['subject'] ?? '')))), 0, 190) ?: null;
 
-        // Written BY one of the team (copied to the Routewise address from their own mailbox): it is a message TO a customer, not from one.
+        // Written BY one of the team (copied to the HizFlow address from their own mailbox): it is a message TO a customer, not from one.
         if ($staff = $this->staffNamed($from)) {
             return $this->staffEmail($staff, $from, $payload, $subject, $body, $id);
         }
@@ -67,7 +67,7 @@ class InboundMessages
     }
 
     /**
-     * A team member's own email to a customer, copied to the Routewise address (BCC). Each recipient who is exactly one open lead gets it on their
+     * A team member's own email to a customer, copied to the HizFlow address (BCC). Each recipient who is exactly one open lead gets it on their
      * timeline as an email from that person, and the first one counts as first contact. Recipients who are not leads are ignored. Nothing is guessed:
      * a recipient that matches two leads is left alone.
      */

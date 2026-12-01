@@ -7,7 +7,7 @@
     <div class="wrap">
         <p class="label">Solutions</p>
         <h1>For teams that get leads and need the first reply <em>to happen</em></h1>
-        <p class="lede">Routewise is built around one job: every lead gets an owner and a deadline, and what happens next is on the record. This page describes who does what in that job. It is written from how the product works, not from customer stories. There are no customers to quote yet.</p>
+        <p class="lede">HizFlow is built around one job: every lead gets an owner and a deadline, and what happens next is on the record. This page describes who does what in that job. It is written from how the product works, not from customer stories. There are no customers to quote yet.</p>
     </div>
 </section>
 
@@ -55,7 +55,7 @@ missed     reassign when another owner has capacity,
                 <p>The source report compares sources by volume, quality and time to first contact. A source that is always answered slowly usually points at routing or capacity, not at people.</p>
                 <p>The pipeline report shows open and weighted value, forecast by expected close month, win rate and stalled deals. It reads the pipeline you have entered. It is not a forecasting model, and the availability page says what is planned.</p>
             </div>
-            <x-site.plate image="source-report" sizes="(min-width: 992px) 700px, 100vw" alt="The Routewise source report comparing lead sources by volume, quality and how quickly their leads get a first response">
+            <x-site.plate image="source-report" sizes="(min-width: 992px) 700px, 100vw" alt="The HizFlow source report comparing lead sources by volume, quality and how quickly their leads get a first response">
                 Source report on demo data: which sources are answered quickly, and which are not.
             </x-site.plate>
         </div>
@@ -66,7 +66,7 @@ missed     reassign when another owner has capacity,
     <div class="wrap">
         <x-site.section-head title="Is it a fit today?" />
         <div class="row g-5">
-            <div class="col-md-6"><h3>A good fit when</h3><ul class="ruled mt-3"><li><span>Intake</span><p>Leads arrive from web forms or tools that can send a signed webhook.</p></li><li><span>Team</span><p>More than one person can own a lead, so routing and deadlines matter.</p></li><li><span>CRM</span><p>You are happy to keep leads, contacts and deals in Routewise's own CRM.</p></li><li><span>Goal</span><p>You want response time measured and visible.</p></li></ul></div>
+            <div class="col-md-6"><h3>A good fit when</h3><ul class="ruled mt-3"><li><span>Intake</span><p>Leads arrive from web forms or tools that can send a signed webhook.</p></li><li><span>Team</span><p>More than one person can own a lead, so routing and deadlines matter.</p></li><li><span>CRM</span><p>You are happy to keep leads, contacts and deals in HizFlow's own CRM.</p></li><li><span>Goal</span><p>You want response time measured and visible.</p></li></ul></div>
             <div class="col-md-6"><h3>Not yet a fit when</h3><ul class="ruled mt-3"><li><span>CRM</span><p>You need a mature CRM with email sync, custom fields or a mobile app. The built-in one is early.</p></li><li><span>Alerts</span><p>You need missed-deadline alerts delivered by email or Slack. They are recorded, not sent.</p></li><li><span>Plan</span><p>You need a paid plan today. Billing is not open.</p></li><li><span>Channels</span><p>You need WhatsApp proven in production. That adapter is built and tested with faked responses only.</p></li></ul></div>
         </div>
         <p class="mt-5">Which kinds of teams get the most from it is something we want to learn from real use before naming segments. If you try it, <a href="{{ route('site.contact', ['interest' => 'question']) }}">tell us how you use it</a>.</p>
