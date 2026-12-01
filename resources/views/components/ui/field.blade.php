@@ -8,7 +8,7 @@
     };
 @endphp
 <div>
-    <label for="{{ $name }}" class="mb-1.5 block text-[13px] font-medium text-ink-2">{{ $label }}@if ($required)<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> (required)</span>@endif</label>
+    <label for="{{ $name }}" class="mb-1.5 block text-[13px] font-medium text-ink-2">{{ $label }}@if ($required)<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> {{ __('(required)') }}</span>@endif</label>
     <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" @if ($hint || $errors->has($name)) aria-describedby="{{ trim(($errors->has($name) ? $name.'-err ' : '').($hint ? $name.'-hint' : '')) }}" @endif @error($name) aria-invalid="true" @enderror @if($value !== null) value="{{ $value }}" @endif
            @if($autocomplete) autocomplete="{{ $autocomplete }}" @endif @if($required) required @endif @if($autofocus) autofocus @endif
            {{ $attributes->merge($defaults)->class(['h-11 w-full rounded-xl border bg-surface px-3.5 text-[14.5px] outline-none transition placeholder:text-ink-3 focus:border-accent', $errors->has($name) ? 'border-late' : 'border-line']) }}>

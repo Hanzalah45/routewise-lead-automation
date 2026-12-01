@@ -182,7 +182,7 @@ class SeoTest extends TestCase
     {
         $html = $this->get('/')->getContent();
 
-        $this->assertStringContainsString('<html lang="en">', $html);
+        $this->assertStringContainsString('<html lang="en" dir="ltr">', $html);
         $this->assertStringNotContainsString('hreflang', $html);
     }
 

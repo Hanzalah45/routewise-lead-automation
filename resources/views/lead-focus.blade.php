@@ -24,7 +24,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     {{-- Where you are --}}
     <div class="flex h-[52px] shrink-0 items-center gap-2 px-5 text-[13px] md:px-8">
-        <a href="{{ route('today') }}" class="text-ink-3 transition hover:text-ink">Today</a>
+        <a href="{{ route('today') }}" class="text-ink-3 transition hover:text-ink">{{ __('Today') }}</a>
         <svg viewBox="0 0 24 24" class="size-3.5 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic['chev'] }}"/></svg>
         <span class="truncate font-medium">{{ $lead->fullName() }}</span>
         <a href="{{ route('leads.show', $lead->uuid) }}" class="ms-auto shrink-0 text-ink-3 transition hover:text-ink">Meetings, follow-ups and CRM</a>
@@ -56,22 +56,22 @@
                 </div>
             @endif
             <div class="flex w-full flex-wrap items-center gap-x-5 gap-y-3 xl:w-auto">
-                @if ($lead->isClosed())@if (! $lead->erased_at)@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="flex-1 sm:flex-none">@csrf<button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Reopen this lead</button></form>@endcan @endif @else
+                @if ($lead->isClosed())@if (! $lead->erased_at)@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="flex-1 sm:flex-none">@csrf<button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">{{ __('Reopen this lead') }}</button></form>@endcan @endif @else
                 <a href="{{ $href }}" class="inline-flex h-12 flex-1 items-center justify-center gap-2 sm:flex-none rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $action === 'Call' ? $ic['phone'] : $ic['mail'] }}"/></svg>
                     {{ $action }} now
                 </a>
                 @endif
                 @if ($action === 'Call' && $lead->email)<a href="mailto:{{ $lead->email }}" class="text-[14px] font-medium text-ink-2 transition hover:text-accent">Email</a>@endif
-                @if ($waLink)<a href="{{ $waLink }}" target="_blank" rel="noopener" class="text-[14px] font-medium text-ink-2 transition hover:text-accent">WhatsApp</a>@endif
-                @can('act') @if ($waiting) <a href="#record-contact" x-data="openTarget" data-target="record-contact" @click.prevent="go" class="text-[14px] font-medium text-accent transition hover:underline lg:hidden">Already contacted? Record it</a> @endif @endcan
+                @if ($waLink)<a href="{{ $waLink }}" target="_blank" rel="noopener" class="text-[14px] font-medium text-ink-2 transition hover:text-accent">{{ __('WhatsApp') }}</a>@endif
+                @can('act') @if ($waiting) <a href="#record-contact" x-data="openTarget" data-target="record-contact" @click.prevent="go" class="text-[14px] font-medium text-accent transition hover:underline lg:hidden">{{ __('Already contacted? Record it') }}</a> @endif @endcan
             </div>
         </div>
     </header>
 
     {{-- Activity first, the facts beside it --}}
     <div class="flex min-h-0 flex-1 flex-col border-t border-line lg:flex-row">
-        <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="Activity">
+        <section class="min-w-0 flex-1 px-5 py-6 md:px-8" aria-label="{{ __('Activity') }}">
             @if (filled($lead->message))
                 <figure class="mb-5 max-w-2xl rounded-2xl bg-surface-2 px-4 py-3.5" aria-label="What {{ $lead->first_name ?: 'the customer' }} wrote">
                     <figcaption class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">What {{ $lead->first_name ?: 'the customer' }} wrote</figcaption>
@@ -81,8 +81,8 @@
             @can('act')
             <form method="post" action="{{ route('leads.note', $lead->uuid) }}" class="max-w-2xl rounded-2xl border border-line bg-surface p-3 focus-within:border-accent">
                 @csrf
-                <label for="note-body" class="sr-only">Write a note</label>
-                <textarea id="note-body" name="body" rows="2" maxlength="1000" required aria-label="Note about this lead (required)" placeholder="Write a note about this lead… (type @ and a teammate's name to tell them)" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>
+                <label for="note-body" class="sr-only">{{ __('Write a note') }}</label>
+                <textarea id="note-body" name="body" rows="2" maxlength="1000" required aria-label="{{ __('Note about this lead (required)') }}" placeholder="Write a note about this lead… (type @ and a teammate's name to tell them)" class="w-full resize-none bg-transparent px-1 py-1 text-[14.5px] outline-none placeholder:text-ink-3">{{ old('body') }}</textarea>
                 @error('body')<p class="px-1 text-[12.5px] text-late">{{ $message }}</p>@enderror
                 @php
                     $people = \App\Services\Leads\Mentions::people(auth()->user());
@@ -90,23 +90,23 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     @if ($people->isNotEmpty())
                         <div class="flex min-w-0 items-center gap-2">
-                            <label for="note-mention" class="shrink-0 text-[12.5px] text-ink-3">Tell</label>
+                            <label for="note-mention" class="shrink-0 text-[12.5px] text-ink-3">{{ __('Tell') }}</label>
                             <select id="note-mention" name="mention" class="h-9 min-w-0 max-w-[200px] rounded-lg border border-line bg-surface px-2.5 text-[13px] text-ink-2" aria-describedby="note-mention-hint">
-                                <option value="">Nobody (just save)</option>
+                                <option value="">{{ __('Nobody (just save)') }}</option>
                                 @foreach ($people as $p)<option value="{{ $p->id }}" @selected((string) old('mention') === (string) $p->id)>{{ $p->name }}</option>@endforeach
                             </select>
                         </div>
-                        <span id="note-mention-hint" class="sr-only">The person you choose gets an email with your note and a link to this lead, if they are allowed to open it.</span>
+                        <span id="note-mention-hint" class="sr-only">{{ __('The person you choose gets an email with your note and a link to this lead, if they are allowed to open it.') }}</span>
                     @else
                         <span></span>
                     @endif
-                    <button type="submit" class="h-9 rounded-lg border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Save note</button>
+                    <button type="submit" class="h-9 rounded-lg border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('Save note') }}</button>
                 </div>
             </form>
             @endcan
-            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Activity</h2>
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Activity') }}</h2>
             @if ($feed->isEmpty())
-                <p class="mt-4 text-[14px] text-ink-3">Nothing has happened yet. The first call or message will appear here.</p>
+                <p class="mt-4 text-[14px] text-ink-3">{{ __('Nothing has happened yet. The first call or message will appear here.') }}</p>
             @else
             <ol class="mt-5 grid max-w-2xl gap-6">
                 @foreach ($feed as $item)
@@ -131,7 +131,7 @@
             @endif
         </section>
 
-        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this lead">
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="{{ __('About this lead') }}">
             @include('leads.partials.erased-notice')
             @include('leads.partials.write-here')
             @include('leads.partials.duplicates')
@@ -146,29 +146,29 @@
             <div class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" role="status">
                 <p class="text-[14px] font-medium">Closed: {{ \App\Models\Lead::closeLabel($lead->closed_reason) }}</p>
                 <p class="mt-0.5 text-[12.5px] text-ink-3">{{ $lead->closed_by ? 'By '.$lead->closed_by.', ' : '' }}{{ $lead->closed_at->diffForHumans() }}. Its reminders are cancelled and it is out of the waiting lists.</p>
-                @if (! $lead->erased_at)@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="mt-3">@csrf<button type="submit" class="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-[13.5px] font-medium transition hover:bg-surface-3">Reopen this lead</button></form>@endcan @endif
+                @if (! $lead->erased_at)@can('act')<form method="post" action="{{ route('leads.reopen', $lead->uuid) }}" class="mt-3">@csrf<button type="submit" class="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-[13.5px] font-medium transition hover:bg-surface-3">{{ __('Reopen this lead') }}</button></form>@endcan @endif
             </div>
             @endif
             @can('act')
             @if ($waiting)
             <details id="record-contact" class="mb-8 rounded-2xl border border-line bg-surface">
-                <summary class="flex h-11 cursor-pointer list-none items-center px-4 text-[14px] font-medium">I already contacted them</summary>
+                <summary class="flex h-11 cursor-pointer list-none items-center px-4 text-[14px] font-medium">{{ __('I already contacted them') }}</summary>
                 <form method="post" action="{{ route('leads.contacted', $lead->uuid) }}" class="grid gap-3 border-t border-line p-4">
                     @csrf
-                    <label class="text-[13px] text-ink-2" for="contact-channel">How</label>
-                    <select id="contact-channel" name="channel" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>How? *</option><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="meeting">Meeting</option></select>
-                    <input name="note" maxlength="200" placeholder="Optional note" aria-label="Note" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
-                    <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">Mark as contacted</button>
+                    <label class="text-[13px] text-ink-2" for="contact-channel">{{ __('How') }}</label>
+                    <select id="contact-channel" name="channel" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>{{ __('How? *') }}</option><option value="call">{{ __('Call') }}</option><option value="whatsapp">{{ __('WhatsApp') }}</option><option value="email">{{ __('Email') }}</option><option value="meeting">{{ __('Meeting') }}</option></select>
+                    <input name="note" maxlength="200" placeholder="{{ __('Optional note') }}" aria-label="{{ __('Note') }}" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
+                    <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('Mark as contacted') }}</button>
                 </form>
             </details>
             @endif
 
-            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Next steps</h2>
+            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Next steps') }}</h2>
             @if ($followUps->isNotEmpty())
             <ul class="mt-3 grid gap-2.5 text-[13.5px]">
                 @foreach ($followUps as $f)
                     <li class="flex items-start gap-3">
-                        <form method="post" action="{{ route('followups.complete', $f->uuid) }}">@csrf<button type="submit" class="mt-0.5 grid size-5 place-items-center rounded-full border border-line-strong text-transparent transition hover:border-ok hover:text-ok" aria-label="Mark done"><svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic['check'] }}"/></svg></button></form>
+                        <form method="post" action="{{ route('followups.complete', $f->uuid) }}">@csrf<button type="submit" class="mt-0.5 grid size-5 place-items-center rounded-full border border-line-strong text-transparent transition hover:border-ok hover:text-ok" aria-label="{{ __('Mark done') }}"><svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic['check'] }}"/></svg></button></form>
                         <div class="min-w-0 flex-1">
                             <div class="{{ $f->due_at->isPast() ? 'text-late' : 'text-ink' }}">{{ \App\Models\FollowUp::KINDS[$f->kind] ?? ucfirst($f->kind) }} · {{ $f->due_at->copy()->setTimezone($timeZone)->format('j M, H:i') }}</div>
                             @if ($f->note)<div class="truncate text-[12.5px] text-ink-3">{{ $f->note }}</div>@endif
@@ -177,25 +177,25 @@
                 @endforeach
             </ul>
             @elseif ($lead->isClosed())
-            <p class="mt-3 text-[13.5px] text-ink-3">Nothing planned: this lead is closed.</p>
+            <p class="mt-3 text-[13.5px] text-ink-3">{{ __('Nothing planned: this lead is closed.') }}</p>
             @elseif ($lead->first_response_at !== null)
-            <p class="mt-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[13.5px] text-warn" role="status"><b class="font-medium">No next step is planned.</b> Someone made first contact {{ $lead->first_response_at->diffForHumans() }}. Plan a follow-up below, or close the lead if it is finished.</p>
+            <p class="mt-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[13.5px] text-warn" role="status"><b class="font-medium">{{ __('No next step is planned.') }}</b> Someone made first contact {{ $lead->first_response_at->diffForHumans() }}. Plan a follow-up below, or close the lead if it is finished.</p>
             @else
-            <p class="mt-3 text-[13.5px] text-ink-3">Nothing planned yet.</p>
+            <p class="mt-3 text-[13.5px] text-ink-3">{{ __('Nothing planned yet.') }}</p>
             @endif
             <form method="post" action="{{ route('leads.followups.store', $lead->uuid) }}" class="mt-4 grid gap-2.5">
                 @csrf
                 <div class="grid gap-2.5">
-                    <label class="text-[12.5px] font-medium text-ink-2" for="fk-kind">What to do <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                    <select id="fk-kind" name="kind" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Models\FollowUp::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
-                    <label class="text-[12.5px] font-medium text-ink-2" for="fk-due">When ({{ $timeZone }}) <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                    <label class="text-[12.5px] font-medium text-ink-2" for="fk-kind">{{ __('What to do') }} <span class="text-late" aria-hidden="true">*</span><span class="sr-only">{{ __('(required)') }}</span></label>
+                    <select id="fk-kind" name="kind" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>{{ __('Choose…') }}</option>@foreach (\App\Models\FollowUp::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
+                    <label class="text-[12.5px] font-medium text-ink-2" for="fk-due">When ({{ $timeZone }}) <span class="text-late" aria-hidden="true">*</span><span class="sr-only">{{ __('(required)') }}</span></label>
                     <input id="fk-due" type="datetime-local" name="due_at" required value="{{ old('due_at', now()->setTimezone($timeZone)->addDay()->setTime(9, 0)->format('Y-m-d\TH:i')) }}" class="h-10 min-w-0 rounded-lg border border-line bg-surface px-2 text-[13.5px]">
                 </div>
                 @error('due_at')<p class="text-[12.5px] text-late">{{ $message }}</p>@enderror
-                <label class="text-[12.5px] font-medium text-ink-2" for="fk-note">Note (optional)</label>
-                <input id="fk-note" name="note" maxlength="300" placeholder="Up to 300 characters" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
-                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Add follow-up</button>
-                <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> Required</p>
+                <label class="text-[12.5px] font-medium text-ink-2" for="fk-note">{{ __('Note (optional)') }}</label>
+                <input id="fk-note" name="note" maxlength="300" placeholder="{{ __('Up to 300 characters') }}" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent">
+                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">{{ __('Add follow-up') }}</button>
+                <p class="text-[12.5px] text-ink-3"><span class="text-late">*</span> {{ __('Required') }}</p>
             </form>
             @endcan
 
@@ -204,32 +204,32 @@
             @if (! $hasChase)
             <form method="post" action="{{ route('leads.chase', $lead->uuid) }}" class="mt-6 grid gap-2.5 rounded-2xl border border-line p-3.5" aria-label="Plan a chase">
                 @csrf
-                <p class="text-[13.5px] font-medium">Chase them if they go quiet</p>
-                <p class="text-[12.5px] text-ink-3">Plans reminders for you. HizFlow sends nothing. If the customer replies, the rest of the chase is cancelled by itself.</p>
-                <label class="text-[12.5px] font-medium text-ink-2" for="ch-preset">When <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                <select id="ch-preset" name="preset" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Actions\FollowUps\PlanChase::PRESETS as $k => $p)<option value="{{ $k }}">{{ $p['label'] }}</option>@endforeach</select>
-                <label class="text-[12.5px] font-medium text-ink-2" for="ch-kind">How <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                <select id="ch-kind" name="kind" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Actions\FollowUps\PlanChase::KINDS as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select>
-                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Plan the chase</button>
+                <p class="text-[13.5px] font-medium">{{ __('Chase them if they go quiet') }}</p>
+                <p class="text-[12.5px] text-ink-3">{{ __('Plans reminders for you. HizFlow sends nothing. If the customer replies, the rest of the chase is cancelled by itself.') }}</p>
+                <label class="text-[12.5px] font-medium text-ink-2" for="ch-preset">{{ __('When') }} <span class="text-late" aria-hidden="true">*</span><span class="sr-only">{{ __('(required)') }}</span></label>
+                <select id="ch-preset" name="preset" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>{{ __('Choose…') }}</option>@foreach (\App\Actions\FollowUps\PlanChase::PRESETS as $k => $p)<option value="{{ $k }}">{{ $p['label'] }}</option>@endforeach</select>
+                <label class="text-[12.5px] font-medium text-ink-2" for="ch-kind">{{ __('How') }} <span class="text-late" aria-hidden="true">*</span><span class="sr-only">{{ __('(required)') }}</span></label>
+                <select id="ch-kind" name="kind" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>{{ __('Choose…') }}</option>@foreach (\App\Actions\FollowUps\PlanChase::KINDS as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select>
+                <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">{{ __('Plan the chase') }}</button>
             </form>
             @endif
 
             <details id="close-lead" class="mt-4 rounded-2xl border border-line bg-surface">
-                <summary class="flex h-11 cursor-pointer list-none items-center px-4 text-[14px] font-medium">Close this lead</summary>
+                <summary class="flex h-11 cursor-pointer list-none items-center px-4 text-[14px] font-medium">{{ __('Close this lead') }}</summary>
                 <form method="post" action="{{ route('leads.close', $lead->uuid) }}" class="grid gap-2.5 border-t border-line p-4">
                     @csrf
-                    <p class="text-[12.5px] text-ink-3">A closed lead stops its reminders and leaves the "no next step" lists. You can reopen it later.</p>
-                    <label class="text-[12.5px] font-medium text-ink-2" for="cl-reason">Why? <span class="text-late" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                    <select id="cl-reason" name="reason" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>Choose…</option>@foreach (\App\Models\Lead::CLOSE_REASONS as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select>
-                    <label class="text-[12.5px] font-medium text-ink-2" for="cl-note">Note (optional)</label>
+                    <p class="text-[12.5px] text-ink-3">{{ __('A closed lead stops its reminders and leaves the "no next step" lists. You can reopen it later.') }}</p>
+                    <label class="text-[12.5px] font-medium text-ink-2" for="cl-reason">{{ __('Why?') }} <span class="text-late" aria-hidden="true">*</span><span class="sr-only">{{ __('(required)') }}</span></label>
+                    <select id="cl-reason" name="reason" required class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]"><option value="" selected disabled>{{ __('Choose…') }}</option>@foreach (\App\Models\Lead::CLOSE_REASONS as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select>
+                    <label class="text-[12.5px] font-medium text-ink-2" for="cl-note">{{ __('Note (optional)') }}</label>
                     <input id="cl-note" name="note" maxlength="300" class="h-10 rounded-lg border border-line bg-surface px-3 text-[14px]">
-                    <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">Close the lead</button>
+                    <button type="submit" class="h-10 rounded-lg border border-line-strong text-[14px] font-medium transition hover:bg-surface-2">{{ __('Close the lead') }}</button>
                 </form>
             </details>
             @endunless
             @endcan
 
-            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('About') }}</h2>
             <dl class="mt-4 grid gap-4 text-[13.5px]">
                 @foreach ([['phone', 'Phone', $lead->phone, true], ['mail', 'Email', $lead->email, false], ['building', 'Company', $lead->company, false], ['pin', 'Country', $lead->country ? \App\Support\Countries::all()[strtoupper($lead->country)] ?? $lead->country : null, false], ['clock', 'Received', app(\App\Support\WorkspaceTime::class)->show($lead->received_at, 'j M Y, H:i'), false], ['user', 'Owner', $lead->owner?->name, false]] as [$icon, $label, $value, $mono])
                     <div class="flex items-start gap-3">
@@ -243,7 +243,7 @@
             </dl>
 
             @if (! empty($lead->attribution))
-            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Where it came from</h2>
+            <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Where it came from') }}</h2>
             <dl class="mt-3 grid gap-2.5 text-[13px]">
                 @foreach (\App\Services\Leads\Attribution::FIELDS as $key => $text)
                     @if (! empty($lead->attribution[$key]))

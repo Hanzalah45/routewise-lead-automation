@@ -22,7 +22,7 @@ class WorkspaceTime
 
     public function show(?Carbon $moment, string $format = 'j M Y, H:i'): string
     {
-        return $moment ? $moment->copy()->setTimezone($this->zone())->format($format) : '';
+        return $moment ? $moment->copy()->setTimezone($this->zone())->translatedFormat($format) : '';
     }
 
     /** The start of today in the workspace's time zone, as a UTC moment: "leads today" and daily limits reset at the workspace's own midnight. */

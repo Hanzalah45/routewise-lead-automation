@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Inbox')
+@section('title', __('Inbox'))
 
 @php
     $ic = [
@@ -14,10 +14,10 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col md:flex-row">
     {{-- The people who wrote --}}
-    <section class="{{ $chosen && $tab !== 'unmatched' ? 'hidden xl:flex' : 'flex' }} min-h-0 w-full shrink-0 flex-col border-line xl:w-[360px] xl:border-e" aria-label="Conversations">
+    <section class="{{ $chosen && $tab !== 'unmatched' ? 'hidden xl:flex' : 'flex' }} min-h-0 w-full shrink-0 flex-col border-line xl:w-[360px] xl:border-e" aria-label="{{ __('Conversations') }}">
         <header class="px-5 pt-6 pb-3 md:px-6">
-            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Inbox</h1>
-            <nav class="mt-4 flex gap-1 text-[13px]" aria-label="Filter">
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Inbox') }}</h1>
+            <nav class="mt-4 flex gap-1 text-[13px]" aria-label="{{ __('Filter') }}">
                 @foreach (['reply' => 'To reply', 'all' => 'All', 'unmatched' => 'Unmatched'] as $key => $label)
                     @continue($key === 'unmatched' && ! $review)
                     <a href="{{ route('inbox.focus', ['tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif
@@ -29,12 +29,12 @@
         </header>
 
         @unless (\App\Services\Email\InboundEmailConnection::isConnected())
-            <p class="mx-5 mb-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] text-warn md:mx-6" role="note">Customer emails are not arriving here yet: no inbound email address is set up. <a href="{{ route('integrations.index') }}#mailbox" class="font-medium underline">See Integrations</a>.</p>
+            <p class="mx-5 mb-3 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] text-warn md:mx-6" role="note">{{ __('Customer emails are not arriving here yet: no inbound email address is set up.') }} <a href="{{ route('integrations.index') }}#mailbox" class="font-medium underline">{{ __('See Integrations') }}</a>.</p>
         @endunless
 
         <div class="min-h-0 flex-1 overflow-y-auto">
             @if ($tab === 'unmatched')
-                <p class="px-6 py-4 text-[13px] text-ink-3">Messages that could not be matched to one lead are shown beside this list (below it on a small screen).</p>
+                <p class="px-6 py-4 text-[13px] text-ink-3">{{ __('Messages that could not be matched to one lead are shown beside this list (below it on a small screen).') }}</p>
             @else
                 <ul role="list">
                     @forelse ($list as $m)
@@ -45,7 +45,7 @@
                                 <span class="av av-{{ $hue($m->lead) }} grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold">{{ $initials($m->lead) }}</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-baseline justify-between gap-3">
-                                        <span class="flex min-w-0 items-center gap-1.5"><span class="truncate text-[14.5px] {{ $m->direction === 'in' ? 'font-semibold' : 'font-medium' }}">{{ $m->lead->fullName() }}</span>@if ($m->lead->handover_at)<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">Needs a person</span>@endif</span>
+                                        <span class="flex min-w-0 items-center gap-1.5"><span class="truncate text-[14.5px] {{ $m->direction === 'in' ? 'font-semibold' : 'font-medium' }}">{{ $m->lead->fullName() }}</span>@if ($m->lead->handover_at)<span class="shrink-0 rounded-md bg-late-soft px-1.5 py-0.5 text-[11px] font-medium text-late">{{ __('Needs a person') }}</span>@endif</span>
                                         <span class="shrink-0 text-[12px] text-ink-3">{{ $m->created_at->diffForHumans(null, true, true) }} ago</span>
                                     </span>
                                     <span class="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-2">
@@ -53,7 +53,7 @@
                                         <span class="truncate">{{ $m->direction === 'in' ? '' : 'You: ' }}{{ \Illuminate\Support\Str::limit(trim((string) ($m->subject ? $m->subject.' — ' : '').$m->body), 90) }}</span>
                                     </span>
                                     @if ($m->direction === 'in')
-                                        <span class="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-warn"><span class="size-1.5 rounded-full bg-warn"></span>Waiting for your reply</span>
+                                        <span class="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-warn"><span class="size-1.5 rounded-full bg-warn"></span>{{ __('Waiting for your reply') }}</span>
                                     @endif
                                 </span>
                             </a>
@@ -62,7 +62,7 @@
                         <li class="px-6 py-16 text-center">
                             <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-ok-soft text-ok"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
                             <p class="mt-3 text-[15px] font-medium">{{ $tab === 'reply' ? 'Nobody is waiting for a reply.' : 'No conversations yet.' }}</p>
-                            <p class="mt-1 text-[13px] text-ink-3">Replies arrive here through the email and WhatsApp channels you connected.</p>
+                            <p class="mt-1 text-[13px] text-ink-3">{{ __('Replies arrive here through the email and WhatsApp channels you connected.') }}</p>
                         </li>
                     @endforelse
                 </ul>
@@ -80,10 +80,10 @@
     </section>
 
     {{-- The conversation --}}
-    <section class="{{ $chosen ? 'flex' : 'hidden xl:flex' }} min-h-0 min-w-0 flex-1 flex-col" aria-label="Conversation">
+    <section class="{{ $chosen ? 'flex' : 'hidden xl:flex' }} min-h-0 min-w-0 flex-1 flex-col" aria-label="{{ __('Conversation') }}">
         @if ($tab === 'unmatched')
             <div class="min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-8">
-                <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Could not be matched</h2>
+                <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Could not be matched') }}</h2>
                 <ul class="mt-4 grid max-w-2xl gap-4" role="list">
                     @forelse ($unmatched as $u)
                         <li class="rounded-2xl border border-line p-4">
@@ -94,14 +94,14 @@
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <form method="post" action="{{ route('inbox.attach', $u) }}" class="flex gap-2">@csrf
                                     <x-ui.lookup name="lead" :uid="'lead-'.$u->id" label="Which lead is this message from?" kind="leads" compact placeholder="Search the lead"/>
-                                    <button class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Attach this message to the chosen lead">Attach</button>
+                                    <button class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="{{ __('Attach this message to the chosen lead') }}">{{ __('Attach') }}</button>
                                 </form>
-                                <x-ui.confirm-delete :action="route('inbox.dismiss', $u)" method="POST" message="This message will not be attached to any lead." label="Dismiss" confirm="Yes, dismiss"/>
+                                <x-ui.confirm-delete :action="route('inbox.dismiss', $u)" method="POST" message="{{ __('This message will not be attached to any lead.') }}" label="{{ __('Dismiss') }}" confirm="{{ __('Yes, dismiss') }}"/>
                             </div>
                             @error('lead_row_'.$u->id)<p class="mt-2 text-[12.5px] text-late">{{ $message }}</p>@enderror
                         </li>
                     @empty
-                        <li class="text-[14px] text-ink-3">Nothing is waiting for a person to place it.</li>
+                        <li class="text-[14px] text-ink-3">{{ __('Nothing is waiting for a person to place it.') }}</li>
                     @endforelse
                 </ul>
                 <x-ui.pager :page="$unmatched" noun="messages"/>
@@ -140,8 +140,8 @@
             <div class="grid flex-1 place-items-center px-6 py-16 text-center">
                 <div>
                     <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-surface-3 text-ink-3"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic['inbox'] }}"/></svg></span>
-                    <p class="mt-3 text-[15px] font-medium">Choose a conversation.</p>
-                    <p class="mt-1 text-[13px] text-ink-3">Email and WhatsApp messages from your leads show up here.</p>
+                    <p class="mt-3 text-[15px] font-medium">{{ __('Choose a conversation.') }}</p>
+                    <p class="mt-1 text-[13px] text-ink-3">{{ __('Email and WhatsApp messages from your leads show up here.') }}</p>
                 </div>
             </div>
         @endif

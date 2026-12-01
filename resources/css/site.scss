@@ -828,3 +828,6 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 
 // The dark theme (and its toggle). Last, so it can override the light rules above.
 @import 'site-dark';
+
+// Language switcher, right-to-left pages and fonts for Arabic, Urdu and Hindi.
+@import 'site-i18n';

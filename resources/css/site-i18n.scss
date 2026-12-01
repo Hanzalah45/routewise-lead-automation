@@ -1,0 +1,70 @@
+// HizFlow public website: the language switcher, right-to-left pages (Urdu, Arabic), and fonts for the scripts the main fonts do not have.
+// Imported last from site.scss. English and the other left-to-right languages are not affected by anything that sits under html[dir='rtl'].
+
+// ---------------------------------------------------------------- scripts the main fonts do not cover
+// The main fonts have no Arabic, Urdu or Devanagari letters. These stacks name the fonts that ship with the common systems, so nothing falls back to boxes.
+html[lang='ar'] { --bs-font-sans-serif: 'Segoe UI', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, 'Geeza Pro', system-ui, sans-serif; --display: var(--bs-font-sans-serif); }
+html[lang='ur'] { --bs-font-sans-serif: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Jameel Noori Nastaleeq', 'Segoe UI', Tahoma, system-ui, sans-serif; --display: var(--bs-font-sans-serif); line-height: 1.9; }
+html[lang='hi'] { --bs-font-sans-serif: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', 'Kohinoor Devanagari', 'Segoe UI', system-ui, sans-serif; --display: var(--bs-font-sans-serif); }
+html[lang='ar'] body, html[lang='ur'] body, html[lang='hi'] body { font-family: var(--bs-font-sans-serif); }
+// Letter spacing and italics are made for Latin letters: they break joined scripts.
+html[lang='ar'] *, html[lang='ur'] * { letter-spacing: 0 !important; }
+html[lang='ar'] em, html[lang='ur'] em, html[lang='ar'] .it, html[lang='ur'] .it { font-style: normal; }
+html[lang='ar'] h1, html[lang='ur'] h1, html[lang='ar'] .display, html[lang='ur'] .display { line-height: 1.35; }
+
+// ---------------------------------------------------------------- the language switcher
+.lang-switch { position: relative; }
+.lang-switch > summary { list-style: none; display: inline-flex; align-items: center; gap: 0.4rem; height: 2.4rem; padding: 0 0.7rem; border: 1px solid var(--rule); border-radius: 999px; cursor: pointer; color: var(--ink); font-size: 0.9rem; font-weight: 500; user-select: none; }
+.lang-switch > summary::-webkit-details-marker { display: none; }
+.lang-switch > summary:hover { background: var(--paper-2); }
+.lang-switch[open] > summary { background: var(--paper-2); }
+.lang-list { position: absolute; inset-inline-end: 0; top: calc(100% + 0.4rem); z-index: 70; min-width: 10.5rem; display: grid; padding: 0.35rem; background: var(--paper-3); border: 1px solid var(--rule); border-radius: 0.8rem; box-shadow: 0 18px 36px -16px rgba(20, 23, 21, 0.35); }
+.lang-list button { display: block; width: 100%; text-align: start; padding: 0.55rem 0.7rem; background: none; border: 0; border-radius: 0.5rem; color: var(--ink); font-size: 0.95rem; cursor: pointer; }
+.lang-list button:hover, .lang-list button:focus-visible { background: var(--paper-2); }
+.lang-list button[aria-current='true'] { font-weight: 700; background: var(--paper-2); }
+@media (max-width: 991.98px) { .site-actions .lang-switch { align-self: flex-start; } .lang-list { position: static; margin-top: 0.4rem; box-shadow: none; } }
+
+// ---------------------------------------------------------------- right-to-left pages
+html[dir='rtl'] {
+  // header and menus
+  .site-actions { margin-left: 0; margin-right: auto; }
+  .nav-toggle { margin-left: 0; margin-right: auto; }
+  .m-sub { left: auto; right: 0; }
+  .site-menu .m-link .chev { margin-inline-start: 0.3rem; }
+  @media (max-width: 991.98px) {
+    .m-sub { border-left: 0; border-right: 2px solid var(--saffron); margin: 0.25rem 0.25rem 0.75rem 0; }
+  }
+  // the hero picture hangs out of the page on the "reading end" side
+  .hero-plate { margin-right: 0; margin-left: calc(-1 * var(--gutter)); }
+  @media (min-width: 1241px) { .hero-plate { margin-left: calc(-1 * (100vw - 1240px) / 2 - var(--gutter)); } }
+  @media (max-width: 991.98px) { .hero-plate { margin-left: 0; } }
+  // lists drawn with a coloured rule on the reading-start side
+  .legend li, .points li { padding-left: 0; padding-right: 1.1rem; border-left: 0; border-right: 3px solid var(--saffron); }
+  .notice { border-left: 0; border-right: 4px solid var(--saffron); }
+  .prose ul, .prose ol { padding-left: 0; padding-right: 1.2rem; }
+  .form-check-label { padding-left: 0; padding-right: 0.35rem; }
+  .crumbs li + li::before { margin-right: 0; margin-left: 0.4rem; }
+  .facts > div + div { padding-left: 0; padding-right: 1.5rem; border-left: 0; border-right: 1px solid var(--rule); }
+  .cap-grid > div:not(:nth-child(3n+1)) { padding-left: 0; padding-right: 1.6rem; border-left: 0; border-right: 1px solid var(--rule); }
+  .ledger > div + div { padding-left: 0; padding-right: 1.6rem; border-left: 0; border-right: 1px solid var(--ink-line); }
+  @media (max-width: 767.98px) {
+    .ledger > div + div { border-right: 0; padding-right: 0; }
+    .facts > div:nth-child(odd) { padding-right: 0; border-right: 0; }
+  }
+  @media (max-width: 991.98px) { .cap-grid > div { padding-right: 0 !important; border-right: 0 !important; } }
+  // the timeline
+  .rail::before { left: 0; right: 0; }
+  .rail li { padding: 2.1rem 0 0 1.5rem; }
+  .rail li::before { left: auto; right: 0; }
+  @media (max-width: 767.98px) {
+    .rail::before { left: auto; right: 0.5rem; }
+    .rail li { padding: 0 2.2rem 2rem 0; }
+    .rail li::before { right: 0; }
+  }
+  // tables
+  .tbl caption, .tbl th, .tbl td { text-align: right; }
+  .tbl th, .tbl td { padding: 0.95rem 0 0.95rem 1rem; }
+  // arrows that point "forward"
+  .link-arrow::after { content: ' \2190'; }
+  .ms-2 { margin-left: 0 !important; margin-right: 0.5rem !important; }
+}

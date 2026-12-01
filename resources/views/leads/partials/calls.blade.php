@@ -7,9 +7,9 @@
     $digits = fn (?string $n) => preg_replace('/[^\d+]/', '', (string) $n);
 @endphp
 @if ($calls->isNotEmpty() || \App\Services\Calls\ZoomConnection::isConnected())
-<section class="border-t border-line px-5 py-6 lg:px-6" id="calls" aria-label="Calls">
-    <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Calls <span class="normal-case tracking-normal">· from the phone system, times in {{ $time->zone() }}</span></h2>
-    @if ($callsTotal > $calls->count())<p class="mt-1 text-[12.5px] text-ink-3">Showing the latest {{ $calls->count() }} of {{ number_format($callsTotal) }}. All calls are on the <a href="{{ route('calls.focus') }}" class="text-accent hover:underline">Calls</a> page.</p>@endif
+<section class="border-t border-line px-5 py-6 lg:px-6" id="calls" aria-label="{{ __('Calls') }}">
+    <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Calls') }} <span class="normal-case tracking-normal">· from the phone system, times in {{ $time->zone() }}</span></h2>
+    @if ($callsTotal > $calls->count())<p class="mt-1 text-[12.5px] text-ink-3">Showing the latest {{ $calls->count() }} of {{ number_format($callsTotal) }}. All calls are on the <a href="{{ route('calls.focus') }}" class="text-accent hover:underline">{{ __('Calls') }}</a> page.</p>@endif
     <ul role="list" class="mt-3">
         @forelse ($calls as $i => $c)
             @php($prev = $i > 0 ? ($calls[$i - 1]->started_at ?? $calls[$i - 1]->created_at) : null)
@@ -21,28 +21,28 @@
                 @if ($prev)<p class="text-ink-3">{{ ($c->started_at ?? $c->created_at)->diffForHumans($prev, \Carbon\CarbonInterface::DIFF_ABSOLUTE) }} after the previous call</p>@endif
                 @if ($c->has_recording)
                     @if (auth()->user()->can('review') && \App\Services\Calls\ZoomConnection::hasApi())
-                        <div class="mt-1.5"><audio controls preload="none" class="h-9 w-full" src="{{ route('calls.recording', $c) }}"></audio><p class="text-ink-3">Played from Zoom through HizFlow. Each play is recorded in the audit log.</p></div>
+                        <div class="mt-1.5"><audio controls preload="none" class="h-9 w-full" src="{{ route('calls.recording', $c) }}"></audio><p class="text-ink-3">{{ __('Played from Zoom through HizFlow. Each play is recorded in the audit log.') }}</p></div>
                     @else
-                        <p class="text-ink-3">A recording exists in Zoom. It is not downloaded or played here.</p>
+                        <p class="text-ink-3">{{ __('A recording exists in Zoom. It is not downloaded or played here.') }}</p>
                     @endif
                 @endif
                 @if ($c->review_status === 'reviewed')<p class="text-ink-3">Reviewed by {{ $c->reviewer?->name }}@if ($c->review_note): {{ $c->review_note }}@endif</p>@endif
                 @include('leads.partials.call-extras', ['c' => $c])
                 @if (auth()->user()->canAct() && $lead->first_response_at === null && $c->wasAnswered())
-                    <form method="post" action="{{ route('calls.contact', $c) }}" class="mt-2">@csrf<button type="submit" class="{{ $btn }}">This was the first real contact</button></form>
+                    <form method="post" action="{{ route('calls.contact', $c) }}" class="mt-2">@csrf<button type="submit" class="{{ $btn }}">{{ __('This was the first real contact') }}</button></form>
                 @endif
             </li>
         @empty
-            <li class="text-[13.5px] text-ink-3">No calls reported for this lead yet.</li>
+            <li class="text-[13.5px] text-ink-3">{{ __('No calls reported for this lead yet.') }}</li>
         @endforelse
     </ul>
     <div class="mt-3 grid gap-2 text-[12.5px] text-ink-3">
         @if ($lead->phone && \App\Support\CallSettings::embeddedDialer() && \App\Services\Calls\ZoomConnection::isConnected() && auth()->user()->canAct())
-            <div class="flex flex-wrap items-center gap-2"><button type="button" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" data-dial-number="{{ $digits($lead->phone_e164 ?: $lead->phone) }}" data-dial-url="{{ route('leads.dial', $lead) }}">Call here</button><span>Opens the Zoom Phone dialer in this page and dials.</span></div>
+            <div class="flex flex-wrap items-center gap-2"><button type="button" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" data-dial-number="{{ $digits($lead->phone_e164 ?: $lead->phone) }}" data-dial-url="{{ route('leads.dial', $lead) }}">Call here</button><span>{{ __('Opens the Zoom Phone dialer in this page and dials.') }}</span></div>
         @endif
         @if ($lead->phone)
-            <div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="tel:{{ $digits($lead->phone) }}">Call {{ $lead->phone }}</a><span>Opens your phone app. The call is added here when the phone system reports it.</span></div>
-            @if (\App\Services\Calls\ZoomConnection::isConnected())<div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="zoomphonecall://{{ $digits($lead->phone) }}">Call in Zoom Phone</a><span>Needs the Zoom desktop app.</span></div>@endif
+            <div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="tel:{{ $digits($lead->phone) }}">Call {{ $lead->phone }}</a><span>{{ __('Opens your phone app. The call is added here when the phone system reports it.') }}</span></div>
+            @if (\App\Services\Calls\ZoomConnection::isConnected())<div class="flex flex-wrap items-center gap-2"><a class="{{ $btn }}" href="zoomphonecall://{{ $digits($lead->phone) }}">Call in Zoom Phone</a><span>{{ __('Needs the Zoom desktop app.') }}</span></div>@endif
         @endif
     </div>
 </section>

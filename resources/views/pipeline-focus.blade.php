@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Pipeline')
+@section('title', __('Pipeline'))
 
 @php
     $hue = fn ($name) => crc32((string) $name) % 6;
@@ -11,7 +11,7 @@
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-5 md:px-8">
         <div class="min-w-0">
-            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Pipeline</h1>
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Pipeline') }}</h1>
             <p class="mt-1 text-[14px] text-ink-2">
                 {{ $pipeline->name }}.
                 @if ($openTotals) {{ $money($openTotals) }} still open. @else Nothing valued yet. @endif
@@ -19,8 +19,8 @@
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <form method="get" x-data="autoSubmit">
-                @if ($pipelines->count() > 1)<x-ui.pick name="pipeline" label="Pipeline" :value="$pipeline->id" :options="$pipelines->pluck('name', 'id')->all()"/>@endif
-                <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Everyone\'s deals', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
+                @if ($pipelines->count() > 1)<x-ui.pick name="pipeline" label="{{ __('Pipeline') }}" :value="$pipeline->id" :options="$pipelines->pluck('name', 'id')->all()"/>@endif
+                <x-ui.pick name="owner" label="{{ __('Owner') }}" :value="request('owner')" :options="collect(['' => 'Everyone\'s deals', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
             </form>
             @if ($canAct)
                 <a href="{{ route('deals.create', $pipeline->is_default ? [] : ['pipeline' => $pipeline->id]) }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
@@ -54,7 +54,7 @@
                                 @if ($deal->owner)
                                     <span class="flex min-w-0 items-center gap-2 text-[12.5px] text-ink-2"><span class="av av-{{ $hue($deal->owner->name) }} grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold">{{ strtoupper(mb_substr($deal->owner->name, 0, 1)) }}</span><span class="truncate">{{ $deal->owner->name }}</span></span>
                                 @else
-                                    <span class="text-[12.5px] text-late">Unassigned</span>
+                                    <span class="text-[12.5px] text-late">{{ __('Unassigned') }}</span>
                                 @endif
                                 @if ($canAct)
                                     <form method="post" action="{{ route('deals.move', $deal) }}" x-data="stageMove" class="shrink-0">
@@ -68,7 +68,7 @@
                             </div>
                         </article>
                     @empty
-                        <p class="px-2 py-6 text-center text-[13px] text-ink-3">No deals here.</p>
+                        <p class="px-2 py-6 text-center text-[13px] text-ink-3">{{ __('No deals here.') }}</p>
                     @endforelse
                     @if ($col['count'] > $col['shown'])
                         @php($next = min(\App\Queries\DealBoard::MAX, $col['limit'] + \App\Queries\DealBoard::PAGE))
@@ -77,7 +77,7 @@
                             @if ($col['limit'] < \App\Queries\DealBoard::MAX)
                                 <a href="{{ request()->fullUrlWithQuery(['show' => $shown + [$col['stage']->id => $next]]) }}" class="mt-1.5 inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 font-medium text-ink-2 transition hover:bg-surface-3">Show {{ $next - $col['limit'] }} more</a>
                             @else
-                                <p class="mt-1">That is the most one column shows. Use the owner filter to narrow it.</p>
+                                <p class="mt-1">{{ __('That is the most one column shows. Use the owner filter to narrow it.') }}</p>
                             @endif
                         </div>
                     @endif

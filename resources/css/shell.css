@@ -123,3 +123,19 @@ body { background:
     select[class~="border-line"],
     textarea[class~="border-line"] { border-color: var(--edge); }
 }
+
+/* The language buttons in the sidebar. A native <details>: no script needed. */
+.app-lang { margin: 0 0.25rem; position: relative; }
+.app-lang > summary { list-style: none; display: flex; align-items: center; gap: 0.65rem; height: 2.25rem; padding: 0 0.5rem; border-radius: 0.5rem; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.app-lang > summary::-webkit-details-marker { display: none; }
+.app-lang > summary:hover, .app-lang[open] > summary { background: var(--surface-3); color: var(--ink); }
+.app-lang > summary svg { width: 17px; height: 17px; color: var(--ink-3); }
+.app-lang .lang-list { position: absolute; inset-inline-start: 0; bottom: calc(100% + 0.25rem); z-index: 50; min-width: 11rem; display: grid; padding: 0.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem; box-shadow: var(--shadow-pop); }
+.app-lang .lang-list button { display: block; width: 100%; text-align: start; padding: 0.5rem 0.65rem; border-radius: 0.5rem; background: none; border: 0; color: var(--ink); font-size: 13.5px; cursor: pointer; }
+.app-lang .lang-list button:hover, .app-lang .lang-list button:focus-visible { background: var(--surface-3); }
+.app-lang .lang-list button[aria-current='true'] { font-weight: 700; background: var(--surface-2); }
+/* Scripts the interface font does not have: use the fonts that ship with the system, and keep letters joined. */
+html[lang='ar'] body, html[lang='ur'] body { font-family: 'Segoe UI', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, 'Geeza Pro', system-ui, sans-serif; letter-spacing: 0; }
+html[lang='ur'] body { font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Jameel Noori Nastaleeq', 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.8; }
+html[lang='hi'] body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', 'Kohinoor Devanagari', 'Segoe UI', system-ui, sans-serif; }
+html[lang='ar'] *, html[lang='ur'] * { letter-spacing: 0 !important; }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $localeDir ?? 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,14 +17,14 @@
     <div class="max-w-md">
         <a href="{{ url('/') }}" class="inline-flex items-center gap-2.5">
             <span class="grid size-9 place-items-center rounded-xl bg-ink text-canvas"><svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg></span>
-            <span class="text-[19px] font-semibold tracking-tight">HizFlow</span>
+            <span class="text-[19px] font-semibold tracking-tight">{{ __('HizFlow') }}</span>
         </a>
         <p class="clock mt-10 text-[56px] font-semibold leading-none tracking-tight text-ink-3" aria-label="Error code @yield('code')">@yield('code')</p>
         <h1 class="mt-4 text-[26px] font-semibold leading-8 tracking-[-0.02em]">@yield('title')</h1>
         <p class="mt-2 text-[15px] leading-relaxed text-ink-2">@yield('message')</p>
         <div class="mt-7 flex flex-wrap justify-center gap-2">
-            <a href="{{ url('/today') }}" class="inline-flex h-11 items-center rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90">Go to Today</a>
-            <a href="{{ url('/') }}" class="inline-flex h-11 items-center rounded-xl border border-line-strong px-6 text-[14.5px] font-medium text-ink-2 transition hover:bg-surface-3">Home page</a>
+            <a href="{{ url('/today') }}" class="inline-flex h-11 items-center rounded-xl bg-accent px-6 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90">{{ __('Go to Today') }}</a>
+            <a href="{{ url('/') }}" class="inline-flex h-11 items-center rounded-xl border border-line-strong px-6 text-[14.5px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('Home page') }}</a>
         </div>
     </div>
 </main>

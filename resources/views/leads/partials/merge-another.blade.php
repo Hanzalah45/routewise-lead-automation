@@ -4,14 +4,14 @@
     $recent = \App\Models\LeadMerge::where('survivor_id', $lead->id)->whereNull('undone_at')->where('created_at', '>=', now()->subDays(\App\Models\LeadMerge::DAYS))->orderByDesc('id')->get();
 @endphp
 @if ($canMerge || $recent->isNotEmpty())
-    <section class="mb-8" aria-label="Merge leads">
-        <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Same person twice?</h2>
+    <section class="mb-8" aria-label="{{ __('Merge leads') }}">
+        <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Same person twice?') }}</h2>
         @if ($canMerge)
             <details class="mt-2 rounded-2xl bg-surface-2 px-4 py-3" x-data="closer" @keydown.escape="close">
-                <summary class="cursor-pointer list-none text-[13.5px] font-medium text-ink-2">Merge another lead into this one</summary>
+                <summary class="cursor-pointer list-none text-[13.5px] font-medium text-ink-2">{{ __('Merge another lead into this one') }}</summary>
                 <form method="post" action="{{ route('leads.merge-another', $lead->uuid) }}" class="mt-3 grid gap-3" novalidate>@csrf
-                    <x-ui.lookup name="other" uid="merge-other" label="Lead to merge into this one" kind="leads" placeholder="Search name, email or phone" hint="This lead stays. The one you pick moves its history, messages and follow-ups here, and its own page is removed. You can undo it for 30 days."/>
-                    <button type="submit" class="h-10 rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Merge into this lead</button>
+                    <x-ui.lookup name="other" uid="merge-other" label="{{ __('Lead to merge into this one') }}" kind="leads" placeholder="{{ __('Search name, email or phone') }}" hint="{{ __('This lead stays. The one you pick moves its history, messages and follow-ups here, and its own page is removed. You can undo it for 30 days.') }}"/>
+                    <button type="submit" class="h-10 rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('Merge into this lead') }}</button>
                 </form>
             </details>
         @endif

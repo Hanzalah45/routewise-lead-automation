@@ -14,12 +14,12 @@
 @if(! $tw).zdial-note { border-top: 1px solid #eef0f5; }@endif
 @media (max-width: 767px) { .zdial { bottom: 76px; } }
 </style>
-<div class="zdial" id="zdial" role="complementary" aria-label="Zoom Phone dialer">
+<div class="zdial" id="zdial" role="complementary" aria-label="{{ __('Zoom Phone dialer') }}">
     <div class="zdial-panel{{ $tw ? ' border border-line bg-surface shadow-pop' : '' }}">
-        <iframe id="zoom-embeddable-phone-iframe" title="Zoom Phone dialer" src="https://applications.zoom.us/integration/phone/embeddablephone/home" allow="clipboard-read; clipboard-write https://applications.zoom.us"></iframe>
-        <div class="zdial-note {{ $tw ? 'border-t border-line text-[12px] text-ink-3' : 'fs-xs text-muted-2' }}">Sign in to Zoom inside the dialer. Audio runs through the Zoom desktop app, which must be signed in too.</div>
+        <iframe id="zoom-embeddable-phone-iframe" title="{{ __('Zoom Phone dialer') }}" src="https://applications.zoom.us/integration/phone/embeddablephone/home" allow="clipboard-read; clipboard-write https://applications.zoom.us"></iframe>
+        <div class="zdial-note {{ $tw ? 'border-t border-line text-[12px] text-ink-3' : 'fs-xs text-muted-2' }}">{{ __('Sign in to Zoom inside the dialer. Audio runs through the Zoom desktop app, which must be signed in too.') }}</div>
     </div>
-    <button type="button" class="{{ $tw ? 'inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-[13.5px] font-medium text-accent-ink shadow-pop' : 'btn btn-primary btn-sm shadow' }}" id="zdial-toggle" aria-expanded="false" aria-controls="zdial">@unless($tw)<i class="bi bi-telephone me-1"></i>@endunless<span id="zdial-status">Dialer</span></button>
+    <button type="button" class="{{ $tw ? 'inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-[13.5px] font-medium text-accent-ink shadow-pop' : 'btn btn-primary btn-sm shadow' }}" id="zdial-toggle" aria-expanded="false" aria-controls="zdial">@unless($tw)<i class="bi bi-telephone me-1"></i>@endunless<span id="zdial-status">{{ __('Dialer') }}</span></button>
 </div>
 <script nonce="{{ $cspNonce ?? '' }}">
 (() => {

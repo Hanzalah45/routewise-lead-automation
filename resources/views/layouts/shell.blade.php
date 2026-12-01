@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $localeDir ?? 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -34,18 +34,18 @@
     $user = auth()->user();
 @endphp
 <body class="min-h-dvh bg-canvas text-ink" x-data="shell">
-<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-[14px] focus:font-medium focus:text-ink focus:shadow-pop">Skip to the main content</a>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-[14px] focus:font-medium focus:text-ink focus:shadow-pop">{{ __('Skip to the main content') }}</a>
 <div class="flex min-h-dvh md:h-dvh md:overflow-hidden">
     {{-- Sidebar: five or six places, nothing else --}}
-    <aside class="nav-aside hidden md:flex w-[220px] min-h-0 shrink-0 flex-col px-3 py-4" aria-label="Main">
+    <aside class="nav-aside hidden md:flex w-[220px] min-h-0 shrink-0 flex-col px-3 py-4" aria-label="{{ __('Main') }}">
         <div class="flex shrink-0 items-start justify-between pb-5">
         <a href="{{ route('today') }}" class="flex items-center gap-2 px-2">
             <span class="grid size-7 place-items-center rounded-lg bg-ink text-canvas">
                 <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg>
             </span>
-            <span class="text-[15px] font-semibold tracking-tight">HizFlow</span>
+            <span class="text-[15px] font-semibold tracking-tight">{{ __('HizFlow') }}</span>
         </a>
-        <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Hide the menu" title="Hide the menu">
+        <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="{{ __('Hide the menu') }}" title="{{ __('Hide the menu') }}">
             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="rtl:hidden" d="M15 6l-6 6 6 6"/><path class="hidden rtl:inline" d="M9 6l6 6-6 6"/></svg>
         </button>
         </div>
@@ -59,21 +59,22 @@
                     <svg viewBox="0 0 24 24" class="size-[17px] {{ $on ? 'text-accent' : 'text-ink-3 group-hover:text-ink-2' }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
                     {{ $label }}
                     @if ($label === 'Today' && ($navOverdue ?? 0) > 0)
-                        <span data-nav-badge title="Leads past their reply deadline" class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $navOverdue }}</span>
+                        <span data-nav-badge title="{{ __('Leads past their reply deadline') }}" class="ms-auto rounded-md bg-late-soft px-1.5 text-[11px] font-semibold text-late">{{ $navOverdue }}</span>
                     @endif
                     @if ($label === 'Mentions' && ($navMentions ?? 0) > 0)
-                        <span data-nav-badge title="Teammates who asked you to look at a lead" class="ms-auto rounded-md bg-accent-soft px-1.5 text-[11px] font-semibold text-accent">{{ $navMentions }}</span>
+                        <span data-nav-badge title="{{ __('Teammates who asked you to look at a lead') }}" class="ms-auto rounded-md bg-accent-soft px-1.5 text-[11px] font-semibold text-accent">{{ $navMentions }}</span>
                     @endif
                 </a>
             @endforeach
         </nav>
         <div class="mt-2 grid shrink-0 gap-1">
             <div class="flex items-center gap-1 px-1">
-                <button type="button" @click="toggleDark" class="flex h-9 flex-1 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 hover:text-ink" aria-label="Switch between light and dark mode">
+                <button type="button" @click="toggleDark" data-label-dark="{{ __('Dark mode') }}" data-label-light="{{ __('Light mode') }}" class="flex h-9 flex-1 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 hover:text-ink" aria-label="{{ __('Switch between light and dark mode') }}">
                     <svg viewBox="0 0 24 24" class="size-[17px] text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
-                    <span x-text="themeLabel">Dark mode</span>
+                    <span x-text="themeLabel">{{ __('Dark mode') }}</span>
                 </button>
             </div>
+            <x-language-switcher class="app-lang"/>
             <div class="flex items-center gap-2.5 rounded-lg px-2 py-2">
                 <span class="grid size-8 place-items-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                 <span class="min-w-0 flex-1 leading-tight">
@@ -93,15 +94,15 @@
 
     {{-- With the menu hidden, dark mode and sign out stay one click away at the bottom of this thin strip. --}}
     <div class="nav-rail hidden w-11 shrink-0 flex-col items-center justify-between pt-4 pb-4 md:py-4">
-        <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Show the menu" title="Show the menu">
+        <button type="button" @click="toggleNav" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="{{ __('Show the menu') }}" title="{{ __('Show the menu') }}">
             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="rtl:hidden" d="M9 6l6 6-6 6"/><path class="hidden rtl:inline" d="M15 6l-6 6 6 6"/></svg>
         </button>
         <div class="grid gap-1">
-            <button type="button" @click="toggleDark" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Switch between light and dark mode" title="Dark or light mode">
+            <button type="button" @click="toggleDark" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="{{ __('Switch between light and dark mode') }}" title="{{ __('Dark or light mode') }}">
                 <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
             </button>
             <form method="post" action="{{ route('logout') }}">@csrf
-                <button type="submit" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="Sign out" title="Sign out">
+                <button type="submit" class="grid size-8 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink" aria-label="{{ __('Sign out') }}" title="{{ __('Sign out') }}">
                     <svg viewBox="0 0 24 24" class="size-4 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg>
                 </button>
             </form>
@@ -116,7 +117,7 @@
             $flash = collect(['status' => ['bg-ok-soft text-ok', 'status'], 'notice' => ['bg-accent-soft text-accent', 'status'], 'error' => ['bg-late-soft text-late', 'alert']])->filter(fn ($v, $k) => $flashText[$k]);
         ?>
         <main id="main" tabindex="-1" class="sheet-glow focus:outline-none flex min-h-dvh flex-1 flex-col md:min-h-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:shadow-pop">
-            @if (config('routewise.public_demo'))<p class="shrink-0 border-b border-line bg-accent-soft px-5 py-2 text-[13px] text-ink-2 md:px-8" role="note"><strong class="text-ink">Public demo.</strong> Synthetic data only. The CRM is a bundled mock, notifications are only recorded, and the data resets daily. You are signed in as an agent, so owner, rule and secret settings are read-only.</p>@endif
+            @if (config('routewise.public_demo'))<p class="shrink-0 border-b border-line bg-accent-soft px-5 py-2 text-[13px] text-ink-2 md:px-8" role="note"><strong class="text-ink">{{ __('Public demo.') }}</strong> Synthetic data only. The CRM is a bundled mock, notifications are only recorded, and the data resets daily. You are signed in as an agent, so owner, rule and secret settings are read-only.</p>@endif
             @include('partials.trial-banner', ['tw' => true])
             @include('partials.search-box', ['id' => 'search-top', 'class' => 'shrink-0 px-5 pt-3 md:hidden'])
             {{-- What just happened sits at the top of the page, in the flow, so it can never cover a title or a button. A message that only repeats
@@ -128,9 +129,9 @@
                             <span class="min-w-0 flex-1 break-words">{{ $flashText[$key] }}</span>
                             @if ($key === 'status' && session('undo_item'))
                                 {{-- A delete moves the record to the trash for 30 days: this puts it straight back. --}}
-                                <form method="post" action="{{ route('trash.restore', session('undo_item')) }}" class="shrink-0">@csrf<button type="submit" class="-my-1 inline-flex h-8 items-center rounded-lg border border-current px-3 text-[13px] font-semibold hover:bg-surface/40">Undo</button></form>
+                                <form method="post" action="{{ route('trash.restore', session('undo_item')) }}" class="shrink-0">@csrf<button type="submit" class="-my-1 inline-flex h-8 items-center rounded-lg border border-current px-3 text-[13px] font-semibold hover:bg-surface/40">{{ __('Undo') }}</button></form>
                             @endif
-                            <button type="button" @click="hide" class="-me-1 grid size-6 shrink-0 place-items-center rounded-md opacity-70 hover:opacity-100" aria-label="Close this message"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                            <button type="button" @click="hide" class="-me-1 grid size-6 shrink-0 place-items-center rounded-md opacity-70 hover:opacity-100" aria-label="{{ __('Close this message') }}"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                         </div>
                     @endforeach
                 </div>
@@ -144,8 +145,8 @@
                 <a href="{{ $href }}" class="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium {{ $on ? 'text-accent' : 'text-ink-3' }}">
                     <span class="relative">
                         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
-                        @if ($label === 'Today' && ($navOverdue ?? 0) > 0)<span data-nav-badge title="Leads past their reply deadline" class="absolute -end-2.5 -top-1.5 rounded-full bg-late px-1 text-[11px] font-semibold leading-4 text-late-ink">{{ $navOverdue }}</span>@endif
-                        @if ($label === 'Mentions' && ($navMentions ?? 0) > 0)<span data-nav-badge title="Teammates who asked you to look at a lead" class="absolute -end-2.5 -top-1.5 rounded-full bg-accent px-1 text-[11px] font-semibold leading-4 text-accent-ink">{{ $navMentions }}</span>@endif
+                        @if ($label === 'Today' && ($navOverdue ?? 0) > 0)<span data-nav-badge title="{{ __('Leads past their reply deadline') }}" class="absolute -end-2.5 -top-1.5 rounded-full bg-late px-1 text-[11px] font-semibold leading-4 text-late-ink">{{ $navOverdue }}</span>@endif
+                        @if ($label === 'Mentions' && ($navMentions ?? 0) > 0)<span data-nav-badge title="{{ __('Teammates who asked you to look at a lead') }}" class="absolute -end-2.5 -top-1.5 rounded-full bg-accent px-1 text-[11px] font-semibold leading-4 text-accent-ink">{{ $navMentions }}</span>@endif
                     </span>
                     {{ $label }}
                 </a>

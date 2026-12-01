@@ -3,7 +3,7 @@
      Accessible combobox: arrows move, Enter chooses, Escape closes; the result count is read out politely. $value is the saved id, $text its label. --}}
 @php($id = ($uid ?? $name).'-lookup')
 <div @class(['sm:col-span-2' => $wide, 'w-56' => $compact]) x-data="lookup" data-url="{{ route('lookup', $kind) }}" data-value="{{ old($name, $value) }}" data-text="{{ old($name.'_text', $text) }}">
-    <label for="{{ $id }}" class="{{ $compact ? 'sr-only' : 'mb-1.5 block text-[13px] font-medium text-ink-2' }}">{{ $label }}@if ($required)<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> (required)</span>@endif</label>
+    <label for="{{ $id }}" class="{{ $compact ? 'sr-only' : 'mb-1.5 block text-[13px] font-medium text-ink-2' }}">{{ $label }}@if ($required)<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> {{ __('(required)') }}</span>@endif</label>
     <input type="hidden" name="{{ $name }}" x-ref="field" value="{{ old($name, $value) }}">
     {{-- The label of the chosen record travels with the form, so after a validation error the box still shows who was chosen. --}}
     <input type="hidden" name="{{ $name }}_text" x-ref="label" value="{{ old($name.'_text', $text) }}">

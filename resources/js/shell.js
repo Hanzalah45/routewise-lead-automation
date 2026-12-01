@@ -15,7 +15,7 @@ const fmt = (zone, opts) => new Intl.DateTimeFormat('en', { timeZone: zone, ...o
 /** Theme and direction switches (the sidebar footer). */
 Alpine.data('shell', () => ({
     dark: document.documentElement.classList.contains('dark'),
-    get themeLabel() { return this.dark ? 'Light mode' : 'Dark mode'; },
+    get themeLabel() { const b = document.querySelector('[data-label-light]'); return this.dark ? (b?.dataset.labelLight || 'Light mode') : (b?.dataset.labelDark || 'Dark mode'); },
     toggleDark() {
         this.dark = !this.dark;
         document.documentElement.classList.toggle('dark', this.dark);

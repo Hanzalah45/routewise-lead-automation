@@ -46,7 +46,7 @@ class MarketingSiteTest extends TestCase
             $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html), "{$path} needs exactly one h1");
             $this->assertMatchesRegularExpression('/<meta name="description" content="[^"]{40,}"/', $html, "{$path} description");
             $this->assertMatchesRegularExpression('#<link rel="canonical" href="https?://[^"]+"#', $html, "{$path} canonical");
-            $this->assertStringContainsString('<html lang="en">', $html);
+            $this->assertStringContainsString('<html lang="en" dir="ltr">', $html);
             $this->assertStringContainsString('class="skip-link"', $html);
             $this->assertSame(0, preg_match_all('/<img(?![^>]*\balt=)/', $html), "{$path} has an image without alt text");
 

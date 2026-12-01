@@ -6,8 +6,8 @@
     $canMerge = auth()->user()->canAct() && ! $lead->erased_at;
 @endphp
 @if ($isDup)
-    <section class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" aria-label="Duplicate" role="status">
-        <p class="text-[14px] font-medium">Same person as an earlier lead</p>
+    <section class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" aria-label="{{ __('Duplicate') }}" role="status">
+        <p class="text-[14px] font-medium">{{ __('Same person as an earlier lead') }}</p>
         <p class="mt-0.5 text-[12.5px] text-ink-3">This enquiry came in after {{ $original ? $original->fullName() : 'another lead' }} and was linked to it. It is not counted in your reports.</p>
         <div class="mt-3 flex flex-wrap items-center gap-2">
             @if ($original)<a href="{{ route('leads.focus', $original->uuid) }}" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Open the earlier lead</a>@endif
@@ -17,7 +17,7 @@
         </div>
     </section>
 @elseif ($dups->isNotEmpty())
-    <section class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" aria-label="Duplicates">
+    <section class="mb-8 rounded-2xl bg-surface-2 px-4 py-3.5" aria-label="{{ __('Duplicates') }}">
         <p class="text-[14px] font-medium">{{ $dups->count() }} later {{ $dups->count() === 1 ? 'enquiry' : 'enquiries' }} from the same person</p>
         <ul class="mt-2 grid gap-1.5" role="list">
             @foreach ($dups as $d)

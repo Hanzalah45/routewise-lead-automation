@@ -40,5 +40,8 @@ Route::post('/book/manage/{meeting}/cancel', [\App\Http\Controllers\PublicBookin
 Route::get('/book/{slug}', [\App\Http\Controllers\PublicBookingController::class, 'show'])->where('slug', '[a-z0-9\-]+')->middleware('throttle:60,1')->name('book.page');
 Route::post('/book/{slug}', [\App\Http\Controllers\PublicBookingController::class, 'store'])->where('slug', '[a-z0-9\-]+')->middleware('throttle:10,1')->name('book.store');
 
+// The language buttons (website and app): remembers the choice in a cookie and, when signed in, on the account.
+Route::post('/locale', [\App\Http\Controllers\LocaleController::class, 'update'])->middleware('throttle:60,1')->name('locale.update');
+
 // The hosted "thank you" page a website form sends a visitor to when the site has no thank-you page of its own.
 Route::get('/f/{slug}/thanks', [\App\Http\Controllers\Api\FormController::class, 'thanks'])->where('slug', '[a-z0-9\-]+')->name('forms.thanks');
