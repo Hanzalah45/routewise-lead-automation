@@ -88,10 +88,11 @@ class DealController extends Controller
     /** @return array<string,mixed> */
     private function formData(Deal $deal): array
     {
-        $pipeline = $this->pipelines->ensureDefault();
+        // An existing deal can only move inside its own pipeline. A new deal may start in any pipeline: the form lists every stage, grouped by pipeline.
+        $pipeline = $deal->exists ? $this->pipelines->resolve($deal->pipeline_id) : $this->pipelines->resolve(request()->query('pipeline'));
 
         return [
-            'deal' => $deal, 'pipeline' => $pipeline, 'owners' => Owner::where(fn ($q) => $q->where('active', true)->orWhere('id', $deal->owner_id))->orderBy('name')->get(),
+            'deal' => $deal, 'pipeline' => $pipeline, 'pipelines' => $deal->exists ? collect([$pipeline]) : $this->pipelines->all(), 'owners' => Owner::where(fn ($q) => $q->where('active', true)->orWhere('id', $deal->owner_id))->orderBy('name')->get(),
         ];
     }
 }

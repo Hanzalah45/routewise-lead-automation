@@ -19,10 +19,11 @@
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <form method="get" x-data="autoSubmit">
+                @if ($pipelines->count() > 1)<x-ui.pick name="pipeline" label="Pipeline" :value="$pipeline->id" :options="$pipelines->pluck('name', 'id')->all()"/>@endif
                 <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Everyone\'s deals', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
             </form>
             @if ($canAct)
-                <a href="{{ route('deals.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
+                <a href="{{ route('deals.create', $pipeline->is_default ? [] : ['pipeline' => $pipeline->id]) }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New deal
                 </a>
             @endif

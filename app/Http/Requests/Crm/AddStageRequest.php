@@ -15,10 +15,11 @@ class AddStageRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($v) {
-            if (PipelineStage::whereRaw('lower(name) = ?', [mb_strtolower((string) $this->input('name'))])->exists()) {
+            $pipelineId = app(\App\Services\Crm\Native\PipelineProvisioner::class)->resolve($this->input('pipeline'))->id;
+            if (PipelineStage::where('pipeline_id', $pipelineId)->whereRaw('lower(name) = ?', [mb_strtolower((string) $this->input('name'))])->exists()) {
                 $v->errors()->add('name', 'A stage with this name already exists. Choose a different name.');
             }
-            if (PipelineStage::count() >= 20) {
+            if (PipelineStage::where('pipeline_id', $pipelineId)->count() >= 20) {
                 $v->errors()->add('name', 'A pipeline can have at most 20 stages.');
             }
         });

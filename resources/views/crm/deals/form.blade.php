@@ -15,7 +15,13 @@
         <option value="confirmed" @selected(old('amount_status', $deal->amount_status) === 'confirmed')>Confirmed</option>
     </x-ui.f-select>
     <x-ui.f-input name="expected_close_on" label="Expected close" type="date" min="2000-01-02" max="2099-12-31" autocomplete="off" :value="$deal->expected_close_on?->format('Y-m-d')"/>
-    <x-ui.f-select name="stage_id" label="Stage" :hint="$deal->exists ? 'Moving a deal to Won or Lost closes it.' : 'A new deal starts in the first open stage unless you choose another.'">@foreach ($pipeline->stages as $s)<option value="{{ $s->id }}" @selected((string) old('stage_id', $deal->stage_id ?? $pipeline->stages->firstWhere('kind', 'open')?->id) === (string) $s->id)>{{ $s->name }}</option>@endforeach</x-ui.f-select>
+    <x-ui.f-select name="stage_id" label="Stage" :hint="$deal->exists ? 'Moving a deal to Won or Lost closes it. A deal stays in its own pipeline.' : ($pipelines->count() > 1 ? 'Choosing a stage also chooses the pipeline. A new deal starts in the first open stage of the pipeline you came from unless you choose another.' : 'A new deal starts in the first open stage unless you choose another.')">
+        @foreach ($pipelines as $p)
+            @if ($pipelines->count() > 1)<optgroup label="{{ $p->name }}">@endif
+            @foreach ($p->stages as $s)<option value="{{ $s->id }}" @selected((string) old('stage_id', $deal->stage_id ?? $pipeline->stages->firstWhere('kind', 'open')?->id) === (string) $s->id)>{{ $s->name }}</option>@endforeach
+            @if ($pipelines->count() > 1)</optgroup>@endif
+        @endforeach
+    </x-ui.f-select>
     <x-ui.f-select name="owner_id" label="Owner"><option value="">Unassigned</option>@foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) old('owner_id', $deal->owner_id) === (string) $o->id)>{{ $o->name }}</option>@endforeach</x-ui.f-select>
     <x-ui.lookup name="contact_id" label="Contact" kind="contacts" :value="$deal->contact_id" :text="$deal->contact?->fullName()" placeholder="Search name, email or phone"/>
     <x-ui.lookup name="company_id" label="Company" kind="companies" :value="$deal->company_id" :text="$deal->company?->name" placeholder="Search name or web domain"/>

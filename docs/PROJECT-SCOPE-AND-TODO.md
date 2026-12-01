@@ -123,7 +123,7 @@ Order is a proposal; the owner decides.
 - [ ] Zapier, Make and Google Sheets connectors
 - [ ] Two-way Google and Outlook calendar sync (needs the owner's app approval)
 - [x] Tags on contacts, companies and deals - built 1 Dec 2026, with a tag filter on the Contacts and Companies lists
-- [ ] More than one pipeline
+- [x] More than one pipeline - built 1 Dec 2026 (up to 5; Settings > Pipeline stages; a board switcher; reports add up all of them)
 - [x] Attachments on a lead - built 1 Dec 2026 (private disk, 10 MB a file, 20 a lead)
 - [x] Filter the Leads list by a custom field - built 1 Dec 2026
 - [ ] Custom fields in CSV import and on contacts and deals

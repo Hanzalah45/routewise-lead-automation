@@ -26,14 +26,41 @@ class PipelineProvisioner
             return $existing;
         }
 
-        return DB::transaction(function () {
-            $pipeline = Pipeline::create(['name' => 'Sales pipeline', 'is_default' => true]);
-            foreach (self::DEFAULT_STAGES as $i => [$name, $probability, $kind]) {
-                PipelineStage::create(['pipeline_id' => $pipeline->id, 'name' => $name, 'position' => $i + 1, 'probability' => $probability, 'kind' => $kind]);
-            }
+        return DB::transaction(fn () => $this->make('Sales pipeline', true));
+    }
 
-            return $pipeline->load('stages');
-        });
+    public const MAX_PIPELINES = 5;
+
+    /** The pipeline with this id in the current workspace, or the default one when none (or a stranger's) is asked for. */
+    public function resolve(mixed $id): Pipeline
+    {
+        $found = is_scalar($id) && ctype_digit((string) $id) ? Pipeline::with('stages')->find((int) $id) : null;
+
+        return $found ?? $this->ensureDefault();
+    }
+
+    /** Every pipeline of the workspace, the default first. @return \Illuminate\Support\Collection<int,Pipeline> */
+    public function all(): \Illuminate\Support\Collection
+    {
+        $this->ensureDefault();
+
+        return Pipeline::with('stages')->orderByDesc('is_default')->orderBy('name')->get();
+    }
+
+    /** A further pipeline with the same six starting stages, to be renamed and shaped in Settings. */
+    public function create(string $name): Pipeline
+    {
+        return DB::transaction(fn () => $this->make(trim($name), false));
+    }
+
+    private function make(string $name, bool $default): Pipeline
+    {
+        $pipeline = Pipeline::create(['name' => $name, 'is_default' => $default]);
+        foreach (self::DEFAULT_STAGES as $i => [$stageName, $probability, $kind]) {
+            PipelineStage::create(['pipeline_id' => $pipeline->id, 'name' => $stageName, 'position' => $i + 1, 'probability' => $probability, 'kind' => $kind]);
+        }
+
+        return $pipeline->load('stages');
     }
 
     /** The stage a new inbound deal starts in: the first open stage. */

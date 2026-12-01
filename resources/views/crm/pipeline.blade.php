@@ -15,10 +15,39 @@
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ $pipeline->name }}. Win probability is your estimate of how often a deal in that stage is won; the pipeline report uses it. Save your name changes before you move or delete a stage: moving reloads the page.</p>
     </header>
 
+    <section class="shrink-0 border-t border-line px-5 py-4 md:px-8" aria-label="Your pipelines">
+        <nav class="flex flex-wrap items-center gap-2" aria-label="Pipelines">
+            @foreach ($pipelines as $p)
+                <a href="{{ route('pipeline.edit', ['pipeline' => $p->id]) }}" @if ($p->id === $pipeline->id) aria-current="page" @endif class="inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-medium transition {{ $p->id === $pipeline->id ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2 hover:bg-surface-3' }}">{{ $p->name }}@if ($p->is_default)<span class="ms-1.5 text-[11px] font-normal text-ink-3">default</span>@endif</a>
+            @endforeach
+        </nav>
+        <div class="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
+            <form method="post" action="{{ route('pipelines.rename', $pipeline) }}" class="flex items-end gap-2" novalidate>@csrf @method('PUT')
+                <div><label for="pipeline-name" class="mb-1 block text-[12.5px] font-medium text-ink-2">Name of this pipeline</label><input id="pipeline-name" name="name" value="{{ old('name', $pipeline->name) }}" required minlength="2" maxlength="60" class="h-10 w-56 rounded-xl border border-line bg-surface px-3 text-[14px] outline-none focus:border-accent"></div>
+                <button type="submit" class="h-10 rounded-xl border border-line-strong px-3.5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Rename</button>
+            </form>
+            @if (! $pipeline->is_default)
+                @if ($dealCount === 0)
+                    <x-ui.confirm-delete :action="route('pipelines.destroy', $pipeline)" :message="'The pipeline \''.$pipeline->name.'\' and its stages are deleted. It has no deals.'" label="Delete this pipeline" confirm="Yes, delete it"/>
+                @else
+                    <p class="text-[12.5px] text-ink-3">{{ number_format($dealCount) }} {{ $dealCount === 1 ? 'deal is' : 'deals are' }} in this pipeline, so it cannot be deleted yet.</p>
+                @endif
+            @endif
+        </div>
+        @if ($pipelines->count() < $maxPipelines)
+            <form method="post" action="{{ route('pipelines.store') }}" class="mt-4 flex flex-wrap items-end gap-2" novalidate>@csrf
+                <div><label for="new-pipeline" class="mb-1 block text-[12.5px] font-medium text-ink-2">Add another pipeline (up to {{ $maxPipelines }})</label><input id="new-pipeline" name="name" required minlength="2" maxlength="60" placeholder="Renewals" class="h-10 w-56 rounded-xl border border-line bg-surface px-3 text-[14px] outline-none placeholder:text-ink-3 focus:border-accent"></div>
+                <button type="submit" class="h-10 rounded-xl border border-line-strong px-3.5 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Add pipeline</button>
+            </form>
+        @endif
+        <p class="mt-3 max-w-2xl text-[12.5px] text-ink-3">A deal stays in the pipeline it was made in. New deals that come from leads go into the default pipeline. Reports add up every pipeline.</p>
+    </section>
+
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">
         <section class="min-w-0 flex-1" aria-label="Stages">
             <form method="post" action="{{ route('pipeline.update') }}" novalidate>
                 @csrf @method('PUT')
+                <input type="hidden" name="pipeline" value="{{ $pipeline->id }}">
                 <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">Stages · {{ $pipeline->stages->count() }}</h2>
                 <ul role="list">
                     @foreach ($pipeline->stages as $s)
@@ -64,6 +93,7 @@
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[360px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Add a stage">
             <h2 class="{{ $h }}">Add a stage</h2>
             <form method="post" action="{{ route('pipeline.stages.store') }}" novalidate class="mt-4 grid gap-4">@csrf
+                <input type="hidden" name="pipeline" value="{{ $pipeline->id }}">
                 <x-ui.f-input name="name" id="new-name" label="Name" required maxlength="60" hint="Up to 60 characters."/>
                 <x-ui.f-input name="probability" id="new-prob" label="Win probability (%)" type="number" required min="0" max="100" step="1" inputmode="numeric" value="40" hint="0 to 100. Your own estimate of how often a deal in this stage is won."/>
                 <button type="submit" class="h-11 rounded-xl border border-line-strong text-[14.5px] font-medium text-ink-2 transition hover:bg-surface-3">Add stage</button>

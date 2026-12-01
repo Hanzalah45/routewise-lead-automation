@@ -9,34 +9,88 @@ use App\Actions\Crm\SavePipelineStages;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Crm\AddStageRequest;
 use App\Http\Requests\Crm\UpdateStagesRequest;
+use App\Models\AuditLog;
+use App\Models\Pipeline;
 use App\Models\PipelineStage;
 use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/** Pipeline stages for admins and owners (route-level "manage" gate). */
+/** Pipelines and their stages, for admins and owners (route-level "manage" gate). */
 class PipelineController extends Controller
 {
     public function __construct(private readonly PipelineProvisioner $pipelines) {}
 
-    public function edit(): View
+    public function edit(Request $request): View
     {
-        $pipeline = $this->pipelines->ensureDefault()->load(['stages' => fn ($q) => $q->withCount('deals')]);
+        $pipeline = $this->pipelines->resolve($request->query('pipeline'));
+        $pipeline->load(['stages' => fn ($q) => $q->withCount('deals')]);
 
-        return view('crm.pipeline', ['pipeline' => $pipeline]);
+        return view('crm.pipeline', [
+            'pipeline' => $pipeline, 'pipelines' => $this->pipelines->all(), 'dealCount' => $pipeline->deals()->count(), 'maxPipelines' => PipelineProvisioner::MAX_PIPELINES,
+        ]);
     }
 
     public function update(UpdateStagesRequest $request, SavePipelineStages $save): RedirectResponse
     {
-        $save->handle($this->pipelines->ensureDefault(), $request->validated('stages'), $request->user());
+        $save->handle($this->pipelines->resolve($request->input('pipeline')), $request->validated('stages'), $request->user());
 
         return back()->with('status', 'Pipeline saved.');
     }
 
+    /** Adds a further pipeline (up to five), with the six usual stages. */
+    public function store(Request $request): RedirectResponse
+    {
+        $name = $this->validName($request);
+        if (Pipeline::count() >= PipelineProvisioner::MAX_PIPELINES) {
+            return back()->withInput()->with('error', 'You can have at most '.PipelineProvisioner::MAX_PIPELINES.' pipelines. Delete one that is empty first.');
+        }
+        if (Pipeline::whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
+            return back()->withInput()->with('error', 'You already have a pipeline called "'.$name.'". Choose a different name.');
+        }
+        $pipeline = $this->pipelines->create($name);
+        AuditLog::record('crm.pipeline_created', $request->user(), $pipeline, ['pipeline' => $pipeline->name]);
+
+        return redirect()->route('pipeline.edit', ['pipeline' => $pipeline->id])->with('status', "Pipeline \"{$pipeline->name}\" added with the usual stages. Shape them below.");
+    }
+
+    public function rename(Request $request, Pipeline $pipeline): RedirectResponse
+    {
+        $name = $this->validName($request);
+        if (Pipeline::where('id', '!=', $pipeline->id)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
+            return back()->withInput()->with('error', 'You already have a pipeline called "'.$name.'". Choose a different name.');
+        }
+        $old = $pipeline->name;
+        $pipeline->update(['name' => $name]);
+        AuditLog::record('crm.pipeline_renamed', $request->user(), $pipeline, ['from' => $old, 'to' => $name]);
+
+        return back()->with('status', "Renamed to \"{$name}\".");
+    }
+
+    /** Only an empty pipeline that is not the default can go. Its deals are never moved or deleted behind anyone's back. */
+    public function destroy(Request $request, Pipeline $pipeline): RedirectResponse
+    {
+        if ($pipeline->is_default) {
+            return back()->with('error', 'The default pipeline cannot be deleted. New deals that come from leads go into it.');
+        }
+        if ($pipeline->deals()->exists()) {
+            return back()->with('error', 'This pipeline still has deals. Move or delete them first, then delete the pipeline.');
+        }
+        $name = $pipeline->name;
+        DB::transaction(function () use ($pipeline) {
+            $pipeline->stages()->delete();
+            $pipeline->delete();
+        });
+        AuditLog::record('crm.pipeline_deleted', $request->user(), null, ['pipeline' => $name]);
+
+        return redirect()->route('pipeline.edit')->with('status', "Pipeline \"{$name}\" deleted.");
+    }
+
     public function addStage(AddStageRequest $request, AddPipelineStage $add): RedirectResponse
     {
-        $add->handle($this->pipelines->ensureDefault(), $request->validated('name'), (int) $request->validated('probability'), $request->user());
+        $add->handle($this->pipelines->resolve($request->input('pipeline')), $request->validated('name'), (int) $request->validated('probability'), $request->user());
 
         return back()->with('status', 'Stage added before Won.');
     }
@@ -53,5 +107,12 @@ class PipelineController extends Controller
         $delete->handle($stage, $request->user());
 
         return back()->with('status', 'Stage deleted.');
+    }
+
+    private function validName(Request $request): string
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:60']], ['name.required' => 'Give the pipeline a name.', 'name.min' => 'A pipeline name needs at least 2 characters.']);
+
+        return trim((string) preg_replace('/\s+/u', ' ', $data['name']));
     }
 }

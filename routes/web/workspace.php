@@ -298,6 +298,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/pipeline', [PipelineController::class, 'edit'])->name('pipeline.edit');
         Route::put('/pipeline', [PipelineController::class, 'update'])->name('pipeline.update');
         Route::post('/pipeline/stages', [PipelineController::class, 'addStage'])->name('pipeline.stages.store');
+        Route::post('/pipelines', [PipelineController::class, 'store'])->middleware('throttle:20,1')->name('pipelines.store');
+        Route::put('/pipelines/{pipeline}', [PipelineController::class, 'rename'])->whereNumber('pipeline')->middleware('throttle:30,1')->name('pipelines.rename');
+        Route::delete('/pipelines/{pipeline}', [PipelineController::class, 'destroy'])->whereNumber('pipeline')->name('pipelines.destroy');
         Route::post('/pipeline/stages/{stage}/move', [PipelineController::class, 'moveStage'])->name('pipeline.stages.move');
         Route::delete('/pipeline/stages/{stage}', [PipelineController::class, 'destroyStage'])->name('pipeline.stages.destroy');
 

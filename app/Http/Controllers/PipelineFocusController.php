@@ -16,7 +16,7 @@ class PipelineFocusController extends Controller
 {
     public function __invoke(Request $request, PipelineProvisioner $pipelines, DealBoard $board): View
     {
-        $pipeline = $pipelines->ensureDefault();
+        $pipeline = $pipelines->resolve($request->query('pipeline'));
         $limits = collect((array) $request->query('show'))->filter(fn ($n, $id) => ctype_digit((string) $id) && ctype_digit((string) $n))->mapWithKeys(fn ($n, $id) => [(int) $id => (int) $n])->all();
         $columns = $board->columns($pipeline, $request->query('owner'), $limits);
 
@@ -30,6 +30,7 @@ class PipelineFocusController extends Controller
 
         return view('pipeline-focus', [
             'pipeline' => $pipeline,
+            'pipelines' => $pipelines->all(),
             'columns' => $columns,
             'owners' => Owner::orderBy('name')->get(),
             'openTotals' => $open,

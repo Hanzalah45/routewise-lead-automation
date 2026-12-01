@@ -63,9 +63,17 @@ class AutomationController extends Controller
         return redirect()->route('automations.index')->with('status', 'Automation deleted.');
     }
 
+    /** Every stage of every pipeline; with more than one pipeline the label says which ("Renewals: Won"). */
+    private function allStages(PipelineProvisioner $pipelines): \Illuminate\Support\Collection
+    {
+        $all = $pipelines->all();
+
+        return $all->flatMap(fn ($p) => $p->stages->each(fn ($s) => $s->label = $all->count() > 1 ? "{$p->name}: {$s->name}" : $s->name));
+    }
+
     /** @return array<string,mixed> */
     private function formData(Automation $automation, PipelineProvisioner $pipelines): array
     {
-        return ['automation' => $automation, 'owners' => Owner::where('active', true)->orderBy('name')->get(), 'stages' => $pipelines->ensureDefault()->stages];
+        return ['automation' => $automation, 'owners' => Owner::where('active', true)->orderBy('name')->get(), 'stages' => $this->allStages($pipelines)];
     }
 }
