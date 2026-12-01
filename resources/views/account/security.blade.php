@@ -19,7 +19,7 @@
         <h2 class="text-[18px] font-semibold">{{ __('Your details') }}</h2>
         <p class="mt-1 max-w-2xl text-[13.5px] text-ink-2">{{ __('The name your teammates see. Your sign-in email is') }} <b class="font-medium text-ink">{{ $user->email }}</b>.</p>
         <form method="post" action="{{ route('account.profile') }}" novalidate class="mt-4 grid max-w-xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end" x-data="busyForm" @submit="start" data-busy="Saving…">@csrf @method('PUT')
-            <x-ui.f-input name="profile_name" id="pf-name" label="Your name" required minlength="2" maxlength="120" :value="$user->name" autocomplete="name"/>
+            <x-ui.f-input name="profile_name" id="pf-name" label="{{ __('Your name') }}" required minlength="2" maxlength="120" :value="$user->name" autocomplete="name"/>
             <button type="submit" class="{{ $btn }}">{{ __('Save name') }}</button>
         </form>
         <h3 class="mt-8 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Change your sign-in email') }}</h3>

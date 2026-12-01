@@ -16,10 +16,10 @@
             <p class="lede">{{ __('If nobody replies in time, it moves to the next person. The reason for every step is kept.') }}</p>
             <div class="pv-ctas">
                 @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">{{ __('Start free trial') }}</a>@endif
-                <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>
-                @if(file_exists(public_path('videos/portal-tour.mp4')))<button type="button" class="pv-watch" data-video-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg>Watch the portal tour</button>@endif
+                <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">{{ __('Book a walkthrough') }}</a>
+                @if(file_exists(public_path('videos/portal-tour.mp4')))<button type="button" class="pv-watch" data-video-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg>{{ __('Watch the portal tour') }}</button>@endif
             </div>
-            <p class="fine pv-micro">14 days free, no card needed @if(config('routewise.public_demo'))· <a href="{{ route('login') }}">{{ __('Open the live demo') }}</a>@endif</p>
+            <p class="fine pv-micro">{{ __('14 days free, no card needed') }} @if(config('routewise.public_demo'))· <a href="{{ route('login') }}">{{ __('Open the live demo') }}</a>@endif</p>
         </div>
 
         <div class="app" data-demo data-step="5" role="img" aria-label="{{ __('An animated example: a new dental enquiry arrives, is scored, given to the receptionist with a five-minute deadline, and is answered on time.') }}">
@@ -192,7 +192,7 @@
         </div>
     </div>
     <div class="pv-stage pv-bigwin">
-        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Enquiry') }}</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A HizFlow lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
+        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Enquiry') }}</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="{{ __('A HizFlow lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner') }}" /></div>
         <div class="pv-float is-hot" style="inset-inline-start:-5.2rem;top:14%"><small>{{ __('Score') }}</small><b>{{ __('Hot · 75') }}</b></div>
         <div class="pv-float" style="inset-inline-start:2rem;bottom:-1.4rem"><small>{{ __('Reason') }}</small><b style="font-size:0.98rem">{{ __('Asks for pricing and a demo today') }}</b></div>
         <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>{{ __('Owner and deadline') }}</small><b style="font-size:0.98rem">{{ __('Sam Ortega · due in 14 min') }}</b></div>
@@ -209,7 +209,7 @@
             <a class="pv-link" href="{{ route('site.platform') }}#reports">{{ __('Reports') }}</a>
         </div>
         <div class="pv-stage">
-            <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Dashboard') }}</span></div><x-site.shot image="dashboard" sizes="(min-width: 992px) 700px, 100vw" alt="The HizFlow dashboard: leads received, hot leads, a speed-to-lead panel with median first contact, share within the deadline and overdue leads, lead flow by day and a funnel" /></div>
+            <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Dashboard') }}</span></div><x-site.shot image="dashboard" sizes="(min-width: 992px) 700px, 100vw" alt="{{ __('The HizFlow dashboard: leads received, hot leads, a speed-to-lead panel with median first contact, share within the deadline and overdue leads, lead flow by day and a funnel') }}" /></div>
             <div class="pv-float is-ok" style="inset-inline-start:2rem;bottom:-1.4rem"><small>{{ __('Within the deadline · example') }}</small><b><span data-count="76">76</span>%</b></div>
             <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>{{ __('Median first contact · example') }}</small><b><span data-count="17">17</span>{{ __('min') }}</b></div>
         </div>
@@ -227,7 +227,7 @@
             <p class="pv-sub" style="margin-top:0">{{ __('Every enquiry lands here as a deal that already has its owner. Move it with the menu on its card. Rename the stages and set the win chance for each. See open and weighted value for each stage.') }}</p>
         </div>
     </div>
-    <div class="pv-bigwin"><div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Deals') }}</span></div><x-site.shot image="deals" sizes="(min-width: 1240px) 1100px, 100vw" alt="The HizFlow deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu" /></div></div>
+    <div class="pv-bigwin"><div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Deals') }}</span></div><x-site.shot image="deals" sizes="(min-width: 1240px) 1100px, 100vw" alt="{{ __('The HizFlow deals board with columns for New, Qualified, Proposal, Negotiation and Won, each with its deal count, total value and weighted value, and deal cards with a stage menu') }}" /></div></div>
 </section>
 
 {{-- 8. For your kind of business --}}
@@ -310,17 +310,17 @@
                 <li>{{ __('Every tool in the portal tour') }}</li>
                 <li>{{ __('Your workspace becomes read-only afterwards, and nothing is deleted') }}</li>
             </ul>
-            @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">{{ __('Start free trial') }}</a>@else<a class="btn btn-ink btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>@endif
+            @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">{{ __('Start free trial') }}</a>@else<a class="btn btn-ink btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">{{ __('Book a walkthrough') }}</a>@endif
         </div>
         @if($pilot['enabled'])
         <div class="pv-plan is-featured">
-            <h3>{{ $pilot['name'] }}</h3>
-            <div class="pv-price">{{ $pilot['price'] }}<span> for {{ $pilot['term'] }}</span></div>
+            <h3>{{ __($pilot['name']) }}</h3>
+            <div class="pv-price">{{ __($pilot['price']) }}<span> {{ __('for :term', ['term' => __($pilot['term'])]) }}</span></div>
             <ul>
-                <li>{{ $pilot['users'] }} on the workspace</li>
-                @foreach($pilot['points'] as $point)<li>{{ $point }}</li>@endforeach
+                <li>{{ __($pilot['users']) }} {{ __('on the workspace') }}</li>
+                @foreach($pilot['points'] as $point)<li>{{ __($point) }}</li>@endforeach
             </ul>
-            <a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">Ask for a pilot place</a>
+            <a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">{{ __('Ask for a pilot place') }}</a>
         </div>
         @endif
     </div>
@@ -332,12 +332,12 @@
 @if(($founder['approved'] ?? false) && ! empty($founder['note']))
 <section class="pv-panel pv-sand pv-reveal" id="founder">
     <div class="pv-founder">
-        @if(! empty($founder['photo']))<img class="pv-founder-photo" src="{{ asset($founder['photo']) }}" srcset="{{ asset(str_replace('.jpg', '-224.jpg', $founder['photo'])) }} 224w, {{ asset($founder['photo']) }} 400w" sizes="112px" width="112" height="112" loading="lazy" alt="{{ $founder['name'] }}, {{ $founder['role'] }}">@endif
+        @if(! empty($founder['photo']))<img class="pv-founder-photo" src="{{ asset($founder['photo']) }}" srcset="{{ asset(str_replace('.jpg', '-224.jpg', $founder['photo'])) }} 224w, {{ asset($founder['photo']) }} 400w" sizes="112px" width="112" height="112" loading="lazy" alt="{{ $founder['name'] }}, {{ __($founder['role']) }}">@endif
         <div>
             <p class="pv-kicker">{{ __('From the team') }}</p>
-            <h2 class="pv-h2" style="max-width:24ch">{{ $founder['title'] }}</h2>
-            @foreach($founder['note'] as $paragraph)<p class="pv-sub">{{ $paragraph }}</p>@endforeach
-            <p class="pv-founder-sign"><b>{{ $founder['name'] }}</b>{{ $founder['role'] }}</p>
+            <h2 class="pv-h2" style="max-width:24ch">{{ __($founder['title']) }}</h2>
+            @foreach($founder['note'] as $paragraph)<p class="pv-sub">{{ __($paragraph) }}</p>@endforeach
+            <p class="pv-founder-sign"><b>{{ $founder['name'] }}</b>{{ __($founder['role']) }}</p>
         </div>
     </div>
 </section>
@@ -360,10 +360,10 @@
 <section class="pv-panel pv-dark pv-end pv-reveal">
     <svg class="pv-motif" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><circle cx="200" cy="200" r="60"/><circle cx="200" cy="200" r="110"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="195"/><path class="trace" d="M200 200 L310 90"/><circle class="dot" cx="310" cy="90" r="6"/></svg>
     <h2>{{ __('See your own enquiries on the clock') }}</h2>
-    <p>@if($signup)Start a free workspace in minutes, or ask for a 15-minute walkthrough using your kind of enquiry.@else Ask for a 15-minute walkthrough using your kind of enquiry.@endif</p>
+    <p>@if($signup){{ __('Start a free workspace in minutes, or ask for a 15-minute walkthrough using your kind of enquiry.') }}@else {{ __('Ask for a 15-minute walkthrough using your kind of enquiry.') }}@endif</p>
     <div class="pv-ctas">
         @if($signup)<a class="btn btn-ink btn-lg" href="{{ route('register') }}">{{ __('Start free trial') }}</a>@endif
-        <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a walkthrough</a>
+        <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">{{ __('Book a walkthrough') }}</a>
     </div>
 </section>
 

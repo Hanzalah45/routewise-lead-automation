@@ -36,7 +36,7 @@
                         <span class="block truncate text-[15px] font-semibold">{{ $b->value }}</span>
                         <span class="text-[12.5px] text-ink-3">{{ $b->kind === 'email' ? 'Email' : 'Phone' }}@if ($b->reason) · {{ $b->reason }}@endif · added {{ $b->created_at->format('j M Y') }}@if ($b->created_by) by {{ $b->created_by }}@endif</span>
                     </div>
-                    <x-ui.confirm-delete :action="route('contact-blocks.destroy', $b)" :message="'New enquiries from '.$b->value.' will be handled normally again. Leads already marked as not to be contacted stay that way until you allow them one by one.'" label="Remove" confirm="Yes, remove"/>
+                    <x-ui.confirm-delete :action="route('contact-blocks.destroy', $b)" :message="'New enquiries from '.$b->value.' will be handled normally again. Leads already marked as not to be contacted stay that way until you allow them one by one.'" label="{{ __('Remove') }}" confirm="{{ __('Yes, remove') }}"/>
                 </li>
             @empty
                 <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">{{ __('Nobody is on the list. Add an address above, or open a lead and choose "Do not contact".') }}</li>

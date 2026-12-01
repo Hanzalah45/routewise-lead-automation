@@ -20,7 +20,7 @@
 
         <form method="post" action="{{ $connector ? route('connectors.update', $connector->uuid) : route('connectors.store') }}" novalidate>@csrf @if ($connector) @method('PUT') @else <input type="hidden" name="kind" value="{{ $kind }}"> @endif
             <div class="flex flex-col gap-5">
-                <x-ui.f-input name="name" label="Name (only for you)" :value="$connector?->name ?? ($kind === 'webhook' ? 'Web address' : $kinds[$kind])" maxlength="80" required/>
+                <x-ui.f-input name="name" label="{{ __('Name (only for you)') }}" :value="$connector?->name ?? ($kind === 'webhook' ? 'Web address' : $kinds[$kind])" maxlength="80" required/>
                 @if ($kind === 'webhook')
                     <x-ui.f-input name="url" label="{{ __('Web address that receives each lead') }}" type="url" maxlength="500" :required="! $connector" placeholder="https://hooks.zapier.com/hooks/catch/..." :hint="$connector ? 'Now sending to '.$host.'. Leave empty to keep the saved address.' : 'Paste the address from Zapier, Make, n8n or your Google Apps Script. It must start with https://'"/>
                 @else
@@ -58,7 +58,7 @@
             @endif
 
             <h2 class="mt-8 text-[15px] font-semibold">{{ __('Remove this tool') }}</h2>
-            <div class="mt-2"><x-ui.confirm-delete :action="route('connectors.destroy', $connector->uuid)" message="HizFlow stops sending leads to this tool. Leads already copied stay in that tool." label="Remove" confirm="Yes, remove it"/></div>
+            <div class="mt-2"><x-ui.confirm-delete :action="route('connectors.destroy', $connector->uuid)" message="{{ __('HizFlow stops sending leads to this tool. Leads already copied stay in that tool.') }}" label="{{ __('Remove') }}" confirm="{{ __('Yes, remove it') }}"/></div>
         @endif
 
         @if ($kind === 'webhook')

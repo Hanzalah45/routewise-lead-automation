@@ -29,7 +29,7 @@
                         </div>
                         <div class="ms-auto flex items-center gap-2">
                             @if ($planAllows)<a href="{{ route('roles.edit', $r) }}" class="{{ $btn }}" aria-label="Edit the role {{ $r->name }}">Edit</a>@endif
-                            <x-ui.confirm-delete :action="route('roles.destroy', $r)" :message="$r->people > 0 ? 'People still have this role. Give them another role first.' : 'This role will be deleted.'" label="Delete" confirm="Yes, delete role"/>
+                            <x-ui.confirm-delete :action="route('roles.destroy', $r)" :message="$r->people > 0 ? 'People still have this role. Give them another role first.' : 'This role will be deleted.'" label="{{ __('Delete') }}" confirm="{{ __('Yes, delete role') }}"/>
                         </div>
                     </li>
                 @empty

@@ -29,7 +29,7 @@
 
 <section class="section rule-top">
     <div class="wrap">
-        <x-site.section-head no="01" title="All guides" />
+        <x-site.section-head no="01" title="{{ __('All guides') }}" />
         <ul class="index-list">
             @foreach($articles as $i => $a)
                 <li>

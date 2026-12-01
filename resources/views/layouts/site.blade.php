@@ -128,9 +128,9 @@
                 <h2>{{ __('Legal') }}</h2>
                 <ul>
                     @php $draftTag = \App\Site\LegalFacts::final() ? '' : ' (draft)'; @endphp
-                    <li><a href="{{ route('site.terms') }}">Terms{{ $draftTag }}</a></li>
-                    <li><a href="{{ route('site.privacy') }}">Privacy{{ $draftTag }}</a></li>
-                    <li><a href="{{ route('site.dpa') }}">Data processing{{ $draftTag }}</a></li>
+                    <li><a href="{{ route('site.terms') }}">{{ __('Terms') }}{{ $draftTag ? ' ('.__('draft').')' : '' }}</a></li>
+                    <li><a href="{{ route('site.privacy') }}">{{ __('Privacy') }}{{ $draftTag ? ' ('.__('draft').')' : '' }}</a></li>
+                    <li><a href="{{ route('site.dpa') }}">{{ __('Data processing') }}{{ $draftTag ? ' ('.__('draft').')' : '' }}</a></li>
                     <li><a href="{{ route('site.cookies') }}">{{ __('Cookie preferences') }}</a></li>
                 </ul>
             </div>

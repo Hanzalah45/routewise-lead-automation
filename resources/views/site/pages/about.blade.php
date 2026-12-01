@@ -13,7 +13,7 @@
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head no="01" title="What we believe" />
+        <x-site.section-head no="01" title="{{ __('What we believe') }}" />
         <ul class="ruled">
             <li><span>{{ __('Explain every decision') }}</span><p>{{ __('A score, a route or a held enquiry always comes with its reason, so a person can disagree with it.') }}</p></li>
             <li><span>{{ __('Label what is simulated') }}</span><p>{{ __('If something has only been tested with fake responses, the product and this site say so.') }}</p></li>
@@ -26,7 +26,7 @@
 
 <section class="section on-paper-2 rule-top">
     <div class="wrap">
-        <x-site.section-head no="02" title="Where it stands" />
+        <x-site.section-head no="02" title="{{ __('Where it stands') }}" />
         <div class="split">
             <p class="statement">{{ __('Early, working, and') }} <em>{{ __('not yet proven') }}</em> {{ __('by paying customers.') }}</p>
             <div class="stack-lg">

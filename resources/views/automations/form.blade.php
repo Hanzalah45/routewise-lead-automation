@@ -23,7 +23,7 @@
         @csrf @if ($automation->exists) @method('PUT') @endif
         <div class="grid max-w-4xl gap-8">
             <section aria-label="{{ __('Name and trigger') }}" class="grid gap-5 sm:grid-cols-2">
-                <x-ui.f-input name="name" label="Name" required minlength="2" maxlength="120" :value="$automation->name" hint="2 to 120 characters. Each automation needs its own name."/>
+                <x-ui.f-input name="name" label="{{ __('Name') }}" required minlength="2" maxlength="120" :value="$automation->name" hint="2 to 120 characters. Each automation needs its own name."/>
                 <div>
                     <label class="mb-1.5 block text-[13px] font-medium text-ink-2" for="trigger">{{ __('When this happens') }} <span class="text-late" aria-hidden="true">*</span><span class="sr-only">{{ __('(required)') }}</span></label>
                     <select id="trigger" name="trigger" required class="h-11 w-full rounded-xl border border-line bg-surface px-3 text-[14.5px] outline-none focus:border-accent">@foreach (\App\Models\Automation::TRIGGERS as $key => $text)<option value="{{ $key }}" @selected(old('trigger', $automation->trigger) === $key)>{{ $text }}</option>@endforeach</select>

@@ -28,7 +28,7 @@
             </form>
             @if (! $pipeline->is_default)
                 @if ($dealCount === 0)
-                    <x-ui.confirm-delete :action="route('pipelines.destroy', $pipeline)" :message="'The pipeline \''.$pipeline->name.'\' and its stages are deleted. It has no deals.'" label="Delete this pipeline" confirm="Yes, delete it"/>
+                    <x-ui.confirm-delete :action="route('pipelines.destroy', $pipeline)" :message="'The pipeline \''.$pipeline->name.'\' and its stages are deleted. It has no deals.'" label="{{ __('Delete this pipeline') }}" confirm="{{ __('Yes, delete it') }}"/>
                 @else
                     <p class="text-[12.5px] text-ink-3">{{ number_format($dealCount) }} {{ $dealCount === 1 ? 'deal is' : 'deals are' }} in this pipeline, so it cannot be deleted yet.</p>
                 @endif

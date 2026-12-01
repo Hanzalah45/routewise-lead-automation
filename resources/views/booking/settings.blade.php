@@ -15,9 +15,9 @@
 
             <div class="rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-ink-2">{{ __('Your booking link:') }} <a href="{{ $url }}" target="_blank" rel="noopener" class="break-all font-medium text-accent underline">{{ $url }}</a><span class="mt-1 block text-ink-3">{{ __('Put this link on your website, in your Google profile or in a message.') }}</span></div>
 
-            <x-ui.f-input name="title" label="What are they booking?" :value="$s->title()" maxlength="80" required hint="For example Free quote visit or Phone consultation."/>
-            <x-ui.f-area name="intro" label="Short note for the customer (optional)" rows="3" :value="$s->intro()" maxlength="400"/>
-            <x-ui.f-input name="where" label="Place or video link (optional)" :value="$s->where()" maxlength="150" hint="Shown to the customer in the confirmation. For a visit at their home you can write that."/>
+            <x-ui.f-input name="title" label="{{ __('What are they booking?') }}" :value="$s->title()" maxlength="80" required hint="{{ __('For example Free quote visit or Phone consultation.') }}"/>
+            <x-ui.f-area name="intro" label="{{ __('Short note for the customer (optional)') }}" rows="3" :value="$s->intro()" maxlength="400"/>
+            <x-ui.f-input name="where" label="{{ __('Place or video link (optional)') }}" :value="$s->where()" maxlength="150" hint="{{ __('Shown to the customer in the confirmation. For a visit at their home you can write that.') }}"/>
 
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <x-ui.f-select name="minutes" label="{{ __('Length') }}" required>@foreach (\App\Models\Meeting::MINUTES as $m)<option value="{{ $m }}" @selected((int) old('minutes', $s->minutes()) === $m)>{{ $m }} minutes</option>@endforeach</x-ui.f-select>

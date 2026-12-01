@@ -24,7 +24,7 @@
 
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">
         <x-ui.stat label="{{ __('Open deals') }}"><span>{{ number_format($r['open']['count']) }}</span><x-slot:note>@include('crm.partials.money-split', ['value' => $r['open']['value']])</x-slot:note></x-ui.stat>
-        <x-ui.stat label="{{ __('Weighted value of open deals') }}" note="Not a prediction. See the notes below."><span class="text-[20px]">@include('crm.partials.money-list', ['totals' => $r['open']['weighted']])</span></x-ui.stat>
+        <x-ui.stat label="{{ __('Weighted value of open deals') }}" note="{{ __('Not a prediction. See the notes below.') }}"><span class="text-[20px]">@include('crm.partials.money-list', ['totals' => $r['open']['weighted']])</span></x-ui.stat>
         <x-ui.stat label="Win rate, {{ strtolower($periods[$r['days']] ?? '') }}" :note="$r['results']['won'].' won, '.$r['results']['lost'].' lost'">{{ $r['results']['winRate'] === null ? 'None closed in this period' : $r['results']['winRate'].'%' }}</x-ui.stat>
         <x-ui.stat label="{{ __('Won revenue') }}" :note="$r['results']['avgDaysToWin'] === null ? 'No deals won in this period' : 'About '.$r['results']['avgDaysToWin'].' days from created to won'"><span class="text-[20px]">@include('crm.partials.money-split', ['value' => $r['results']['wonValue']])</span></x-ui.stat>
     </div>

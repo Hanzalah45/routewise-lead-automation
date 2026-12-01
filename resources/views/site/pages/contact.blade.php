@@ -59,7 +59,7 @@
                                 <label class="form-label" for="team_size">{{ __('Team size') }} <span class="muted">{{ __('(optional)') }}</span></label>
                                 <select class="form-select" id="team_size" name="team_size">
                                     <option value="">{{ __('Prefer not to say') }}</option>
-                                    @foreach(\App\Models\Workspace::TEAM_SIZES as $key => $label)<option value="{{ $key }}" @selected((string) old('team_size') === (string) $key)>{{ $label }}</option>@endforeach
+                                    @foreach(\App\Models\Workspace::TEAM_SIZES as $key => $label)<option value="{{ $key }}" @selected((string) old('team_size') === (string) $key)>{{ __($label) }}</option>@endforeach
                                 </select>
                             </div>
                         </div>
@@ -70,7 +70,7 @@
                         </div>
                         <div class="form-check mb-4">
                             <input class="form-check-input @error('consent') is-invalid @enderror" type="checkbox" id="consent" name="consent" value="1" @checked(old('consent')) @error('consent') aria-invalid="true" aria-describedby="consent-err" @enderror>
-                            <label class="form-check-label" for="consent">I agree that {{ config('site.company') }} may use these details to reply to me, as described in the <a href="{{ route('site.privacy') }}">{{ __('privacy policy') }}</a>. <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden">{{ __('(required)') }}</span></label>
+                            <label class="form-check-label" for="consent">{{ __('I agree that :company may use these details to reply to me, as described in the', ['company' => config('site.company')]) }} <a href="{{ route('site.privacy') }}">{{ __('privacy policy') }}</a>. <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden">{{ __('(required)') }}</span></label>
                             @error('consent')<div class="invalid-feedback d-block" id="consent-err">{{ $message }}</div>@enderror
                         </div>
                         <button class="btn btn-ink btn-lg" type="submit" data-loading-text="Sending"><span class="spinner" aria-hidden="true"></span><span class="label-text">{{ __('Send message') }}</span></button>

@@ -8,7 +8,7 @@
         <p class="text-[14px] font-medium text-late">{{ $onList ? 'Do not contact' : 'Did not agree to be contacted' }}</p>
         <p class="mt-0.5 text-[12.5px] text-ink-2">{{ $onList ? 'This person asked to be left alone. Nothing can be sent to them from HizFlow.' : 'This enquiry says the person did not agree to be contacted, so nothing can be sent to them from HizFlow.' }}</p>
         @if ($canAskDnc && $onList)
-            <div class="mt-3"><x-ui.confirm-delete :action="route('leads.allow-contact', $lead->uuid)" method="POST" message="This person is taken off the do-not-contact list. Email can be sent again; WhatsApp needs their agreement first. Only do this if they asked you to." label="Allow contact again" confirm="Yes, allow contact"/></div>
+            <div class="mt-3"><x-ui.confirm-delete :action="route('leads.allow-contact', $lead->uuid)" method="POST" message="{{ __('This person is taken off the do-not-contact list. Email can be sent again; WhatsApp needs their agreement first. Only do this if they asked you to.') }}" label="{{ __('Allow contact again') }}" confirm="{{ __('Yes, allow contact') }}"/></div>
         @endif
     </section>
 @elseif ($canAskDnc)

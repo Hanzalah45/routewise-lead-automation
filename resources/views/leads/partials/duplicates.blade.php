@@ -12,7 +12,7 @@
         <div class="mt-3 flex flex-wrap items-center gap-2">
             @if ($original)<a href="{{ route('leads.focus', $original->uuid) }}" class="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">Open the earlier lead</a>@endif
             @if ($canMerge && $original)
-                <x-ui.confirm-delete :action="route('leads.merge', $lead->uuid)" method="POST" message="Everything on this lead (history, messages, follow-ups, what they wrote) moves to the earlier lead, and this lead is removed. You can undo the merge for 30 days." label="Merge into the earlier lead" confirm="Yes, merge"/>
+                <x-ui.confirm-delete :action="route('leads.merge', $lead->uuid)" method="POST" message="{{ __('Everything on this lead (history, messages, follow-ups, what they wrote) moves to the earlier lead, and this lead is removed. You can undo the merge for 30 days.') }}" label="{{ __('Merge into the earlier lead') }}" confirm="{{ __('Yes, merge') }}"/>
             @endif
         </div>
     </section>
@@ -26,7 +26,7 @@
         </ul>
         @if ($canMerge)
             <div class="mt-3">
-                <x-ui.confirm-delete :action="route('leads.merge-duplicates', $lead->uuid)" method="POST" :message="'The '.$dups->count().' later '.($dups->count() === 1 ? 'enquiry moves' : 'enquiries move').' into this lead: their history, messages and follow-ups, and what they wrote is kept as a note. The extra leads are removed. You can undo each merge for 30 days.'" label="Merge into this lead" confirm="Yes, merge"/>
+                <x-ui.confirm-delete :action="route('leads.merge-duplicates', $lead->uuid)" method="POST" :message="'The '.$dups->count().' later '.($dups->count() === 1 ? 'enquiry moves' : 'enquiries move').' into this lead: their history, messages and follow-ups, and what they wrote is kept as a note. The extra leads are removed. You can undo each merge for 30 days.'" label="{{ __('Merge into this lead') }}" confirm="{{ __('Yes, merge') }}"/>
             </div>
         @endif
     </section>

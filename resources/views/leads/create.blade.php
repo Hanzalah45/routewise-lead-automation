@@ -2,7 +2,7 @@
 @section('title', __('New lead'))
 
 @section('content')
-<x-ui.form-page title="New lead" sub="{{ __('Add someone who called, walked in or was referred. HizFlow scores the lead, picks an owner and starts the reply timer, just like a lead from your website.') }}"
+<x-ui.form-page title="{{ __('New lead') }}" sub="{{ __('Add someone who called, walked in or was referred. HizFlow scores the lead, picks an owner and starts the reply timer, just like a lead from your website.') }}"
     :action="route('leads.store')" :back="route('leads.list')" submit="{{ __('Create lead') }}">
     <x-ui.f-input name="name" label="{{ __('Name') }}" required minlength="2" maxlength="160"/>
     <x-ui.f-input name="company" label="{{ __('Company') }}" maxlength="190"/>

@@ -93,7 +93,7 @@
                             <p class="mt-2 text-[12.5px] text-ink-3">{{ $u->match_state === 'ambiguous' ? 'More than one lead has this address.' : 'No lead has this address.' }}</p>
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <form method="post" action="{{ route('inbox.attach', $u) }}" class="flex gap-2">@csrf
-                                    <x-ui.lookup name="lead" :uid="'lead-'.$u->id" label="Which lead is this message from?" kind="leads" compact placeholder="Search the lead"/>
+                                    <x-ui.lookup name="lead" :uid="'lead-'.$u->id" label="{{ __('Which lead is this message from?') }}" kind="leads" compact placeholder="{{ __('Search the lead') }}"/>
                                     <button class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="{{ __('Attach this message to the chosen lead') }}">{{ __('Attach') }}</button>
                                 </form>
                                 <x-ui.confirm-delete :action="route('inbox.dismiss', $u)" method="POST" message="{{ __('This message will not be attached to any lead.') }}" label="{{ __('Dismiss') }}" confirm="{{ __('Yes, dismiss') }}"/>

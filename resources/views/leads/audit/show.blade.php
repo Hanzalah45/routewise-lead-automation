@@ -68,8 +68,8 @@
             <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">
                 <x-ui.stat label="{{ __('Leads counted') }}" :note="$result['unreadable'] ? number_format($result['unreadable']).' row(s) skipped: no readable date, or a reply dated before the lead arrived' : null">{{ number_format($result['counted']) }}</x-ui.stat>
                 <x-ui.stat label="{{ __('Typical wait for a first reply') }}" :note="$result['replied'] ? 'The middle of '.number_format($result['replied']).' replied leads' : null">{{ $result['median'] === null ? 'No replies' : $words($result['median']) }}</x-ui.stat>
-                <x-ui.stat label="Never replied" :alert="$result['never'] > 0" :note="$pct($result['never']).' of leads counted'">{{ number_format($result['never']) }}</x-ui.stat>
-                <x-ui.stat label="Waited more than a day, or never replied" :alert="$result['slow'] > 0" :note="$pct($result['slow']).' of leads counted'">{{ number_format($result['slow']) }}</x-ui.stat>
+                <x-ui.stat label="{{ __('Never replied') }}" :alert="$result['never'] > 0" :note="$pct($result['never']).' of leads counted'">{{ number_format($result['never']) }}</x-ui.stat>
+                <x-ui.stat label="{{ __('Waited more than a day, or never replied') }}" :alert="$result['slow'] > 0" :note="$pct($result['slow']).' of leads counted'">{{ number_format($result['slow']) }}</x-ui.stat>
             </div>
 
             @if ($result['truncated'])

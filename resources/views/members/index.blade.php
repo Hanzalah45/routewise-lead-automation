@@ -35,7 +35,7 @@
                             <span class="rounded-full bg-surface-3 px-2.5 py-1 text-[12.5px] font-medium text-ink-2">{{ $m->customRole?->name ?? \App\Support\Roles::label($m->role) }}</span>
                         @endif
                         @if ($m->user_id !== $me->id && $m->rank() <= $myRank)
-                            <x-ui.confirm-delete :action="route('members.remove', $m->id)" :message="$m->user->name.' will lose access to this workspace immediately.'" label="Remove" confirm="Yes, remove"/>
+                            <x-ui.confirm-delete :action="route('members.remove', $m->id)" :message="$m->user->name.' will lose access to this workspace immediately.'" label="{{ __('Remove') }}" confirm="{{ __('Yes, remove') }}"/>
                         @endif
                     </li>
                 @endforeach
@@ -52,7 +52,7 @@
                         <li class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-5 py-3.5 md:px-8">
                             <span class="min-w-0 flex-1 basis-48"><span class="block truncate text-[14px] font-medium">{{ $i->email }}</span><span class="block truncate text-[12.5px] text-ink-3">Invited by {{ $i->inviter?->name ?? 'someone' }}, {{ $i->created_at->diffForHumans() }} · {{ \App\Support\Roles::label($i->role) }}</span></span>
                             <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium {{ $tone }}">{{ ucfirst($i->statusLabel()) }}</span>
-                            @if ($i->isPending())<x-ui.confirm-delete :action="route('invitations.revoke', $i->id)" message="This invitation link will stop working." label="Revoke" confirm="Yes, revoke"/>@endif
+                            @if ($i->isPending())<x-ui.confirm-delete :action="route('invitations.revoke', $i->id)" message="{{ __('This invitation link will stop working.') }}" label="{{ __('Revoke') }}" confirm="{{ __('Yes, revoke') }}"/>@endif
                         </li>
                     @endforeach
                 </ul>
@@ -74,7 +74,7 @@
                 @foreach ($roles as $name => $what)<div><dt class="font-medium">{{ \App\Support\Roles::label($name) }}</dt><dd class="text-ink-3">{{ $what }}</dd></div>@endforeach
             </dl>
 
-            <div class="mt-8 border-t border-line pt-4"><x-ui.confirm-delete :action="route('members.leave')" method="POST" :message="'You will lose access to '.$workspace->name.'.'" label="Leave workspace" confirm="Yes, leave"/></div>
+            <div class="mt-8 border-t border-line pt-4"><x-ui.confirm-delete :action="route('members.leave')" method="POST" :message="'You will lose access to '.$workspace->name.'.'" label="{{ __('Leave workspace') }}" confirm="{{ __('Yes, leave') }}"/></div>
         </aside>
     </div>
 </div>

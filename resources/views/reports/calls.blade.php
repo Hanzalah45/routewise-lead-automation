@@ -20,10 +20,10 @@
     </header>
 
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 lg:grid-cols-4 md:px-8">
-        <x-ui.stat label="{{ __('Calls') }}" note="Finished calls on a lead">{{ number_format($totals['calls']) }}</x-ui.stat>
-        <x-ui.stat label="{{ __('Talk time') }}" note="Answered calls only">{{ $dur($totals['talk_seconds']) }}</x-ui.stat>
-        <x-ui.stat label="{{ __('Missed incoming') }}" note="In this period">{{ number_format($totals['missed']) }}</x-ui.stat>
-        <x-ui.stat label="Missed, not called back" note="No outgoing call since" :alert="$totals['waiting'] > 0">{{ number_format($totals['waiting']) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Calls') }}" note="{{ __('Finished calls on a lead') }}">{{ number_format($totals['calls']) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Talk time') }}" note="{{ __('Answered calls only') }}">{{ $dur($totals['talk_seconds']) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Missed incoming') }}" note="{{ __('In this period') }}">{{ number_format($totals['missed']) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Missed, not called back') }}" note="{{ __('No outgoing call since') }}" :alert="$totals['waiting'] > 0">{{ number_format($totals['waiting']) }}</x-ui.stat>
     </div>
 
     <div class="shrink-0 overflow-x-auto border-t border-line">

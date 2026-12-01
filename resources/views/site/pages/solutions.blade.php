@@ -13,7 +13,7 @@
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head title="Three people, one job" />
+        <x-site.section-head title="{{ __('Three people, one job') }}" />
         <div class="split">
             <p class="statement">{{ __('Each role sees the part of the enquiry they') }} <em>{{ __('need.') }}</em></p>
             <ul class="ruled">
@@ -27,7 +27,7 @@
 
 <section class="section on-paper-2 rule-top">
     <div class="wrap">
-        <x-site.section-head title="How routing reads, in plain text" />
+        <x-site.section-head title="{{ __('How routing reads, in plain text') }}" />
         <div class="split flip">
             <pre class="spec"><span class="c">{{ __('# routing, in words the team can read') }}</span>
 enquiry from  <span class="k">{{ __('US') }}</span>, segment <span class="k">{{ __('smb') }}</span>
@@ -49,13 +49,13 @@ missed     reassign when another owner has capacity,
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head title="Seeing where leads wait" />
+        <x-site.section-head title="{{ __('Seeing where leads wait') }}" />
         <div class="split">
             <div class="stack-lg">
                 <p>{{ __('The source report compares sources by volume, quality and time to first contact. A source that is always answered slowly usually points at routing or capacity, not at people.') }}</p>
                 <p>{{ __('The pipeline report shows open and weighted value, forecast by expected close month, win rate and stalled deals. It reads the pipeline you have entered. It is not a forecasting model, and the availability page says what is planned.') }}</p>
             </div>
-            <x-site.plate image="source-report" sizes="(min-width: 992px) 700px, 100vw" alt="The HizFlow source report comparing lead sources by volume, quality and how quickly their leads get a first response">
+            <x-site.plate image="source-report" sizes="(min-width: 992px) 700px, 100vw" alt="{{ __('The HizFlow source report comparing lead sources by volume, quality and how quickly their leads get a first response') }}">
                 {{ __('Source report on demo data: which sources are answered quickly, and which are not.') }}
             </x-site.plate>
         </div>
@@ -64,12 +64,12 @@ missed     reassign when another owner has capacity,
 
 <section class="section on-paper-2 rule-top">
     <div class="wrap">
-        <x-site.section-head title="Is it a fit today?" />
+        <x-site.section-head title="{{ __('Is it a fit today?') }}" />
         <div class="row g-5">
             <div class="col-md-6"><h3>{{ __('A good fit when') }}</h3><ul class="ruled mt-3"><li><span>{{ __('Intake') }}</span><p>{{ __('Enquiries arrive from web forms or tools that can send a signed webhook.') }}</p></li><li><span>{{ __('Team') }}</span><p>{{ __('More than one person can own an enquiry, so routing and deadlines matter.') }}</p></li><li><span>{{ __('CRM') }}</span><p>{{ __('You are happy to keep enquiries, contacts and deals in HizFlow\'s own CRM.') }}</p></li><li><span>{{ __('Goal') }}</span><p>{{ __('You want response time measured and visible.') }}</p></li></ul></div>
             <div class="col-md-6"><h3>{{ __('Not yet a fit when') }}</h3><ul class="ruled mt-3"><li><span>{{ __('CRM') }}</span><p>{{ __('You need a mature CRM with email sync, custom fields or a mobile app. The built-in one is early.') }}</p></li><li><span>{{ __('Alerts') }}</span><p>{{ __('You need missed-deadline alerts delivered by email or Slack. They are recorded, not sent.') }}</p></li><li><span>{{ __('Plan') }}</span><p>{{ __('You need a paid plan today. Billing is not open.') }}</p></li><li><span>{{ __('Channels') }}</span><p>{{ __('You need WhatsApp proven in production. That adapter is built and tested with faked responses only.') }}</p></li></ul></div>
         </div>
-        <p class="mt-5">{{ __('Which kinds of teams get the most from it is something we want to learn from real use before naming segments. If you try it,') }} <a href="{{ route('site.contact', ['interest' => 'question']) }}">tell us how you use it</a>.</p>
+        <p class="mt-5">{{ __('Which kinds of teams get the most from it is something we want to learn from real use before naming segments. If you try it,') }} <a href="{{ route('site.contact', ['interest' => 'question']) }}">{{ __('tell us how you use it') }}</a>.</p>
     </div>
 </section>
 

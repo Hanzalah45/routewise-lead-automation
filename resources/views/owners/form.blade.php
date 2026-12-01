@@ -2,11 +2,11 @@
 @section('title', $owner->exists ? 'Edit '.$owner->name : 'Add lead owner')
 
 @section('content')
-<x-ui.form-page :title="$owner->exists ? 'Edit '.$owner->name : 'Add lead owner'" sub="A lead owner is a person new leads are given to. HizFlow checks the country, then the customer type, then who has the fewest leads today."
-    :action="$owner->exists ? route('owners.update', $owner) : route('owners.store')" :method="$owner->exists ? 'put' : 'post'" :back="route('owners.index')" submit="Save owner">
-    <x-ui.f-input name="name" label="Name" :value="$owner->name" required minlength="2" maxlength="120" autocomplete="off"/>
-    <x-ui.f-input name="email" label="Email" type="email" :value="$owner->email" required maxlength="190" autocomplete="off"/>
-    <x-ui.f-input name="regions" label="Countries" :value="$owner->regions" placeholder="US, CA" maxlength="120" hint="Two-letter country codes separated by commas, for example US, GB (United Kingdom) or CH (Switzerland). Leave empty to cover any country."/>
+<x-ui.form-page :title="$owner->exists ? 'Edit '.$owner->name : 'Add lead owner'" sub="{{ __('A lead owner is a person new leads are given to. HizFlow checks the country, then the customer type, then who has the fewest leads today.') }}"
+    :action="$owner->exists ? route('owners.update', $owner) : route('owners.store')" :method="$owner->exists ? 'put' : 'post'" :back="route('owners.index')" submit="{{ __('Save owner') }}">
+    <x-ui.f-input name="name" label="{{ __('Name') }}" :value="$owner->name" required minlength="2" maxlength="120" autocomplete="off"/>
+    <x-ui.f-input name="email" label="{{ __('Email') }}" type="email" :value="$owner->email" required maxlength="190" autocomplete="off"/>
+    <x-ui.f-input name="regions" label="{{ __('Countries') }}" :value="$owner->regions" placeholder="US, CA" maxlength="120" hint="{{ __('Two-letter country codes separated by commas, for example US, GB (United Kingdom) or CH (Switzerland). Leave empty to cover any country.') }}"/>
     <fieldset class="min-w-0 border-0 p-0">
         <legend class="mb-1.5 text-[13px] font-medium text-ink-2">{{ __('Customer type') }}</legend>
         <input type="hidden" name="segments_form" value="1">
@@ -18,15 +18,15 @@
         <p class="mt-1.5 text-[12.5px] text-ink-3">{{ __('Tick none to take any kind of lead.') }}</p>
         @error('segments')<p class="mt-1.5 text-[12.5px] text-late">{{ $message }}</p>@enderror
     </fieldset>
-    <x-ui.f-input name="capacity_per_day" label="Leads per day" type="number" :value="$owner->capacity_per_day" required min="1" max="500" hint="How many new leads this person can take in a day (1 to 500)."/>
-    <x-ui.f-input name="away_until" label="Away until" type="datetime-local" :value="$owner->away_until ? app(\App\Support\WorkspaceTime::class)->input($owner->away_until) : ''" hint="Leave empty if this person is working. While they are away they get no new leads, and leads they already hold stay with them. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}."/>
-    @if (config('routewise.crm.driver') !== 'native')<x-ui.f-input name="crm_owner_id" label="CRM owner id" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="Only if you use an outside CRM that needs it. Leave empty with the built-in CRM."/>@endif
+    <x-ui.f-input name="capacity_per_day" label="{{ __('Leads per day') }}" type="number" :value="$owner->capacity_per_day" required min="1" max="500" hint="{{ __('How many new leads this person can take in a day (1 to 500).') }}"/>
+    <x-ui.f-input name="away_until" label="{{ __('Away until') }}" type="datetime-local" :value="$owner->away_until ? app(\App\Support\WorkspaceTime::class)->input($owner->away_until) : ''" hint="Leave empty if this person is working. While they are away they get no new leads, and leads they already hold stay with them. Times are in {{ app(\App\Support\WorkspaceTime::class)->zone() }}."/>
+    @if (config('routewise.crm.driver') !== 'native')<x-ui.f-input name="crm_owner_id" label="{{ __('CRM owner id') }}" :value="$owner->crm_owner_id" placeholder="own_101" maxlength="60" hint="{{ __('Only if you use an outside CRM that needs it. Leave empty with the built-in CRM.') }}"/>@endif
     <x-ui.f-select name="user_id" label="{{ __('Linked login') }}" wide hint="{{ __('The sign-in this person uses, so they see their own leads.') }}"><option value="">{{ __('Not linked') }}</option>@foreach ($members as $m)<option value="{{ $m->id }}" @selected((string) old('user_id', $owner->user_id) === (string) $m->id) @disabled(($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id)>{{ $m->name }} ({{ $m->email }})@if (($linked[$m->id] ?? null) !== null && (int) $owner->user_id !== $m->id) is linked to {{ $linked[$m->id] }}@endif</option>@endforeach</x-ui.f-select>
     <div class="sm:col-span-2 border-t border-line pt-5" id="whatsapp-alerts">
         <h2 class="text-[13.5px] font-semibold">{{ __('WhatsApp alerts (optional)') }}</h2>
         <p class="mt-1 text-[12.5px] text-ink-3">{{ __('Besides email, this person can get an alert on their own WhatsApp when a lead is assigned or goes unanswered. You switch it on per step on the') }} <a href="{{ route('alerts.edit') }}" class="underline">{{ __('Alerts') }}</a> {{ __('page. Meta charges your WhatsApp Business account for each one.') }}</p>
     </div>
-    <x-ui.f-input name="whatsapp_number" label="WhatsApp number" type="tel" inputmode="tel" autocomplete="off" :value="$owner->whatsapp_e164" placeholder="+971 4 555 0188" maxlength="30" hint="Their own number, with the country code. Leave empty for email only."/>
+    <x-ui.f-input name="whatsapp_number" label="{{ __('WhatsApp number') }}" type="tel" inputmode="tel" autocomplete="off" :value="$owner->whatsapp_e164" placeholder="+971 4 555 0188" maxlength="30" hint="{{ __('Their own number, with the country code. Leave empty for email only.') }}"/>
     <div class="sm:col-span-2">
         <label class="flex min-h-11 items-start gap-3 text-[14px] md:min-h-0"><input type="checkbox" name="whatsapp_allowed" value="1" @checked(old('whatsapp_allowed', $owner->canGetWhatsAppAlerts() ? 1 : 0)) class="mt-1 size-4 accent-[var(--color-accent)]"><span>{{ __('This person has agreed to get alerts on WhatsApp') }}<span class="mt-0.5 block text-[12.5px] text-ink-3">{{ __('Tick only if they said yes. Alerts are never sent without this. They can write STOP in WhatsApp at any time to stop them.') }}</span></span></label>
         @if ($owner->exists && $owner->whatsapp_opted_out_at)

@@ -19,7 +19,7 @@
             <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface-2 px-4 py-3">
                 <p class="min-w-0 text-[13px] text-ink-2"><span class="font-medium">{{ $m->name() }}</span> was merged into this lead by {{ $m->merged_by ?? 'someone' }}, {{ app(\App\Support\WorkspaceTime::class)->show($m->created_at, 'j M Y, H:i') }}.</p>
                 @if ($canMerge)
-                    <x-ui.confirm-delete :action="route('leads.merge-undo', [$lead->uuid, $m->id])" method="POST" :message="$m->name().' comes back as a separate lead with its own history, messages and follow-ups. What was written on this lead after the merge stays here.'" label="Undo merge" confirm="Yes, undo the merge"/>
+                    <x-ui.confirm-delete :action="route('leads.merge-undo', [$lead->uuid, $m->id])" method="POST" :message="$m->name().' comes back as a separate lead with its own history, messages and follow-ups. What was written on this lead after the merge stays here.'" label="{{ __('Undo merge') }}" confirm="{{ __('Yes, undo the merge') }}"/>
                 @endif
             </div>
         @endforeach

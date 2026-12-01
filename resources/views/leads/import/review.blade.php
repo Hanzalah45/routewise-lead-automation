@@ -19,10 +19,10 @@
 
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-5 md:px-8">
         <x-ui.stat label="{{ __('Rows in the file') }}">{{ number_format($a['total']) }}</x-ui.stat>
-        <x-ui.stat label="{{ __('Ready to import') }}" note="New people with valid details">{{ number_format($a['ready']) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Ready to import') }}" note="{{ __('New people with valid details') }}">{{ number_format($a['ready']) }}</x-ui.stat>
         <x-ui.stat label="{{ __('Already leads') }}" :note="\App\Models\LeadImport::POLICIES[$policy]">{{ number_format($a['existing_duplicates']) }}</x-ui.stat>
-        <x-ui.stat label="{{ __('Repeated in the file') }}" note="Only the first one is used">{{ number_format($a['in_file_duplicates']) }}</x-ui.stat>
-        <x-ui.stat label="Will not import" note="Missing or invalid details" :alert="$a['invalid'] > 0">{{ number_format($a['invalid']) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Repeated in the file') }}" note="{{ __('Only the first one is used') }}">{{ number_format($a['in_file_duplicates']) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Will not import') }}" note="{{ __('Missing or invalid details') }}" :alert="$a['invalid'] > 0">{{ number_format($a['invalid']) }}</x-ui.stat>
     </div>
 
     <div class="grid shrink-0 border-t border-line xl:grid-cols-[1.4fr_1fr]">

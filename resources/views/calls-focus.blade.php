@@ -70,7 +70,7 @@
                             <form method="post" action="{{ route('calls.review', $c) }}">@csrf<button class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink">{{ __('Mark as reviewed') }}</button></form>
                         @elseif ($review && ! $c->lead_id)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="flex gap-2">@csrf
-                                <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="Which lead was this call with?" kind="leads" compact required placeholder="Search the lead"/>
+                                <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="{{ __('Which lead was this call with?') }}" kind="leads" compact required placeholder="{{ __('Search the lead') }}"/>
                                 <button class="h-8 rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="{{ __('Attach this call to the chosen lead') }}">{{ __('Link to lead') }}</button>
                             </form>
                         @endif

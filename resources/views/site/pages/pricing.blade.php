@@ -25,14 +25,14 @@
         <div class="row g-5">
             <div class="col-lg-6">
                 <div class="plan-col">
-                    <p class="label">{{ $trial['name'] }}</p>
-                    <div class="price">{{ $trial['price'] }}</div>
-                    <p class="fine">{{ $trial['note'] }}</p>
+                    <p class="label">{{ __($trial['name']) }}</p>
+                    <div class="price">{{ __($trial['price']) }}</div>
+                    <p class="fine">{{ __($trial['note']) }}</p>
                     <div class="mt-3">
                         @if($signup)
-                            <a class="btn btn-ink btn-lg" href="{{ route('register') }}">{{ $trial['cta'] }}</a>
+                            <a class="btn btn-ink btn-lg" href="{{ route('register') }}">{{ __($trial['cta']) }}</a>
                         @else
-                            <a class="btn btn-ink btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a demo</a>
+                            <a class="btn btn-ink btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">{{ __('Book a demo') }}</a>
                         @endif
                     </div>
                 </div>
@@ -41,17 +41,17 @@
                 @if(config('site.pilot.enabled'))
                 @php($pilot = config('site.pilot'))
                 <div class="plan-col">
-                    <p class="label">{{ $pilot['name'] }}</p>
-                    <div class="price">{{ $pilot['price'] }}</div>
-                    <p class="fine">For {{ $pilot['term'] }}. {{ $pilot['users'] }} on the workspace. @foreach($pilot['points'] as $point){{ $point }}. @endforeach</p>
-                    <div class="mt-3"><a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">Ask for a pilot place</a></div>
+                    <p class="label">{{ __($pilot['name']) }}</p>
+                    <div class="price">{{ __($pilot['price']) }}</div>
+                    <p class="fine">{{ __('For :term.', ['term' => __($pilot['term'])]) }} {{ __($pilot['users']) }} {{ __('on the workspace.') }} @foreach($pilot['points'] as $point){{ __($point) }}. @endforeach</p>
+                    <div class="mt-3"><a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">{{ __('Ask for a pilot place') }}</a></div>
                 </div>
                 @else
                 <div class="plan-col is-future">
-                    <p class="label" style="color:var(--muted)">{{ $paid['name'] }}</p>
-                    <div class="price">{{ $paid['price'] ?? 'Not announced yet' }}</div>
-                    <p class="fine">{{ $paid['note'] }}</p>
-                    <div class="mt-3"><a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">{{ $paid['cta'] }}</a></div>
+                    <p class="label" style="color:var(--muted)">{{ __($paid['name']) }}</p>
+                    <div class="price">{{ __($paid['price'] ?? 'Not announced yet') }}</div>
+                    <p class="fine">{{ __($paid['note']) }}</p>
+                    <div class="mt-3"><a class="btn btn-line btn-lg" href="{{ route('site.contact', ['interest' => 'paid_plans']) }}">{{ __($paid['cta']) }}</a></div>
                 </div>
                 @endif
             </div>
@@ -61,7 +61,7 @@
 
 <section class="section on-paper-2 rule-top">
     <div class="wrap">
-        <x-site.section-head no="01" title="What each option includes today" />
+        <x-site.section-head no="01" title="{{ __('What each option includes today') }}" />
         <div class="table-wrap">
             <table class="tbl">
                 <caption class="visually-hidden">{{ __('Comparison of the free trial and paid plans') }}</caption>
@@ -74,11 +74,11 @@
                     <tr><th scope="row">{{ __('Roles, invitations, audit log') }}</th><td class="yes">{{ __('Included') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
                     <tr><th scope="row">{{ __('Workspaces per person') }}</th><td>{{ __('Up to 5') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
                     <tr><th scope="row">{{ __('Built-in CRM, pipeline, tasks, CSV, pipeline report') }}</th><td class="yes">{{ __('Included') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
-                    <tr><th scope="row">{{ __('Rule-based automations') }}</th><td>Up to {{ config('plans.plans.trial.limits.automations') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
-                    <tr><th scope="row">{{ __('Team members, including pending invitations') }}</th><td>Up to {{ config('plans.plans.trial.limits.members') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
-                    <tr><th scope="row">{{ __('Enquiries received per month') }}</th><td>Up to {{ number_format(config('plans.plans.trial.limits.leads_per_month')) }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
-                    <tr><th scope="row">{{ __('Enquiry sources (places your enquiries arrive from)') }}</th><td>Up to {{ config('plans.plans.trial.limits.sources') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
-                    <tr><th scope="row">{{ __('Contacts in the CRM') }}</th><td>Up to {{ number_format(config('plans.plans.trial.limits.contacts')) }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
+                    <tr><th scope="row">{{ __('Rule-based automations') }}</th><td>{{ __('Up to :n', ['n' => config('plans.plans.trial.limits.automations')]) }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
+                    <tr><th scope="row">{{ __('Team members, including pending invitations') }}</th><td>{{ __('Up to :n', ['n' => config('plans.plans.trial.limits.members')]) }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
+                    <tr><th scope="row">{{ __('Enquiries received per month') }}</th><td>{{ __('Up to :n', ['n' => number_format(config('plans.plans.trial.limits.leads_per_month'))]) }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
+                    <tr><th scope="row">{{ __('Enquiry sources (places your enquiries arrive from)') }}</th><td>{{ __('Up to :n', ['n' => config('plans.plans.trial.limits.sources')]) }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
+                    <tr><th scope="row">{{ __('Contacts in the CRM') }}</th><td>{{ __('Up to :n', ['n' => number_format(config('plans.plans.trial.limits.contacts'))]) }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
                     <tr><th scope="row">{{ __('Connecting your own WhatsApp number') }}</th><td>{{ __('Connect it yourself under Integrations') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
                     <tr><th scope="row">{{ __('Support') }}</th><td>{{ __('By email through the contact form, best effort') }}</td><td class="no">{{ __('Not defined yet') }}</td></tr>
                 </tbody>
@@ -90,7 +90,7 @@
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head no="02" title="Questions people ask" />
+        <x-site.section-head no="02" title="{{ __('Questions people ask') }}" />
         <ul class="ruled">
             <li><span>{{ __('Do I need a card for the trial?') }}</span><p>{{ __('No. We do not ask for one and have no way to charge you.') }}</p></li>
             <li><span>{{ __('What happens after 14 days?') }}</span><p>{{ __('The workspace becomes read-only. You can still see your enquiries and manage your account. Nothing is deleted.') }}</p></li>

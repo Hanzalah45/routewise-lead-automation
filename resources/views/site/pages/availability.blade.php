@@ -18,7 +18,7 @@
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head no="01" title="Available" />
+        <x-site.section-head no="01" title="{{ __('Available') }}" />
         <div class="row g-5">
             <div class="col-lg-6">
                 <h3 class="mb-3">{{ __('Enquiry handling') }}</h3>
@@ -50,7 +50,7 @@
 
 <section class="section on-paper-2 rule-top">
     <div class="wrap">
-        <x-site.section-head no="02" title="Built, but never run on a live account" />
+        <x-site.section-head no="02" title="{{ __('Built, but never run on a live account') }}" />
         <div class="table-wrap">
             <table class="tbl">
                 <caption class="visually-hidden">{{ __('Capabilities that are built but unproven') }}</caption>
@@ -70,7 +70,7 @@
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head no="03" title="Planned" />
+        <x-site.section-head no="03" title="{{ __('Planned') }}" />
         <div class="table-wrap">
             <table class="tbl">
                 <caption class="visually-hidden">{{ __('Planned capabilities') }}</caption>
@@ -86,7 +86,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="fine mt-3">Last reviewed {{ \Illuminate\Support\Carbon::parse(config('site.legal_updated'))->format('j F Y') }}. Spotted something that does not match the product? <a href="{{ route('site.contact', ['interest' => 'question']) }}">Tell us</a>.</p>
+        <p class="fine mt-3">{{ __('Last reviewed :date.', ['date' => \Illuminate\Support\Carbon::parse(config('site.legal_updated'))->translatedFormat('j F Y')]) }} {{ __('Spotted something that does not match the product?') }} <a href="{{ route('site.contact', ['interest' => 'question']) }}">{{ __('Tell us') }}</a>.</p>
     </div>
 </section>
 @include('site.partials.closing')

@@ -23,7 +23,7 @@
         <x-ui.stat label="{{ __('Created') }}">{{ number_format($import->created_count) }}</x-ui.stat>
         <x-ui.stat label="{{ __('Updated') }}">{{ number_format($import->updated_count) }}</x-ui.stat>
         <x-ui.stat label="{{ __('Skipped (already leads)') }}">{{ number_format($import->skipped_count) }}</x-ui.stat>
-        <x-ui.stat label="Not imported (missing or invalid details)" :alert="$import->failed_count > 0">{{ number_format($import->failed_count) }}</x-ui.stat>
+        <x-ui.stat label="{{ __('Not imported (missing or invalid details)') }}" :alert="$import->failed_count > 0">{{ number_format($import->failed_count) }}</x-ui.stat>
         <x-ui.stat label="{{ __('Rows in the file') }}">{{ number_format($import->total_rows) }}</x-ui.stat>
     </div>
 

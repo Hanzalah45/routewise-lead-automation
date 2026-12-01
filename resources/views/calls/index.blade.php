@@ -40,7 +40,7 @@
                         <span class="text-ink-3">{{ $c->match_state === 'ambiguous' ? 'More than one lead has this number' : 'No lead has this number' }}</span>
                         @if ($review)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="mt-1.5 flex items-center gap-2">@csrf
-                                <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="Which lead was this call with?" kind="leads" compact placeholder="Search the lead"/>
+                                <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="{{ __('Which lead was this call with?') }}" kind="leads" compact placeholder="{{ __('Search the lead') }}"/>
                                 <button type="submit" class="{{ $btn }}">{{ __('Attach') }}</button>
                             </form>
                             @error('lead_row_'.$c->id)<p class="mt-1 text-[12px] text-late">{{ $message }}</p>@enderror

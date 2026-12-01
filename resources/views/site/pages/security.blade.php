@@ -13,7 +13,7 @@
 
 <section class="section">
     <div class="wrap">
-        <x-site.section-head no="01" title="In place" />
+        <x-site.section-head no="01" title="{{ __('In place') }}" />
         <ul class="ruled">
             <li><span>{{ __('Customer separation') }}</span><p>{{ __('Every query is limited to the signed-in person\'s workspace, and returns nothing when no workspace is known. Another customer\'s record answers "not found". Tested across enquiries, owners, sources, settings, webhooks, the audit log and every CRM record: contacts, companies, deals, tasks and automations.') }}</p></li>
             <li><span>{{ __('Signed intake') }}</span><p>{{ __('Webhooks need an HMAC-SHA256 signature and a timestamp within five minutes. Signatures are compared in constant time.') }}</p></li>
@@ -25,14 +25,14 @@
             <li><span>{{ __('Safe CSV') }}</span><p>{{ __('Contact exports neutralise spreadsheet formulas, and imports validate every row and save nothing from a refused file.') }}</p></li>
             <li><span>{{ __('Audit log') }}</span><p>{{ __('Sign-ins, invitations, role changes and removals, plus CRM changes, imports and exports, automations and plan changes, with who and when.') }}</p></li>
             <li><span>{{ __('Browser protections') }}</span><p>{{ __('Content-type sniffing off, framing denied, strict referrer and permissions policies, HTTPS-only transport on the hosted site.') }}</p></li>
-            <li><span>{{ __('Dependencies') }}</span><p>{{ __('Checked with') }} <span class="mono">{{ __('composer audit') }}</span> {{ __('and') }} <span class="mono">{{ __('npm audit') }}</span>; the last run found no known advisories.</p></li>
+            <li><span>{{ __('Dependencies') }}</span><p>{{ __('Checked with') }} <span class="mono">{{ __('composer audit') }}</span> {{ __('and') }} <span class="mono">{{ __('npm audit') }}</span>{{ __('; the last run found no known advisories.') }}</p></li>
         </ul>
     </div>
 </section>
 
 <section class="section on-ink">
     <div class="wrap">
-        <x-site.section-head no="02" title="Not done yet" />
+        <x-site.section-head no="02" title="{{ __('Not done yet') }}" />
         <ul class="ruled">
             <li><span>{{ __('Third-party audit') }}</span><p>{{ __('No external penetration test, and no SOC 2 or ISO 27001 certificate.') }}</p></li>
             <li><span>{{ __('Content-Security-Policy') }}</span><p>{{ __('Not set yet. Pages still use a few small inline scripts that a strict policy would block.') }}</p></li>

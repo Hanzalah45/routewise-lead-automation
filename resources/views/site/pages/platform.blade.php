@@ -50,7 +50,7 @@ v1 = HMAC-SHA256( <span class="k">{{ __('secret') }}</span>, "&lt;t&gt;.&lt;raw 
                         <p class="label">{{ __('Scoring') }} <span class="mark mark-available ms-2">{{ __('Available') }}</span></p>
                         <h2 class="display mt-2">{{ __('A score a salesperson can argue with') }}</h2>
                         <div class="mt-4">
-                            <x-site.plate image="scoring" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow scoring rules page with point values, switches and a simulator that lists the rules that fired for a sample lead">
+                            <x-site.plate image="scoring" sizes="(min-width: 992px) 860px, 100vw" alt="{{ __('The HizFlow scoring rules page with point values, switches and a simulator that lists the rules that fired for a sample lead') }}">
                                 {{ __('Scoring rules and the simulator, on demo data.') }}
                             </x-site.plate>
                         </div>
@@ -59,14 +59,14 @@ v1 = HMAC-SHA256( <span class="k">{{ __('secret') }}</span>, "&lt;t&gt;.&lt;raw 
                             <li><b>{{ __('A tier with thresholds') }}</b><span>{{ __('Hot from 70, warm from 35. Spam signals override the tier.') }}</span></li>
                             <li><b>{{ __('The breakdown on every enquiry') }}</b><span>{{ __('Each rule that fired, with the value it matched, stays attached to the enquiry.') }}</span></li>
                         </ul>
-                        <p class="mt-4">A rule-based reader also pulls team size, timing and intent from the message. The product labels it "not AI". An optional AI provider, using your own key, is built but has never run against a live provider; see <a href="{{ route('site.availability') }}">{{ __('availability') }}</a>.</p>
+                        <p class="mt-4">{{ __('A rule-based reader also pulls team size, timing and intent from the message. The product labels it "not AI". An optional AI provider, using your own key, is built but has never run against a live provider; see') }} <a href="{{ route('site.availability') }}">{{ __('availability') }}</a>.</p>
                     </section>
 
                     <section id="routing">
                         <p class="label">{{ __('Routing and the clock') }} <span class="mark mark-available ms-2">{{ __('Available') }}</span></p>
                         <h2 class="display mt-2">{{ __('An owner, a deadline, and a record of misses') }}</h2>
                         <div class="mt-4">
-                            <x-site.plate image="sla" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow response SLA settings with deadlines per tier, an explanation of how escalation works and a business-hours switch">
+                            <x-site.plate image="sla" sizes="(min-width: 992px) 860px, 100vw" alt="{{ __('The HizFlow response SLA settings with deadlines per tier, an explanation of how escalation works and a business-hours switch') }}">
                                 {{ __('Response deadlines, escalation and working hours, on demo data.') }}
                             </x-site.plate>
                         </div>
@@ -83,7 +83,7 @@ v1 = HMAC-SHA256( <span class="k">{{ __('secret') }}</span>, "&lt;t&gt;.&lt;raw 
                         <p class="label">{{ __('Dashboard') }} <span class="mark mark-available ms-2">{{ __('Available') }}</span></p>
                         <h2 class="display mt-2">{{ __('See where enquiries wait') }}</h2>
                         <div class="mt-4">
-                            <x-site.plate image="dashboard" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow dashboard with lead counts, speed-to-lead figures, a lead flow chart by tier and a funnel from received to saved in the CRM">
+                            <x-site.plate image="dashboard" sizes="(min-width: 992px) 860px, 100vw" alt="{{ __('The HizFlow dashboard with lead counts, speed-to-lead figures, a lead flow chart by tier and a funnel from received to saved in the CRM') }}">
                                 {{ __('The dashboard on demo data: speed to lead, what needs attention, and the funnel.') }}
                             </x-site.plate>
                         </div>
@@ -100,7 +100,7 @@ v1 = HMAC-SHA256( <span class="k">{{ __('secret') }}</span>, "&lt;t&gt;.&lt;raw 
                         <h2 class="display mt-2">{{ __('Enquiries land in a CRM that is already built in') }}</h2>
                         <p class="lede mt-3">{{ __('An enquiry becomes a contact, a company and a deal inside your workspace, once, with no duplicates. No outside CRM is needed.') }}</p>
                         <div class="mt-4">
-                            <x-site.plate image="deals" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow deals board with columns for New, Qualified, Proposal, Negotiation and Won, each showing its deal count, total value and weighted value, and cards with a stage menu">
+                            <x-site.plate image="deals" sizes="(min-width: 992px) 860px, 100vw" alt="{{ __('The HizFlow deals board with columns for New, Qualified, Proposal, Negotiation and Won, each showing its deal count, total value and weighted value, and cards with a stage menu') }}">
                                 {{ __('The deals board on demo data.') }}
                             </x-site.plate>
                         </div>
@@ -121,7 +121,7 @@ v1 = HMAC-SHA256( <span class="k">{{ __('secret') }}</span>, "&lt;t&gt;.&lt;raw 
                         <p class="label">{{ __('Pipeline report') }} <span class="mark mark-available ms-2">{{ __('Available') }}</span></p>
                         <h2 class="display mt-2">{{ __('Read the pipeline you have entered') }}</h2>
                         <div class="mt-4">
-                            <x-site.plate image="pipeline-report" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow pipeline report with open deals, weighted value, win rate, an open pipeline table by stage, a forecast by expected close month and which sources become won deals">
+                            <x-site.plate image="pipeline-report" sizes="(min-width: 992px) 860px, 100vw" alt="{{ __('The HizFlow pipeline report with open deals, weighted value, win rate, an open pipeline table by stage, a forecast by expected close month and which sources become won deals') }}">
                                 {{ __('The pipeline report on demo data.') }}
                             </x-site.plate>
                         </div>

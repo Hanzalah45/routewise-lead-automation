@@ -1,7 +1,7 @@
 {{-- The fields of a custom role. $role is an existing role, or a new one holding the starting values. --}}
 @php($checked = fn (string $key) => (bool) old($key, $role->{$key}))
 <div class="grid gap-4">
-    <x-ui.f-input name="name" label="Role name" required maxlength="40" :value="$role->name" placeholder="Sales rep" hint="2 to 40 characters. People see this name on the People page."/>
+    <x-ui.f-input name="name" label="{{ __('Role name') }}" required maxlength="40" :value="$role->name" placeholder="{{ __('Sales rep') }}" hint="2 to 40 characters. People see this name on the People page."/>
     <x-ui.f-select name="base_role" label="{{ __('Starts from') }}" required hint="{{ __('The built-in role this one is built on. A custom role can never be an admin or an owner.') }}">
         @foreach (\App\Models\CustomRole::BASES as $key => $label)<option value="{{ $key }}" @selected(old('base_role', $role->base_role ?: 'member') === $key)>{{ $label }}</option>@endforeach
     </x-ui.f-select>

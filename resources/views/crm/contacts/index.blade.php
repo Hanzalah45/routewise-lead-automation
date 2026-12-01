@@ -27,9 +27,9 @@
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" name="q" @input="type" @search="type" maxlength="100" value="{{ request('q') }}" placeholder="{{ __('Name, email, phone or company') }}" aria-label="{{ __('Search contacts') }}" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
-        <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
-        <x-ui.pick name="tag" label="Tag" :value="request('tag')" :options="collect(['' => 'Any tag'])->union(\App\Models\Tag::orderBy('name')->pluck('name', 'name')->all())->all()"/>
-        <x-ui.pick name="sort" label="Order" :value="request('sort')" :options="[''=> 'By name', 'newest' => 'Newest first']"/>
+        <x-ui.pick name="owner" label="{{ __('Owner') }}" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
+        <x-ui.pick name="tag" label="{{ __('Tag') }}" :value="request('tag')" :options="collect(['' => 'Any tag'])->union(\App\Models\Tag::orderBy('name')->pluck('name', 'name')->all())->all()"/>
+        <x-ui.pick name="sort" label="{{ __('Order') }}" :value="request('sort')" :options="[''=> 'By name', 'newest' => 'Newest first']"/>
         <button class="sr-only" type="submit">{{ __('Apply') }}</button>
         @if ($filtering)<a href="{{ route('contacts.index') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">{{ __('Clear') }}</a>@endif
     </form>

@@ -61,9 +61,9 @@
 
         <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">
             <x-ui.stat label="{{ __('Typical wait for a first contact') }}" :note="$r['median_seconds'] === null ? 'No first contact recorded yet' : 'The middle value, from arrival to a person\'s first contact'">{{ $human($r['median_seconds']) }}</x-ui.stat>
-            <x-ui.stat label="Waiting past the deadline, right now" :alert="$r['overdue_now'] > 0" note="All time, not only this period">{{ number_format($r['overdue_now']) }}</x-ui.stat>
+            <x-ui.stat label="{{ __('Waiting past the deadline, right now') }}" :alert="$r['overdue_now'] > 0" note="{{ __('All time, not only this period') }}">{{ number_format($r['overdue_now']) }}</x-ui.stat>
             <x-ui.stat label="{{ __('Handed on, then answered') }}" :note="'Of '.number_format($r['escalated']).' escalated to someone else'">{{ number_format($r['recovered']) }}</x-ui.stat>
-            <x-ui.stat label="Contacted, then nothing" :alert="$r['no_next_step_total'] > 0" :note="'No next step for '.\App\Services\Engage\LeakageReport::NO_NEXT_STEP_DAYS.' days or more'">{{ number_format($r['no_next_step_total']) }}</x-ui.stat>
+            <x-ui.stat label="{{ __('Contacted, then nothing') }}" :alert="$r['no_next_step_total'] > 0" :note="'No next step for '.\App\Services\Engage\LeakageReport::NO_NEXT_STEP_DAYS.' days or more'">{{ number_format($r['no_next_step_total']) }}</x-ui.stat>
         </div>
 
         <section class="border-t border-line" aria-label="{{ __('Waiting past the deadline') }}">
