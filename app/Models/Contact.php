@@ -16,7 +16,7 @@ class Contact extends Model
 
     protected function casts(): array
     {
-        return ['properties' => 'array'];
+        return ['properties' => 'array', 'custom' => 'array'];
     }
 
     public function company(): BelongsTo

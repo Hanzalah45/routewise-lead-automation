@@ -127,7 +127,7 @@ Order is a proposal; the owner decides.
 - [x] Attachments on a lead - built 1 Dec 2026 (private disk, 10 MB a file, 20 a lead)
 - [x] Filter the Leads list by a custom field - built 1 Dec 2026
 - [x] Custom fields in CSV import - built 1 Dec 2026
-- [ ] Custom fields on contacts and deals
+- [x] Custom fields on contacts and deals - built 1 Dec 2026 (the same fields as on leads; a lead's answers carry over)
 - [x] In-app inbox and `@name` in the text for mentions - built 1 Dec 2026, see docs/MENTIONS.md
 - [x] Manual merge of two ordinary leads, undo of a merge (30 days) - built 1 Dec 2026, see docs/MERGE-DUPLICATES.md
 - [x] Close many leads at once - built 1 Dec 2026 ("Close selected" on the Leads list)

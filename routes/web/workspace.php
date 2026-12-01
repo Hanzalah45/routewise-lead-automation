@@ -174,6 +174,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/deals/{deal}/move', [DealController::class, 'move'])->name('deals.move');
         Route::delete('/deals/{deal}', [DealController::class, 'destroy'])->name('deals.destroy');
         Route::post('/deals/{deal}/activities', [ActivityController::class, 'forDeal'])->middleware('throttle:60,1')->name('deals.activities.store');
+        Route::post('/contacts/{contact}/details', [\App\Http\Controllers\Crm\RecordDetailsController::class, 'contact'])->middleware('throttle:60,1')->name('contacts.details');
+        Route::post('/deals/{deal}/details', [\App\Http\Controllers\Crm\RecordDetailsController::class, 'deal'])->middleware('throttle:60,1')->name('deals.details');
         foreach (['contact' => 'contacts', 'company' => 'companies', 'deal' => 'deals'] as $one => $many) {
             Route::post("/{$many}/{{$one}}/tags", [\App\Http\Controllers\Crm\RecordTagController::class, $one])->middleware('throttle:60,1')->name("{$many}.tags.store");
             Route::delete("/{$many}/{{$one}}/tags/{tag}", [\App\Http\Controllers\Crm\RecordTagController::class, 'remove'.ucfirst($one)])->whereNumber('tag')->middleware('throttle:60,1')->name("{$many}.tags.destroy");

@@ -60,7 +60,8 @@ class CustomFieldController extends Controller
         $id = (string) $customField->id;
         $name = $customField->name;
         $cleared = 0;
-        DB::transaction(function () use ($customField, $id, &$cleared) {
+        $elsewhere = ['contact' => 0, 'deal' => 0];
+        DB::transaction(function () use ($customField, $id, &$cleared, &$elsewhere) {
             // The values on the leads go with the field: a deleted field must not keep its data behind.
             Lead::query()->whereNotNull('custom')->chunkById(500, function ($leads) use ($id, &$cleared) {
                 foreach ($leads as $lead) {
@@ -72,11 +73,26 @@ class CustomFieldController extends Controller
                     }
                 }
             });
+            // The same field also lives on contacts and deals.
+            foreach (['contact' => \App\Models\Contact::class, 'deal' => \App\Models\Deal::class] as $kind => $model) {
+                $model::query()->whereNotNull('custom')->chunkById(500, function ($records) use ($id, $kind, &$elsewhere) {
+                    foreach ($records as $record) {
+                        $v = $record->custom ?? [];
+                        if (array_key_exists($id, $v)) {
+                            unset($v[$id]);
+                            $record->forceFill(['custom' => $v === [] ? null : $v])->saveQuietly();
+                            $elsewhere[$kind]++;
+                        }
+                    }
+                });
+            }
             $customField->delete();
         });
-        AuditLog::record('custom_field.deleted', $request->user(), null, ['name' => $name, 'leads_cleared' => $cleared]);
+        AuditLog::record('custom_field.deleted', $request->user(), null, ['name' => $name, 'leads_cleared' => $cleared, 'contacts_cleared' => $elsewhere['contact'], 'deals_cleared' => $elsewhere['deal']]);
 
-        return redirect()->route('custom-fields.index')->with('status', "Field \"{$name}\" deleted and cleared from {$cleared} ".($cleared === 1 ? 'lead' : 'leads').'.');
+        $more = array_filter([$elsewhere['contact'] ? $elsewhere['contact'].($elsewhere['contact'] === 1 ? ' contact' : ' contacts') : null, $elsewhere['deal'] ? $elsewhere['deal'].($elsewhere['deal'] === 1 ? ' deal' : ' deals') : null]);
+
+        return redirect()->route('custom-fields.index')->with('status', "Field \"{$name}\" deleted and cleared from {$cleared} ".($cleared === 1 ? 'lead' : 'leads').($more ? ', '.implode(' and ', $more) : '').'.');
     }
 
     private function name(string $raw, ?CustomField $except = null): string

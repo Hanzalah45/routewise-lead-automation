@@ -46,6 +46,8 @@ class NativeCrmGateway implements CrmGateway
                 'owner_id' => $lead->owner_id ?? $contact->owner_id,
                 'source' => ($lead->source && ! $lead->source->isWebhook() ? $lead->source->kind : $lead->source?->slug) ?? $contact->source,   // the hidden Manual source has a random slug; the CRM shows plain "manual"
                 'properties' => array_merge($contact->properties ?? [], ['lead_score' => $lead->score, 'lead_tier' => $lead->tier, 'routewise_lead_id' => $lead->uuid]),
+                // What the lead says about itself (its own fields) goes to the contact, but never over an answer the contact already has.
+                'custom' => ($contact->custom ?? []) + ($lead->custom ?? []) ?: null,
             ])->save();
 
             return $contact->uuid;
@@ -69,6 +71,7 @@ class NativeCrmGateway implements CrmGateway
         return Deal::create([
             'pipeline_id' => $pipeline->id, 'stage_id' => $stage->id, 'contact_id' => $contact->id, 'company_id' => $contact->company_id,
             'owner_id' => $lead->owner_id, 'name' => ($lead->company ?: $lead->fullName()).' - inbound lead', 'status' => 'open', 'idempotency_key' => $key,
+            'custom' => $lead->custom ?: null,
         ]);
     }
 }

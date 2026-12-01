@@ -19,7 +19,7 @@ class Deal extends Model
 
     protected function casts(): array
     {
-        return ['expected_close_on' => 'date', 'closed_at' => 'datetime', 'amount_cents' => 'integer', 'amount_set_at' => 'datetime'];
+        return ['expected_close_on' => 'date', 'closed_at' => 'datetime', 'amount_cents' => 'integer', 'amount_set_at' => 'datetime', 'custom' => 'array'];
     }
 
     public function pipeline(): BelongsTo

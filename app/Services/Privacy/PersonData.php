@@ -116,7 +116,7 @@ class PersonData
             'follow_ups' => $rows('follow_ups', 'lead_id', $leadIds, ['kind', 'due_at', 'note', 'status', 'completed_at']),
             'meetings' => $rows('meetings', 'lead_id', $leadIds, ['title', 'starts_at', 'ends_at', 'location', 'notes', 'status']),
             'calls' => $rows('call_records', 'lead_id', $leadIds, ['direction', 'from_number', 'to_number', 'started_at', 'talk_seconds', 'transcript', 'summary']),
-            'contacts' => $found['contacts']->map(fn (Contact $c) => ['name' => $c->fullName(), 'email' => $c->email, 'phone' => $c->phone, 'job_title' => $c->job_title, 'country' => $c->country, 'created_at' => optional($c->created_at)->toIso8601String()])->all(),
+            'contacts' => $found['contacts']->map(fn (Contact $c) => ['name' => $c->fullName(), 'email' => $c->email, 'phone' => $c->phone, 'job_title' => $c->job_title, 'country' => $c->country, 'details' => $fields->mapWithKeys(fn ($f) => [$f->name => $f->show(($c->custom ?? [])[(string) $f->id] ?? null)])->filter(fn ($v) => $v !== '')->all(), 'created_at' => optional($c->created_at)->toIso8601String()])->all(),
             'notes_on_contacts' => $rows('activities', 'contact_id', $found['contacts']->pluck('id')->all(), ['kind', 'body', 'due_at', 'completed_at', 'created_at']),
             'deals' => $rows('deals', 'id', $found['deal_ids'], ['name', 'amount_cents', 'currency', 'status', 'created_at']),
             'unmatched_messages' => $found['unmatched']->map(fn ($u) => ['channel' => $u->channel, 'subject' => $u->subject, 'body' => $u->body, 'received_at' => $u->received_at])->all(),
@@ -132,7 +132,7 @@ class PersonData
     {
         $leadIds = $found['leads']->pluck('id')->all();
         $contactIds = $found['contacts']->pluck('id')->all();
-        $names = $found['leads']->map(fn (Lead $l) => $l->fullName())->merge($found['contacts']->map(fn (Contact $c) => $c->fullName()))->filter()->unique()->values()->all();
+        $names = $found['leads']->toBase()->map(fn (Lead $l) => $l->fullName())->merge($found['contacts']->toBase()->map(fn (Contact $c) => $c->fullName()))->filter()->unique()->values()->all();
         $identifiers = array_values(array_filter([$id['email'], ...$id['phones']]));
         $done = [];
 
@@ -192,7 +192,7 @@ class PersonData
             if ($contactIds) {
                 $dealIds = $found['deal_ids'];
                 if ($dealIds) {
-                    DB::table('deals')->whereIn('id', $dealIds)->update(['name' => 'Deal (details erased)', 'contact_id' => null]);
+                    DB::table('deals')->whereIn('id', $dealIds)->update(['name' => 'Deal (details erased)', 'contact_id' => null, 'custom' => null]);
                     $done['deals'] = count($dealIds);
                     DB::table('activities')->whereIn('deal_id', $dealIds)->update(['body' => '[erased]', 'contact_id' => null]);
                 }

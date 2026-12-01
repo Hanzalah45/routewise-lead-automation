@@ -10,7 +10,7 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Your own fields</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Details your business wants on every lead, such as "Service needed", "Postcode" or "Budget". A field you add appears in the "Details" block of every lead, and in the lead export. Deleting a field also clears it from every lead.</p>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Details your business wants on every lead, contact and deal, such as "Service needed", "Postcode" or "Budget". A field you add appears in the "Details" block of every lead, and in the lead export. Deleting a field also clears it from every lead.</p>
     </header>
 
     <div class="flex shrink-0 flex-col border-t border-line lg:flex-row">

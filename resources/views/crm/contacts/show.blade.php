@@ -36,6 +36,7 @@
 
         <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this contact">
             @include('crm.partials.tags', ['record' => $contact, 'routeBase' => 'contacts'])
+            @include('crm.partials.details', ['record' => $contact, 'routeBase' => 'contacts', 'action' => route('contacts.details', $contact)])
             <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
             <dl class="mt-4 grid gap-4 text-[13.5px]">
                 @foreach ([['Email', $contact->email], ['Phone', $contact->phone], ['Country', $contact->country ? (\App\Support\Countries::all()[$contact->country] ?? $contact->country) : null], ['Owner', $contact->owner?->name], ['Source', $contact->source ?? 'manual']] as [$label, $value])
