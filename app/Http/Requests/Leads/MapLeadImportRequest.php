@@ -33,7 +33,7 @@ class MapLeadImportRequest extends FormRequest
             $mapping = array_filter((array) $this->input('mapping'), fn ($c) => $c !== null && $c !== '');
 
             foreach ($mapping as $target => $column) {
-                if (! array_key_exists($target, LeadImport::TARGETS)) {
+                if (! array_key_exists($target, LeadImport::targets())) {
                     $v->errors()->add('mapping', "Unknown field: {$target}.");
                 } elseif (! in_array($column, $import->headers, true)) {
                     $v->errors()->add('mapping', "The file has no column called {$column}.");

@@ -25,7 +25,7 @@
                 <h2 class="{{ $h }}">Lead fields</h2>
                 <p class="mt-1 text-[12.5px] text-ink-3">Needed: a name, and an email or a phone number.</p>
                 <div class="mt-4 grid max-w-xl gap-3">
-                    @foreach (\App\Models\LeadImport::TARGETS as $target => $text)
+                    @foreach (\App\Models\LeadImport::targets() as $target => $text)
                         <div class="grid grid-cols-[1fr_1.2fr] items-center gap-3">
                             <label class="text-[13.5px] font-medium" for="m-{{ $target }}">{{ $text }}</label>
                             <select class="{{ $field }}" id="m-{{ $target }}" name="mapping[{{ $target }}]"><option value="">Not in the file</option>@foreach ($import->headers as $hd)<option value="{{ $hd }}" @selected(($mapping[$target] ?? null) === $hd)>{{ $hd }}</option>@endforeach</select>

@@ -92,7 +92,7 @@ class LeadImportRunner
                     $counts['skipped']++;
                     $problem('skipped', "Already a lead (#{$existingId}).");
                 } elseif ($existingId && $policy === 'fill_blanks') {
-                    $filled = $this->fillBlanks(Lead::visible()->find($existingId), $c['payload'], $import, $actor);
+                    $filled = $this->fillBlanks(Lead::visible()->find($existingId), $c['payload'], $import, $actor, $c['custom'] ?? []);
                     $filled ? $counts['updated']++ : $counts['skipped']++;
                     $filled ?: $problem('skipped', "Already a lead (#{$existingId}) and nothing was empty to fill.");
                 } elseif (! $this->entitlements->canAdd('leads_per_month')) {
@@ -143,6 +143,9 @@ class LeadImportRunner
     {
         $lead = $this->pipeline->ingest($source, $c['payload'], $externalId, $live);
         $lead->update(['created_by' => $actor->id]);
+        if (! empty($c['custom']) && $lead->erased_at === null) {
+            $lead->forceFill(['custom' => $c['custom']])->save();   // the workspace's own fields from the file
+        }
         $lead->record('imported', "Imported from {$import->filename} by {$actor->name}.");
 
         if ($lead->status === Lead::STATUS_ROUTED) {
@@ -159,7 +162,7 @@ class LeadImportRunner
     }
 
     /** Fills only fields that are empty on the existing lead; nothing already there is overwritten. */
-    private function fillBlanks(?Lead $lead, array $payload, LeadImport $import, $actor): bool
+    private function fillBlanks(?Lead $lead, array $payload, LeadImport $import, $actor, array $custom = []): bool
     {
         if (! $lead) {
             return false;
@@ -176,8 +179,18 @@ class LeadImportRunner
             $changes['first_name'] = $parts[0];
             $changes['last_name'] ??= $parts[1] ?? null;
         }
+        $mine = $lead->custom ?? [];
+        $newCustom = array_diff_key($custom, array_filter($mine, fn ($v) => $v !== null && $v !== ''));   // their value only where the lead has none
+        if ($newCustom !== []) {
+            $lead->forceFill(['custom' => $mine + $newCustom])->save();
+            $names = \App\Models\CustomField::whereIn('id', array_keys($newCustom))->pluck('name')->all();
+        }
         if ($changes === []) {
-            return false;
+            if ($newCustom !== []) {
+                $lead->record('import_filled', "Empty fields filled from {$import->filename} by {$actor->name}: ".implode(', ', $names).'.');
+            }
+
+            return $newCustom !== [];
         }
 
         $lead->update($changes);

@@ -126,7 +126,8 @@ Order is a proposal; the owner decides.
 - [x] More than one pipeline - built 1 Dec 2026 (up to 5; Settings > Pipeline stages; a board switcher; reports add up all of them)
 - [x] Attachments on a lead - built 1 Dec 2026 (private disk, 10 MB a file, 20 a lead)
 - [x] Filter the Leads list by a custom field - built 1 Dec 2026
-- [ ] Custom fields in CSV import and on contacts and deals
+- [x] Custom fields in CSV import - built 1 Dec 2026
+- [ ] Custom fields on contacts and deals
 - [x] In-app inbox and `@name` in the text for mentions - built 1 Dec 2026, see docs/MENTIONS.md
 - [x] Manual merge of two ordinary leads, undo of a merge (30 days) - built 1 Dec 2026, see docs/MERGE-DUPLICATES.md
 - [x] Close many leads at once - built 1 Dec 2026 ("Close selected" on the Leads list)

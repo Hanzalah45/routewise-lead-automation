@@ -19,6 +19,15 @@ class LeadImportAnalyzer
 
     public function __construct(private readonly LeadImportReader $reader, private readonly LeadNormalizer $normalizer) {}
 
+    /** @var \Illuminate\Support\Collection<int,\App\Models\CustomField>|null */
+    private ?Collection $customFields = null;
+
+    /** The workspace's own fields, read once per import run. @return Collection<int,\App\Models\CustomField> */
+    private function customFields(): Collection
+    {
+        return $this->customFields ??= \App\Models\CustomField::orderBy('position')->orderBy('id')->get();
+    }
+
     private const SYNONYMS = [
         'name' => ['name', 'full name', 'fullname', 'contact', 'contact name', 'lead name'],
         'first_name' => ['first name', 'firstname', 'given name', 'first'],
@@ -55,6 +64,15 @@ class LeadImportAnalyzer
         if (isset($mapping['name'])) {
             unset($mapping['first_name'], $mapping['last_name']);   // one name column is enough
         }
+        // A column named like one of the workspace's own fields goes to that field.
+        foreach ($this->customFields() as $field) {
+            $wanted = trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower($field->name)));
+            foreach ($headers as $header) {
+                if (! isset($mapping['custom_'.$field->id]) && $wanted !== '' && trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower($header))) === $wanted && ! in_array($header, $mapping, true)) {
+                    $mapping['custom_'.$field->id] = $header;
+                }
+            }
+        }
 
         return $mapping;
     }
@@ -75,7 +93,7 @@ class LeadImportAnalyzer
     /**
      * @param  array<string,string>  $data  from mapRow()
      * @param  Collection<string,Owner>  $owners  keyed by lower-case email
-     * @return array{payload:array<string,mixed>,issues:list<string>,email:?string,phone:?string,temperature:?string,owner:?Owner}
+     * @return array{payload:array<string,mixed>,custom:array<string,string>,issues:list<string>,email:?string,phone:?string,temperature:?string,owner:?Owner}
      */
     /** "Raza, Ahmed" (the way many spreadsheets write it) becomes "Ahmed Raza". Company endings like "Acme, Inc." are left alone. */
     public static function firstNameFirst(string $name): string
@@ -141,12 +159,22 @@ class LeadImportAnalyzer
             }
         }
 
+        // The workspace's own fields: each cell is checked exactly like the same field typed on a lead page.
+        $rawCustom = [];
+        foreach ($data as $key => $cell) {
+            if (str_starts_with((string) $key, 'custom_')) {
+                $rawCustom[(int) substr((string) $key, 7)] = $cell;
+            }
+        }
+        $custom = \App\Services\Leads\CustomValues::clean($this->customFields(), $rawCustom);
+        array_push($issues, ...array_values($custom['errors']));
+
         $payload = array_filter([
             'name' => $name, 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null, 'country' => $data['country'] ?? null,
             'company' => $data['company'] ?? null, 'job_title' => $data['job_title'] ?? null, 'message' => $data['message'] ?? null, 'consent' => $consent,
         ], fn ($v) => $v !== null && $v !== '');
 
-        return ['payload' => $payload, 'issues' => $issues, 'email' => $n['email_normalized'], 'phone' => $n['phone_e164'], 'temperature' => $temperature, 'owner' => $owner];
+        return ['payload' => $payload, 'custom' => $custom['values'], 'issues' => $issues, 'email' => $n['email_normalized'], 'phone' => $n['phone_e164'], 'temperature' => $temperature, 'owner' => $owner];
     }
 
     /** Active owners of this workspace, keyed by lower-case email. */

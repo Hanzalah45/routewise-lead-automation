@@ -18,6 +18,17 @@ class LeadImport extends Model
         'owner_email' => 'Owner email', 'consent' => 'Agreed to be contacted',
     ];
 
+    /** The usual targets plus one for each of the workspace's own fields ("custom_12"). @return array<string,string> */
+    public static function targets(): array
+    {
+        $targets = self::TARGETS;
+        foreach (CustomField::orderBy('position')->orderBy('id')->get() as $f) {
+            $targets['custom_'.$f->id] = 'Your field: '.$f->name;
+        }
+
+        return $targets;
+    }
+
     public const POLICIES = ['skip' => 'Skip them', 'fill_blanks' => 'Fill empty fields on the existing lead', 'review' => 'Keep them as linked duplicates to review'];
 
     protected $guarded = ['id', 'uuid', 'workspace_id'];
