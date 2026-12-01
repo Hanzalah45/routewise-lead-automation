@@ -1,6 +1,6 @@
 @extends('layouts.site')
 @section('title', 'Resources')
-@section('description', 'Short, practical guides on speed to lead, lead scoring and signing webhooks. No gated downloads and no email wall.')
+@section('description', 'Short, practical guides on speed to lead, enquiry scoring and signing webhooks. No gated downloads and no email wall.')
 
 @section('content')
 @php($lead = $articles[0])

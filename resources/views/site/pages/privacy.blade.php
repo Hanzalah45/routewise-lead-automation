@@ -25,7 +25,7 @@
             <thead><tr><th scope="col">Whose data</th><th scope="col">What</th><th scope="col">Why</th></tr></thead>
             <tbody>
                 <tr><td>People who use a workspace</td><td>Name, email address, a hashed password, role, optional two-factor details, sign-in and security events, and the actions recorded in the audit log (including IP address and time).</td><td>To run the account, keep it secure and show who did what.</td></tr>
-                <tr><td>People who contact a business using {{ $product }}</td><td>What the business's form or channel passes in: name, email, phone, company, message, source and the consent reported. Then what the business's team records: notes, calls, messages, meetings, tags, custom fields, deals. Phone numbers are stored in a standard form.</td><td>So the business can answer, follow up and keep a record. Rule-based scoring (visible and editable by the business) sorts leads; it makes no decision with legal or similar effect on a person.</td></tr>
+                <tr><td>People who contact a business using {{ $product }}</td><td>What the business's form or channel passes in: name, email, phone, company, message, source and the consent reported. Then what the business's team records: notes, calls, messages, meetings, tags, custom fields, deals. Phone numbers are stored in a standard form.</td><td>So the business can answer, follow up and keep a record. Rule-based scoring (visible and editable by the business) sorts enquiries; it makes no decision with legal or similar effect on a person.</td></tr>
                 <tr><td>People who book on a business's booking page</td><td>Name, email, optional phone and note, the time chosen, and that they agreed to be contacted about the booking.</td><td>To make the booking, confirm it, remind them and let them cancel with a private link.</td></tr>
                 <tr><td>People who write to us through our website</td><td>The details typed, the time they agreed to our use of them, and a keyed hash of the IP address (not the address itself) used only to spot abuse.</td><td>To reply, and to prevent abuse.</td></tr>
                 <tr><td>Visitors to our website and app</td><td>Only the cookies needed to sign in and stay safe (see <a href="{{ route('site.cookies') }}">Cookies</a>). No advertising or analytics cookies, no tracking pixels. Servers keep ordinary technical logs.</td><td>To work securely.</td></tr>
@@ -46,7 +46,7 @@
                 <tr><td>A payment provider (for example Stripe)</td><td>Taking payment and issuing invoices. We do not see full card numbers.</td><td>Only once paid plans are switched on for you.</td></tr>
                 <tr><td>WhatsApp Business (Meta), Zoom, Slack</td><td>Messages, calls or alerts, using the business's own account with that service.</td><td>Only if the business connects them.</td></tr>
                 <tr><td>An AI reader (OpenAI or Anthropic)</td><td>Reading the text of an enquiry to suggest a category or a reply draft.</td><td>Off by default. Only if we switch it on for your workspace, and we will say so first. Drafts are never sent without a person pressing Send.</td></tr>
-                <tr><td>A business's own tools: HubSpot, Pipedrive, a spreadsheet or web address, a calendar app</td><td>Receiving a copy of leads or meetings, using keys the business supplied.</td><td>Only if the business connects them. Once there, that tool's rules apply.</td></tr>
+                <tr><td>A business's own tools: HubSpot, Pipedrive, a spreadsheet or web address, a calendar app</td><td>Receiving a copy of enquiries or meetings, using keys the business supplied.</td><td>Only if the business connects them. Once there, that tool's rules apply.</td></tr>
             </tbody>
         </table>
         <p>We may also disclose data when the law requires it, or to protect people from serious harm; where allowed we tell the business first.</p>
@@ -56,9 +56,9 @@
 
         <h2>6. How long we keep it</h2>
         <ul>
-            <li><strong>While the workspace exists:</strong> leads and their history, contacts, meetings, messages and the audit log, so the business keeps its record.</li>
+            <li><strong>While the workspace exists:</strong> enquiries and their history, contacts, meetings, messages and the audit log, so the business keeps its record.</li>
             <li><strong>When something is deleted:</strong> a contact, company or deal that a person deletes is held in a trash for 30 days so a mistake can be undone, then removed.</li>
-            <li><strong>When a person asks to be erased:</strong> their personal details are removed from the lead and its messages, calls and notes, and what is held about them in custom fields. The lead stays in the business's reports as "Erased person" with no way back to who it was, so counts and response times remain true.</li>
+            <li><strong>When a person asks to be erased:</strong> their personal details are removed from the enquiry and its messages, calls and notes, and what is held about them in custom fields. The enquiry stays in the business's reports as "Erased person" with no way back to who it was, so counts and response times remain true.</li>
             <li><strong>Technical logs:</strong> intake delivery logs 30 days; CRM and outside-tool sync logs 90 days; finished alert records 90 days.</li>
             <li><strong>After the account ends:</strong> 30 days to export, then deleted. Encrypted backups are overwritten as they rotate, within about 14 days after that.</li>
             <li><strong>Website messages:</strong> until we have answered them, then removed on request.</li>
@@ -76,7 +76,7 @@
         </ul>
 
         <h2>9. Automated decisions</h2>
-        <p>Scoring and routing of leads follow rules that the business can see and change. They help order a list; a person makes every decision about whether and how to answer someone. We do not make decisions that have legal or similarly significant effects on anyone.</p>
+        <p>Scoring and routing of enquiries follow rules that the business can see and change. They help order a list; a person makes every decision about whether and how to answer someone. We do not make decisions that have legal or similarly significant effects on anyone.</p>
 
         <h2>10. Changes</h2>
         <p>If we change this policy in a way that matters, we update the date above and tell workspace owners by email. Earlier versions are available on request.</p>

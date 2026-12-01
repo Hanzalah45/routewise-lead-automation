@@ -15,7 +15,7 @@ written next to it, so you can always ask "why".
 
 | Word | Plain meaning |
 |------|---------------|
-| Lead | A person who asked about your business. |
+| Lead | An enquiry from a possible customer: a person who asked about your business. Our website says "enquiry"; inside HizFlow the same thing is called a lead. |
 | Lead owner | A person leads are given to: "the person who handles it". Not the same as the **Account owner** role below. |
 | Person / login | Someone who can sign in to HizFlow. A lead owner does not have to have a login. |
 | Role | What a login may do: Account owner, Admin, Manager, Member, Viewer (see part 8). |

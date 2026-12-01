@@ -25,7 +25,7 @@
 <p>A deal that nobody has touched for two weeks is either dead or neglected. Listing them is one of the most useful and least glamorous things a report can do: someone should either move them forward or close them as lost.</p>
 
 <h2>Which sources become deals</h2>
-<p>Comparing sources by deals created and won shows which channels bring buyers rather than enquiries. Wait for enough deals before drawing conclusions, and remember a source can look good simply because it sends fewer, better-qualified leads.</p>
+<p>Comparing sources by deals created and won shows which channels bring buyers rather than enquiries. Wait for enough deals before drawing conclusions, and remember a source can look good simply because it sends fewer, better-qualified enquiries.</p>
 
 <h2>A short routine</h2>
 <ol>

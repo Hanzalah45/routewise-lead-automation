@@ -150,7 +150,7 @@
             </div>
             <ol class="pv-path">
                 <li><span class="tt">0:00</span><b>Nadia gets it</b>The enquiry, the reason, and a 5-minute clock</li>
-                <li class="late"><span class="tt">5:00</span><b>Time is up</b>The miss is recorded on the lead and the managers you chose are alerted</li>
+                <li class="late"><span class="tt">5:00</span><b>Time is up</b>The miss is recorded on the enquiry and the managers you chose are alerted</li>
                 <li><span class="tt">5:00</span><b>Imran gets it</b>A fresh deadline starts and the first miss stays on the record</li>
             </ol>
         </div>
@@ -164,10 +164,10 @@
     <p class="pv-sub">Watch the real portal in under two minutes. Or jump straight to the part you care about.</p>
     <div class="pv-tour" data-tour style="margin-top:clamp(2rem,4vw,3rem)">
         <ol class="pv-jobs">
-            <li><button type="button" data-seek="4"><span class="n">1</span><span class="t"><b>Capture</b><em>Forms, lead ads and WhatsApp land in one list. Duplicates are linked and spam is flagged.</em><i>Lead sources</i></span><span class="at">0:04</span></button></li>
+            <li><button type="button" data-seek="4"><span class="n">1</span><span class="t"><b>Capture</b><em>Forms, lead ads and WhatsApp land in one list. Duplicates are linked and spam is flagged.</em><i>Enquiry sources</i></span><span class="at">0:04</span></button></li>
             <li><button type="button" data-seek="12"><span class="n">2</span><span class="t"><b>Understand</b><em>Each enquiry is scored on rules you set, and the message is read for what the customer wants.</em><i>Scoring rules</i><i>Message reading</i></span><span class="at">0:12</span></button></li>
             <li><button type="button" data-seek="27"><span class="n">3</span><span class="t"><b>Assign and time</b><em>Each one gets an owner and a reply deadline. If nobody answers, the next person is told.</em><i>Routing</i><i>Response clock</i></span><span class="at">0:27</span></button></li>
-            <li><button type="button" data-seek="43"><span class="n">4</span><span class="t"><b>Talk and book</b><em>Email and WhatsApp threads, drafted replies, reminders, meetings and calls sit on the lead.</em><i>Inbox and replies</i><i>Follow-ups and meetings</i><i>Calls</i></span><span class="at">0:43</span></button></li>
+            <li><button type="button" data-seek="43"><span class="n">4</span><span class="t"><b>Talk and book</b><em>Email and WhatsApp threads, drafted replies, reminders, meetings and calls sit on the enquiry.</em><i>Inbox and replies</i><i>Follow-ups and meetings</i><i>Calls</i></span><span class="at">0:43</span></button></li>
             <li><button type="button" data-seek="50"><span class="n">5</span><span class="t"><b>Track</b><em>Contacts, companies, a deals board, reports and simple rules for the routine.</em><i>Contacts and deals</i><i>Pipeline report</i><i>Automations</i></span><span class="at">0:50</span></button></li>
             <li><button type="button" data-seek="89"><span class="n">6</span><span class="t"><b>Team and privacy</b><em>Five roles decide who sees what. Every change is logged.</em><i>Roles and audit log</i><i>Privacy tools</i></span><span class="at">1:29</span></button></li>
         </ol>
@@ -187,12 +187,12 @@
             <h2 class="pv-h2" style="max-width:22ch">Who it came from, what they asked, <span>and what happened next</span></h2>
         </div>
         <div>
-            <p class="pv-sub" style="margin-top:0">Each lead becomes one contact and one deal. Notes, calls, meetings and tasks live with it. Nothing is copied between sheets.</p>
+            <p class="pv-sub" style="margin-top:0">Each enquiry becomes one contact and one deal. Notes, calls, meetings and tasks live with it. Nothing is copied between sheets.</p>
             <a class="pv-link" href="{{ route('site.platform') }}#crm">See the CRM</a>
         </div>
     </div>
     <div class="pv-stage pv-bigwin">
-        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>HizFlow · Lead</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A HizFlow lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
+        <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>HizFlow · Enquiry</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="A HizFlow lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner" /></div>
         <div class="pv-float is-hot" style="inset-inline-start:-5.2rem;top:14%"><small>Score</small><b>Hot · 75</b></div>
         <div class="pv-float" style="inset-inline-start:2rem;bottom:-1.4rem"><small>Reason</small><b style="font-size:0.98rem">Asks for pricing and a demo today</b></div>
         <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>Owner and deadline</small><b style="font-size:0.98rem">Sam Ortega · due in 14&nbsp;min</b></div>
@@ -245,7 +245,7 @@
             <div class="pv-case" role="tabpanel" id="p-clinic" aria-labelledby="t-clinic"><div class="d-src">Arrives at 9 pm, website form</div><q>Hi, I’d like a dental cleaning this week. Is Thursday free?</q><dl><dt>Scored</dt><dd>Hot: asks for an appointment, wants it this week</dd><dt>Given to</dt><dd>Reception, with a 5-minute deadline that starts when the front desk opens</dd><dt>If no reply</dt><dd>Moves to the practice manager and stays on the record</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the clinic setup</a></div>
             <div class="pv-case" role="tabpanel" id="p-home" aria-labelledby="t-home"><div class="d-src">Arrives mid-morning, website form</div><q>Water is leaking under the kitchen sink. Can someone come today?</q><dl><dt>Scored</dt><dd>Hot: emergency and today are read as buying intent</dd><dt>Given to</dt><dd>Whoever covers the area and has room, on the fast track</dd><dt>If no reply</dt><dd>Moves to the next owner and the managers you chose are alerted</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the home services setup</a></div>
             <div class="pv-case" role="tabpanel" id="p-salon" aria-labelledby="t-salon"><div class="d-src">Arrives from a link in bio</div><q>Do you have a bridal package for 12 March? How much for four people?</q><dl><dt>Scored</dt><dd>Warm to hot: a date and a price question</dd><dt>Given to</dt><dd>Reception, by who has the fewest open enquiries today</dd><dt>If no reply</dt><dd>Moves to the salon manager before the customer asks elsewhere</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the salon setup</a></div>
-            <div class="pv-case" role="tabpanel" id="p-property" aria-labelledby="t-property"><div class="d-src">Arrives on WhatsApp</div><q>Is the two-bedroom on Palm Street still available? I can view it tomorrow.</q><dl><dt>Scored</dt><dd>Hot: availability asked, a viewing offered</dd><dt>Given to</dt><dd>The agent who covers that area</dd><dt>If no reply</dt><dd>Moves to the team lead with a fresh deadline</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the property setup</a></div>
+            <div class="pv-case" role="tabpanel" id="p-property" aria-labelledby="t-property"><div class="d-src">Arrives on WhatsApp</div><q>Is the two-bedroom on Palm Street still available? I can view it tomorrow.</q><dl><dt>Scored</dt><dd>Hot: availability asked, a viewing offered</dd><dt>Given to</dt><dd>The agent who covers that area</dd><dt>If no reply</dt><dd>Moves to the team enquiry with a fresh deadline</dd></dl><a class="pv-link" href="{{ route('site.solutions') }}">See the property setup</a></div>
         </div>
     </div>
 </section>
@@ -348,7 +348,7 @@
     <p class="pv-kicker">Questions</p>
     <h2 class="pv-h2" style="max-width:20ch">What people ask <span>before they start</span></h2>
     <div class="pv-faq" style="margin-top:clamp(1.5rem,3vw,2.5rem)">
-        <details><summary>Does it replace my CRM?</summary><p>It can. Every lead becomes a contact and a deal in the built-in CRM, with notes, calls, meetings, tasks and a pipeline report. If you already use another CRM, leads can still be sent to it.</p></details>
+        <details><summary>Does it replace my CRM?</summary><p>It can. Every enquiry becomes a contact and a deal in the built-in CRM, with notes, calls, meetings, tasks and a pipeline report. If you already use another CRM, enquiries can still be sent to it.</p></details>
         <details><summary>What happens when nobody answers in time?</summary><p>The enquiry moves to the next best owner who has room, a fresh deadline starts, and the miss stays on the record. The people you chose are alerted by email, and by Slack or WhatsApp where you have connected them.</p></details>
         <details><summary>Where can enquiries come from?</summary><p>Your website forms and any tool that can send a secure web request, Meta and Google lead ads, and WhatsApp. Duplicates are linked and spam is flagged.</p></details>
         <details><summary>Who decides how long a reply may take?</summary><p>You do. Set a deadline for hot, warm and cold enquiries, choose working hours, and decide who is alerted when one is missed.</p></details>

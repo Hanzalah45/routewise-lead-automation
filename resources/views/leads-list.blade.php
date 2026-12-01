@@ -22,7 +22,7 @@
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
-            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Leads</h1>
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]" title="A lead is an enquiry from a possible customer">Leads</h1>
             <p class="mt-1 text-[14px] text-ink-2">{{ number_format($total) }} in total{!! $attention ? ', <a href="'.e(route('leads.list', ['status' => 'attention'])).'" class="font-medium text-warn hover:underline">'.e($attention).' need attention</a>' : '' !!}.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">

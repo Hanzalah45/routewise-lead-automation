@@ -310,7 +310,7 @@ class SeoTest extends TestCase
     {
         $html = $this->get('/platform')->getContent();
 
-        $this->assertStringContainsString('One path for every lead', $html);
+        $this->assertStringContainsString('One path for every enquiry', $html);
         $this->assertStringContainsString('<h1', $html);
         $this->assertMatchesRegularExpression('#<main id="main">.+</main>#s', $html);
     }

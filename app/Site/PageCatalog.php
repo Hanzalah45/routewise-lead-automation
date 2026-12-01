@@ -12,7 +12,7 @@ final class PageCatalog
     public static function all(): array
     {
         return [
-            'platform' => ['view' => 'site.pages.platform', 'title' => 'Platform', 'description' => 'How HizFlow receives, scores, routes and times every lead, shown on the real product, with what exists today kept apart from what does not.', 'nav' => 1, 'priority' => '0.9'],
+            'platform' => ['view' => 'site.pages.platform', 'title' => 'Platform', 'description' => 'How HizFlow receives, scores, routes and times every enquiry, shown on the real product, with what exists today kept apart from what does not.', 'nav' => 1, 'priority' => '0.9'],
             'solutions' => ['view' => 'site.pages.solutions', 'title' => 'Solutions', 'description' => 'Who does what in HizFlow: the person who replies, the manager and the person setting it up, and when it is and is not a fit today.', 'nav' => 2, 'priority' => '0.7'],
             'integrations' => ['view' => 'site.pages.integrations', 'title' => 'Integrations', 'description' => 'Signed webhooks, n8n, the built-in HizFlow CRM and WhatsApp, each marked honestly as available, built or planned.', 'nav' => 3, 'priority' => '0.7'],
             'pricing' => ['view' => 'site.pages.pricing', 'title' => 'Pricing', 'description' => 'A free 14-day trial with no card. Paid plans are not open yet, and we say so instead of inventing prices.', 'nav' => 4, 'priority' => '0.8'],

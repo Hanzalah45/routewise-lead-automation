@@ -40,7 +40,7 @@ return [
             'cta' => 'Start free trial',
             'features' => [
                 'Signed webhook intake from any form or tool',
-                'Lead scoring with rules you can see and change',
+                'Enquiry scoring with rules you can see and change',
                 'Routing by region, segment and daily capacity',
                 'First-response clock with escalation',
                 'Duplicate detection and spam holding',
@@ -107,18 +107,18 @@ return [
         ['name' => 'Signed webhooks', 'group' => 'Intake', 'status' => 'available', 'note' => 'HMAC-SHA256 signature and timestamp. Works with anything that can send a POST.'],
         ['name' => 'n8n', 'group' => 'Intake', 'status' => 'available', 'note' => 'Example workflows included. Run inside a real n8n (one version, on a desktop machine); not tried on n8n Cloud.'],
         ['name' => 'Zapier and Make', 'group' => 'Intake', 'status' => 'planned', 'note' => 'No dedicated app yet. A webhook step works if it can sign the request.'],
-        ['name' => 'HizFlow CRM (built in)', 'group' => 'CRM', 'status' => 'available', 'note' => 'The default destination: leads become contacts, companies and deals in your workspace, with a pipeline board, tasks, CSV import and export.'],
+        ['name' => 'HizFlow CRM (built in)', 'group' => 'CRM', 'status' => 'available', 'note' => 'The default destination: enquiries become contacts, companies and deals in your workspace, with a pipeline board, tasks, CSV import and export.'],
         ['name' => 'WhatsApp Business (Cloud API)', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Needs your own Meta business account. Built from Meta\'s documentation and tested with signed fake payloads, not a live number.'],
         ['name' => 'Email notifications', 'group' => 'Messaging', 'status' => 'built', 'note' => 'Verification, password reset and invitations, tested with a fake mailer. Not yet sent through a real mail provider.'],
-        ['name' => 'Slack', 'group' => 'Messaging', 'status' => 'built', 'note' => 'A channel message for hot leads and missed deadlines, with a "Send a test message" button. Uses a Slack incoming-webhook address; built and tested with a fake Slack, not yet tried on a live workspace.'],
+        ['name' => 'Slack', 'group' => 'Messaging', 'status' => 'built', 'note' => 'A channel message for hot enquiries and missed deadlines, with a "Send a test message" button. Uses a Slack incoming-webhook address; built and tested with a fake Slack, not yet tried on a live workspace.'],
         ['name' => 'Google Sheets', 'group' => 'Data', 'status' => 'planned', 'note' => 'Export.'],
     ],
 
     'resources' => [
         ['slug' => 'speed-to-lead', 'title' => 'What "speed to lead" means, and how to measure it', 'summary' => 'Why the first response matters, what to count, and a simple way to set a deadline your team can keep.', 'minutes' => 4, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
-        ['slug' => 'lead-scoring-basics', 'title' => 'Lead scoring without a data science team', 'summary' => 'A short set of rules you can explain to a salesperson, and how to check they work.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
-        ['slug' => 'signing-webhooks', 'title' => 'Signing webhooks so nobody can fake a lead', 'summary' => 'Why a shared secret is not enough, and how a signature plus a timestamp stops replays.', 'minutes' => 4, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
-        ['slug' => 'lead-routing-methods', 'title' => 'Round robin, capacity or region: how to route leads', 'summary' => 'Three ways to decide who gets a new lead, what each one gets wrong, and how to combine them.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
+        ['slug' => 'lead-scoring-basics', 'title' => 'Enquiry scoring without a data science team', 'summary' => 'A short set of rules you can explain to a salesperson, and how to check they work.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
+        ['slug' => 'signing-webhooks', 'title' => 'Signing webhooks so nobody can fake an enquiry', 'summary' => 'Why a shared secret is not enough, and how a signature plus a timestamp stops replays.', 'minutes' => 4, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
+        ['slug' => 'lead-routing-methods', 'title' => 'Round robin, capacity or region: how to route enquiries', 'summary' => 'Three ways to decide who gets a new enquiry, what each one gets wrong, and how to combine them.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
         ['slug' => 'pipeline-report-basics', 'title' => 'Reading a pipeline report without fooling yourself', 'summary' => 'What weighted value, win rate and stalled deals can and cannot tell you, especially with few deals.', 'minutes' => 5, 'published' => '2026-10-29', 'modified' => '2026-10-29'],
     ],
 ];

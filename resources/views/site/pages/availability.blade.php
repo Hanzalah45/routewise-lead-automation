@@ -21,14 +21,14 @@
         <x-site.section-head no="01" title="Available" />
         <div class="row g-5">
             <div class="col-lg-6">
-                <h3 class="mb-3">Lead handling</h3>
+                <h3 class="mb-3">Enquiry handling</h3>
                 <ul class="ruled">
-                    <li><span>Intake</span><p>Signed webhooks with a timestamp; duplicate and spam handling; leads from any form or tool that can send a signed request.</p></li>
-                    <li><span>Scoring</span><p>Rules with points, tiers, a simulator, and the rules that fired kept on each lead.</p></li>
+                    <li><span>Intake</span><p>Signed webhooks with a timestamp; duplicate and spam handling; enquiries from any form or tool that can send a signed request.</p></li>
+                    <li><span>Scoring</span><p>Rules with points, tiers, a simulator, and the rules that fired kept on each enquiry.</p></li>
                     <li><span>Routing</span><p>By region, segment and daily capacity, with reassignment.</p></li>
                     <li><span>Response clock</span><p>Deadlines per tier, working hours, escalation to the next owner when one has capacity, manager alerts that go out by email when a mail service is configured and to Slack when a webhook is added (each alert shows sent, skipped or failed), and a source report.</p></li>
                     <li><span>Reading messages</span><p>A rule-based reader for intent, urgency, budget, timeline and team size. It is not AI, and the product says so.</p></li>
-                    <li><span>Conversations</span><p>Messages are recorded on the lead. By default nothing is actually sent. A person can ask for a draft reply, labelled with who wrote it, and sends it themselves.</p></li>
+                    <li><span>Conversations</span><p>Messages are recorded on the enquiry. By default nothing is actually sent. A person can ask for a draft reply, labelled with who wrote it, and sends it themselves.</p></li>
                     <li><span>Next actions and meetings</span><p>Planned follow-ups with reminders and overdue alerts, meetings with an overlap check, a reminder and a downloadable calendar file, and a flag when a customer's reply needs a person.</p></li>
                     <li><span>Inbox</span><p>One list of who wrote last across email and WhatsApp. Customer emails arrive only when your mail service or automation forwards them to your signed address; unmatched messages wait for a manager.</p></li>
                 </ul>
@@ -36,7 +36,7 @@
             <div class="col-lg-6">
                 <h3 class="mb-3">CRM, workspace and account</h3>
                 <ul class="ruled">
-                    <li><span>Built-in CRM</span><p>Contacts, companies, a deals board on a pipeline you can edit, notes, calls, meetings and tasks, and CSV and Excel import, and CSV export of all or selected leads.</p></li>
+                    <li><span>Built-in CRM</span><p>Contacts, companies, a deals board on a pipeline you can edit, notes, calls, meetings and tasks, and CSV and Excel import, and CSV export of all or selected enquiries.</p></li>
                     <li><span>Pipeline report</span><p>Open and weighted value, forecast by expected close month, win rate, sources that convert, owners and stalled deals.</p></li>
                     <li><span>Automations</span><p>Rule-based, inside the CRM only, recorded and loop-safe.</p></li>
                     <li><span>Teams and access</span><p>Five roles, invitations, an audit log, teams, a choice of what members can see, tightenable export and review permissions, and separate workspaces for each customer.</p></li>
@@ -57,7 +57,7 @@
                 <thead><tr><th scope="col">Capability</th><th scope="col">What that means</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                     <tr><th scope="row">WhatsApp Business (Cloud API)</th><td>Needs your own Meta business account. Written from Meta's documentation and tested with signed fake payloads. There is no screen to connect a number yet.</td><td><span class="mark mark-built">Built</span></td></tr>
-                    <tr><th scope="row">Zoom Phone calls</th><td>Needs your own Zoom Phone account and app. Calls arrive as signed events, join a lead only when exactly one lead has the number, and an answered call never counts as first contact until a person confirms it. History sync and recording playback need a Server-to-Server OAuth app. Tested with signed fake events and faked responses, never against a live Zoom account.</td><td><span class="mark mark-built">Built</span></td></tr>
+                    <tr><th scope="row">Zoom Phone calls</th><td>Needs your own Zoom Phone account and app. Calls arrive as signed events, join an enquiry only when exactly one enquiry has the number, and an answered call never counts as first contact until a person confirms it. History sync and recording playback need a Server-to-Server OAuth app. Tested with signed fake events and faked responses, never against a live Zoom account.</td><td><span class="mark mark-built">Built</span></td></tr>
                     <tr><th scope="row">Customer email replies</th><td>A signed address that a mail service or automation tool posts customer emails to. It is not a Gmail or Outlook connection. Never fed by a live mail service.</td><td><span class="mark mark-built">Built</span></td></tr>
                     <tr><th scope="row">Email and Slack alerts</th><td>Alerts are delivered through your mail service and a Slack webhook. Tested with a fake mailer and faked Slack, never confirmed in a real inbox or channel.</td><td><span class="mark mark-built">Built</span></td></tr>
                     <tr><th scope="row">Online payment (Stripe)</th><td>Checkout, failed-payment handling, cancel and the customer portal through Stripe. Needs the operator's Stripe account. Tested with faked responses and locally signed events, never against live Stripe. Nothing can be bought until it is switched on.</td><td><span class="mark mark-built">Built</span></td></tr>

@@ -6,8 +6,8 @@
 <section class="page-hero">
     <div class="wrap">
         <p class="label">Platform</p>
-        <h1>One path for every lead, <em>with the working shown</em></h1>
-        <p class="lede">HizFlow sits between where leads come from and where your team works. Each stage below is shown on the real product with demo data. What is built but unproven, and what is only planned, is kept on its own page.</p>
+        <h1>One path for every enquiry, <em>with the working shown</em></h1>
+        <p class="lede">HizFlow sits between where enquiries come from and where your team works. Each stage below is shown on the real product with demo data. What is built but unproven, and what is only planned, is kept on its own page.</p>
     </div>
 </section>
 
@@ -35,8 +35,8 @@
                 <div class="platform-stack">
                     <section id="intake">
                         <p class="label">Intake <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Only your own forms can create leads</h2>
-                        <p class="lede mt-3">Each source has its own endpoint and secret. A request must carry a signature over its body and a fresh timestamp, so a leaked address cannot be used to plant or replay leads.</p>
+                        <h2 class="display mt-2">Only your own forms can create enquiries</h2>
+                        <p class="lede mt-3">Each source has its own endpoint and secret. A request must carry a signature over its body and a fresh timestamp, so a leaked address cannot be used to plant or replay enquiries.</p>
                         <pre class="spec mt-4"><span class="c"># every request</span>
 POST  /api/v1/webhooks/<span class="k">{source}</span>
 X-Routewise-Signature: t=<span class="k">&lt;unix seconds&gt;</span>,v1=<span class="k">&lt;hex&gt;</span>
@@ -57,7 +57,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <ul class="points">
                             <li><b>Rules with points</b><span>Company email, senior title, named company, valid phone, buying words and priority markets add points. Personal and disposable emails subtract them.</span></li>
                             <li><b>A tier with thresholds</b><span>Hot from 70, warm from 35. Spam signals override the tier.</span></li>
-                            <li><b>The breakdown on every lead</b><span>Each rule that fired, with the value it matched, stays attached to the lead.</span></li>
+                            <li><b>The breakdown on every enquiry</b><span>Each rule that fired, with the value it matched, stays attached to the enquiry.</span></li>
                         </ul>
                         <p class="mt-4">A rule-based reader also pulls team size, timing and intent from the message. The product labels it "not AI". An optional AI provider, using your own key, is built but has never run against a live provider; see <a href="{{ route('site.availability') }}">availability</a>.</p>
                     </section>
@@ -71,7 +71,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                             </x-site.plate>
                         </div>
                         <ul class="points">
-                            <li><b>Routed by region, segment and capacity</b><span>Owners declare where and what they cover and how many leads a day they can take. The reason for the choice is kept on the lead.</span></li>
+                            <li><b>Routed by region, segment and capacity</b><span>Owners declare where and what they cover and how many enquiries a day they can take. The reason for the choice is kept on the enquiry.</span></li>
                             <li><b>Deadlines per tier</b><span>Minutes allowed for first contact, with a shorter fast track for strong buying intent and a second window after a reassignment.</span></li>
                             <li><b>Escalation, in order</b><span>Missed once: reassigned to the next best owner when one has capacity, with a manager alert recorded in the outbox. Missed again: a second alert is recorded. Nothing is emailed or posted to Slack yet. A late contact still counts, but the miss stays on the record.</span></li>
                             <li><b>Working hours</b><span>Optionally count only the minutes the office is open, so the team is measured fairly.</span></li>
@@ -81,7 +81,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="visibility">
                         <p class="label">Dashboard <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">See where leads wait</h2>
+                        <h2 class="display mt-2">See where enquiries wait</h2>
                         <div class="mt-4">
                             <x-site.plate image="dashboard" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow dashboard with lead counts, speed-to-lead figures, a lead flow chart by tier and a funnel from received to saved in the CRM">
                                 The dashboard on demo data: speed to lead, what needs attention, and the funnel.
@@ -89,7 +89,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         </div>
                         <ul class="points">
                             <li><b>Speed to lead</b><span>Median time to first contact and the share answered within the deadline.</span></li>
-                            <li><b>Needs attention</b><span>Leads that failed to sync, are retrying or are held, in one count.</span></li>
+                            <li><b>Needs attention</b><span>Enquiries that failed to sync, are retrying or are held, in one count.</span></li>
                             <li><b>The funnel</b><span>Received, qualified, routed and saved in the CRM, so a drop is visible where it happens.</span></li>
                         </ul>
                         <p class="mt-4">The figures in these screens come from seeded demo data. They are not results from customers.</p>
@@ -97,8 +97,8 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 
                     <section id="crm">
                         <p class="label">Built-in CRM <span class="mark mark-available ms-2">Available</span></p>
-                        <h2 class="display mt-2">Leads land in a CRM that is already built in</h2>
-                        <p class="lede mt-3">A lead becomes a contact, a company and a deal inside your workspace, once, with no duplicates. No outside CRM is needed.</p>
+                        <h2 class="display mt-2">Enquiries land in a CRM that is already built in</h2>
+                        <p class="lede mt-3">An enquiry becomes a contact, a company and a deal inside your workspace, once, with no duplicates. No outside CRM is needed.</p>
                         <div class="mt-4">
                             <x-site.plate image="deals" sizes="(min-width: 992px) 860px, 100vw" alt="The HizFlow deals board with columns for New, Qualified, Proposal, Negotiation and Won, each showing its deal count, total value and weighted value, and cards with a stage menu">
                                 The deals board on demo data.
@@ -137,7 +137,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                     <section id="automations">
                         <p class="label">Automations <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">Let the follow-up create itself</h2>
-                        <p class="lede mt-3">Rule-based: when a lead is saved, misses its deadline or a deal changes stage, create a task, add a note, assign an owner or move the deal.</p>
+                        <p class="lede mt-3">Rule-based: when an enquiry is saved, misses its deadline or a deal changes stage, create a task, add a note, assign an owner or move the deal.</p>
                         <ul class="ruled mt-4">
                             <li><span>Where they act</span><p>Only inside your CRM.</p></li>
                             <li><span>Recorded</span><p>Every run is recorded, once per event.</p></li>
@@ -150,8 +150,8 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                         <p class="label">Teams and workspaces <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">Separate customers, clear roles</h2>
                         <ul class="ruled mt-4">
-                            <li><span>Workspaces</span><p>Each customer's leads, owners, rules, sources and settings are separate. Isolation is enforced in the data layer and covered by automated tests.</p></li>
-                            <li><span>Roles</span><p>Owner, admin, manager, member and viewer. Viewers read; members work leads; admins and owners manage settings and people.</p></li>
+                            <li><span>Workspaces</span><p>Each customer's enquiries, owners, rules, sources and settings are separate. Isolation is enforced in the data layer and covered by automated tests.</p></li>
+                            <li><span>Roles</span><p>Owner, admin, manager, member and viewer. Viewers read; members work enquiries; admins and owners manage settings and people.</p></li>
                             <li><span>Invitations</span><p>Links work for seven days and only for the invited, verified email address.</p></li>
                             <li><span>Audit log</span><p>Sign-ins, invitations, role changes and removals, with who and when.</p></li>
                         </ul>
@@ -160,7 +160,7 @@ v1 = HMAC-SHA256( <span class="k">secret</span>, "&lt;t&gt;.&lt;raw body&gt;" )
                     <section id="billing">
                         <p class="label">Plans and limits <span class="mark mark-available ms-2">Available</span></p>
                         <h2 class="display mt-2">Limits the system enforces</h2>
-                        <p class="lede mt-3">Team members, lead sources, contacts, automations and leads per month are limited by plan in the backend, and a limit never fails silently: you get a message, a skipped row with its reason, or a clear error to the sender. There is no online payment yet. <a href="{{ route('site.pricing') }}">See pricing</a>.</p>
+                        <p class="lede mt-3">Team members, enquiry sources, contacts, automations and enquiries per month are limited by plan in the backend, and a limit never fails silently: you get a message, a skipped row with its reason, or a clear error to the sender. There is no online payment yet. <a href="{{ route('site.pricing') }}">See pricing</a>.</p>
                     </section>
                 </div>
             </div>

@@ -16,7 +16,7 @@ final class StructuredData
             'name' => config('app.name'),
             'applicationCategory' => 'BusinessApplication',
             'operatingSystem' => 'Web',
-            'description' => 'Lead scoring, routing, first-response tracking and CRM sync.',
+            'description' => 'Enquiry scoring, routing, first-response tracking and CRM sync.',
             'url' => Seo::baseUrl().'/',
             'publisher' => ['@type' => 'Organization', 'name' => config('site.company'), 'url' => Seo::baseUrl().'/'],
         ]);

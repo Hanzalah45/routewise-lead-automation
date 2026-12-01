@@ -7,7 +7,7 @@
     <div class="wrap">
         <p class="label">About</p>
         <h1>Small software, <em>honest about itself</em></h1>
-        <p class="lede">HizFlow is built by {{ config('site.company') }}. It does one job well: get each new lead to the right person quickly, and make the speed visible.</p>
+        <p class="lede">HizFlow is built by {{ config('site.company') }}. It does one job well: get each new enquiry to the right person quickly, and make the speed visible.</p>
     </div>
 </section>
 
@@ -15,7 +15,7 @@
     <div class="wrap">
         <x-site.section-head no="01" title="What we believe" />
         <ul class="ruled">
-            <li><span>Explain every decision</span><p>A score, a route or a held lead always comes with its reason, so a person can disagree with it.</p></li>
+            <li><span>Explain every decision</span><p>A score, a route or a held enquiry always comes with its reason, so a person can disagree with it.</p></li>
             <li><span>Label what is simulated</span><p>If something has only been tested with fake responses, the product and this site say so.</p></li>
             <li><span>No invented proof</span><p>There are no logos, testimonials, ratings or statistics here, because we have none we could stand behind.</p></li>
             <li><span>Keep customers apart</span><p>Isolation is a tested rule of the data layer, not a sentence in a policy.</p></li>

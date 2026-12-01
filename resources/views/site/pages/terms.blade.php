@@ -40,10 +40,10 @@
 
         <h2>4. Your data, and who is responsible for what</h2>
         <ul>
-            <li>You own the leads and other content you put into {{ $product }}. We use them only to provide the service to you, as set out in our <a href="{{ route('site.privacy') }}">privacy policy</a> and <a href="{{ route('site.dpa') }}">data processing terms</a>. We do not sell them and do not use them for advertising.</li>
+            <li>You own the enquiries and other content you put into {{ $product }}. We use them only to provide the service to you, as set out in our <a href="{{ route('site.privacy') }}">privacy policy</a> and <a href="{{ route('site.dpa') }}">data processing terms</a>. We do not sell them and do not use them for advertising.</li>
             <li>For the personal data of the people who contact your business, <strong>you</strong> decide why and how it is used (you are the "controller" or "business"), and we act on your instructions (we are the "processor" or "service provider"). For your own account details, we are responsible.</li>
             <li>You must have a lawful basis, and where the law requires it the person's consent, to collect and use their data and to contact them. {{ $product }} records the consent a form or person reports; it does not decide for you that consent is valid.</li>
-            <li>You must answer the requests of the people in your leads (access, correction, deletion and so on). Settings has tools to find, export and erase a person's data to help you do that.</li>
+            <li>You must answer the requests of the people in your enquiries (access, correction, deletion and so on). Settings has tools to find, export and erase a person's data to help you do that.</li>
             <li>You can export your data, and ask us to delete your workspace, at any time.</li>
         </ul>
 
