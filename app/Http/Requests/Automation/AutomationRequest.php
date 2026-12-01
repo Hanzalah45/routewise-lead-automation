@@ -77,6 +77,16 @@ class AutomationRequest extends FormRequest
                     $v->errors()->add("conditions.{$i}.value", 'Use a number with "is at least" and "is at most".');
                 }
             }
+            $trigger = (string) $this->input('trigger');
+            $waiting = collect($this->input('conditions', []))->filter(fn ($c) => ($c['field'] ?? '') === 'hours_waiting');
+            if ($trigger === 'lead.no_reply') {
+                $ok = $waiting->contains(fn ($c) => ($c['op'] ?? '') === 'gte' && is_numeric($c['value'] ?? null) && (float) $c['value'] >= 1 && (float) $c['value'] <= 720);
+                if (! $ok) {
+                    $v->errors()->add('conditions', 'For "no reply", add the check "Hours since we last wrote to them is at least" a number from 1 to 720. Without it this would run for every lead straight away.');
+                }
+            } elseif ($waiting->isNotEmpty()) {
+                $v->errors()->add('conditions', '"Hours since we last wrote to them" only works with the "no reply" trigger.');
+            }
             foreach ($this->input('actions', []) as $i => $a) {
                 $type = $a['type'] ?? '';
                 $missing = match ($type) {

@@ -17,12 +17,14 @@ class Automation extends Model
     public const TRIGGERS = [
         'lead.synced' => 'A lead is saved to the CRM',
         'lead.escalated' => 'A lead misses its first-response deadline',
+        'lead.replied' => 'A customer replies by WhatsApp or email',
+        'lead.no_reply' => 'A customer has not replied for a number of hours after we wrote to them',
         'deal.stage_changed' => 'A deal moves to another stage',
     ];
 
     /** trigger => [field => label]; leads and deals expose different facts */
     public const FIELDS = [
-        'lead' => ['tier' => 'Lead tier (hot, warm, cold)', 'score' => 'Lead score', 'country' => 'Country (two letters)', 'source' => 'Lead source (its short name)'],
+        'lead' => ['tier' => 'Lead tier (hot, warm, cold)', 'score' => 'Lead score', 'country' => 'Country (two letters)', 'source' => 'Lead source (its short name)', 'hours_waiting' => 'Hours since we last wrote to them (only for the "no reply" trigger)'],
         'deal' => ['stage_kind' => 'Stage type (open, won, lost)', 'stage_name' => 'Stage name', 'amount' => 'Amount (whole units)', 'currency' => 'Currency'],
     ];
 

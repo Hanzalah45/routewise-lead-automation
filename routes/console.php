@@ -19,6 +19,8 @@ Schedule::command('report:monday')->hourly()->withoutOverlapping(10);
 // Every morning in each workspace's own time: owners are told which leads they contacted but gave no next step.
 Schedule::command('leads:next-steps')->hourly()->withoutOverlapping(10);
 // Planned follow-ups: remind the owner when one falls due, tell the manager when it is still open an hour later.
+Schedule::command('automations:no-reply')->hourly()->withoutOverlapping(10);
+
 Schedule::command('followups:check')->everyMinute()->withoutOverlapping(10);
 
 Schedule::command('meetings:remind')->everyMinute()->withoutOverlapping(10);

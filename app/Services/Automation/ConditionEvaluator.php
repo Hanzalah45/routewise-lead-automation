@@ -13,7 +13,8 @@ class ConditionEvaluator
     public function facts(Model $subject): array
     {
         if ($subject instanceof Lead) {
-            return ['tier' => $subject->tier, 'score' => (int) $subject->score, 'country' => $subject->country ? strtoupper($subject->country) : null, 'source' => $subject->source?->slug];
+            return ['tier' => $subject->tier, 'score' => (int) $subject->score, 'country' => $subject->country ? strtoupper($subject->country) : null, 'source' => $subject->source?->slug,
+                'hours_waiting' => $this->hoursWaiting($subject)];
         }
         if ($subject instanceof Deal) {
             $subject->loadMissing('stage');
@@ -25,6 +26,14 @@ class ConditionEvaluator
         }
 
         return [];
+    }
+
+    /** Whole hours since we last wrote to the lead, when nothing has come back since. Null when the last message is from the customer or there is none. */
+    private function hoursWaiting(Lead $lead): ?int
+    {
+        $last = $lead->messages()->reorder()->orderByDesc('id')->first(['direction', 'created_at']);
+
+        return $last && $last->direction === 'out' && $last->created_at ? (int) floor($last->created_at->diffInHours(now(), true)) : null;
     }
 
     /** @param  list<array{field:string,op:string,value:string}>  $conditions */
