@@ -71,18 +71,25 @@ class PersonData
             $id['email'] ? $q->whereRaw('lower(from_address) = ?', [$id['email']]) : $q->whereIn('from_address', $id['phones']);
         })->get();
         $trash = $this->trashFor($id, $contacts);
+        // The saved copies that let a lead merge be undone: of a lead merged away that was this person, or of a merge into one of their leads.
+        $merges = \App\Models\LeadMerge::query()->where(function ($q) use ($id, $leadIds) {
+            $id['email'] ? $q->where('email_normalized', $id['email']) : $q->whereIn('phone_e164', $id['phones'] ?: ['-']);
+            if ($leadIds) {
+                $q->orWhereIn('survivor_id', $leadIds);
+            }
+        })->get();
         $dealIds = $contactIds ? DB::table('deals')->whereIn('contact_id', $contactIds)->pluck('id')->all() : [];
 
         $count = fn (string $table, string $col, array $ids) => $ids ? DB::table($table)->whereIn($col, $ids)->count() : 0;
 
         return [
-            'leads' => $leads, 'contacts' => $contacts, 'mock_contacts' => $mock, 'unmatched' => $unmatched, 'trash' => $trash, 'deal_ids' => $dealIds,
+            'leads' => $leads, 'contacts' => $contacts, 'mock_contacts' => $mock, 'unmatched' => $unmatched, 'trash' => $trash, 'merges' => $merges, 'deal_ids' => $dealIds,
             'counts' => [
                 'leads' => $leads->count(), 'contacts' => $contacts->count(),
                 'messages' => $count('messages', 'lead_id', $leadIds), 'events' => $count('lead_events', 'lead_id', $leadIds),
                 'follow_ups' => $count('follow_ups', 'lead_id', $leadIds), 'meetings' => $count('meetings', 'lead_id', $leadIds),
                 'calls' => $count('call_records', 'lead_id', $leadIds), 'notes' => $count('activities', 'contact_id', $contactIds),
-                'deals' => count($dealIds), 'unmatched' => $unmatched->count(), 'in_trash' => $trash->count(), 'demo_crm' => $mock->count(),
+                'deals' => count($dealIds), 'unmatched' => $unmatched->count(), 'in_trash' => $trash->count(), 'merge_copies' => $merges->count(), 'demo_crm' => $mock->count(),
             ],
             'team_member' => $this->isTeamMember($id),
             'sent_to_crm' => $leads->whereNotNull('crm_contact_id')->count(),
@@ -198,6 +205,12 @@ class PersonData
             if ($found['trash']->isNotEmpty()) {
                 TrashItem::whereIn('id', $found['trash']->pluck('id'))->delete();
                 $done['in_trash'] = $found['trash']->count();
+            }
+
+            // The saved copies that let a lead merge be undone hold the person's data too.
+            if ($found['merges']->isNotEmpty()) {
+                \App\Models\LeadMerge::whereIn('id', $found['merges']->pluck('id'))->delete();
+                $done['merge_copies'] = $found['merges']->count();
             }
 
             // Names written into the audit trail when a record was deleted.

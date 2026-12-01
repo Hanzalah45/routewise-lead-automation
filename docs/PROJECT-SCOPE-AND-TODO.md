@@ -127,7 +127,7 @@ Order is a proposal; the owner decides.
 - [ ] Attachments on a lead
 - [ ] Filter by a custom field, custom fields in CSV import and on contacts and deals
 - [ ] In-app inbox and `@name` in the text for mentions
-- [ ] Manual merge of two ordinary leads, undo of a merge
+- [x] Manual merge of two ordinary leads, undo of a merge (30 days) - built 1 Dec 2026, see docs/MERGE-DUPLICATES.md
 - [ ] Close many leads at once
 - [ ] Push notifications for the phone app
 - [ ] Public Integrations page still lists Slack as "planned" although the alerts are built; update `config/site.php` and the page

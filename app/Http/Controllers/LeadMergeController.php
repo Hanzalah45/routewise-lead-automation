@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Leads\MergeDuplicate;
+use App\Actions\Leads\MergeLeads;
+use App\Actions\Leads\UndoLeadMerge;
 use App\Exceptions\RuleViolation;
 use App\Models\Lead;
+use App\Models\LeadMerge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -17,6 +20,29 @@ class LeadMergeController extends Controller
         $into = $merge->handle($lead, $request->user());
 
         return redirect()->route('leads.focus', $into->uuid)->with('status', 'Merged. Everything from the second enquiry is now on this lead.');
+    }
+
+    /** Merges any other lead a person picked into this one. This lead stays; the picked lead's history moves here and its row is removed. */
+    public function another(Request $request, Lead $lead, MergeLeads $merge): RedirectResponse
+    {
+        $uuid = $request->input('other');
+        $other = is_string($uuid) && $uuid !== '' ? Lead::visible()->where('uuid', $uuid)->first() : null;
+        if (! $other) {
+            return back()->with('error', 'Pick the lead to merge into this one: type at least 2 letters of a name, email or phone and choose from the list.');
+        }
+        $name = $other->fullName();
+        $into = $merge->handle($other, $lead, $request->user(), 'manual');
+
+        return redirect()->route('leads.focus', $into->uuid)->with('status', "Merged. {$name} is now part of this lead. You can undo this for ".LeadMerge::DAYS.' days.');
+    }
+
+    /** Undoes one merge: the removed lead comes back as its own lead. */
+    public function undo(Request $request, Lead $lead, int $merge, UndoLeadMerge $undo): RedirectResponse
+    {
+        $record = LeadMerge::where('survivor_id', $lead->id)->findOrFail($merge);
+        $back = $undo->handle($record, $request->user());
+
+        return redirect()->route('leads.focus', $back->uuid)->with('status', "Undone. {$back->fullName()} is a separate lead again.");
     }
 
     /** Merges every linked duplicate of this lead into it. */

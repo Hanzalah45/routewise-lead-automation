@@ -95,6 +95,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/details', [\App\Http\Controllers\LeadDetailsController::class, 'update'])->middleware('throttle:60,1')->name('details');
         Route::post('/merge', [\App\Http\Controllers\LeadMergeController::class, 'store'])->middleware('throttle:30,1')->name('merge');
         Route::post('/merge-duplicates', [\App\Http\Controllers\LeadMergeController::class, 'all'])->middleware('throttle:30,1')->name('merge-duplicates');
+        Route::post('/merge-another', [\App\Http\Controllers\LeadMergeController::class, 'another'])->middleware('throttle:30,1')->name('merge-another');
+        Route::post('/merges/{merge}/undo', [\App\Http\Controllers\LeadMergeController::class, 'undo'])->whereNumber('merge')->middleware('throttle:30,1')->name('merge-undo');
         Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
         Route::post('/temperature', [LeadController::class, 'temperature'])->name('temperature');
         Route::post('/contacted', [LeadController::class, 'contacted'])->name('contacted');
