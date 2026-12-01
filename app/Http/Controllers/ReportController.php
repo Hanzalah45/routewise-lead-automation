@@ -40,13 +40,22 @@ class ReportController extends Controller
             "AVG(CASE WHEN status NOT IN ({$in}) THEN score END) as avg_score",
         ]))->get()->keyBy('lead_source_id');
 
-        $rows = LeadSource::orderBy('name')->get()->map(function (LeadSource $source) use ($since, $totals, $metrics) {
+        // Deals finished in this period, counted per source. A deal's source is the one recorded on its contact (the same rule as the pipeline report).
+        $finished = \App\Models\Deal::visible()->with('contact:id,source')->whereIn('status', ['won', 'lost'])->where('closed_at', '>=', $since)
+            ->orderByDesc('id')->limit((int) config('routewise.report_max_deals', 5000))->get(['id', 'contact_id', 'status'])
+            ->groupBy(fn ($d) => $d->contact?->source ?? 'unknown')->map(fn ($g) => ['won' => $g->where('status', 'won')->count(), 'lost' => $g->where('status', 'lost')->count()]);
+
+        $rows = LeadSource::orderBy('name')->get()->map(function (LeadSource $source) use ($since, $totals, $metrics, $finished) {
             $t = $totals->get($source->id);
             $received = (int) ($t->received ?? 0);
             $qualified = (int) ($t->qualified ?? 0);
             $sla = $received > 0 ? $metrics->summarise(Lead::visible()->where('lead_source_id', $source->id)->where('received_at', '>=', $since)) : ['median_seconds' => null, 'met_pct' => null];
 
+            $deals = $finished->get($source->isWebhook() ? $source->slug : $source->kind, ['won' => 0, 'lost' => 0]);
+            $decided = $deals['won'] + $deals['lost'];
+
             return [
+                'won' => $deals['won'], 'lost' => $deals['lost'], 'win_rate' => $decided > 0 ? (int) round($deals['won'] / $decided * 100) : null,
                 'name' => $source->name, 'received' => $received, 'qualified' => $qualified,
                 'hot' => (int) ($t->hot ?? 0), 'fast' => (int) ($t->fast ?? 0), 'buying' => (int) ($t->buying ?? 0),
                 'synced' => (int) ($t->synced ?? 0),

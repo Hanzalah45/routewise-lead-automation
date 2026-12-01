@@ -19,7 +19,7 @@
     </header>
 
     <div class="shrink-0 overflow-x-auto border-t border-line">
-        <table class="w-full min-w-[980px] text-[13.5px]">
+        <table class="w-full min-w-[1180px] text-[13.5px]">
             <thead><tr class="border-b border-line bg-surface-2">
                 <th class="px-3 py-2.5 ps-5 text-start text-[12px] font-medium uppercase tracking-wide text-ink-3 md:ps-8">Source</th>
                 <th class="{{ $th }}" title="Leads that arrived in this period">Received</th>
@@ -30,6 +30,8 @@
                 <th class="{{ $th }}">Saved in CRM</th>
                 <th class="{{ $th }}" title="Share of received leads that were spam or duplicates">Spam or duplicate</th>
                 <th class="{{ $th }}" title="Average score, 0 to 100">Avg score</th>
+                <th class="{{ $th }}" title="Deals won in this period, from contacts that came through this source">Deals won</th>
+                <th class="{{ $th }}" title="Won deals as a share of deals won or lost in this period">Win rate</th>
                 <th class="{{ $th }}" title="Middle time from routing to first contact">Median first contact</th>
                 <th class="{{ $th }} pe-5 md:pe-8" title="Share of finished clocks that were answered in time">Within deadline</th>
             </tr></thead>
@@ -45,11 +47,13 @@
                     <td class="{{ $td }}">{{ number_format($r['synced']) }}</td>
                     <td class="{{ $td }}">@if ($r['junk_pct'] === null)<span class="text-ink-3">No leads</span>@else<span class="{{ $pill($r['junk_pct'] >= 30 ? 'bg-late-soft text-late' : 'bg-surface-3 text-ink-2') }}">{{ $r['junk_pct'] }}%</span>@endif</td>
                     <td class="{{ $td }}">{{ $r['avg_score'] ?? '–' }}</td>
+                    <td class="{{ $td }}">{{ number_format($r['won']) }}@if ($r['lost'] > 0)<span class="block text-[12px] font-normal text-ink-3">{{ number_format($r['lost']) }} lost</span>@endif</td>
+                    <td class="{{ $td }}">@if ($r['win_rate'] === null)<span class="text-ink-3">No deals decided</span>@else<span class="{{ $pill($r['win_rate'] >= 50 ? 'bg-ok-soft text-ok' : 'bg-surface-3 text-ink-2') }}">{{ $r['win_rate'] }}%</span>@endif</td>
                     <td class="{{ $td }}">{{ \App\Services\Engage\SlaMetrics::human($r['median']) }}</td>
                     <td class="{{ $td }} pe-5 md:pe-8">@if ($r['met_pct'] === null)<span class="text-ink-3">No lead contacted yet</span>@else<span class="{{ $pill($r['met_pct'] >= 80 ? 'bg-ok-soft text-ok' : ($r['met_pct'] >= 50 ? 'bg-warn-soft text-warn' : 'bg-late-soft text-late')) }}">{{ $r['met_pct'] }}%</span>@endif</td>
                 </tr>
             @empty
-                <tr><td colspan="11" class="px-6 py-16 text-center text-[14px] text-ink-3">No sources yet.</td></tr>
+                <tr><td colspan="13" class="px-6 py-16 text-center text-[14px] text-ink-3">No sources yet.</td></tr>
             @endforelse
             </tbody>
         </table>
