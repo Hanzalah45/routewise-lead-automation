@@ -51,6 +51,7 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
     Route::post('/leads/bulk-assign', [\App\Http\Controllers\BulkAssignController::class, 'store'])->middleware(['can:act', 'throttle:20,1'])->name('leads.bulk-assign.store');
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
     Route::get('/calls', [CallController::class, 'index'])->name('calls.index');
+    Route::get('/calendar', \App\Http\Controllers\MonthCalendarController::class)->name('calendar.month');
     Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
     Route::get('/meetings/{meeting}/ics', [\App\Http\Controllers\MeetingController::class, 'ics'])->name('meetings.ics');
     Route::get('/inbox', \App\Http\Controllers\ListRedirectController::class)->defaults('to', 'inbox.focus')->name('inbox.index');   // the classic inbox was replaced by Inbox
