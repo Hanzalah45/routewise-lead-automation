@@ -50,7 +50,7 @@ class SourceConnectController extends Controller
         ]);
         AuditLog::record('source.form_changed', $request->user(), $source, ['enabled' => $enabled]);
 
-        return redirect()->route('sources.connect', $source)->with('status', $enabled ? 'The website form is on. Copy the code below into your website.' : 'The website form is off. Visitors cannot send messages through it.');
+        return redirect()->route('sources.connect', $source)->with('status', $enabled ? __('The website form is on. Copy the code below into your website.') : __('The website form is off. Visitors cannot send messages through it.'));
     }
 
     /** Saves a Facebook Page's access token after checking it with Facebook, and asks Facebook to send that Page's new leads here. */
@@ -84,7 +84,7 @@ class SourceConnectController extends Controller
         $source->save();
         AuditLog::record('source.meta_connected', $request->user(), $source, ['page' => $data['meta_page_id']]);
 
-        return redirect()->route('sources.connect', $source)->with('status', "Connected to the Facebook Page \"{$name}\". New leads from its lead forms will arrive here.");
+        return redirect()->route('sources.connect', $source)->with('status', __('Connected to the Facebook Page ":name". New leads from its lead forms will arrive here.', ['name' => $name]));
     }
 
     public function disconnectMeta(Request $request, LeadSource $source): RedirectResponse
@@ -123,7 +123,7 @@ class SourceConnectController extends Controller
                 : redirect()->route('sources.connect', $source)->with('status', __('The form answered, but no lead was created.'));
         }
 
-        return redirect()->route('sources.connect', $source)->with('error', 'The form did not accept the test: '.($json['message'] ?? 'unknown reason').' Nothing was saved.');
+        return redirect()->route('sources.connect', $source)->with('error', __('The form did not accept the test: :reason Nothing was saved.', ['reason' => $json['message'] ?? __('unknown reason')]));
     }
 
     /** The code a web person pastes into the website. It works without scripts; the small script only adds the ad and page details. */

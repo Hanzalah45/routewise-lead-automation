@@ -55,7 +55,7 @@ class CallController extends Controller
         $lead->record('call_attached', "{$request->user()->name} attached a ".strtolower($call->direction === 'unknown' ? '' : $call->direction.' ').'call to this lead.', ['call' => $call->uuid]);
         AuditLog::record('call.attached', $request->user(), $call, ['lead' => $lead->uuid]);
 
-        return back()->with('status', 'Call attached to '.$lead->fullName().'.');
+        return back()->with('status', __('Call attached to :full_name.', ['full_name' => $lead->fullName()]));
     }
 
     public function review(Request $request, CallRecord $call): RedirectResponse
@@ -143,7 +143,7 @@ class CallController extends Controller
         $data = $request->validate(['ratings' => ['required', 'array'], 'note' => ['nullable', 'string', 'max:500'], 'coaching_note' => ['nullable', 'string', 'max:1000']]);
         $score = $action->handle($call, $request->user(), $data['ratings'], $data['note'] ?? null, $data['coaching_note'] ?? null);
 
-        return back()->with('status', "Call scored: {$score->percent}%.");
+        return back()->with('status', __('Call scored: :percent%.', ['percent' => $score->percent]));
     }
 
     public function settings(Request $request): RedirectResponse

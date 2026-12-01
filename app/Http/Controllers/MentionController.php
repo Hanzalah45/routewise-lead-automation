@@ -34,6 +34,6 @@ class MentionController extends Controller
     {
         $count = Mention::for($request->user())->unread()->update(['read_at' => now()]);
 
-        return back()->with('status', $count ? 'All marked as read.' : 'Nothing was waiting.');
+        return back()->with('status', $count ? __('All marked as read.') : __('Nothing was waiting.'));
     }
 }

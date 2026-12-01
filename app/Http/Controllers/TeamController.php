@@ -24,12 +24,12 @@ class TeamController extends Controller
     {
         $name = $this->name($request);
         if (Team::count() >= self::MAX_TEAMS) {
-            return back()->with('error', 'A workspace can have at most '.self::MAX_TEAMS.' teams.');
+            return back()->with('error', __('A workspace can have at most :max_teams teams.', ['max_teams' => self::MAX_TEAMS]));
         }
         $team = Team::create(['name' => $name]);
         AuditLog::record('team.created', $request->user(), $team, ['name' => $name]);
 
-        return back()->with('status', "Team \"{$name}\" created.");
+        return back()->with('status', __('Team ":name" created.', ['name' => $name]));
     }
 
     public function update(Request $request, Team $team): RedirectResponse
@@ -38,7 +38,7 @@ class TeamController extends Controller
             $name = $this->name($request, $team);
         } catch (\Illuminate\Validation\ValidationException $e) {
             // The problem belongs to the row that was renamed, so it is said as a message, not under the add-team box.
-            return back()->with('error', 'Team "'.$team->name.'" was not renamed. '.$e->validator->errors()->first());
+            return back()->with('error', __('Team ":name" was not renamed. :first', ['name' => $team->name, 'first' => $e->validator->errors()->first()]));
         }
         $team->update(['name' => $name]);
         AuditLog::record('team.renamed', $request->user(), $team, ['name' => $name]);
@@ -53,7 +53,7 @@ class TeamController extends Controller
         $team->delete();
         app(RecordVisibility::class)->flush();
 
-        return back()->with('status', "Team deleted. {$members} ".\Illuminate\Support\Str::plural('lead owner', $members).($members === 1 ? ' is' : ' are').' now in no team.');
+        return back()->with('status', trans_choice('{1} Team deleted. :count lead owner is now in no team.|[0,*] Team deleted. :count lead owners are now in no team.', $members, ['count' => $members]));
     }
 
     public function assign(Request $request, Owner $owner): RedirectResponse
@@ -67,7 +67,7 @@ class TeamController extends Controller
         app(RecordVisibility::class)->flush();
         AuditLog::record('team.assigned', $request->user(), $owner, ['team' => $team?->name]);
 
-        return back()->with('status', $team ? "{$owner->name} is now in {$team->name}." : "{$owner->name} is in no team.");
+        return back()->with('status', $team ? __(':name is now in :name2.', ['name' => $owner->name, 'name2' => $team->name]) : __(':name is in no team.', ['name' => $owner->name]));
     }
 
     private function name(Request $request, ?Team $except = null): string

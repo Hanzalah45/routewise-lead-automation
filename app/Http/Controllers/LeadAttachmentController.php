@@ -29,7 +29,7 @@ class LeadAttachmentController extends Controller
         $file = $request->file('file');
 
         if (LeadAttachment::where('lead_id', $lead->id)->count() >= LeadAttachment::MAX_PER_LEAD) {
-            return back()->with('error', 'A lead can hold at most '.LeadAttachment::MAX_PER_LEAD.' files. Remove one first.');
+            return back()->with('error', __('A lead can hold at most :max_per_lead files. Remove one first.', ['max_per_lead' => LeadAttachment::MAX_PER_LEAD]));
         }
         if ((int) LeadAttachment::sum('size') + $file->getSize() > LeadAttachment::MAX_BYTES_PER_WORKSPACE) {
             return back()->with('error', __('Your workspace has used its 500 MB of file space. Remove some files first.'));
@@ -50,7 +50,7 @@ class LeadAttachmentController extends Controller
             'size' => (int) $file->getSize(), 'uploaded_by' => mb_substr($request->user()->name, 0, 100)]);
         $lead->record('attachment_added', "{$request->user()->name} added the file \"{$name}\".");
 
-        return back()->with('status', "File \"{$name}\" added.");
+        return back()->with('status', __('File ":name" added.', ['name' => $name]));
     }
 
     public function download(Request $request, Lead $lead, LeadAttachment $attachment): StreamedResponse
@@ -70,7 +70,7 @@ class LeadAttachmentController extends Controller
         $attachment->destroyWithFile();
         $lead->record('attachment_removed', "{$request->user()->name} removed the file \"{$name}\".");
 
-        return back()->with('status', "File \"{$name}\" removed.");
+        return back()->with('status', __('File ":name" removed.', ['name' => $name]));
     }
 
     /** What the person called it, made safe to show and to save: no folders, no control characters, a sensible length, always the real extension. */

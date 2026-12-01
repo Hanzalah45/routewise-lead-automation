@@ -45,28 +45,28 @@ class PipelineController extends Controller
     {
         $name = $this->validName($request);
         if (Pipeline::count() >= PipelineProvisioner::MAX_PIPELINES) {
-            return back()->withInput()->with('error', 'You can have at most '.PipelineProvisioner::MAX_PIPELINES.' pipelines. Delete one that is empty first.');
+            return back()->withInput()->with('error', __('You can have at most :max_pipelines pipelines. Delete one that is empty first.', ['max_pipelines' => PipelineProvisioner::MAX_PIPELINES]));
         }
         if (Pipeline::whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
-            return back()->withInput()->with('error', 'You already have a pipeline called "'.$name.'". Choose a different name.');
+            return back()->withInput()->with('error', __('You already have a pipeline called ":name". Choose a different name.', ['name' => $name]));
         }
         $pipeline = $this->pipelines->create($name);
         AuditLog::record('crm.pipeline_created', $request->user(), $pipeline, ['pipeline' => $pipeline->name]);
 
-        return redirect()->route('pipeline.edit', ['pipeline' => $pipeline->id])->with('status', "Pipeline \"{$pipeline->name}\" added with the usual stages. Shape them below.");
+        return redirect()->route('pipeline.edit', ['pipeline' => $pipeline->id])->with('status', __('Pipeline ":name" added with the usual stages. Shape them below.', ['name' => $pipeline->name]));
     }
 
     public function rename(Request $request, Pipeline $pipeline): RedirectResponse
     {
         $name = $this->validName($request);
         if (Pipeline::where('id', '!=', $pipeline->id)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
-            return back()->withInput()->with('error', 'You already have a pipeline called "'.$name.'". Choose a different name.');
+            return back()->withInput()->with('error', __('You already have a pipeline called ":name". Choose a different name.', ['name' => $name]));
         }
         $old = $pipeline->name;
         $pipeline->update(['name' => $name]);
         AuditLog::record('crm.pipeline_renamed', $request->user(), $pipeline, ['from' => $old, 'to' => $name]);
 
-        return back()->with('status', "Renamed to \"{$name}\".");
+        return back()->with('status', __('Renamed to ":name".', ['name' => $name]));
     }
 
     /** Only an empty pipeline that is not the default can go. Its deals are never moved or deleted behind anyone's back. */
@@ -85,7 +85,7 @@ class PipelineController extends Controller
         });
         AuditLog::record('crm.pipeline_deleted', $request->user(), null, ['pipeline' => $name]);
 
-        return redirect()->route('pipeline.edit')->with('status', "Pipeline \"{$name}\" deleted.");
+        return redirect()->route('pipeline.edit')->with('status', __('Pipeline ":name" deleted.', ['name' => $name]));
     }
 
     public function addStage(AddStageRequest $request, AddPipelineStage $add): RedirectResponse

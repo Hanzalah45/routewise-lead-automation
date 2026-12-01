@@ -46,7 +46,7 @@ class ConnectorController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if (Connector::count() >= Connector::MAX_PER_WORKSPACE) {
-            return redirect()->route('connectors.index')->with('error', 'You can connect up to '.Connector::MAX_PER_WORKSPACE.' tools. Remove one first.');
+            return redirect()->route('connectors.index')->with('error', __('You can connect up to :max_per_workspace tools. Remove one first.', ['max_per_workspace' => Connector::MAX_PER_WORKSPACE]));
         }
         $kind = $request->validate(['kind' => ['required', Rule::in(array_keys(Connector::KINDS))]])['kind'];
         $data = $this->validated($request, $kind, true);
@@ -107,7 +107,7 @@ class ConnectorController extends Controller
         } catch (CrmException $e) {
             $connector->forceFill(['last_error' => mb_substr($e->getMessage(), 0, 240), 'last_error_at' => now()])->save();
 
-            return redirect()->route('connectors.edit', $connector->uuid)->with('error', 'The test failed: '.$e->getMessage());
+            return redirect()->route('connectors.edit', $connector->uuid)->with('error', __('The test failed: :get_message', ['get_message' => $e->getMessage()]));
         }
     }
 
@@ -134,7 +134,7 @@ class ConnectorController extends Controller
         });
         AuditLog::record('connector.backfill', $request->user(), null, ['name' => $connector->name, 'queued' => $n]);
 
-        return redirect()->route('connectors.edit', $connector->uuid)->with('status', $n.' lead'.($n === 1 ? ' is' : 's are').' queued. They are sent over the next minutes.');
+        return redirect()->route('connectors.edit', $connector->uuid)->with('status', trans_choice('{1} :count lead is queued. They are sent over the next minutes.|[0,*] :count leads are queued. They are sent over the next minutes.', $n, ['count' => $n]));
     }
 
     public function deliveries(Connector $connector): View

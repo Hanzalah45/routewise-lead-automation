@@ -40,7 +40,7 @@ class SendLeadEmail
     public function handle(Lead $lead, string $subject, string $body, User $actor): Message
     {
         if (! self::canEmail($lead)) {
-            throw RuleViolation::because($lead->consent === false ? 'This lead did not agree to be contacted.' : 'This lead has no usable email address, or is spam, held or a duplicate.');
+            throw RuleViolation::because($lead->consent === false ? __('This lead did not agree to be contacted.') : __('This lead has no usable email address, or is spam, held or a duplicate.'));
         }
 
         // A daily ceiling per workspace on mail that really leaves, so one account (or a stolen session) cannot use the platform's address to send bulk mail.
@@ -49,7 +49,7 @@ class SendLeadEmail
             // A workspace in its first day is held to a small number, so a throw-away sign-up cannot be used to send bulk mail.
             $limit = $this->workspace->get()?->created_at?->gt(now()->subDay()) ? self::NEW_WORKSPACE_LIMIT : self::DAILY_LIMIT;
             if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, $limit)) {
-                throw RuleViolation::because('This workspace reached its limit of '.$limit.' emails a day'.($limit === self::NEW_WORKSPACE_LIMIT ? ' (new workspaces start with a lower limit)' : '').'. Try again tomorrow.');
+                throw RuleViolation::because(($limit === self::NEW_WORKSPACE_LIMIT ? __('This workspace reached its limit of :limit emails a day (new workspaces start with a lower limit). Try again tomorrow.', ['limit' => $limit]) : __('This workspace reached its limit of :limit emails a day. Try again tomorrow.', ['limit' => $limit])));
             }
             \Illuminate\Support\Facades\RateLimiter::hit($limitKey, 86400);
         }

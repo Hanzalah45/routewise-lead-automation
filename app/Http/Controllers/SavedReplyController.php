@@ -31,12 +31,12 @@ class SavedReplyController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if (SavedReply::count() >= SavedReply::MAX_PER_WORKSPACE) {
-            return back()->with('error', 'A workspace can have at most '.SavedReply::MAX_PER_WORKSPACE.' saved replies. Delete one you no longer use.');
+            return back()->with('error', __('A workspace can have at most :max_per_workspace saved replies. Delete one you no longer use.', ['max_per_workspace' => SavedReply::MAX_PER_WORKSPACE]));
         }
         $reply = SavedReply::create($this->validated($request) + ['created_by' => $request->user()->name]);
         AuditLog::record('saved_reply.created', $request->user(), $reply, ['title' => $reply->title]);
 
-        return redirect()->route('saved-replies.index')->with('status', "Saved reply \"{$reply->title}\" added.");
+        return redirect()->route('saved-replies.index')->with('status', __('Saved reply ":title" added.', ['title' => $reply->title]));
     }
 
     public function update(Request $request, SavedReply $savedReply): RedirectResponse
@@ -44,7 +44,7 @@ class SavedReplyController extends Controller
         $savedReply->update($this->validated($request, $savedReply));
         AuditLog::record('saved_reply.updated', $request->user(), $savedReply, ['title' => $savedReply->title]);
 
-        return redirect()->route('saved-replies.index')->with('status', "Saved reply \"{$savedReply->title}\" saved.");
+        return redirect()->route('saved-replies.index')->with('status', __('Saved reply ":title" saved.', ['title' => $savedReply->title]));
     }
 
     public function destroy(Request $request, SavedReply $savedReply): RedirectResponse
@@ -65,12 +65,12 @@ class SavedReplyController extends Controller
 
         $reply = SavedReply::forChannel($data['channel'])->find($data['saved_reply_id']);
         if (! $reply) {
-            return back()->with('error', 'That saved reply is not available for '.($data['channel'] === 'email' ? 'email' : 'WhatsApp').'. It may have been deleted.');
+            return back()->with('error', ($data['channel'] === 'email' ? __('That saved reply is not available for email. It may have been deleted.') : __('That saved reply is not available for WhatsApp. It may have been deleted.')));
         }
         $filled = $filler->fill($reply, $lead, $request->user());
         $limit = $data['channel'] === 'email' ? 5000 : SavedReply::BODY_MAX;
         if (mb_strlen($filled['body']) > $limit) {
-            return back()->with('error', "With the names filled in, this reply is longer than the {$limit} characters allowed. Shorten the saved reply.");
+            return back()->with('error', __('With the names filled in, this reply is longer than the :limit characters allowed. Shorten the saved reply.', ['limit' => $limit]));
         }
 
         return back()->with('draft', [

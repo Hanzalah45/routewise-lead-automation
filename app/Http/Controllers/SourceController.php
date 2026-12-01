@@ -31,7 +31,7 @@ class SourceController extends Controller
 
         [$source, $secret] = $create->handle($data['name'], $request->user());
 
-        return redirect()->route('sources.index')->with('status', "Source \"{$source->name}\" created.")->with('revealed', [$source->id => $secret]);
+        return redirect()->route('sources.index')->with('status', __('Source ":name" created.', ['name' => $source->name]))->with('revealed', [$source->id => $secret]);
     }
 
     public function rotate(LeadSource $source): RedirectResponse
@@ -41,7 +41,7 @@ class SourceController extends Controller
         $source->setSecret($secret);
         $source->save();
 
-        return redirect()->route('sources.index')->with('status', "New secret generated for {$source->name}. The old one stopped working immediately.")->with('revealed', [$source->id => $secret]);
+        return redirect()->route('sources.index')->with('status', __('New secret generated for :name. The old one stopped working immediately.', ['name' => $source->name]))->with('revealed', [$source->id => $secret]);
     }
 
     public function toggle(LeadSource $source): RedirectResponse
@@ -49,7 +49,7 @@ class SourceController extends Controller
         abort_if(! $source->isWebhook(), 404);   // the Manual source has no endpoint to manage
         $source->update(['active' => ! $source->active]);
 
-        return redirect()->route('sources.index')->with('status', $source->active ? "{$source->name} is accepting leads." : "{$source->name} is paused. New leads sent to it are refused until you resume it.");
+        return redirect()->route('sources.index')->with('status', $source->active ? __(':name is accepting leads.', ['name' => $source->name]) : __(':name is paused. New leads sent to it are refused until you resume it.', ['name' => $source->name]));
     }
 
     /** A source nobody has used can be removed (a typo, a trial run). One that has leads is paused instead, so no lead loses its origin. */
@@ -58,13 +58,13 @@ class SourceController extends Controller
         abort_if(! $source->isWebhook(), 404);
         $leads = $source->leads()->count();
         if ($leads > 0) {
-            return redirect()->route('sources.index')->with('error', "{$source->name} has {$leads} ".\Illuminate\Support\Str::plural('lead', $leads).', so it cannot be deleted. Pause it instead.');
+            return redirect()->route('sources.index')->with('error', trans_choice('{1} :name has :count lead, so it cannot be deleted. Pause it instead.|[0,*] :name has :count leads, so it cannot be deleted. Pause it instead.', $leads, ['count' => $leads, 'name' => $source->name]));
         }
         $name = $source->name;
         $source->delete();
         \App\Models\AuditLog::record('source.deleted', $request->user(), null, ['name' => $name]);
 
-        return redirect()->route('sources.index')->with('status', "Source \"{$name}\" deleted.");
+        return redirect()->route('sources.index')->with('status', __('Source ":name" deleted.', ['name' => $name]));
     }
 
     /** Sends a real, correctly signed request through the public endpoint so the whole path is exercised. */
@@ -93,9 +93,9 @@ class SourceController extends Controller
         if ($response->getStatusCode() === 201 && isset($json['id'])) {
             $lead = \App\Models\Lead::where('uuid', $json['id'])->first();
 
-            return redirect()->route('leads.show', $lead)->with('status', "Test lead received. It scored {$json['score']}, so it is rated ".($lead->tier ?? 'new').'. It is on your Leads list and counts like any other lead, so mark it as spam if you do not want it.');
+            return redirect()->route('leads.show', $lead)->with('status', __('Test lead received. It scored :score, so it is rated :tier. It is on your Leads list and counts like any other lead, so mark it as spam if you do not want it.', ['score' => $json['score'], 'tier' => $lead->tier ?? 'new']));
         }
 
-        return redirect()->route('sources.index')->with('error', 'The test lead was not accepted ('.($json['error'] ?? 'unknown reason').'). Nothing was saved.');
+        return redirect()->route('sources.index')->with('error', __('The test lead was not accepted (:reason). Nothing was saved.', ['reason' => $json['error'] ?? __('unknown reason')]));
     }
 }

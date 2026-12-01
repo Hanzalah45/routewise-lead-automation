@@ -56,7 +56,7 @@ class OwnerController extends Controller
         \App\Models\Setting::put('routing.fallback_owner_id', $owner ? (string) $owner->id : null);
         \App\Models\AuditLog::record('owners.catch_all', $request->user(), $owner, ['owner' => $owner?->name]);
 
-        return redirect()->route('owners.index')->with('status', $owner ? "{$owner->name} now takes leads nobody else can." : 'Leads nobody can take now stay unassigned. The manager address is told.');
+        return redirect()->route('owners.index')->with('status', $owner ? __(':name now takes leads nobody else can.', ['name' => $owner->name]) : __('Leads nobody can take now stay unassigned. The manager address is told.'));
     }
 
     /** Moves everything a paused owner holds to another active owner, or to nobody. Managers and above. */
@@ -68,7 +68,7 @@ class OwnerController extends Controller
         }
         $moved = $handover->handle($owner, $to, $request->user());
 
-        return back()->with('status', "{$moved} leads moved from {$owner->name} to ".($to?->name ?? 'nobody').'.');
+        return back()->with('status', trans_choice('{1} :count lead moved from :from to :to.|[0,*] :count leads moved from :from to :to.', $moved, ['count' => $moved, 'from' => $owner->name, 'to' => $to?->name ?? __('nobody')]));
     }
 
     public function create(): View
@@ -92,7 +92,7 @@ class OwnerController extends Controller
         $owner = Owner::create($this->validated($request) + ['active' => true]);
         app(\App\Support\RecordVisibility::class)->flush();
 
-        return redirect()->route('owners.index')->with('status', "{$owner->name} added.");
+        return redirect()->route('owners.index')->with('status', __(':name added.', ['name' => $owner->name]));
     }
 
     public function update(Request $request, Owner $owner): RedirectResponse
@@ -100,7 +100,7 @@ class OwnerController extends Controller
         $owner->update($this->validated($request, $owner) + ['active' => $request->boolean('active')]);
         app(\App\Support\RecordVisibility::class)->flush();
 
-        return redirect()->route('owners.index')->with('status', "{$owner->name} updated.");
+        return redirect()->route('owners.index')->with('status', __(':name updated.', ['name' => $owner->name]));
     }
 
     /** @return array<string,mixed> */
@@ -191,7 +191,7 @@ class OwnerController extends Controller
     public function whatsappTest(Request $request, Owner $owner, \App\Services\Notifications\OutboxDelivery $delivery): RedirectResponse
     {
         if (! $owner->canGetWhatsAppAlerts()) {
-            return back()->with('error', "{$owner->name} has not allowed WhatsApp alerts yet, or wrote STOP. Tick the box and save first.");
+            return back()->with('error', __(':name has not allowed WhatsApp alerts yet, or wrote STOP. Tick the box and save first.', ['name' => $owner->name]));
         }
         if (! \App\Services\Messaging\WhatsAppConnection::alertsReady()) {
             return back()->with('error', __('Connect WhatsApp and save the alert template under Integrations first.'));
@@ -201,8 +201,8 @@ class OwnerController extends Controller
         \App\Models\AuditLog::record('owner.whatsapp_test', $request->user(), $owner, ['status' => $status]);
 
         return $status === 'sent'
-            ? back()->with('status', "Test alert sent to {$owner->name}'s WhatsApp. Ask them to check.")
-            : back()->with('error', 'The test alert was not sent: '.($row->refresh()->error ?: 'WhatsApp did not accept it.'));
+            ? back()->with('status', __('Test alert sent to :name\'s WhatsApp. Ask them to check.', ['name' => $owner->name]))
+            : back()->with('error', __('The test alert was not sent: :error', ['error' => $row->refresh()->error ?: __('WhatsApp did not accept it.')]));
     }
 
     private function clean(?string $value, bool $upper): ?string

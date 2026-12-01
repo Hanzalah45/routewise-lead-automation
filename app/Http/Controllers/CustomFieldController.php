@@ -24,7 +24,7 @@ class CustomFieldController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if (CustomField::count() >= CustomField::MAX_PER_WORKSPACE) {
-            return back()->with('error', 'A workspace can have at most '.CustomField::MAX_PER_WORKSPACE.' fields. Delete one you no longer use.');
+            return back()->with('error', __('A workspace can have at most :max_per_workspace fields. Delete one you no longer use.', ['max_per_workspace' => CustomField::MAX_PER_WORKSPACE]));
         }
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:40'],
@@ -37,7 +37,7 @@ class CustomFieldController extends Controller
         $field = CustomField::create(['name' => $name, 'kind' => $data['kind'], 'options' => $options, 'position' => (int) CustomField::max('position') + 1]);
         AuditLog::record('custom_field.created', $request->user(), null, ['name' => $field->name, 'kind' => $field->kind]);
 
-        return redirect()->route('custom-fields.index')->with('status', "Field \"{$field->name}\" added. It now appears on every lead.");
+        return redirect()->route('custom-fields.index')->with('status', __('Field ":name" added. It now appears on every lead.', ['name' => $field->name]));
     }
 
     public function update(Request $request, CustomField $customField): RedirectResponse
@@ -52,7 +52,7 @@ class CustomFieldController extends Controller
         $customField->update($changes);
         AuditLog::record('custom_field.updated', $request->user(), null, ['name' => $name]);
 
-        return redirect()->route('custom-fields.index')->with('status', "Field \"{$name}\" saved. Values already on leads are kept.");
+        return redirect()->route('custom-fields.index')->with('status', __('Field ":name" saved. Values already on leads are kept.', ['name' => $name]));
     }
 
     public function destroy(Request $request, CustomField $customField): RedirectResponse
@@ -92,7 +92,7 @@ class CustomFieldController extends Controller
 
         $more = array_filter([$elsewhere['contact'] ? $elsewhere['contact'].($elsewhere['contact'] === 1 ? ' contact' : ' contacts') : null, $elsewhere['deal'] ? $elsewhere['deal'].($elsewhere['deal'] === 1 ? ' deal' : ' deals') : null]);
 
-        return redirect()->route('custom-fields.index')->with('status', "Field \"{$name}\" deleted and cleared from {$cleared} ".($cleared === 1 ? 'lead' : 'leads').($more ? ', '.implode(' and ', $more) : '').'.');
+        return redirect()->route('custom-fields.index')->with('status', __('Field ":name" deleted and cleared from :what.', ['name' => $name, 'what' => trans_choice('{1} :count lead|[0,*] :count leads', $cleared, ['count' => $cleared]).($more ? ', '.implode(' '.__('and').' ', $more) : '')]));
     }
 
     private function name(string $raw, ?CustomField $except = null): string

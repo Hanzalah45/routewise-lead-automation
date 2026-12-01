@@ -23,7 +23,7 @@ class UndoLeadMerge
             throw RuleViolation::because(__('This merge was already undone.'));
         }
         if (! $merge->isOpen()) {
-            throw RuleViolation::because('A merge can be undone for '.LeadMerge::DAYS.' days. This one is older.');
+            throw RuleViolation::because(__('A merge can be undone for :days days. This one is older.', ['days' => LeadMerge::DAYS]));
         }
         $survivor = Lead::visible()->find($merge->survivor_id);
         if (! $survivor) {

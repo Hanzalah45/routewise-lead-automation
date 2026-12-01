@@ -27,6 +27,6 @@ class OnboardingController extends Controller
     {
         $workspace = $factory->create($request->user(), $request->workspaceAttributes(), $request->wantsSampleData());
 
-        return redirect()->route('today')->with('status', "{$workspace->name} is ready. Your free trial runs for ".config('routewise.trial_days').' days.');
+        return redirect()->route('today')->with('status', __(':name is ready. Your free trial runs for :days days.', ['name' => $workspace->name, 'days' => config('routewise.trial_days')]));
     }
 }

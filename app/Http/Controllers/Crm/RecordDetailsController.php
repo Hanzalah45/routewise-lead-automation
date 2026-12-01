@@ -29,7 +29,7 @@ class RecordDetailsController extends Controller
         $fields = CustomField::orderBy('position')->orderBy('id')->get();
         $result = CustomValues::clean($fields, (array) $request->input('custom', []));
         if ($result['errors'] !== []) {
-            return back()->withInput()->withErrors($result['errors'])->with('error', 'Not saved. '.reset($result['errors']));
+            return back()->withInput()->withErrors($result['errors'])->with('error', __('Not saved. :reset', ['reset' => reset($result['errors'])]));
         }
 
         $before = $record->custom ?? [];

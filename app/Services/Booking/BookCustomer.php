@@ -63,7 +63,7 @@ class BookCustomer
             throw RuleViolation::because(__('We could not take your booking just now. Please contact the business directly.'));
         }
         if (Meeting::where('lead_id', $target->id)->where('status', 'scheduled')->where('ends_at', '>', now())->count() >= self::MAX_OPEN_PER_PERSON) {
-            throw RuleViolation::because('You already have '.self::MAX_OPEN_PER_PERSON.' bookings coming up. Please cancel one with the link in your email, or contact the business.');
+            throw RuleViolation::because(__('You already have :max_open_per_person bookings coming up. Please cancel one with the link in your email, or contact the business.', ['max_open_per_person' => self::MAX_OPEN_PER_PERSON]));
         }
 
         $meeting = Meeting::create(['lead_id' => $target->id, 'owner_id' => $target->owner_id, 'title' => $this->settings->title(), 'starts_at' => $start,

@@ -72,10 +72,10 @@ class DealController extends Controller
         $move->handle($deal, $stage, $request->user(), $request->validated('lost_reason'));
 
         if ($already) {
-            return back()->with('status', $deal->fresh()->lost_reason !== $reasonBefore ? 'Reason for losing updated.' : "\"{$deal->name}\" is already in {$stage->name}.");
+            return back()->with('status', $deal->fresh()->lost_reason !== $reasonBefore ? __('Reason for losing updated.') : __('":name" is already in :name2.', ['name' => $deal->name, 'name2' => $stage->name]));
         }
 
-        return back()->with('status', "Moved \"{$deal->name}\" to {$stage->name}.");
+        return back()->with('status', __('Moved ":name" to :name2.', ['name' => $deal->name, 'name2' => $stage->name]));
     }
 
     public function destroy(Request $request, Deal $deal, DeleteCrmRecord $delete): RedirectResponse

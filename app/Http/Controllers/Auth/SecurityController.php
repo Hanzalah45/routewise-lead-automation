@@ -96,7 +96,7 @@ class SecurityController extends Controller
         $request->user()->sendEmailVerificationNotification();
         \App\Models\AuditLog::record('account.email_changed', $request->user(), null, ['to' => $new]);
 
-        return redirect()->route('verification.notice')->with('status', "We sent a link to {$new}. Open it to confirm the new address.");
+        return redirect()->route('verification.notice')->with('status', __('We sent a link to :new. Open it to confirm the new address.', ['new' => $new]));
     }
 
     /** The name teammates see. (The sign-in email stays as it is: changing it needs a new verification.) */

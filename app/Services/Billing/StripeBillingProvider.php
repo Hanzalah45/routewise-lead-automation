@@ -58,7 +58,7 @@ class StripeBillingProvider implements BillingProvider
 
         $r = $this->http()->asForm()->post($this->api('/checkout/sessions'), $payload);
         if (! $r->successful() || blank($r->json('url'))) {
-            throw RuleViolation::because('The payment page could not be opened ('.($r->json('error.message') ?: 'HTTP '.$r->status()).'). Nothing was charged.');
+            throw RuleViolation::because(__('The payment page could not be opened (:reason). Nothing was charged.', ['reason' => $r->json('error.message') ?: 'HTTP '.$r->status()]));
         }
 
         return (string) $r->json('url');
@@ -77,7 +77,7 @@ class StripeBillingProvider implements BillingProvider
         }
         $r = $this->http()->asForm()->post($this->api('/billing_portal/sessions'), ['customer' => $customer, 'return_url' => route('billing.show')]);
         if (! $r->successful() || blank($r->json('url'))) {
-            throw RuleViolation::because('The billing page could not be opened ('.($r->json('error.message') ?: 'HTTP '.$r->status()).').');
+            throw RuleViolation::because(__('The billing page could not be opened (:reason).', ['reason' => $r->json('error.message') ?: 'HTTP '.$r->status()]));
         }
 
         return (string) $r->json('url');

@@ -50,13 +50,13 @@ class WorkspaceController extends Controller
     {
         $switch->handle($request->user(), $workspace);
 
-        return redirect()->route('today')->with('status', "Now working in {$workspace->name}.");
+        return redirect()->route('today')->with('status', __('Now working in :name.', ['name' => $workspace->name]));
     }
 
     public function removeSampleData(Request $request, RemoveSampleData $remove): RedirectResponse
     {
         $count = $remove->handle($request->user());
 
-        return back()->with('status', "Removed {$count} sample lead".($count === 1 ? '' : 's').'. Your real leads were not touched.');
+        return back()->with('status', trans_choice('{1} Removed :count sample lead. Your real leads were not touched.|[0,*] Removed :count sample leads. Your real leads were not touched.', $count, ['count' => $count]));
     }
 }

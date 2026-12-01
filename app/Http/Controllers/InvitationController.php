@@ -38,6 +38,6 @@ class InvitationController extends Controller
     {
         $invitation = $accept->handle($token, $request->user());
 
-        return redirect()->route('today')->with('status', "You joined {$invitation->workspace->name} as {$invitation->role}.");
+        return redirect()->route('today')->with('status', __('You joined :name as :role.', ['name' => $invitation->workspace->name, 'role' => $invitation->role]));
     }
 }

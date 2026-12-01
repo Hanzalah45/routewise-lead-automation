@@ -36,12 +36,12 @@ class RoleController extends Controller
             return $blocked;
         }
         if (CustomRole::count() >= CustomRole::MAX_PER_WORKSPACE) {
-            return back()->with('error', 'A workspace can have at most '.CustomRole::MAX_PER_WORKSPACE.' custom roles.');
+            return back()->with('error', __('A workspace can have at most :max_per_workspace custom roles.', ['max_per_workspace' => CustomRole::MAX_PER_WORKSPACE]));
         }
         $role = CustomRole::create($this->validated($request));
         AuditLog::record('role.created', $request->user(), $role, ['name' => $role->name, 'base' => $role->base_role]);
 
-        return redirect()->route('roles.index')->with('status', "Role \"{$role->name}\" created. Give it to someone on the People page.");
+        return redirect()->route('roles.index')->with('status', __('Role ":name" created. Give it to someone on the People page.', ['name' => $role->name]));
     }
 
     public function update(Request $request, CustomRole $role): RedirectResponse
@@ -58,21 +58,21 @@ class RoleController extends Controller
         Access::flush();
         AuditLog::record('role.updated', $request->user(), $role, ['name' => $role->name, 'base' => $role->base_role, 'scope' => $role->scope]);
 
-        return redirect()->route('roles.index')->with('status', "Role \"{$role->name}\" saved. It applies to its people straight away.");
+        return redirect()->route('roles.index')->with('status', __('Role ":name" saved. It applies to its people straight away.', ['name' => $role->name]));
     }
 
     public function destroy(Request $request, CustomRole $role): RedirectResponse
     {
         $people = $role->memberships()->where('status', 'active')->count();
         if ($people > 0) {
-            return back()->with('error', "{$people} ".($people === 1 ? 'person has' : 'people have')." the role \"{$role->name}\". Give them another role on the People page first.");
+            return back()->with('error', trans_choice('{1} :count person has the role ":name". Give them another role on the People page first.|[0,*] :count people have the role ":name". Give them another role on the People page first.', $people, ['count' => $people, 'name' => $role->name]));
         }
         $role->memberships()->update(['custom_role_id' => null]);   // people who left keep nothing behind
         AuditLog::record('role.deleted', $request->user(), $role, ['name' => $role->name]);
         $role->delete();
         Access::flush();
 
-        return redirect()->route('roles.index')->with('status', "Role \"{$role->name}\" deleted.");
+        return redirect()->route('roles.index')->with('status', __('Role ":name" deleted.', ['name' => $role->name]));
     }
 
     /** Making or changing roles is part of Growth. Roles that already exist keep working and can be given or deleted on any plan. */

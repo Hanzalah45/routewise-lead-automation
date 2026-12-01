@@ -85,10 +85,10 @@ class Trash
             }
 
             if ($item->kind === 'contact' && filled($row['email'] ?? null) && DB::table('contacts')->where('workspace_id', $row['workspace_id'])->where('email', $row['email'])->exists()) {
-                throw RuleViolation::because('Another contact now has the email '.$row['email'].'. Change or delete that one first, then restore this contact.');
+                throw RuleViolation::because(__('Another contact now has the email :email. Change or delete that one first, then restore this contact.', ['email' => $row['email']]));
             }
             if ($item->kind === 'company' && filled($row['domain'] ?? null) && DB::table('companies')->where('workspace_id', $row['workspace_id'])->where('domain', $row['domain'])->exists()) {
-                throw RuleViolation::because('Another company now has the domain '.$row['domain'].'. Change or delete that one first, then restore this company.');
+                throw RuleViolation::because(__('Another company now has the domain :domain. Change or delete that one first, then restore this company.', ['domain' => $row['domain']]));
             }
             if ($item->kind === 'deal') {
                 if (! DB::table('pipelines')->where('id', $row['pipeline_id'])->exists()) {

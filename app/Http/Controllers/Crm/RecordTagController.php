@@ -57,7 +57,7 @@ class RecordTagController extends Controller
         $tag = Tag::where('slug', Tag::slugOf($name))->first();
         if (! $tag) {
             if (Tag::count() >= Tag::MAX_PER_WORKSPACE) {
-                return back()->with('error', 'Your workspace has '.Tag::MAX_PER_WORKSPACE.' tags already. Delete one you no longer use under Settings > Tags, or reuse an existing tag.');
+                return back()->with('error', __('Your workspace has :max_per_workspace tags already. Delete one you no longer use under Settings > Tags, or reuse an existing tag.', ['max_per_workspace' => Tag::MAX_PER_WORKSPACE]));
             }
             $tag = Tag::create(['name' => $name, 'slug' => Tag::slugOf($name)]);
         }
@@ -67,7 +67,7 @@ class RecordTagController extends Controller
         $record->tags()->attach($tag->id);
         AuditLog::record("crm.{$kind}_tag_added", $request->user(), null, ['record' => $title, 'tag' => $tag->name]);
 
-        return back()->with('status', "Tag \"{$tag->name}\" added.");
+        return back()->with('status', __('Tag ":name" added.', ['name' => $tag->name]));
     }
 
     private function remove(Request $request, Contact|Company|Deal $record, Tag $tag, string $kind, string $title): RedirectResponse

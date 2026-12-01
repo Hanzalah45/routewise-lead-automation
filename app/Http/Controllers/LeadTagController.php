@@ -18,23 +18,23 @@ class LeadTagController extends Controller
             return back()->with('error', __('A tag is 1 to 30 letters, numbers or simple signs (space - _ & . + # /), for example "VIP" or "Quote sent".'));
         }
         if ($lead->tags()->count() >= Tag::MAX_PER_LEAD && ! $lead->tags()->where('tags.slug', Tag::slugOf($name))->exists()) {
-            return back()->with('error', 'A lead can have at most '.Tag::MAX_PER_LEAD.' tags. Remove one first.');
+            return back()->with('error', __('A lead can have at most :max_per_lead tags. Remove one first.', ['max_per_lead' => Tag::MAX_PER_LEAD]));
         }
 
         $tag = Tag::where('slug', Tag::slugOf($name))->first();
         if (! $tag) {
             if (Tag::count() >= Tag::MAX_PER_WORKSPACE) {
-                return back()->with('error', 'Your workspace has '.Tag::MAX_PER_WORKSPACE.' tags already. Delete one you no longer use under Settings > Tags, or reuse an existing tag.');
+                return back()->with('error', __('Your workspace has :max_per_workspace tags already. Delete one you no longer use under Settings > Tags, or reuse an existing tag.', ['max_per_workspace' => Tag::MAX_PER_WORKSPACE]));
             }
             $tag = Tag::create(['name' => $name, 'slug' => Tag::slugOf($name)]);
         }
         if ($lead->tags()->where('tags.id', $tag->id)->exists()) {
-            return back()->with('status', "This lead already has the tag \"{$tag->name}\".");
+            return back()->with('status', __('This lead already has the tag ":name".', ['name' => $tag->name]));
         }
         $lead->tags()->attach($tag->id);
         $lead->record('tag_added', "{$request->user()->name} added the tag \"{$tag->name}\".");
 
-        return back()->with('status', "Tag \"{$tag->name}\" added.");
+        return back()->with('status', __('Tag ":name" added.', ['name' => $tag->name]));
     }
 
     public function destroy(Request $request, Lead $lead, Tag $tag): RedirectResponse
@@ -43,6 +43,6 @@ class LeadTagController extends Controller
             $lead->record('tag_removed', "{$request->user()->name} removed the tag \"{$tag->name}\".");
         }
 
-        return back()->with('status', "Tag \"{$tag->name}\" removed from this lead.");
+        return back()->with('status', __('Tag ":name" removed from this lead.', ['name' => $tag->name]));
     }
 }

@@ -35,7 +35,7 @@ class WorkspaceFactory
     {
         $owned = $owner->memberships()->where('role', 'owner')->where('status', 'active')->count();
         if ($owned >= self::MAX_PER_USER) {
-            throw RuleViolation::because('You already own the maximum number of workspaces ('.self::MAX_PER_USER.').');
+            throw RuleViolation::because(__('You already own the maximum number of workspaces (:max_per_user).', ['max_per_user' => self::MAX_PER_USER]));
         }
 
         return DB::transaction(function () use ($owner, $attributes, $withSampleData) {

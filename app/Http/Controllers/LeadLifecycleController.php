@@ -22,7 +22,7 @@ class LeadLifecycleController extends Controller
 
         $made = $plan->handle($lead, $data['preset'], $data['kind'], $request->user());
 
-        return back()->with('status', count($made) === 1 ? 'Follow-up planned for tomorrow.' : count($made).' follow-up reminders planned. They stop by themselves if the customer replies.');
+        return back()->with('status', count($made) === 1 ? __('Follow-up planned for tomorrow.') : __(':count follow-up reminders planned. They stop by themselves if the customer replies.', ['count' => count($made)]));
     }
 
     public function close(Request $request, Lead $lead, CloseLead $close): RedirectResponse
@@ -34,7 +34,7 @@ class LeadLifecycleController extends Controller
 
         $lead = $close->handle($lead, $data['reason'], $data['note'] ?? null, $request->user());
 
-        return back()->with('status', 'Lead closed: '.Lead::CLOSE_REASONS[$lead->closed_reason].'. You can reopen it any time.');
+        return back()->with('status', __('Lead closed: :closed_reason. You can reopen it any time.', ['closed_reason' => Lead::CLOSE_REASONS[$lead->closed_reason]]));
     }
 
     public function reopen(Request $request, Lead $lead, ReopenLead $reopen): RedirectResponse

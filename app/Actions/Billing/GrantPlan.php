@@ -20,7 +20,7 @@ class GrantPlan
     {
         $plan = config("plans.plans.{$planKey}");
         if (! $plan || in_array($planKey, ['trial', 'expired', 'internal', 'demo'], true)) {
-            throw RuleViolation::because("\"{$planKey}\" is not a plan that can be granted. Choose: ".implode(', ', array_diff(array_keys(config('plans.plans')), ['trial', 'expired', 'internal', 'demo'])).'.');
+            throw RuleViolation::because(__('":plan" is not a plan that can be granted. Choose: :plans.', ['plan' => $planKey, 'plans' => implode(', ', array_diff(array_keys(config('plans.plans')), ['trial', 'expired', 'internal', 'demo']))]));
         }
         if ($days < 1 || $days > 3660) {
             throw RuleViolation::because(__('The period must be between 1 and 3660 days.'));

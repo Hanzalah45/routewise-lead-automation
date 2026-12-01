@@ -33,7 +33,7 @@ class LeadMergeController extends Controller
         $name = $other->fullName();
         $into = $merge->handle($other, $lead, $request->user(), 'manual');
 
-        return redirect()->route('leads.focus', $into->uuid)->with('status', "Merged. {$name} is now part of this lead. You can undo this for ".LeadMerge::DAYS.' days.');
+        return redirect()->route('leads.focus', $into->uuid)->with('status', __('Merged. :name is now part of this lead. You can undo this for :days days.', ['name' => $name, 'days' => LeadMerge::DAYS]));
     }
 
     /** Undoes one merge: the removed lead comes back as its own lead. */
@@ -42,7 +42,7 @@ class LeadMergeController extends Controller
         $record = LeadMerge::where('survivor_id', $lead->id)->findOrFail($merge);
         $back = $undo->handle($record, $request->user());
 
-        return redirect()->route('leads.focus', $back->uuid)->with('status', "Undone. {$back->fullName()} is a separate lead again.");
+        return redirect()->route('leads.focus', $back->uuid)->with('status', __('Undone. :full_name is a separate lead again.', ['full_name' => $back->fullName()]));
     }
 
     /** Merges every linked duplicate of this lead into it. */
@@ -62,6 +62,6 @@ class LeadMergeController extends Controller
             return back()->with('error', $skipped[0] ?? 'This lead has no linked duplicates to merge.');
         }
 
-        return back()->with('status', "Merged {$done} duplicate ".($done === 1 ? 'enquiry' : 'enquiries').' into this lead.'.($skipped ? ' '.count($skipped).' could not be merged.' : ''));
+        return back()->with('status', trans_choice('{1} Merged :count duplicate enquiry into this lead.|[0,*] Merged :count duplicate enquiries into this lead.', $done, ['count' => $done]).($skipped ? ' '.__(':count could not be merged.', ['count' => count($skipped)]) : ''));
     }
 }

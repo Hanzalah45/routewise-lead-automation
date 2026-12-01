@@ -53,7 +53,7 @@ class AutomationController extends Controller
     {
         $automation = $toggle->handle($automation, $request->user());
 
-        return back()->with('status', $automation->enabled ? 'Automation turned on.' : 'Automation turned off.');
+        return back()->with('status', $automation->enabled ? __('Automation turned on.') : __('Automation turned off.'));
     }
 
     public function destroy(Request $request, Automation $automation, DeleteAutomation $delete): RedirectResponse

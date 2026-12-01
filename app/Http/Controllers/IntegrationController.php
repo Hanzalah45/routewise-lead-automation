@@ -46,8 +46,7 @@ class IntegrationController extends Controller
         WhatsAppConnection::saveAlertTemplate($data['alert_template'] ?? null, ($data['alert_language'] ?? null) ?: 'en');
         AuditLog::record('integration.whatsapp_alert_template', $request->user(), null, ['template' => $data['alert_template'] ?? null]);
 
-        return redirect()->route('integrations.index')->with('status', filled($data['alert_template'] ?? null)
-            ? 'Alert template saved. It has not been checked against Meta.' : 'WhatsApp alerts to your team are switched off.');
+        return redirect()->route('integrations.index')->with('status', filled($data['alert_template'] ?? null) ? __('Alert template saved. It has not been checked against Meta.') : __('WhatsApp alerts to your team are switched off.'));
     }
 
     /**
@@ -71,7 +70,7 @@ class IntegrationController extends Controller
         }
         AuditLog::record('integration.email_tested', $user, null, ['ok' => true]);
 
-        return back()->with('status', "A test email was handed to the email service for {$user->email}. Check your inbox, and your spam folder, in the next minute. If it does not arrive, tell whoever set up email.");
+        return back()->with('status', __('A test email was handed to the email service for :email. Check your inbox, and your spam folder, in the next minute. If it does not arrive, tell whoever set up email.', ['email' => $user->email]));
     }
 
     public function disconnectWhatsApp(Request $request): RedirectResponse
@@ -172,7 +171,7 @@ class IntegrationController extends Controller
             \App\Models\Setting::put('zoom.last_sync_error', null);
             AuditLog::record('integration.zoom_synced', $request->user(), null, ['read' => $r['read'], 'applied' => $r['applied']]);
 
-            return redirect()->route('integrations.index')->with('status', "Read {$r['read']} call(s) from Zoom between {$r['from']} and {$r['to']}.");
+            return redirect()->route('integrations.index')->with('status', __('Read :read call(s) from Zoom between :from and :to.', ['read' => $r['read'], 'from' => $r['from'], 'to' => $r['to']]));
         } catch (\Throwable $e) {
             \App\Models\Setting::put('zoom.last_sync_error', mb_substr($e->getMessage(), 0, 300));
 

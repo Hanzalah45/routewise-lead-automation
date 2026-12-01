@@ -86,7 +86,7 @@ class PrivacyController extends Controller
 
         $done = $people->erase($id, $found, $request->user(), $data['reference'] ?? null);
 
-        return redirect()->route('privacy.index')->with('status', 'Erased. '.$this->summary($done));
+        return redirect()->route('privacy.index')->with('status', __('Erased. :summary', ['summary' => $this->summary($done)]));
     }
 
     /** @param  array<string,mixed>  $found */

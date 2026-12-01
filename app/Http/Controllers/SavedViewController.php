@@ -21,7 +21,7 @@ class SavedViewController extends Controller
             return back()->with('error', __('Choose at least one filter first, then save the view.'));
         }
         if (SavedView::count() >= SavedView::MAX_PER_WORKSPACE) {
-            return back()->with('error', 'You have '.SavedView::MAX_PER_WORKSPACE.' saved views already. Delete one you no longer use.');
+            return back()->with('error', __('You have :max_per_workspace saved views already. Delete one you no longer use.', ['max_per_workspace' => SavedView::MAX_PER_WORKSPACE]));
         }
         if (SavedView::whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
             throw ValidationException::withMessages(['name' => 'You already have a view with this name.']);
@@ -29,7 +29,7 @@ class SavedViewController extends Controller
         $view = SavedView::create(['name' => $name, 'params' => $params, 'created_by' => $request->user()->name]);
         AuditLog::record('view.created', $request->user(), null, ['name' => $view->name]);
 
-        return redirect()->route('leads.list', $params)->with('status', "View \"{$view->name}\" saved. It is in the row above the filters.");
+        return redirect()->route('leads.list', $params)->with('status', __('View ":name" saved. It is in the row above the filters.', ['name' => $view->name]));
     }
 
     public function destroy(Request $request, SavedView $savedView): RedirectResponse
@@ -37,6 +37,6 @@ class SavedViewController extends Controller
         AuditLog::record('view.deleted', $request->user(), null, ['name' => $savedView->name]);
         $savedView->delete();
 
-        return redirect()->route('leads.list')->with('status', "View \"{$savedView->name}\" deleted. The leads are not affected.");
+        return redirect()->route('leads.list')->with('status', __('View ":name" deleted. The leads are not affected.', ['name' => $savedView->name]));
     }
 }

@@ -46,7 +46,7 @@ class ReviewRequestController extends Controller
         Setting::put('reviews.message', $message === '' ? null : $message);
         AuditLog::record('reviews.settings_saved', $request->user(), null, ['link_set' => $link !== '']);
 
-        return redirect()->route('reviews.settings')->with('status', $link === '' ? 'Saved. With no review link, nobody can send a review request.' : 'Review settings saved.');
+        return redirect()->route('reviews.settings')->with('status', $link === '' ? __('Saved. With no review link, nobody can send a review request.') : __('Review settings saved.'));
     }
 
     /** Puts a review request, ready to read and send, into the message box of the lead's page. */
@@ -58,9 +58,7 @@ class ReviewRequestController extends Controller
         }
         $can = $channel === 'email' ? SendLeadEmail::canEmail($lead) : $conversations->canMessage($lead);
         if (! $can) {
-            return redirect()->route('leads.show', $lead->uuid)->with('error', $channel === 'email'
-                ? 'This lead has no usable email address, so a review request cannot be emailed.'
-                : 'This lead cannot be messaged on WhatsApp: it needs consent and a valid phone number.');
+            return redirect()->route('leads.show', $lead->uuid)->with('error', $channel === 'email' ? __('This lead has no usable email address, so a review request cannot be emailed.') : __('This lead cannot be messaged on WhatsApp: it needs consent and a valid phone number.'));
         }
         $d = $reviews->draft($lead, $request->user());
 

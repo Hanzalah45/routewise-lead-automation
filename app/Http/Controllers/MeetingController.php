@@ -62,7 +62,7 @@ class MeetingController extends Controller
         $data = $request->validate(['result' => ['required', 'in:held,no_show'], 'outcome' => ['nullable', 'string', 'max:300']]);
         $manage->close($meeting, $data['result'] === 'held', $data['outcome'] ?? null, $request->user());
 
-        return back()->with('status', $data['result'] === 'held' ? 'Meeting recorded as held.' : 'Meeting recorded as a no-show.');
+        return back()->with('status', $data['result'] === 'held' ? __('Meeting recorded as held.') : __('Meeting recorded as a no-show.'));
     }
 
     /** One meeting as a calendar file. Anyone who may read the lead may download it. */

@@ -34,7 +34,7 @@ class TagController extends Controller
         $tag->update(['name' => $name, 'slug' => Tag::slugOf($name)]);
         AuditLog::record('tag.renamed', $request->user(), null, ['from' => $old, 'to' => $name]);
 
-        return redirect()->route('tags.index')->with('status', "Tag \"{$old}\" is now \"{$name}\" on every lead that had it.");
+        return redirect()->route('tags.index')->with('status', __('Tag ":old" is now ":name" on every lead that had it.', ['old' => $old, 'name' => $name]));
     }
 
     public function destroy(Request $request, Tag $tag): RedirectResponse
@@ -43,6 +43,6 @@ class TagController extends Controller
         AuditLog::record('tag.deleted', $request->user(), null, ['name' => $tag->name, 'leads' => $count]);
         $tag->delete();   // the links to leads go with it; the leads stay
 
-        return redirect()->route('tags.index')->with('status', "Tag \"{$tag->name}\" deleted. {$count} ".($count === 1 ? 'lead' : 'leads').' kept, without it.');
+        return redirect()->route('tags.index')->with('status', trans_choice('{1} Tag ":name" deleted. :count lead kept, without it.|[0,*] Tag ":name" deleted. :count leads kept, without it.', $count, ['count' => $count, 'name' => $tag->name]));
     }
 }

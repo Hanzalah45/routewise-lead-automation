@@ -61,6 +61,6 @@ class BookingSettingsController extends Controller
             'minutes' => (int) $data['minutes'], 'notice_hours' => (int) $data['notice_hours'], 'days_ahead' => (int) $data['days_ahead'], 'capacity' => (int) $data['capacity'], 'hours' => json_encode($hours)]);
         AuditLog::record('booking.settings_saved', $request->user(), null, ['enabled' => $enabled]);
 
-        return redirect()->route('booking.settings')->with('status', $enabled ? 'Saved. The booking page is open: anyone with the link can pick a time.' : 'Saved. The booking page is switched off.');
+        return redirect()->route('booking.settings')->with('status', $enabled ? __('Saved. The booking page is open: anyone with the link can pick a time.') : __('Saved. The booking page is switched off.'));
     }
 }

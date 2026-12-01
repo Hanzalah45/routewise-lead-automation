@@ -31,7 +31,7 @@ class ScheduleFollowUp
             return $existing;
         }
         if (FollowUp::where('lead_id', $lead->id)->where('status', 'open')->count() >= self::MAX_OPEN_PER_LEAD) {
-            throw RuleViolation::because('This lead already has '.self::MAX_OPEN_PER_LEAD.' open follow-ups. Finish or cancel some first.');
+            throw RuleViolation::because(__('This lead already has :max_open_per_lead open follow-ups. Finish or cancel some first.', ['max_open_per_lead' => self::MAX_OPEN_PER_LEAD]));
         }
 
         $followUp = FollowUp::create([

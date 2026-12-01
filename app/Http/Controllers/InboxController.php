@@ -34,7 +34,7 @@ class InboxController extends Controller
         $inbound->attach($message, $lead, $request->user());
         AuditLog::record('inbox.attached', $request->user(), $message, ['lead' => $lead->uuid]);
 
-        return back()->with('status', 'Message attached to '.$lead->fullName().'.');
+        return back()->with('status', __('Message attached to :full_name.', ['full_name' => $lead->fullName()]));
     }
 
     public function dismiss(Request $request, UnmatchedMessage $message): RedirectResponse

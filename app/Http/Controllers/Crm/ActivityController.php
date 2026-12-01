@@ -37,6 +37,6 @@ class ActivityController extends Controller
 
         $task = $toggle->handle($activity);
 
-        return back()->with('status', $task->completed_at ? 'Task completed.' : 'Task reopened.');
+        return back()->with('status', $task->completed_at ? __('Task completed.') : __('Task reopened.'));
     }
 }

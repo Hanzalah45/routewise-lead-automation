@@ -42,10 +42,10 @@ class MemberController extends Controller
         $invite->handle($this->current->require(), $request->user(), $request->validated('email'), $request->validated('role'));
 
         if ($link = session('invite_link')) {
-            return back()->with('status', "Email sending is not set up, so nothing was sent. Copy this link and send it to {$request->validated('email')} yourself (it works for ".Invitation::VALID_DAYS." days): {$link}");
+            return back()->with('status', __('Email sending is not set up, so nothing was sent. Copy this link and send it to :email yourself (it works for :valid_days days): :link', ['email' => $request->validated('email'), 'valid_days' => Invitation::VALID_DAYS, 'link' => $link]));
         }
 
-        return back()->with('status', "Invitation sent to {$request->validated('email')}. The link works for ".Invitation::VALID_DAYS.' days.');
+        return back()->with('status', __('Invitation sent to :email. The link works for :valid_days days.', ['email' => $request->validated('email'), 'valid_days' => Invitation::VALID_DAYS]));
     }
 
     public function revokeInvitation(Request $request, int $invitation, RevokeInvitation $revoke): RedirectResponse
@@ -74,6 +74,6 @@ class MemberController extends Controller
         $workspace = $this->current->require();
         $leave->handle($workspace, $request->user());
 
-        return redirect()->route('today')->with('status', "You left {$workspace->name}.");
+        return redirect()->route('today')->with('status', __('You left :name.', ['name' => $workspace->name]));
     }
 }

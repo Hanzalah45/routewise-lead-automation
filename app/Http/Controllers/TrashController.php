@@ -29,7 +29,7 @@ class TrashController extends Controller
         $title = $trash->restore($trashItem, $request->user());
         $where = ['contact' => 'contacts.index', 'company' => 'companies.index', 'deal' => 'deals.index'][$trashItem->kind] ?? 'trash.index';
 
-        return redirect()->route($where)->with('status', "\"{$title}\" is back.");
+        return redirect()->route($where)->with('status', __('":title" is back.', ['title' => $title]));
     }
 
     public function destroy(Request $request, TrashItem $trashItem, Trash $trash, RecordVisibility $visibility): RedirectResponse

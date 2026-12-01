@@ -27,7 +27,7 @@ class RequireWorkspace
         }
 
         if ($workspace->isReadOnly() && ! $request->isMethodSafe() && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
-            return back()->with('error', $workspace->plan === 'expired' ? 'Your plan has ended, so this workspace is read-only. Contact us to renew it.' : 'Your free trial has ended, so this workspace is read-only. Choose a plan on the Billing page to continue, or contact us.');
+            return back()->with('error', $workspace->plan === 'expired' ? __('Your plan has ended, so this workspace is read-only. Contact us to renew it.') : __('Your free trial has ended, so this workspace is read-only. Choose a plan on the Billing page to continue, or contact us.'));
         }
 
         return $next($request);

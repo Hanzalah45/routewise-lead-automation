@@ -59,7 +59,7 @@ class ContactBlockController extends Controller
         $request->validate(['reason' => ['nullable', 'string', 'max:200']]);
         $marked = $dnc->block($lead, $request->user(), $request->input('reason'));
 
-        return back()->with('status', 'Done. This person will not be contacted from HizFlow'.($marked > 1 ? " ({$marked} of their leads marked)" : '').'.');
+        return back()->with('status', ($marked > 1 ? __('Done. This person will not be contacted from HizFlow (:count of their leads marked).', ['count' => $marked]) : __('Done. This person will not be contacted from HizFlow.')));
     }
 
     public function allow(Request $request, Lead $lead, DoNotContact $dnc): RedirectResponse

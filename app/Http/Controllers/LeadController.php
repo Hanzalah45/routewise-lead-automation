@@ -90,7 +90,7 @@ class LeadController extends Controller
     {
         $set->handle($lead, $request->validated('temperature') ?: null, $request->validated('reason'), $request->user());
 
-        return back()->with('status', $lead->refresh()->temperature ? 'Temperature set to '.ucfirst($lead->temperature).'.' : 'Manual temperature removed.');
+        return back()->with('status', $lead->refresh()->temperature ? __('Temperature set to :temperature.', ['temperature' => __(ucfirst($lead->temperature))]) : __('Manual temperature removed.'));
     }
     /** A person emails the lead. The result says what really happened to the message. */
     public function email(SendEmailRequest $request, Lead $lead, SendLeadEmail $send): RedirectResponse
@@ -99,7 +99,7 @@ class LeadController extends Controller
         $this->noteReviewAsked($request, $lead, $message->status, 'email');
 
         return match ($message->status) {
-            'failed' => back()->with('error', 'The email could not be sent: '.$message->error),
+            'failed' => back()->with('error', __('The email could not be sent: :error', ['error' => $message->error])),
             'recorded' => back()->with('error', __('The email was recorded but not delivered: the mail service in use sends nothing.')),
             default => back()->with('status', __('Email handed to the mail service.')),
         };
@@ -151,7 +151,7 @@ class LeadController extends Controller
                 return back()->withInput()->with('error', __('That teammate is not in this workspace, so they were not told and the note was not saved.'));
             }
             if (! \App\Services\Leads\Mentions::canOpen($lead, $person)) {
-                return back()->withInput()->with('error', "{$person->name} cannot open this lead, so they cannot be told about it. Nothing was saved. Give the lead to them first, or choose someone else.");
+                return back()->withInput()->with('error', __(':name cannot open this lead, so they cannot be told about it. Nothing was saved. Give the lead to them first, or choose someone else.', ['name' => $person->name]));
             }
         }
 
@@ -193,7 +193,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
 
         return $lead->status === Lead::STATUS_SYNCED
             ? back()->with('status', __('Saved to the CRM.'))
-            : back()->with('error', 'The CRM still failed: '.$lead->last_error);
+            : back()->with('error', __('The CRM still failed: :last_error', ['last_error' => $lead->last_error]));
     }
 
     public function assign(AssignLeadRequest $request, Lead $lead, ReassignLead $reassign): RedirectResponse
@@ -204,7 +204,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
             return back()->with('error', __('Owner changed, but the CRM update failed. It will not be retried automatically.'));
         }
 
-        return back()->with('status', $owner ? "Assigned to {$owner->name}." : 'Lead unassigned.');
+        return back()->with('status', $owner ? __('Assigned to :name.', ['name' => $owner->name]) : __('Lead unassigned.'));
     }
 
     public function spam(Request $request, Lead $lead, MarkLeadSpam $markSpam): RedirectResponse
@@ -218,7 +218,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
     {
         $lead = $rescore->handle($lead, $request->user());
 
-        return back()->with('status', "Score is now {$lead->score} ({$lead->tier}).");
+        return back()->with('status', __('Score is now :score (:tier).', ['score' => $lead->score, 'tier' => $lead->tier]));
     }
 
     /** A person records the first real contact: stops the response clock. */
@@ -229,7 +229,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
         }
         $lead = $sla->markContacted($lead, $request->user()->name, $request->validated('channel'), $request->validated('note'));
 
-        return back()->with('status', $lead->sla_status === 'met' ? 'First contact recorded within the deadline.' : 'First contact recorded (after the deadline).');
+        return back()->with('status', $lead->sla_status === 'met' ? __('First contact recorded within the deadline.') : __('First contact recorded (after the deadline).'));
     }
 
     /** Reads the message (and any replies) again, for example after switching the AI provider. */
@@ -237,7 +237,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
     {
         $qualifier->qualify($lead, $lead->messages()->where('direction', 'in')->pluck('body')->all());
 
-        return back()->with('status', 'Qualification updated ('.$lead->refresh()->ai_provider.').');
+        return back()->with('status', __('Qualification updated (:ai_provider).', ['ai_provider' => $lead->refresh()->ai_provider]));
     }
 
     /** An agent writes to the lead on WhatsApp (recorded only, unless the WhatsApp Cloud API is configured). */
@@ -250,7 +250,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
         $this->noteReviewAsked($request, $lead, $message->status, 'WhatsApp');
 
         if ($message->status === 'failed') {
-            return back()->with('error', 'The message could not be sent: '.$message->error);
+            return back()->with('error', __('The message could not be sent: :error', ['error' => $message->error]));
         }
 
         return in_array($message->status, ['sent', 'delivered', 'read'], true)

@@ -125,7 +125,7 @@ class ManageMeeting
         $clash = Meeting::where('owner_id', $ownerId)->where('status', 'scheduled')->when($ignore, fn ($q) => $q->where('id', '!=', $ignore))
             ->where('starts_at', '<', $end)->where('ends_at', '>', $start)->with('lead')->first();
         if ($clash) {
-            throw RuleViolation::because('This owner already has "'.$clash->title.'" with '.$clash->lead->fullName().' from '.$this->time->show($clash->starts_at, 'H:i').' to '.$this->time->show($clash->ends_at, 'H:i').'. Tick "Book it anyway" to overlap on purpose.');
+            throw RuleViolation::because(__('This owner already has ":title" with :full_name from :show to :show2. Tick "Book it anyway" to overlap on purpose.', ['title' => $clash->title, 'full_name' => $clash->lead->fullName(), 'show' => $this->time->show($clash->starts_at, 'H:i'), 'show2' => $this->time->show($clash->ends_at, 'H:i')]));
         }
     }
 
