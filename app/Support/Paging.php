@@ -24,7 +24,7 @@ class Paging
     public static function guard(LengthAwarePaginator $page): LengthAwarePaginator
     {
         if ($page->total() > 0 && $page->currentPage() > $page->lastPage()) {
-            throw new HttpResponseException(redirect($page->url($page->lastPage()))->with('notice', 'That page no longer exists, so this is the last page.'));
+            throw new HttpResponseException(redirect($page->url($page->lastPage()))->with('notice', __('That page no longer exists, so this is the last page.')));
         }
 
         return $page;

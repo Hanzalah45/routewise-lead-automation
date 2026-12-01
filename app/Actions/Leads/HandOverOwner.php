@@ -24,10 +24,10 @@ class HandOverOwner
     public function handle(Owner $from, ?Owner $to, User $actor): int
     {
         if ($to && $to->id === $from->id) {
-            throw RuleViolation::because('Choose a different owner.');
+            throw RuleViolation::because(__('Choose a different owner.'));
         }
         if ($to && ! $to->active) {
-            throw RuleViolation::because('That owner is paused and does not receive leads. Choose an active owner.');
+            throw RuleViolation::because(__('That owner is paused and does not receive leads. Choose an active owner.'));
         }
 
         $moved = 0;

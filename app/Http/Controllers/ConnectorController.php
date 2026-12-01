@@ -57,7 +57,7 @@ class ConnectorController extends Controller
         $c->save();
         AuditLog::record('connector.created', $request->user(), null, ['kind' => $kind, 'name' => $c->name]);
 
-        $back = redirect()->route('connectors.edit', $c->uuid)->with('status', 'Saved. Press "Test the connection" to check it works, then new leads are copied there.');
+        $back = redirect()->route('connectors.edit', $c->uuid)->with('status', __('Saved. Press "Test the connection" to check it works, then new leads are copied there.'));
 
         return $kind === 'webhook' ? $back->with('signing_secret', $secrets['secret']) : $back;
     }
@@ -86,7 +86,7 @@ class ConnectorController extends Controller
         $connector->save();
         AuditLog::record('connector.updated', $request->user(), null, ['name' => $connector->name, 'active' => $connector->active]);
 
-        return redirect()->route('connectors.edit', $connector->uuid)->with('status', 'Saved.');
+        return redirect()->route('connectors.edit', $connector->uuid)->with('status', __('Saved.'));
     }
 
     public function destroy(Request $request, Connector $connector): RedirectResponse
@@ -94,7 +94,7 @@ class ConnectorController extends Controller
         AuditLog::record('connector.removed', $request->user(), null, ['kind' => $connector->kind, 'name' => $connector->name]);
         $connector->delete();
 
-        return redirect()->route('connectors.index')->with('status', 'Removed. Nothing already copied was changed in that tool.');
+        return redirect()->route('connectors.index')->with('status', __('Removed. Nothing already copied was changed in that tool.'));
     }
 
     public function test(Request $request, Connector $connector): RedirectResponse
@@ -120,7 +120,7 @@ class ConnectorController extends Controller
         $connector->save();
         AuditLog::record('connector.secret_rotated', $request->user(), null, ['name' => $connector->name]);
 
-        return redirect()->route('connectors.edit', $connector->uuid)->with('status', 'New signing key made. Update the receiver, or it will refuse new messages.')->with('signing_secret', $secrets['secret']);
+        return redirect()->route('connectors.edit', $connector->uuid)->with('status', __('New signing key made. Update the receiver, or it will refuse new messages.'))->with('signing_secret', $secrets['secret']);
     }
 
     /** Queues the leads that were saved before this tool was connected. Explicit and capped, because it puts real contacts into the client's own account. */
@@ -169,7 +169,7 @@ class ConnectorController extends Controller
         } else {
             $rules['token'] = [$creating ? 'required' : 'nullable', 'string', 'min:10', 'max:300', 'regex:/^[A-Za-z0-9._\-:=+\/]+$/'];
         }
-        $data = $request->validate($rules, ['token.regex' => 'The token has characters it should not have. Paste only the token, with no spaces.', 'token.min' => 'That looks too short to be a token.'], ['url' => 'web address']);
+        $data = $request->validate($rules, ['token.regex' => __('The token has characters it should not have. Paste only the token, with no spaces.'), 'token.min' => __('That looks too short to be a token.')], ['url' => 'web address']);
         $data['name'] = trim($data['name']);
         if ($kind === 'webhook' && filled($data['url'] ?? null)) {
             $data['url'] = trim($data['url']);

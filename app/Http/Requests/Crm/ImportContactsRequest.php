@@ -13,6 +13,6 @@ class ImportContactsRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['file.mimes' => 'Upload a .csv file.', 'file.max' => 'The file is larger than 1 MB. Split it into smaller files.'];
+        return ['file.mimes' => __('Upload a .csv file.'), 'file.max' => __('The file is larger than 1 MB. Split it into smaller files.')];
     }
 }

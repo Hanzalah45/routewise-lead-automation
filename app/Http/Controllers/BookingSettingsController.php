@@ -36,7 +36,7 @@ class BookingSettingsController extends Controller
             'hours.*.on' => ['nullable', 'boolean'],
             'hours.*.open' => ['nullable', 'string', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'hours.*.close' => ['nullable', 'string', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
-        ], ['hours.*.open.regex' => 'Use a time like 09:00.', 'hours.*.close.regex' => 'Use a time like 17:00.'], ['title' => 'name of the visit', 'where' => 'place or link', 'notice_hours' => 'notice', 'days_ahead' => 'how far ahead', 'capacity' => 'visits at the same time']);
+        ], ['hours.*.open.regex' => __('Use a time like 09:00.'), 'hours.*.close.regex' => __('Use a time like 17:00.')], ['title' => 'name of the visit', 'where' => 'place or link', 'notice_hours' => 'notice', 'days_ahead' => 'how far ahead', 'capacity' => 'visits at the same time']);
 
         $hours = [];
         foreach (array_keys(BookingSettings::DAYS) as $d) {

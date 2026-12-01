@@ -30,7 +30,7 @@ class CustomFieldController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:40'],
             'kind' => ['required', Rule::in(array_keys(CustomField::KINDS))],
             'options' => ['nullable', 'string', 'max:2000'],
-        ], ['kind.in' => 'Choose what kind of field it is.'], ['kind' => 'kind of field']);
+        ], ['kind.in' => __('Choose what kind of field it is.')], ['kind' => 'kind of field']);
         $name = $this->name($data['name']);
         $options = $this->options($data['kind'], (string) ($data['options'] ?? ''));
 

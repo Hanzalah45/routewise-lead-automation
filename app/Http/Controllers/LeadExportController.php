@@ -25,7 +25,7 @@ class LeadExportController extends Controller
         // "Export selected": only these leads, still limited to what the person may read. Capped so a crafted address cannot ask for everything by id.
         $ids = collect((array) $request->query('ids', []))->filter(fn ($v) => is_string($v) && \Illuminate\Support\Str::isUuid($v))->unique()->take(500)->values();
         if ($request->boolean('selected') && $ids->isEmpty()) {
-            return back()->with('error', 'Tick at least one lead to export.');
+            return back()->with('error', __('Tick at least one lead to export.'));
         }
         if ($request->has('ids') || $request->boolean('selected')) {
             $query->whereIn('leads.uuid', $ids->all());

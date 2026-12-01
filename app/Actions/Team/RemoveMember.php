@@ -18,13 +18,13 @@ class RemoveMember
             $target = $workspace->memberships()->where('status', 'active')->findOrFail($membershipId);
 
             if ($target->user_id === $actor->id) {
-                throw RuleViolation::because('Use "Leave workspace" to remove yourself.');
+                throw RuleViolation::because(__('Use "Leave workspace" to remove yourself.'));
             }
             if ($target->rank() > $actor->rank()) {
                 throw new AuthorizationException('You cannot remove someone with a higher role than yours.');
             }
             if ($target->role === 'owner' && $workspace->activeOwnerCount() <= 1) {
-                throw RuleViolation::because('A workspace needs at least one account owner.');
+                throw RuleViolation::because(__('A workspace needs at least one account owner.'));
             }
 
             $this->end->handle($target);

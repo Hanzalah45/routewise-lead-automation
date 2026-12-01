@@ -40,6 +40,6 @@ class CompanyRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['name.unique' => 'A company with this name already exists. Open it instead of adding it again.', 'domain.unique' => 'A company with this web domain already exists.', 'domain.regex' => 'Enter a web domain such as example.com.'];
+        return ['name.unique' => __('A company with this name already exists. Open it instead of adding it again.'), 'domain.unique' => __('A company with this web domain already exists.'), 'domain.regex' => __('Enter a web domain such as example.com.')];
     }
 }

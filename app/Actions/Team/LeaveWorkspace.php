@@ -18,7 +18,7 @@ class LeaveWorkspace
             abort_unless($membership, 404);
 
             if ($membership->role === 'owner' && $workspace->activeOwnerCount() <= 1) {
-                throw RuleViolation::because('You are the only owner. Make someone else an owner before leaving.');
+                throw RuleViolation::because(__('You are the only owner. Make someone else an owner before leaving.'));
             }
 
             $this->end->handle($membership);

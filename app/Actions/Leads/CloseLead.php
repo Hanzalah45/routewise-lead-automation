@@ -17,10 +17,10 @@ class CloseLead
     public function handle(Lead $lead, string $reason, ?string $note, User $actor): Lead
     {
         if (! array_key_exists($reason, Lead::CLOSE_REASONS)) {
-            throw RuleViolation::because('Choose why this lead is closed.');
+            throw RuleViolation::because(__('Choose why this lead is closed.'));
         }
         if ($lead->isClosed()) {
-            throw RuleViolation::because('This lead is already closed.');
+            throw RuleViolation::because(__('This lead is already closed.'));
         }
 
         return DB::transaction(function () use ($lead, $reason, $note, $actor) {

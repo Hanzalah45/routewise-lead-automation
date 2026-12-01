@@ -42,6 +42,6 @@ class ContactRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['email.unique' => 'A contact with this email address already exists.', 'last_name.required_without_all' => 'Give the contact a name, an email address or a phone number.', 'phone.regex' => 'Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.'];
+        return ['email.unique' => __('A contact with this email address already exists.'), 'last_name.required_without_all' => 'Give the contact a name, an email address or a phone number.', 'phone.regex' => __('Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.')];
     }
 }

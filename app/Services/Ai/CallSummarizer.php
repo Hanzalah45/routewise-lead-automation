@@ -31,11 +31,11 @@ TXT;
     public function summarise(CallRecord $call, User $actor): void
     {
         if ($call->transcript_state !== 'fetched' || blank($call->transcript)) {
-            throw RuleViolation::because('Fetch the transcript first.');
+            throw RuleViolation::because(__('Fetch the transcript first.'));
         }
         $cfg = $this->settings();
         if ($cfg === null) {
-            throw RuleViolation::because('No AI provider is set up for this installation, so no summary can be made. The transcript is still there to read.');
+            throw RuleViolation::because(__('No AI provider is set up for this installation, so no summary can be made. The transcript is still there to read.'));
         }
 
         [$driver, $key, $model, $url] = $cfg;
@@ -62,7 +62,7 @@ TXT;
 
         $summary = trim(mb_substr(strip_tags($text), 0, 900));
         if ($summary === '') {
-            throw RuleViolation::because('The AI provider returned nothing, so no summary was made.');
+            throw RuleViolation::because(__('The AI provider returned nothing, so no summary was made.'));
         }
         $call->forceFill(['summary' => $summary, 'summary_label' => mb_substr(ucfirst($driver).' '.$model, 0, 60), 'summary_at' => now()])->save();
         AuditLog::record('call.summary_made', $actor, $call);

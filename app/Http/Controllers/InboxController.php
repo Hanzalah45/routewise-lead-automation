@@ -28,7 +28,7 @@ class InboxController extends Controller
             return back()->withErrors(["lead_row_{$message->id}" => 'Choose a lead from the list: search by name, email or company.']);
         }
         if ($message->state !== 'open') {
-            return back()->with('error', 'This message was already handled.');
+            return back()->with('error', __('This message was already handled.'));
         }
 
         $inbound->attach($message, $lead, $request->user());
@@ -40,11 +40,11 @@ class InboxController extends Controller
     public function dismiss(Request $request, UnmatchedMessage $message): RedirectResponse
     {
         if ($message->state !== 'open') {
-            return back()->with('error', 'This message was already handled.');
+            return back()->with('error', __('This message was already handled.'));
         }
         $message->forceFill(['state' => 'dismissed', 'resolved_by' => $request->user()->id, 'resolved_at' => now()])->save();
         AuditLog::record('inbox.dismissed', $request->user(), $message);
 
-        return back()->with('status', 'Message dismissed. It stays in the audit log.');
+        return back()->with('status', __('Message dismissed. It stays in the audit log.'));
     }
 }

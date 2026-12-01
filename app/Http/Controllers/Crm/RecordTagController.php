@@ -49,7 +49,7 @@ class RecordTagController extends Controller
         $raw = $request->input('name');
         $name = is_string($raw) ? Tag::clean($raw) : '';   // anything but plain text counts as nothing typed
         if ($name === '' || mb_strlen($name) > 30 || ! preg_match(Tag::PATTERN, $name)) {
-            return back()->with('error', 'A tag is 1 to 30 letters, numbers or simple signs (space - _ & . + # /), for example "VIP" or "Quote sent".');
+            return back()->with('error', __('A tag is 1 to 30 letters, numbers or simple signs (space - _ & . + # /), for example "VIP" or "Quote sent".'));
         }
         if ($record->tags()->count() >= Tag::MAX_PER_LEAD && ! $record->tags()->where('tags.slug', Tag::slugOf($name))->exists()) {
             return back()->with('error', 'A '.$kind.' can have at most '.Tag::MAX_PER_LEAD.' tags. Remove one first.');

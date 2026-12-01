@@ -31,25 +31,25 @@ class BookCustomer
     public function handle(Carbon $start, array $who): Meeting
     {
         if (! $this->settings->enabled()) {
-            throw RuleViolation::because('Booking is not available right now.');
+            throw RuleViolation::because(__('Booking is not available right now.'));
         }
         $workspace = $this->workspace->require();
         if (! $workspace->isActive() || $workspace->isReadOnly() || ! $this->entitlements->canAdd('leads_per_month')) {
-            throw RuleViolation::because('We could not take your booking just now. Please contact the business directly.');
+            throw RuleViolation::because(__('We could not take your booking just now. Please contact the business directly.'));
         }
 
         $lock = Cache::lock('book:'.$workspace->id, 15);
         try {
             return $lock->block(8, fn () => $this->create($start, $who));
         } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
-            throw RuleViolation::because('Several people are booking at once. Please try again in a moment.');
+            throw RuleViolation::because(__('Several people are booking at once. Please try again in a moment.'));
         }
     }
 
     private function create(Carbon $start, array $who): Meeting
     {
         if (! $this->slots->isOpen($start)) {
-            throw RuleViolation::because('Sorry, that time is no longer available. Please pick another.');
+            throw RuleViolation::because(__('Sorry, that time is no longer available. Please pick another.'));
         }
 
         $when = $this->time->show($start, 'D j M Y, H:i');
@@ -60,7 +60,7 @@ class BookCustomer
 
         $target = $lead->status === Lead::STATUS_DUPLICATE ? $lead->duplicateOf : $lead;
         if (! $target || in_array($target->status, [Lead::STATUS_SPAM, Lead::STATUS_HELD], true) || $target->erased_at !== null || $target->consent === false) {
-            throw RuleViolation::because('We could not take your booking just now. Please contact the business directly.');
+            throw RuleViolation::because(__('We could not take your booking just now. Please contact the business directly.'));
         }
         if (Meeting::where('lead_id', $target->id)->where('status', 'scheduled')->where('ends_at', '>', now())->count() >= self::MAX_OPEN_PER_PERSON) {
             throw RuleViolation::because('You already have '.self::MAX_OPEN_PER_PERSON.' bookings coming up. Please cancel one with the link in your email, or contact the business.');

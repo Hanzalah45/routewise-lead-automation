@@ -13,6 +13,6 @@ class UploadLeadImportRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['file.mimes' => 'Upload a .csv or .xlsx file. Older .xls files: use Save as and choose CSV or .xlsx.', 'file.max' => 'The file is larger than 2 MB. Split it into smaller files.'];
+        return ['file.mimes' => __('Upload a .csv or .xlsx file. Older .xls files: use Save as and choose CSV or .xlsx.'), 'file.max' => __('The file is larger than 2 MB. Split it into smaller files.')];
     }
 }

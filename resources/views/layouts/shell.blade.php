@@ -13,6 +13,7 @@
     <script nonce="{{ $cspNonce ?? '' }}">
         try { var t = localStorage.getItem('rw-theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); if (localStorage.getItem('rw-nav') === 'closed') document.documentElement.classList.add('nav-closed'); } catch (e) {}
     </script>
+    <script nonce="{{ $cspNonce ?? '' }}">window.hzT = @json(\App\Support\JsStrings::forPage(), JSON_UNESCAPED_UNICODE);</script>
     @vite(['resources/css/shell.css', 'resources/js/shell.js'])
 </head>
 @php

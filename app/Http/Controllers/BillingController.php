@@ -38,7 +38,7 @@ class BillingController extends Controller
         // A person who is already paying changes plan or card on the provider's own page, so a second subscription is never started.
         $sub = $current->require()->subscription;
         if ($sub?->provider === 'stripe' && $sub->status === 'active' && $billing->provider()->canManage($current->require())) {
-            return redirect()->route('billing.show')->with('error', 'You already have a subscription. Use "Manage billing" to change plan, card or cancel.');
+            return redirect()->route('billing.show')->with('error', __('You already have a subscription. Use "Manage billing" to change plan, card or cancel.'));
         }
 
         $interval = $request->input('billing') === 'year' ? 'year' : 'month';

@@ -44,7 +44,7 @@ class CalendarFeedController extends Controller
         CalendarFeed::where('user_id', $request->user()->id)->delete();
         AuditLog::record('calendar.feed_removed', $request->user(), null, []);
 
-        return redirect()->route('calendar.settings')->with('status', 'Calendar address switched off. Calendars that used it will stop updating.');
+        return redirect()->route('calendar.settings')->with('status', __('Calendar address switched off. Calendars that used it will stop updating.'));
     }
 
     /** The file a calendar app fetches. No sign-in: the secret in the address is the key. Anything wrong answers the same plain 404. */

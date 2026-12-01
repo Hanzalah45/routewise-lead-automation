@@ -36,7 +36,7 @@ class WorkspaceController extends Controller
     {
         $update->handle($current->require(), $request->user(), $request->validated());
 
-        return redirect()->route('workspace.edit')->with('status', 'Workspace settings saved.');
+        return redirect()->route('workspace.edit')->with('status', __('Workspace settings saved.'));
     }
 
     /** What members may read and do with leads. */
@@ -44,7 +44,7 @@ class WorkspaceController extends Controller
     {
         $update->handle($current->require(), $request->user(), $request->validated('member_scope'), $request->boolean('member_reassign'), $request->validated('export_min_role'), $request->validated('review_min_role'));
 
-        return redirect()->route('workspace.edit')->with('status', 'Access settings saved.');
+        return redirect()->route('workspace.edit')->with('status', __('Access settings saved.'));
     }
     public function switch(Request $request, Workspace $workspace, SwitchWorkspace $switch): RedirectResponse
     {

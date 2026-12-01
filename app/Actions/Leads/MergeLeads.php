@@ -135,16 +135,16 @@ class MergeLeads
     private function check(Lead $other, Lead $into): void
     {
         if ($other->id === $into->id) {
-            throw RuleViolation::because('A lead cannot be merged into itself. Pick a different lead.');
+            throw RuleViolation::because(__('A lead cannot be merged into itself. Pick a different lead.'));
         }
         if (! Lead::visible()->whereKey($other->id)->exists() || ! Lead::visible()->whereKey($into->id)->exists()) {
-            throw RuleViolation::because('You can only merge leads you are allowed to open.');
+            throw RuleViolation::because(__('You can only merge leads you are allowed to open.'));
         }
         if ($other->erased_at !== null || $into->erased_at !== null) {
-            throw RuleViolation::because('Personal data was erased for this person, so these leads cannot be merged.');
+            throw RuleViolation::because(__('Personal data was erased for this person, so these leads cannot be merged.'));
         }
         if (in_array($into->status, [Lead::STATUS_DUPLICATE, Lead::STATUS_SPAM], true)) {
-            throw RuleViolation::because('The lead that stays is itself a duplicate or marked as spam. Merge into the earlier lead instead, or mark this one as spam.');
+            throw RuleViolation::because(__('The lead that stays is itself a duplicate or marked as spam. Merge into the earlier lead instead, or mark this one as spam.'));
         }
     }
 }

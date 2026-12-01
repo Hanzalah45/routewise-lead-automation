@@ -65,11 +65,11 @@ class Trash
         $d = $item->data();
         $row = $d['row'] ?? null;
         if (! is_array($row) || ! isset($row['id'])) {
-            throw RuleViolation::because('This item in the trash is damaged and cannot be restored.');
+            throw RuleViolation::because(__('This item in the trash is damaged and cannot be restored.'));
         }
         $table = self::TABLES[$item->kind] ?? null;
         if ($table === null || DB::table($table)->where('id', $row['id'])->exists()) {
-            throw RuleViolation::because('This record already exists again, so there is nothing to restore.');
+            throw RuleViolation::because(__('This record already exists again, so there is nothing to restore.'));
         }
 
         DB::transaction(function () use ($item, $d, $row, $table) {
@@ -92,12 +92,12 @@ class Trash
             }
             if ($item->kind === 'deal') {
                 if (! DB::table('pipelines')->where('id', $row['pipeline_id'])->exists()) {
-                    throw RuleViolation::because('The pipeline this deal was in no longer exists, so it cannot be restored.');
+                    throw RuleViolation::because(__('The pipeline this deal was in no longer exists, so it cannot be restored.'));
                 }
                 if (! DB::table('pipeline_stages')->where('id', $row['stage_id'])->exists()) {
                     $first = DB::table('pipeline_stages')->where('pipeline_id', $row['pipeline_id'])->orderBy('position')->first();
                     if (! $first) {
-                        throw RuleViolation::because('The pipeline this deal was in has no stages any more, so it cannot be restored.');
+                        throw RuleViolation::because(__('The pipeline this deal was in has no stages any more, so it cannot be restored.'));
                     }
                     $row['stage_id'] = $first->id;   // its stage was removed: it comes back in the first stage
                 }

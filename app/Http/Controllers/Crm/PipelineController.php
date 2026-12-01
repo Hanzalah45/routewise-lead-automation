@@ -37,7 +37,7 @@ class PipelineController extends Controller
     {
         $save->handle($this->pipelines->resolve($request->input('pipeline')), $request->validated('stages'), $request->user());
 
-        return back()->with('status', 'Pipeline saved.');
+        return back()->with('status', __('Pipeline saved.'));
     }
 
     /** Adds a further pipeline (up to five), with the six usual stages. */
@@ -73,10 +73,10 @@ class PipelineController extends Controller
     public function destroy(Request $request, Pipeline $pipeline): RedirectResponse
     {
         if ($pipeline->is_default) {
-            return back()->with('error', 'The default pipeline cannot be deleted. New deals that come from leads go into it.');
+            return back()->with('error', __('The default pipeline cannot be deleted. New deals that come from leads go into it.'));
         }
         if ($pipeline->deals()->exists()) {
-            return back()->with('error', 'This pipeline still has deals. Move or delete them first, then delete the pipeline.');
+            return back()->with('error', __('This pipeline still has deals. Move or delete them first, then delete the pipeline.'));
         }
         $name = $pipeline->name;
         DB::transaction(function () use ($pipeline) {
@@ -92,7 +92,7 @@ class PipelineController extends Controller
     {
         $add->handle($this->pipelines->resolve($request->input('pipeline')), $request->validated('name'), (int) $request->validated('probability'), $request->user());
 
-        return back()->with('status', 'Stage added before Won.');
+        return back()->with('status', __('Stage added before Won.'));
     }
 
     public function moveStage(Request $request, PipelineStage $stage, MovePipelineStage $move): RedirectResponse
@@ -106,12 +106,12 @@ class PipelineController extends Controller
     {
         $delete->handle($stage, $request->user());
 
-        return back()->with('status', 'Stage deleted.');
+        return back()->with('status', __('Stage deleted.'));
     }
 
     private function validName(Request $request): string
     {
-        $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:60']], ['name.required' => 'Give the pipeline a name.', 'name.min' => 'A pipeline name needs at least 2 characters.']);
+        $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:60']], ['name.required' => __('Give the pipeline a name.'), 'name.min' => __('A pipeline name needs at least 2 characters.')]);
 
         return trim((string) preg_replace('/\s+/u', ' ', $data['name']));
     }

@@ -20,15 +20,15 @@ class CallTranscripts
     public function fetch(CallRecord $call, User $actor): void
     {
         if (! $call->has_recording) {
-            throw RuleViolation::because('This call has no recording, so there is nothing to transcribe.');
+            throw RuleViolation::because(__('This call has no recording, so there is nothing to transcribe.'));
         }
         if (! $this->api->configured()) {
-            throw RuleViolation::because('Connect the Zoom call history credentials first (Integrations).');
+            throw RuleViolation::because(__('Connect the Zoom call history credentials first (Integrations).'));
         }
 
         // A transcript made by a paid speech service is not made again on every click: the audio would be sent and billed each time.
         if ($call->transcript_state === 'fetched' && filled($call->transcript_source) && filled($call->transcript)) {
-            throw RuleViolation::because('This call already has a transcript.');
+            throw RuleViolation::because(__('This call already has a transcript.'));
         }
 
         $source = null;
@@ -53,7 +53,7 @@ class CallTranscripts
             $call->forceFill(['transcript_state' => 'unavailable', 'transcript' => null, 'flags' => null])->save();
             AuditLog::record('call.transcript_unavailable', $actor, $call);
 
-            throw RuleViolation::because('Zoom has no transcript for this recording. Zoom makes one only when the account\'s plan and settings produce it (for example, an admin has to enable transcription in Zoom Phone).');
+            throw RuleViolation::because(__('Zoom has no transcript for this recording. Zoom makes one only when the account\'s plan and settings produce it (for example, an admin has to enable transcription in Zoom Phone).'));
         }
 
         $call->forceFill(['transcript' => $text, 'transcript_state' => 'fetched', 'transcript_source' => $source, 'transcript_at' => now(), 'flags' => TranscriptFlags::detect($text), 'summary' => null, 'summary_label' => null, 'summary_at' => null])->save();

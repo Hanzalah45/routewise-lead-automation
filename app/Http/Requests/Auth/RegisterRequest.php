@@ -29,8 +29,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'terms.accepted' => 'Please accept the terms and privacy policy to continue.',
-            'email.unique' => 'There is already an account with this email. Sign in, or reset your password.',
-            'password.confirmed' => 'The two passwords do not match.',
+            'email.unique' => __('There is already an account with this email. Sign in, or reset your password.'),
+            'password.confirmed' => __('The two passwords do not match.'),
         ];
     }
 }

@@ -52,7 +52,7 @@ class SavedReplyController extends Controller
         AuditLog::record('saved_reply.deleted', $request->user(), $savedReply, ['title' => $savedReply->title]);
         $savedReply->delete();
 
-        return redirect()->route('saved-replies.index')->with('status', 'Saved reply deleted.');
+        return redirect()->route('saved-replies.index')->with('status', __('Saved reply deleted.'));
     }
 
     /** Puts a saved reply, with the names filled in, into the email or WhatsApp form of one lead. Nothing is sent and nothing is recorded as contact. */
@@ -61,7 +61,7 @@ class SavedReplyController extends Controller
         $data = $request->validate([
             'channel' => ['required', Rule::in(['email', 'whatsapp'])],
             'saved_reply_id' => ['required', 'integer'],
-        ], ['saved_reply_id.required' => 'Choose a saved reply first.', 'saved_reply_id.integer' => 'Choose a saved reply first.']);
+        ], ['saved_reply_id.required' => __('Choose a saved reply first.'), 'saved_reply_id.integer' => __('Choose a saved reply first.')]);
 
         $reply = SavedReply::forChannel($data['channel'])->find($data['saved_reply_id']);
         if (! $reply) {
@@ -91,7 +91,7 @@ class SavedReplyController extends Controller
             'channel' => ['required', Rule::in(array_keys(SavedReply::CHANNELS))],
             'subject' => ['nullable', 'string', 'max:150'],
             'body' => ['required', 'string', 'max:'.SavedReply::BODY_MAX],
-        ], ['channel.in' => 'Choose where this reply can be used.'], ['title' => 'name', 'body' => 'text']);
+        ], ['channel.in' => __('Choose where this reply can be used.')], ['title' => 'name', 'body' => 'text']);
 
         $data['title'] = trim($data['title']);
         $data['body'] = trim($data['body']);

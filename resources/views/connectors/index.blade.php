@@ -1,11 +1,11 @@
 @extends('layouts.shell')
-@section('title', 'Your other tools')
+@section('title', __('Your other tools'))
 
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Your other tools</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Already use HubSpot or Pipedrive, or keep leads in a Google Sheet? HizFlow can send a copy of every new lead there while your team answers them here. A copy is made once, when the lead is saved. Later changes are not sent, and nothing flows back.</p>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Your other tools') }}</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ __('Already use HubSpot or Pipedrive, or keep leads in a Google Sheet? HizFlow can send a copy of every new lead there while your team answers them here. A copy is made once, when the lead is saved. Later changes are not sent, and nothing flows back.') }}</p>
     </header>
 
     <div class="w-full min-w-0 max-w-3xl border-t border-line px-5 py-6 md:px-8">
@@ -25,10 +25,10 @@
                 </div>
             </div>
         @empty
-            <p class="mb-4 text-[14px] text-ink-2">Nothing connected yet.</p>
+            <p class="mb-4 text-[14px] text-ink-2">{{ __('Nothing connected yet.') }}</p>
         @endforelse
 
-        <h2 class="mt-6 text-[15px] font-semibold">Connect a tool</h2>
+        <h2 class="mt-6 text-[15px] font-semibold">{{ __('Connect a tool') }}</h2>
         @if ($full)
             <p class="mt-2 text-[13.5px] text-ink-3">You have reached the limit of {{ \App\Models\Connector::MAX_PER_WORKSPACE }} connected tools. Remove one to add another.</p>
         @else
@@ -38,7 +38,7 @@
                 @endforeach
             </div>
         @endif
-        <p class="mt-6 text-[12.5px] text-ink-3">Only people who agreed to be contacted are saved as leads, so only they are copied. Someone who asks for their data to be erased is never copied. The tools you connect have their own privacy rules; you are responsible for what you keep there.</p>
+        <p class="mt-6 text-[12.5px] text-ink-3">{{ __('Only people who agreed to be contacted are saved as leads, so only they are copied. Someone who asks for their data to be erased is never copied. The tools you connect have their own privacy rules; you are responsible for what you keep there.') }}</p>
     </div>
 </div>
 @endsection

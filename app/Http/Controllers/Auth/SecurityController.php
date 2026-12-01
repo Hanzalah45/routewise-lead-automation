@@ -44,14 +44,14 @@ class SecurityController extends Controller
     {
         $codes = $twoFactor->confirm($request->user(), (string) $request->validate(['code' => ['required', 'string', 'max:20']])['code']);
 
-        return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', 'Two-step sign-in is on. Save your recovery codes now: they are shown once.');
+        return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', __('Two-step sign-in is on. Save your recovery codes now: they are shown once.'));
     }
 
     public function regenerate(Request $request, TwoFactor $twoFactor): RedirectResponse
     {
         $codes = $twoFactor->regenerate($request->user(), (string) $request->validate(['regen_password' => ['required', 'string', 'max:200']])['regen_password'], 'regen_password');
 
-        return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', 'New recovery codes made. The old ones no longer work.');
+        return redirect()->route('security.show')->with('recovery_codes', $codes)->with('status', __('New recovery codes made. The old ones no longer work.'));
     }
 
     /** A download of the person's own data. Asks for the password again so a left-open browser cannot pull it. */
@@ -75,7 +75,7 @@ class SecurityController extends Controller
         $data = $request->validate(['off_password' => ['required', 'string', 'max:200'], 'code' => ['required', 'string', 'max:40']]);
         $twoFactor->disable($request->user(), $data['off_password'], $data['code'], 'off_password');
 
-        return redirect()->route('security.show')->with('status', 'Two-step sign-in is off.');
+        return redirect()->route('security.show')->with('status', __('Two-step sign-in is off.'));
     }
 
     /** A new sign-in email: needs the password, and the new address must be verified before the account can be used again. */
@@ -85,7 +85,7 @@ class SecurityController extends Controller
         $data = $request->validate([
             'new_email' => ['required', 'email:rfc', 'max:190', \Illuminate\Validation\Rule::unique('users', 'email')->ignore($request->user()->id)],
             'email_password' => ['required', 'string', 'max:200'],
-        ], ['new_email.unique' => 'There is already an account with this email.', 'new_email.required' => 'Enter the new email address.'], ['new_email' => 'new email', 'email_password' => 'password']);
+        ], ['new_email.unique' => __('There is already an account with this email.'), 'new_email.required' => __('Enter the new email address.')], ['new_email' => 'new email', 'email_password' => 'password']);
         $twoFactor->requirePassword($request->user(), $data['email_password'], 'email_password');
 
         $new = mb_strtolower(trim($data['new_email']));
@@ -102,11 +102,11 @@ class SecurityController extends Controller
     /** The name teammates see. (The sign-in email stays as it is: changing it needs a new verification.) */
     public function updateProfile(Request $request): RedirectResponse
     {
-        $data = $request->validate(['profile_name' => ['required', 'string', 'min:2', 'max:120']], ['profile_name.required' => 'Enter your name.', 'profile_name.min' => 'Your name needs at least 2 characters.'], ['profile_name' => 'name']);
+        $data = $request->validate(['profile_name' => ['required', 'string', 'min:2', 'max:120']], ['profile_name.required' => __('Enter your name.'), 'profile_name.min' => __('Your name needs at least 2 characters.')], ['profile_name' => 'name']);
         $request->user()->forceFill(['name' => trim($data['profile_name'])])->save();
         \App\Models\AuditLog::record('account.name_changed', $request->user());
 
-        return redirect()->route('security.show')->with('status', 'Your name was saved.');
+        return redirect()->route('security.show')->with('status', __('Your name was saved.'));
     }
 
     /** Changing the password while signed in: needs the current one, signs every other device out, keeps this one. */
@@ -115,7 +115,7 @@ class SecurityController extends Controller
         $data = $request->validate([
             'current_password' => ['required', 'string', 'max:200'],
             'new_password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(10)->max(72)->letters()->numbers(), 'different:current_password'],
-        ], ['new_password.confirmed' => 'The two new passwords do not match.', 'new_password.different' => 'The new password must be different from the current one.']);
+        ], ['new_password.confirmed' => __('The two new passwords do not match.'), 'new_password.different' => 'The new password must be different from the current one.']);
         // The password hash only reads the first 72 bytes, so a password of accented or non-Latin letters must be counted in bytes.
         if (strlen($data['new_password']) > 72) {
             return back()->withErrors(['new_password' => 'That password is too long. Use at most 72 characters (fewer if it has accented or non-Latin letters).']);
@@ -129,6 +129,6 @@ class SecurityController extends Controller
         }
         \App\Models\AuditLog::record('auth.password_changed', $user);
 
-        return redirect()->route('security.show')->with('status', 'Password changed. Other devices were signed out.');
+        return redirect()->route('security.show')->with('status', __('Password changed. Other devices were signed out.'));
     }
 }

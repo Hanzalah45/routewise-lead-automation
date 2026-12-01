@@ -18,7 +18,7 @@ class LeadLifecycleController extends Controller
         $data = $request->validate([
             'preset' => ['required', Rule::in(array_keys(PlanChase::PRESETS))],
             'kind' => ['required', Rule::in(array_keys(PlanChase::KINDS))],
-        ], ['preset.required' => 'Choose when to follow up.', 'kind.required' => 'Choose how to follow up.', 'preset.in' => 'Choose when to follow up.', 'kind.in' => 'Choose how to follow up.']);
+        ], ['preset.required' => __('Choose when to follow up.'), 'kind.required' => __('Choose how to follow up.'), 'preset.in' => __('Choose when to follow up.'), 'kind.in' => __('Choose how to follow up.')]);
 
         $made = $plan->handle($lead, $data['preset'], $data['kind'], $request->user());
 
@@ -30,7 +30,7 @@ class LeadLifecycleController extends Controller
         $data = $request->validate([
             'reason' => ['required', Rule::in(array_keys(Lead::CLOSE_REASONS))],
             'note' => ['nullable', 'string', 'max:300'],
-        ], ['reason.required' => 'Choose why you are closing this lead.', 'reason.in' => 'Choose why you are closing this lead.', 'note.max' => 'The note can be at most 300 characters.']);
+        ], ['reason.required' => __('Choose why you are closing this lead.'), 'reason.in' => __('Choose why you are closing this lead.'), 'note.max' => __('The note can be at most 300 characters.')]);
 
         $lead = $close->handle($lead, $data['reason'], $data['note'] ?? null, $request->user());
 
@@ -41,6 +41,6 @@ class LeadLifecycleController extends Controller
     {
         $reopen->handle($lead, $request->user());
 
-        return back()->with('status', 'Lead reopened. Plan what happens next.');
+        return back()->with('status', __('Lead reopened. Plan what happens next.'));
     }
 }

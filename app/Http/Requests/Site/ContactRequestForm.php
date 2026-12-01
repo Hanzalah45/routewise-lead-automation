@@ -32,7 +32,7 @@ class ContactRequestForm extends FormRequest
 
     public function messages(): array
     {
-        return ['message.min' => 'Please write at least 10 characters so we can help.', 'interest.required' => 'Choose what you would like.', 'consent.accepted' => 'Please confirm we may use these details to reply to you.'];
+        return ['message.min' => __('Please write at least 10 characters so we can help.'), 'interest.required' => __('Choose what you would like.'), 'consent.accepted' => 'Please confirm we may use these details to reply to you.'];
     }
 
     /** A form rendered more than a day ago: a real person who left the tab open. */

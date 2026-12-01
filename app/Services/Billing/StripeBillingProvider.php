@@ -43,7 +43,7 @@ class StripeBillingProvider implements BillingProvider
     {
         $interval = $interval === 'year' ? 'year' : 'month';
         if (! $this->canBuy($planKey, $interval)) {
-            throw RuleViolation::because('This plan cannot be bought online yet. Contact us to arrange it.');
+            throw RuleViolation::because(__('This plan cannot be bought online yet. Contact us to arrange it.'));
         }
         $existing = Subscription::where('workspace_id', $workspace->id)->where('provider', 'stripe')->value('provider_customer');
         $payload = [
@@ -73,7 +73,7 @@ class StripeBillingProvider implements BillingProvider
     {
         $customer = Subscription::where('workspace_id', $workspace->id)->where('provider', 'stripe')->value('provider_customer');
         if (blank($customer) || blank(config('plans.stripe.secret'))) {
-            throw RuleViolation::because('There is no online billing account to manage yet.');
+            throw RuleViolation::because(__('There is no online billing account to manage yet.'));
         }
         $r = $this->http()->asForm()->post($this->api('/billing_portal/sessions'), ['customer' => $customer, 'return_url' => route('billing.show')]);
         if (! $r->successful() || blank($r->json('url'))) {

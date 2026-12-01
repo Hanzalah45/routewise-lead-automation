@@ -64,7 +64,7 @@ class OwnerController extends Controller
     {
         $to = $request->input('to') === 'none' ? null : Owner::where('active', true)->find((int) $request->input('to'));
         if ($request->input('to') !== 'none' && ! $to) {
-            return back()->with('error', 'Choose an active owner, or unassigned.');
+            return back()->with('error', __('Choose an active owner, or unassigned.'));
         }
         $moved = $handover->handle($owner, $to, $request->user());
 
@@ -122,7 +122,7 @@ class OwnerController extends Controller
             'whatsapp_allowed' => ['nullable', 'boolean'],
             // The login this owner profile belongs to: an active member of this workspace, and each login links to at most one profile.
             'user_id' => ['nullable', Rule::exists('workspace_user', 'user_id')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->where('status', 'active'), Rule::unique('owners', 'user_id')->where('workspace_id', app(\App\Support\CurrentWorkspace::class)->id())->ignore($owner?->id)],
-        ], ['regions.regex' => 'Use two-letter country codes separated by commas, for example US, CA.', 'segments.regex' => 'Use enterprise, smb, or both separated by a comma.', 'user_id.unique' => 'That login is already linked to another owner profile.', 'user_id.exists' => 'Choose an active member of this workspace.', 'email.unique' => 'There is already an owner with this email.', 'capacity_per_day.min' => 'Leads per day must be at least 1.', 'capacity_per_day.max' => 'Leads per day can be at most 500.'], ['name' => 'owner name', 'capacity_per_day' => 'leads per day', 'crm_owner_id' => 'CRM owner id', 'user_id' => 'linked login']);
+        ], ['regions.regex' => __('Use two-letter country codes separated by commas, for example US, CA.'), 'segments.regex' => __('Use enterprise, smb, or both separated by a comma.'), 'user_id.unique' => __('That login is already linked to another owner profile.'), 'user_id.exists' => __('Choose an active member of this workspace.'), 'email.unique' => __('There is already an owner with this email.'), 'capacity_per_day.min' => __('Leads per day must be at least 1.'), 'capacity_per_day.max' => __('Leads per day can be at most 500.')], ['name' => 'owner name', 'capacity_per_day' => 'leads per day', 'crm_owner_id' => 'CRM owner id', 'user_id' => 'linked login']);
 
         $data['regions'] = $this->clean($data['regions'] ?? null, true);
         foreach (array_filter(explode(',', (string) $data['regions'])) as $code) {
@@ -194,7 +194,7 @@ class OwnerController extends Controller
             return back()->with('error', "{$owner->name} has not allowed WhatsApp alerts yet, or wrote STOP. Tick the box and save first.");
         }
         if (! \App\Services\Messaging\WhatsAppConnection::alertsReady()) {
-            return back()->with('error', 'Connect WhatsApp and save the alert template under Integrations first.');
+            return back()->with('error', __('Connect WhatsApp and save the alert template under Integrations first.'));
         }
         $row = \App\Models\OutboxMessage::create(['channel' => 'whatsapp', 'recipient' => $owner->whatsapp_e164, 'subject' => "Test alert for {$owner->name}", 'body' => 'This is a test alert. If you can read it, alerts to this number work']);
         $status = $delivery->deliverNow($row);

@@ -19,9 +19,9 @@ class ConnectWhatsAppRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone_number_id.regex' => 'The phone number ID is the long number from Meta\'s WhatsApp settings, digits only. It is not the phone number itself.',
-            'token.min' => 'That looks too short to be an access token.',
-            'language.regex' => 'Use the code Meta shows for the template, like en or en_US.', 'token.required' => 'Paste the access token from Meta.', 'template.regex' => 'A template name uses lower-case letters, digits and underscores, as in Meta\'s template list.',
+            'phone_number_id.regex' => __('The phone number ID is the long number from Meta\'s WhatsApp settings, digits only. It is not the phone number itself.'),
+            'token.min' => __('That looks too short to be an access token.'),
+            'language.regex' => __('Use the code Meta shows for the template, like en or en_US.'), 'token.required' => __('Paste the access token from Meta.'), 'template.regex' => __('A template name uses lower-case letters, digits and underscores, as in Meta\'s template list.'),
         ];
     }
 }

@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Calls')
+@section('title', __('Calls'))
 
 @php
     $time = app(\App\Support\WorkspaceTime::class);
@@ -15,9 +15,9 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="px-5 pt-6 pb-3 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Calls</h1>
-        <p class="mt-1 text-[14px] text-ink-2">Calls your phone system reported. A call joins a lead only when exactly one lead has that number.</p>
-        <nav class="mt-4 flex flex-wrap gap-1 text-[13px]" aria-label="Filter">
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Calls') }}</h1>
+        <p class="mt-1 text-[14px] text-ink-2">{{ __('Calls your phone system reported. A call joins a lead only when exactly one lead has that number.') }}</p>
+        <nav class="mt-4 flex flex-wrap gap-1 text-[13px]" aria-label="{{ __('Filter') }}">
             @foreach (['all' => 'All calls', 'unmatched' => 'Needs a lead', 'unreviewed' => 'Not reviewed'] as $key => $label)
                 @continue($key === 'unmatched' && ! $review)
                 <a href="{{ route('calls.focus', ['tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif
@@ -27,12 +27,12 @@
     </header>
 
     @unless ($connected)
-        <p class="mx-5 mb-2 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-ink md:mx-8">No phone system is connected yet, so there are no calls to show. If you do not use Zoom Phone you can ignore this page: the Call button on each lead still opens your own phone. <a class="font-medium underline" href="{{ route('integrations.index') }}#zoom">Connect one in Settings</a>.</p>
+        <p class="mx-5 mb-2 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-ink md:mx-8">{{ __('No phone system is connected yet, so there are no calls to show. If you do not use Zoom Phone you can ignore this page: the Call button on each lead still opens your own phone.') }} <a class="font-medium underline" href="{{ route('integrations.index') }}#zoom">{{ __('Connect one in Settings') }}</a>.</p>
     @endunless
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
         <div class="hidden items-center gap-x-4 border-b border-line px-5 py-2 text-[11.5px] font-medium uppercase tracking-wide text-ink-3 xl:flex xl:px-8" aria-hidden="true">
-            <span class="size-9 shrink-0"></span><span class="min-w-0 flex-1">Caller</span><span class="w-36 shrink-0">Result and length</span><span class="w-36 shrink-0">When (workspace time)</span><span class="w-60 shrink-0 text-end">Action</span>
+            <span class="size-9 shrink-0"></span><span class="min-w-0 flex-1">{{ __('Caller') }}</span><span class="w-36 shrink-0">{{ __('Result and length') }}</span><span class="w-36 shrink-0">{{ __('When (workspace time)') }}</span><span class="w-60 shrink-0 text-end">{{ __('Action') }}</span>
         </div>
         <ul role="list">
             @forelse ($rows as $c)
@@ -67,11 +67,11 @@
                         @if ($c->review_status === 'reviewed')
                             <span class="inline-flex items-center gap-1.5 text-[12.5px] text-ok"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Reviewed</span>
                         @elseif ($review && $c->lead_id && $c->isFinal())
-                            <form method="post" action="{{ route('calls.review', $c) }}">@csrf<button class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink">Mark as reviewed</button></form>
+                            <form method="post" action="{{ route('calls.review', $c) }}">@csrf<button class="h-8 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink">{{ __('Mark as reviewed') }}</button></form>
                         @elseif ($review && ! $c->lead_id)
                             <form method="post" action="{{ route('calls.attach', $c) }}" class="flex gap-2">@csrf
                                 <x-ui.lookup name="lead" :uid="'lead-'.$c->id" label="Which lead was this call with?" kind="leads" compact required placeholder="Search the lead"/>
-                                <button class="h-8 rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="Attach this call to the chosen lead">Link to lead</button>
+                                <button class="h-8 rounded-lg border border-line-strong px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-surface-3" aria-label="{{ __('Attach this call to the chosen lead') }}">{{ __('Link to lead') }}</button>
                             </form>
                         @endif
                     </div>
@@ -84,13 +84,13 @@
             @empty
                 <li class="px-6 py-20 text-center">
                     <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-surface-3 text-ink-3"><svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ic['phone'] }}"/></svg></span>
-                    <p class="mt-3 text-[15px] font-medium">No calls here.</p>
-                    <p class="mt-1 text-[13px] text-ink-3">Calls appear the moment your phone system reports them.</p>
+                    <p class="mt-3 text-[15px] font-medium">{{ __('No calls here.') }}</p>
+                    <p class="mt-1 text-[13px] text-ink-3">{{ __('Calls appear the moment your phone system reports them.') }}</p>
                 </li>
             @endforelse
         </ul>
         <x-ui.pager :page="$rows" noun="calls"/>
-        @if ($review)<p class="px-5 pb-6 text-[13px] text-ink-3 md:px-8"><a href="{{ route('calls.index') }}" class="underline hover:text-ink">Call settings, scorecards and recordings</a> are on their own page.</p>@endif
+        @if ($review)<p class="px-5 pb-6 text-[13px] text-ink-3 md:px-8"><a href="{{ route('calls.index') }}" class="underline hover:text-ink">{{ __('Call settings, scorecards and recordings') }}</a> are on their own page.</p>@endif
     </div>
 </div>
 @endsection

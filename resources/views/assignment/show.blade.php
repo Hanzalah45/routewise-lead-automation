@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Assignment')
+@section('title', __('Assignment'))
 
 @php
     $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
@@ -10,47 +10,47 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col md:overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Assignment</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Who gets the next lead, and why. HizFlow does this by itself the moment a lead arrives; nobody has to press anything.</p>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Assignment') }}</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ __('Who gets the next lead, and why. HizFlow does this by itself the moment a lead arrives; nobody has to press anything.') }}</p>
     </header>
 
     <div class="grid gap-x-10 gap-y-8 border-t border-line px-5 py-7 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby="rules">
-            <h2 id="rules" class="{{ $h }}">The rules, in order</h2>
+            <h2 id="rules" class="{{ $h }}">{{ __('The rules, in order') }}</h2>
             <ol class="mt-4 grid list-decimal gap-3 ps-5 text-[14px] text-ink-2">
-                <li><b class="font-medium text-ink">Who is available.</b> Not paused, not away, and under their daily limit.</li>
-                <li><b class="font-medium text-ink">Who covers the country.</b> An owner with no countries listed covers anywhere. If nobody covers it, owners who cover anywhere are used.</li>
-                <li><b class="font-medium text-ink">Who handles this kind of customer.</b> Hot leads and senior job titles count as large; the rest as small and mid-size.</li>
-                <li><b class="font-medium text-ink">Fewest leads today.</b> The person with the fewest leads so far today gets it. A tie goes to the one added first.</li>
-                <li><b class="font-medium text-ink">If nobody qualifies.</b> @if ($catchAll)The lead goes to <b class="font-medium text-ink">{{ $catchAll->name }}</b>, the backup owner (never someone who is paused or away).@else The lead stays unassigned and the manager address is told. You can choose a backup owner on the Lead owners page. A lead nobody has still gets a deadline: when it passes, HizFlow tries again and tells the manager address.@endif</li>
+                <li><b class="font-medium text-ink">{{ __('Who is available.') }}</b> {{ __('Not paused, not away, and under their daily limit.') }}</li>
+                <li><b class="font-medium text-ink">{{ __('Who covers the country.') }}</b> {{ __('An owner with no countries listed covers anywhere. If nobody covers it, owners who cover anywhere are used.') }}</li>
+                <li><b class="font-medium text-ink">{{ __('Who handles this kind of customer.') }}</b> Hot leads and senior job titles count as large; the rest as small and mid-size.</li>
+                <li><b class="font-medium text-ink">{{ __('Fewest leads today.') }}</b> {{ __('The person with the fewest leads so far today gets it. A tie goes to the one added first.') }}</li>
+                <li><b class="font-medium text-ink">{{ __('If nobody qualifies.') }}</b> @if ($catchAll)The lead goes to <b class="font-medium text-ink">{{ $catchAll->name }}</b>, the backup owner (never someone who is paused or away).@else The lead stays unassigned and the manager address is told. You can choose a backup owner on the Lead owners page. A lead nobody has still gets a deadline: when it passes, HizFlow tries again and tells the manager address.@endif</li>
             </ol>
-            <p class="mt-5 text-[13px] text-ink-3">A lead that nobody answers in time moves to the next best owner by the same rules (see <a href="{{ route('alerts.edit') }}" class="underline">Alerts</a>). A manager or admin can also give any lead to someone by hand on its page.</p>
+            <p class="mt-5 text-[13px] text-ink-3">{{ __('A lead that nobody answers in time moves to the next best owner by the same rules (see') }} <a href="{{ route('alerts.edit') }}" class="underline">{{ __('Alerts') }}</a>{{ __('). A manager or admin can also give any lead to someone by hand on its page.') }}</p>
             @if ($canChange)
-                <p class="mt-3 text-[13px] text-ink-3">You can change who takes leads, their countries, daily limits, leave and the backup owner on the <a href="{{ route('owners.index') }}" class="underline">Lead owners</a> page.</p>
+                <p class="mt-3 text-[13px] text-ink-3">{{ __('You can change who takes leads, their countries, daily limits, leave and the backup owner on the') }} <a href="{{ route('owners.index') }}" class="underline">{{ __('Lead owners') }}</a> {{ __('page.') }}</p>
             @else
-                <p class="mt-3 text-[13px] text-ink-3">Admins change who takes leads on the <a href="{{ route('owners.index') }}" class="underline">Lead owners</a> page.</p>
+                <p class="mt-3 text-[13px] text-ink-3">{{ __('Admins change who takes leads on the') }} <a href="{{ route('owners.index') }}" class="underline">{{ __('Lead owners') }}</a> {{ __('page.') }}</p>
             @endif
         </section>
 
         <section aria-labelledby="try">
-            <h2 id="try" class="{{ $h }}">Try it: who would get a lead like this?</h2>
+            <h2 id="try" class="{{ $h }}">{{ __('Try it: who would get a lead like this?') }}</h2>
             <form method="get" action="{{ route('assignment.show') }}" class="mt-4 grid max-w-md gap-4" novalidate>
                 <div>
-                    <label for="country" class="mb-1.5 block text-[13px] font-medium text-ink-2">Country of the lead</label>
-                    <select id="country" name="country" class="{{ $in }}"><option value="">Not known</option>@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected($country === $code)>{{ $name }}</option>@endforeach</select>
+                    <label for="country" class="mb-1.5 block text-[13px] font-medium text-ink-2">{{ __('Country of the lead') }}</label>
+                    <select id="country" name="country" class="{{ $in }}"><option value="">{{ __('Not known') }}</option>@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected($country === $code)>{{ $name }}</option>@endforeach</select>
                 </div>
                 <div>
-                    <label for="kind" class="mb-1.5 block text-[13px] font-medium text-ink-2">Kind of customer</label>
-                    <select id="kind" name="kind" class="{{ $in }}"><option value="small" @selected($kind === 'small')>Small or mid-size</option><option value="large" @selected($kind === 'large')>Large (hot lead or senior title)</option></select>
+                    <label for="kind" class="mb-1.5 block text-[13px] font-medium text-ink-2">{{ __('Kind of customer') }}</label>
+                    <select id="kind" name="kind" class="{{ $in }}"><option value="small" @selected($kind === 'small')>{{ __('Small or mid-size') }}</option><option value="large" @selected($kind === 'large')>{{ __('Large (hot lead or senior title)') }}</option></select>
                 </div>
-                <div class="grid gap-2 sm:flex sm:items-center sm:gap-3"><button type="submit" class="inline-flex h-11 items-center justify-center rounded-xl border border-line-strong px-5 text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">Show who would get it</button><span class="text-[12.5px] text-ink-3">Nothing is saved or sent.</span></div>
+                <div class="grid gap-2 sm:flex sm:items-center sm:gap-3"><button type="submit" class="inline-flex h-11 items-center justify-center rounded-xl border border-line-strong px-5 text-[14px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('Show who would get it') }}</button><span class="text-[12.5px] text-ink-3">{{ __('Nothing is saved or sent.') }}</span></div>
             </form>
             @if ($tried)
                 <div class="mt-5 max-w-xl rounded-2xl border border-line bg-surface-2 p-4" role="status">
                     @if ($choice['owner'])
                         <p class="text-[15px] font-semibold">{{ $choice['owner']->name }}</p>
                     @else
-                        <p class="text-[15px] font-semibold">Nobody. The lead would stay unassigned.</p>
+                        <p class="text-[15px] font-semibold">{{ __('Nobody. The lead would stay unassigned.') }}</p>
                     @endif
                     <p class="mt-1 text-[13.5px] text-ink-2">{{ $choice['reason'] }}</p>
                 </div>
@@ -59,9 +59,9 @@
     </div>
 
     <section class="border-t border-line px-5 py-7 md:px-8" aria-labelledby="who">
-        <h2 id="who" class="{{ $h }}">Everyone who can take leads</h2>
+        <h2 id="who" class="{{ $h }}">{{ __('Everyone who can take leads') }}</h2>
         @if ($rows->isEmpty())
-            <p class="mt-3 text-[14px] text-ink-2">Nobody has been added yet. Add lead owners on the <a href="{{ route('owners.index') }}" class="underline">Lead owners</a> page.</p>
+            <p class="mt-3 text-[14px] text-ink-2">{{ __('Nobody has been added yet. Add lead owners on the') }} <a href="{{ route('owners.index') }}" class="underline">{{ __('Lead owners') }}</a> {{ __('page.') }}</p>
         @else
             <ul class="mt-3 divide-y divide-line" role="list">
                 @foreach ($rows as $r)

@@ -39,14 +39,14 @@ class PersonData
         if (str_contains($input, '@')) {
             $email = mb_strtolower($input);
             if (! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254) {
-                throw RuleViolation::because('That does not look like an email address.');
+                throw RuleViolation::because(__('That does not look like an email address.'));
             }
 
             return ['email' => $email, 'phones' => [], 'key' => 'email:'.$email, 'shown' => $email];
         }
         $digits = preg_replace('/\D+/', '', $input);
         if ($digits === '' || strlen($digits) < 7 || strlen($digits) > 15 || preg_match('/[^\d\s().+\-]/', $input)) {
-            throw RuleViolation::because('Type an email address, or a phone number with its country code (7 to 15 digits).');
+            throw RuleViolation::because(__('Type an email address, or a phone number with its country code (7 to 15 digits).'));
         }
 
         return ['email' => null, 'phones' => ['+'.$digits, $digits], 'key' => 'phone:'.$digits, 'shown' => '+'.$digits];

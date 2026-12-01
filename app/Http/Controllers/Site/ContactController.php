@@ -20,7 +20,7 @@ class ContactController extends Controller
     {
         // A page that was left open for a day (or restored from yesterday) is a person, not a bot: ask them to send again instead of dropping the message.
         if ($request->isStale()) {
-            return back()->withInput()->with('error', 'This page was open for a long time. Please press Send message again.');
+            return back()->withInput()->with('error', __('This page was open for a long time. Please press Send message again.'));
         }
         // Automated posts get the same friendly answer as people, so a bot learns nothing about what tripped it.
         if (! $request->looksAutomated()) {

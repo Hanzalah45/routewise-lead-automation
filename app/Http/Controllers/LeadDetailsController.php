@@ -23,11 +23,11 @@ class LeadDetailsController extends Controller
         $after = $result['values'];
         $changed = $fields->filter(fn (CustomField $f) => ($before[(string) $f->id] ?? null) !== ($after[(string) $f->id] ?? null))->pluck('name')->all();
         if ($changed === []) {
-            return back()->with('status', 'Nothing changed.');
+            return back()->with('status', __('Nothing changed.'));
         }
         $lead->forceFill(['custom' => $after === [] ? null : $after])->save();
         $lead->record('details_updated', "{$request->user()->name} updated: ".implode(', ', $changed).'.');
 
-        return back()->with('status', 'Details saved.');
+        return back()->with('status', __('Details saved.'));
     }
 }

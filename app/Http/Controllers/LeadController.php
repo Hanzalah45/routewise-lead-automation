@@ -100,8 +100,8 @@ class LeadController extends Controller
 
         return match ($message->status) {
             'failed' => back()->with('error', 'The email could not be sent: '.$message->error),
-            'recorded' => back()->with('error', 'The email was recorded but not delivered: the mail service in use sends nothing.'),
-            default => back()->with('status', 'Email handed to the mail service.'),
+            'recorded' => back()->with('error', __('The email was recorded but not delivered: the mail service in use sends nothing.')),
+            default => back()->with('status', __('Email handed to the mail service.')),
         };
     }
     /**
@@ -133,7 +133,7 @@ class LeadController extends Controller
     {
         \App\Services\Engage\HandoverDetector::clear($lead, $request->user()->name);
 
-        return back()->with('status', 'Marked as handled.');
+        return back()->with('status', __('Marked as handled.'));
     }
 
     /** A plain note on the lead's history, written by a person. */
@@ -148,7 +148,7 @@ class LeadController extends Controller
         if (! empty($data['mention'])) {
             $person = \App\Services\Leads\Mentions::people($me)->firstWhere('id', (int) $data['mention']);
             if (! $person) {
-                return back()->withInput()->with('error', 'That teammate is not in this workspace, so they were not told and the note was not saved.');
+                return back()->withInput()->with('error', __('That teammate is not in this workspace, so they were not told and the note was not saved.'));
             }
             if (! \App\Services\Leads\Mentions::canOpen($lead, $person)) {
                 return back()->withInput()->with('error', "{$person->name} cannot open this lead, so they cannot be told about it. Nothing was saved. Give the lead to them first, or choose someone else.");
@@ -187,12 +187,12 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
     public function retry(Request $request, Lead $lead, CrmSyncService $sync): RedirectResponse
     {
         if (! $lead->canRetry()) {
-            return back()->with('error', 'This lead is not waiting on a CRM sync.');
+            return back()->with('error', __('This lead is not waiting on a CRM sync.'));
         }
         $lead = $sync->retryNow($lead, $request->user()->name);
 
         return $lead->status === Lead::STATUS_SYNCED
-            ? back()->with('status', 'Saved to the CRM.')
+            ? back()->with('status', __('Saved to the CRM.'))
             : back()->with('error', 'The CRM still failed: '.$lead->last_error);
     }
 
@@ -201,7 +201,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
         $owner = $request->validated('owner_id') ? Owner::findOrFail($request->validated('owner_id')) : null;
 
         if (! $reassign->handle($lead, $owner, $request->user(), $request->validated('reason'))) {
-            return back()->with('error', 'Owner changed, but the CRM update failed. It will not be retried automatically.');
+            return back()->with('error', __('Owner changed, but the CRM update failed. It will not be retried automatically.'));
         }
 
         return back()->with('status', $owner ? "Assigned to {$owner->name}." : 'Lead unassigned.');
@@ -211,7 +211,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
     {
         $markSpam->handle($lead, $request->user());
 
-        return back()->with('status', 'Marked as spam.');
+        return back()->with('status', __('Marked as spam.'));
     }
 
     public function rescore(Request $request, Lead $lead, RescoreLead $rescore): RedirectResponse
@@ -225,7 +225,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
     public function contacted(RecordContactRequest $request, Lead $lead, SlaService $sla): RedirectResponse
     {
         if ($lead->first_response_at !== null) {
-            return back()->with('error', 'First contact was already recorded for this lead.');
+            return back()->with('error', __('First contact was already recorded for this lead.'));
         }
         $lead = $sla->markContacted($lead, $request->user()->name, $request->validated('channel'), $request->validated('note'));
 
@@ -244,7 +244,7 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
     public function message(MessageRequest $request, Lead $lead, ConversationService $conversations): RedirectResponse
     {
         if (! $conversations->canMessage($lead)) {
-            return back()->with('error', 'This lead cannot be messaged: it needs consent and a valid phone number.');
+            return back()->with('error', __('This lead cannot be messaged: it needs consent and a valid phone number.'));
         }
         $message = $conversations->sendManual($lead, $request->validated('body'), $request->user()->name);
         $this->noteReviewAsked($request, $lead, $message->status, 'WhatsApp');
@@ -254,18 +254,18 @@ Open the lead: ".route('leads.focus', $lead->uuid)]);
         }
 
         return in_array($message->status, ['sent', 'delivered', 'read'], true)
-            ? back()->with('status', 'Message sent.')
-            : back()->with('error', 'The message was recorded but not delivered: WhatsApp is not connected, so nothing was sent. It does not count as first contact.');
+            ? back()->with('status', __('Message sent.'))
+            : back()->with('error', __('The message was recorded but not delivered: WhatsApp is not connected, so nothing was sent. It does not count as first contact.'));
     }
 
     /** Demo helper: records a reply "from the lead" so the conversation and re-qualification can be tried without WhatsApp. */
     public function simulateReply(MessageRequest $request, Lead $lead, ConversationService $conversations): RedirectResponse
     {
         if (! $conversations->channel()->isSimulated() || ! $conversations->canMessage($lead)) {
-            return back()->with('error', 'Replies can only be simulated for a messageable lead while the channel is simulated.');
+            return back()->with('error', __('Replies can only be simulated for a messageable lead while the channel is simulated.'));
         }
         $conversations->recordInbound($lead, $request->validated('body'));
 
-        return back()->with('status', 'Reply recorded and the lead was read again.');
+        return back()->with('status', __('Reply recorded and the lead was read again.'));
     }
 }

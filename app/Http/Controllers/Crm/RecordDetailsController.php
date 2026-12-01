@@ -36,11 +36,11 @@ class RecordDetailsController extends Controller
         $after = $result['values'];
         $changed = $fields->filter(fn (CustomField $f) => ($before[(string) $f->id] ?? null) !== ($after[(string) $f->id] ?? null))->pluck('name')->all();
         if ($changed === []) {
-            return back()->with('status', 'Nothing changed.');
+            return back()->with('status', __('Nothing changed.'));
         }
         $record->forceFill(['custom' => $after === [] ? null : $after])->save();
         AuditLog::record("crm.{$kind}_details_updated", $request->user(), $record, ['record' => $title, 'fields' => $changed]);
 
-        return back()->with('status', 'Details saved.');
+        return back()->with('status', __('Details saved.'));
     }
 }

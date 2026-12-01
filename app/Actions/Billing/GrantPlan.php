@@ -23,7 +23,7 @@ class GrantPlan
             throw RuleViolation::because("\"{$planKey}\" is not a plan that can be granted. Choose: ".implode(', ', array_diff(array_keys(config('plans.plans')), ['trial', 'expired', 'internal', 'demo'])).'.');
         }
         if ($days < 1 || $days > 3660) {
-            throw RuleViolation::because('The period must be between 1 and 3660 days.');
+            throw RuleViolation::because(__('The period must be between 1 and 3660 days.'));
         }
 
         return DB::transaction(function () use ($workspace, $planKey, $days, $reference) {

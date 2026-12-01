@@ -17,14 +17,14 @@ class ActivityController extends Controller
     {
         $add->handle($contact, $request->user(), $request->validated());
 
-        return back()->with('status', 'Added.');
+        return back()->with('status', __('Added.'));
     }
 
     public function forDeal(ActivityRequest $request, Deal $deal, AddActivity $add): RedirectResponse
     {
         $add->handle($deal, $request->user(), $request->validated());
 
-        return back()->with('status', 'Added.');
+        return back()->with('status', __('Added.'));
     }
 
     public function toggle(Activity $activity, ToggleTask $toggle): RedirectResponse

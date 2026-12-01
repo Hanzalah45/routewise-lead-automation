@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Calendar')
+@section('title', __('Calendar'))
 
 @php
     $weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -12,14 +12,14 @@
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
-            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Calendar</h1>
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Calendar') }}</h1>
             <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Meetings and planned follow-ups, in {{ $zone }}. This shows what is already on your lists; nothing is changed from here.</p>
         </div>
-        <nav class="flex items-center gap-2" aria-label="Month">
+        <nav class="flex items-center gap-2" aria-label="{{ __('Month') }}">
             <a href="{{ route('calendar.month', ['month' => $prev]) }}" class="{{ $link }}" aria-label="Previous month"><span class="rtl:hidden">‹</span><span class="hidden rtl:inline">›</span></a>
             <h2 class="min-w-36 text-center text-[16px] font-semibold" aria-live="polite">{{ $month->format('F Y') }}</h2>
             <a href="{{ route('calendar.month', ['month' => $next]) }}" class="{{ $link }}" aria-label="Next month"><span class="rtl:hidden">›</span><span class="hidden rtl:inline">‹</span></a>
-            <a href="{{ route('calendar.month') }}" class="{{ $link }}">Today</a>
+            <a href="{{ route('calendar.month') }}" class="{{ $link }}">{{ __('Today') }}</a>
         </nav>
     </header>
 
@@ -47,7 +47,7 @@
                 </a>
             @endfor
         </div>
-        <p class="mt-2 flex flex-wrap gap-x-4 text-[12px] text-ink-3"><span><span class="me-1 inline-block size-2 rounded-full bg-accent"></span>Meeting</span><span><span class="me-1 inline-block size-2 rounded-full bg-ink-3"></span>Follow-up</span><span><span class="me-1 inline-block size-2 rounded-full bg-late"></span>Follow-up that is overdue</span></p>
+        <p class="mt-2 flex flex-wrap gap-x-4 text-[12px] text-ink-3"><span><span class="me-1 inline-block size-2 rounded-full bg-accent"></span>{{ __('Meeting') }}</span><span><span class="me-1 inline-block size-2 rounded-full bg-ink-3"></span>{{ __('Follow-up') }}</span><span><span class="me-1 inline-block size-2 rounded-full bg-late"></span>{{ __('Follow-up that is overdue') }}</span></p>
     </div>
 
     <section class="border-t border-line" aria-label="{{ $selected->format('l j F') }}">
@@ -63,10 +63,10 @@
                     <span class="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium {{ $it['kind'] === 'meeting' ? 'bg-accent-soft text-accent' : (($it['late'] ?? false) ? 'bg-late-soft text-late' : 'bg-surface-3 text-ink-2') }}">{{ $it['kind'] === 'meeting' ? 'Meeting' : (($it['late'] ?? false) ? 'Follow-up, overdue' : 'Follow-up') }}</span>
                 </li>
             @empty
-                <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">Nothing planned for this day.</li>
+                <li class="border-t border-line px-6 py-10 text-center text-[13.5px] text-ink-3">{{ __('Nothing planned for this day.') }}</li>
             @endforelse
         </ul>
-        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8"><a href="{{ route('meetings.index') }}" class="hover:text-accent hover:underline">All meetings</a> · <a href="{{ route('followups.index') }}" class="hover:text-accent hover:underline">All follow-ups</a></p>
+        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8"><a href="{{ route('meetings.index') }}" class="hover:text-accent hover:underline">{{ __('All meetings') }}</a> · <a href="{{ route('followups.index') }}" class="hover:text-accent hover:underline">{{ __('All follow-ups') }}</a></p>
     </section>
 </div>
 @endsection

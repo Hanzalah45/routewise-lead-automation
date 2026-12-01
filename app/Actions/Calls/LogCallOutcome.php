@@ -20,13 +20,13 @@ class LogCallOutcome
     public function handle(CallRecord $call, User $actor, string $outcome, ?string $note, ?Carbon $callbackAt): void
     {
         if (! $call->lead_id) {
-            throw RuleViolation::because('Attach this call to a lead before recording what happened on it.');
+            throw RuleViolation::because(__('Attach this call to a lead before recording what happened on it.'));
         }
         if (! $call->isFinal()) {
-            throw RuleViolation::because('This call is not over yet.');
+            throw RuleViolation::because(__('This call is not over yet.'));
         }
         if (! array_key_exists($outcome, CallRecord::OUTCOMES)) {
-            throw RuleViolation::because('Choose one of the listed outcomes.');
+            throw RuleViolation::because(__('Choose one of the listed outcomes.'));
         }
         if ($outcome === 'callback' && ($callbackAt === null || $callbackAt->isPast())) {
             throw RuleViolation::onField('callback_at', 'Give the time to call back, in the future.');

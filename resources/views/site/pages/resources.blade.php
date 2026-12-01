@@ -1,14 +1,14 @@
 @extends('layouts.site')
-@section('title', 'Resources')
-@section('description', 'Short, practical guides on speed to lead, enquiry scoring and signing webhooks. No gated downloads and no email wall.')
+@section('title', __('Resources'))
+@section('description', __('Short, practical guides on speed to lead, enquiry scoring and signing webhooks. No gated downloads and no email wall.'))
 
 @section('content')
 @php($lead = $articles[0])
 <section class="page-hero">
     <div class="wrap">
-        <p class="label">Resources</p>
-        <h1>Guides written to be <em>useful on their own</em></h1>
-        <p class="lede">No gated downloads and no email wall. A few short pieces on the problems HizFlow is built around.</p>
+        <p class="label">{{ __('Resources') }}</p>
+        <h1>{{ __('Guides written to be') }} <em>{{ __('useful on their own') }}</em></h1>
+        <p class="lede">{{ __('No gated downloads and no email wall. A few short pieces on the problems HizFlow is built around.') }}</p>
     </div>
 </section>
 
@@ -21,7 +21,7 @@
             </div>
             <div>
                 <p class="lede">{{ $lead['summary'] }}</p>
-                <a class="link-arrow" href="{{ route('site.article', $lead['slug']) }}">Read the guide</a>
+                <a class="link-arrow" href="{{ route('site.article', $lead['slug']) }}">{{ __('Read the guide') }}</a>
             </div>
         </div>
     </div>
@@ -39,7 +39,7 @@
                 </li>
             @endforeach
         </ul>
-        <p class="fine mt-4">This is the whole library today. We add a guide when we have something worth saying, not to fill a page.</p>
+        <p class="fine mt-4">{{ __('This is the whole library today. We add a guide when we have something worth saying, not to fill a page.') }}</p>
     </div>
 </section>
 @endsection

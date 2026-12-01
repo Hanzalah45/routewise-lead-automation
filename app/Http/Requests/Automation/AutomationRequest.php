@@ -66,7 +66,7 @@ class AutomationRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['name.unique' => 'You already have an automation with this name. Choose a different one.', 'conditions.*.field.in' => 'That fact does not belong to this trigger. Lead facts go with the lead triggers and deal facts with the deal trigger.'];
+        return ['name.unique' => __('You already have an automation with this name. Choose a different one.'), 'conditions.*.field.in' => __('That fact does not belong to this trigger. Lead facts go with the lead triggers and deal facts with the deal trigger.')];
     }
 
     public function withValidator($validator): void

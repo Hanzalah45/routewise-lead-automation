@@ -43,7 +43,7 @@ class TeamController extends Controller
         $team->update(['name' => $name]);
         AuditLog::record('team.renamed', $request->user(), $team, ['name' => $name]);
 
-        return back()->with('status', 'Team renamed.');
+        return back()->with('status', __('Team renamed.'));
     }
 
     public function destroy(Request $request, Team $team): RedirectResponse
@@ -61,7 +61,7 @@ class TeamController extends Controller
         $uuid = (string) $request->input('team', '');
         $team = $uuid === '' ? null : Team::where('uuid', $uuid)->first();
         if ($uuid !== '' && ! $team) {
-            return back()->with('error', 'That team does not exist.');
+            return back()->with('error', __('That team does not exist.'));
         }
         $owner->update(['team_id' => $team?->id]);
         app(RecordVisibility::class)->flush();

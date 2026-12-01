@@ -21,10 +21,10 @@ class DoNotContact
     public function block(Lead $lead, User $actor, ?string $reason = null): int
     {
         if ($lead->erased_at !== null) {
-            throw RuleViolation::because('Personal data was erased for this person, so there is nothing to block.');
+            throw RuleViolation::because(__('Personal data was erased for this person, so there is nothing to block.'));
         }
         if (blank($lead->email_normalized) && blank($lead->phone_e164)) {
-            throw RuleViolation::because('This lead has no email address or phone number to put on the do-not-contact list.');
+            throw RuleViolation::because(__('This lead has no email address or phone number to put on the do-not-contact list.'));
         }
         $reason = $reason !== null ? mb_substr(trim($reason), 0, 200) : null;
 

@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Trash')
+@section('title', __('Trash'))
 
 @php
     $h = 'text-[12px] font-medium uppercase tracking-[.08em] text-ink-3';
@@ -9,12 +9,12 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Trash</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Trash') }}</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Contacts, companies and deals you delete wait here for {{ $days }} days. Bring one back and it returns with its notes and tasks, and with the deals and contacts that were linked to it, if they are still there. After {{ $days }} days it is removed for good.</p>
-        <p class="mt-1 max-w-2xl text-[12.5px] text-ink-3">You see what you created or own. Managers and admins see everything.</p>
+        <p class="mt-1 max-w-2xl text-[12.5px] text-ink-3">{{ __('You see what you created or own. Managers and admins see everything.') }}</p>
     </header>
 
-    <section class="min-w-0 border-t border-line" aria-label="Deleted records">
+    <section class="min-w-0 border-t border-line" aria-label="{{ __('Deleted records') }}">
         <h2 class="{{ $h }} px-5 pt-5 pb-2 md:px-8">In the trash · {{ number_format($items->total()) }}</h2>
         <ul role="list">
             @forelse ($items as $t)
@@ -30,7 +30,7 @@
                     </div>
                     <div class="ms-auto flex items-center gap-2">
                         <form method="post" action="{{ route('trash.restore', $t) }}">@csrf<button type="submit" class="{{ $btn }}" aria-label="Bring back {{ $t->title }}">Bring back</button></form>
-                        <x-ui.confirm-delete :action="route('trash.destroy', $t)" message="This is removed for good and cannot be brought back." label="Remove" confirm="Yes, remove for good"/>
+                        <x-ui.confirm-delete :action="route('trash.destroy', $t)" message="{{ __('This is removed for good and cannot be brought back.') }}" label="{{ __('Remove') }}" confirm="{{ __('Yes, remove for good') }}"/>
                     </div>
                 </li>
             @empty

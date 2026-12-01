@@ -73,7 +73,7 @@ class ManageMeeting
     {
         $this->mustBeOpen($meeting);
         if ($meeting->starts_at->isFuture()) {
-            throw RuleViolation::because('This meeting has not started yet. Cancel or move it instead.');
+            throw RuleViolation::because(__('This meeting has not started yet. Cancel or move it instead.'));
         }
         $meeting->update(['status' => $held ? 'done' : 'no_show', 'outcome' => $outcome ?: null]);
         $meeting->lead->record($held ? 'meeting_held' : 'meeting_no_show', $held ? "{$actor->name} recorded \"{$meeting->title}\" as held.".($outcome ? " Outcome: {$outcome}" : '') : "{$actor->name} recorded that the lead did not come to \"{$meeting->title}\".", ['meeting' => $meeting->uuid]);
@@ -97,10 +97,10 @@ class ManageMeeting
     private function window(Carbon $startsAt, int $minutes): Carbon
     {
         if (! in_array($minutes, \App\Models\Meeting::MINUTES, true)) {
-            throw RuleViolation::because('A meeting lasts 15 minutes to 2 hours.');
+            throw RuleViolation::because(__('A meeting lasts 15 minutes to 2 hours.'));
         }
         if ($startsAt->lt(now()->subMinute())) {
-            throw RuleViolation::because('Choose a start time in the future.');
+            throw RuleViolation::because(__('Choose a start time in the future.'));
         }
 
         return $startsAt->copy()->addMinutes($minutes);
@@ -113,7 +113,7 @@ class ManageMeeting
         try {
             return $lock->block(8, $work);
         } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
-            throw RuleViolation::because('Several changes are being made at once. Please try again in a moment.');
+            throw RuleViolation::because(__('Several changes are being made at once. Please try again in a moment.'));
         }
     }
 

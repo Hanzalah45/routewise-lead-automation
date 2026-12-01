@@ -26,9 +26,9 @@ class LeadAuditController extends Controller
     public function store(Request $request, LeadImportReader $reader): RedirectResponse
     {
         $request->validate(['file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:2048']], [
-            'file.required' => 'Choose a file first.',
-            'file.mimes' => 'Upload a .csv or .xlsx file.',
-            'file.max' => 'The file is larger than 2 MB. Split it into smaller files.',
+            'file.required' => __('Choose a file first.'),
+            'file.mimes' => __('Upload a .csv or .xlsx file.'),
+            'file.max' => __('The file is larger than 2 MB. Split it into smaller files.'),
         ]);
 
         $dir = 'reply-audits/'.$this->workspace->id();
@@ -58,7 +58,7 @@ class LeadAuditController extends Controller
         if ($reader->headers($disk->path($path)) === [] || $reader->countRows($disk->path($path)) === 0) {
             $disk->delete($path);
 
-            throw RuleViolation::because('The file is empty, or has a header but no rows.');
+            throw RuleViolation::because(__('The file is empty, or has a header but no rows.'));
         }
 
         return redirect()->route('leads.audit.show', $uuid);

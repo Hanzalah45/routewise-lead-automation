@@ -115,7 +115,7 @@ class Workspace extends Model
         try {
             return \Illuminate\Support\Facades\Cache::lock('owners:'.$this->id, 10)->block(6, $work);
         } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
-            throw \App\Exceptions\RuleViolation::because('Several team changes are being made at once. Please try again in a moment.');
+            throw \App\Exceptions\RuleViolation::because(__('Several team changes are being made at once. Please try again in a moment.'));
         }
     }
 }

@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Contacts')
+@section('title', __('Contacts'))
 
 @php
     $canAct = auth()->user()->canAct();
@@ -11,12 +11,12 @@
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-4 md:px-8">
         <div class="min-w-0">
-            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Contacts</h1>
+            <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Contacts') }}</h1>
             <p class="mt-1 text-[14px] text-ink-2">{{ number_format($total) }} {{ $total === 1 ? 'person' : 'people' }}. Leads that pass intake are saved here automatically.</p>
         </div>
         @if ($canAct)
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('contacts.import') }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Import / export</a>
+            <a href="{{ route('contacts.import') }}" class="inline-flex h-10 items-center rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('Import / export') }}</a>
             <a href="{{ route('contacts.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add contact</a>
         </div>
         @endif
@@ -25,13 +25,13 @@
     <form method="get" action="{{ route('contacts.index') }}" x-data="autoSubmit" class="flex flex-wrap items-center gap-2 px-5 pb-4 md:px-8">
         <div class="relative min-w-[220px] flex-1 md:max-w-xs">
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" name="q" @input="type" @search="type" maxlength="100" value="{{ request('q') }}" placeholder="Name, email, phone or company" aria-label="Search contacts" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
+            <input type="search" name="q" @input="type" @search="type" maxlength="100" value="{{ request('q') }}" placeholder="{{ __('Name, email, phone or company') }}" aria-label="{{ __('Search contacts') }}" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
         <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
         <x-ui.pick name="tag" label="Tag" :value="request('tag')" :options="collect(['' => 'Any tag'])->union(\App\Models\Tag::orderBy('name')->pluck('name', 'name')->all())->all()"/>
         <x-ui.pick name="sort" label="Order" :value="request('sort')" :options="[''=> 'By name', 'newest' => 'Newest first']"/>
-        <button class="sr-only" type="submit">Apply</button>
-        @if ($filtering)<a href="{{ route('contacts.index') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>@endif
+        <button class="sr-only" type="submit">{{ __('Apply') }}</button>
+        @if ($filtering)<a href="{{ route('contacts.index') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">{{ __('Clear') }}</a>@endif
     </form>
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">

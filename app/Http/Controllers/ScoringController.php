@@ -24,7 +24,7 @@ class ScoringController extends Controller
             'rules' => ['required', 'array'],
             'rules.*.points' => ['required', 'integer', 'between:-100,100'],
             'rules.*.active' => ['nullable', 'boolean'],
-        ], ['rules.*.points.required' => 'Every rule needs a points value.', 'rules.*.points.integer' => 'Points must be a whole number.', 'rules.*.points.between' => 'Points must be between -100 and 100.'], collect(ScoringRule::all())->mapWithKeys(fn ($r) => ['rules.'.$r->id.'.points' => 'points for "'.$r->label.'"'])->all());
+        ], ['rules.*.points.required' => __('Every rule needs a points value.'), 'rules.*.points.integer' => __('Points must be a whole number.'), 'rules.*.points.between' => __('Points must be between -100 and 100.')], collect(ScoringRule::all())->mapWithKeys(fn ($r) => ['rules.'.$r->id.'.points' => 'points for "'.$r->label.'"'])->all());
 
         foreach (ScoringRule::all() as $rule) {
             if (isset($data['rules'][$rule->id])) {
@@ -32,7 +32,7 @@ class ScoringController extends Controller
             }
         }
 
-        return redirect()->route('scoring.index')->with('status', 'Scoring rules saved. New leads use them straight away; existing leads keep their score until re-scored.');
+        return redirect()->route('scoring.index')->with('status', __('Scoring rules saved. New leads use them straight away; existing leads keep their score until re-scored.'));
     }
 
     /** Scores a hypothetical lead without storing anything. */

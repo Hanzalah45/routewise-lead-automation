@@ -65,7 +65,7 @@ class CallController extends Controller
         $call->lead?->record('call_reviewed', "{$request->user()->name} reviewed a call".(filled($data['note'] ?? null) ? ': '.$data['note'] : '.'), ['call' => $call->uuid]);
         AuditLog::record('call.reviewed', $request->user(), $call);
 
-        return back()->with('status', 'Call marked as reviewed.');
+        return back()->with('status', __('Call marked as reviewed.'));
     }
 
     /** Plays a call recording through HizFlow so the Zoom token never reaches the browser. Managers only; every play is audited. */
@@ -121,21 +121,21 @@ class CallController extends Controller
         ]);
         $action->handle($call, $request->user(), $data['outcome'], $data['note'] ?? null, filled($data['callback_at'] ?? null) ? $time->parse($data['callback_at']) : null);
 
-        return back()->with('status', 'Call outcome saved.');
+        return back()->with('status', __('Call outcome saved.'));
     }
 
     public function transcript(Request $request, CallRecord $call, CallTranscripts $transcripts): RedirectResponse
     {
         $transcripts->fetch($call, $request->user());
 
-        return back()->with('status', 'Transcript fetched from Zoom.');
+        return back()->with('status', __('Transcript fetched from Zoom.'));
     }
 
     public function summary(Request $request, CallRecord $call, CallSummarizer $summarizer): RedirectResponse
     {
         $summarizer->summarise($call, $request->user());
 
-        return back()->with('status', 'Summary drafted. Check it against the transcript before relying on it.');
+        return back()->with('status', __('Summary drafted. Check it against the transcript before relying on it.'));
     }
 
     public function score(Request $request, CallRecord $call, ScoreCall $action): RedirectResponse
@@ -160,7 +160,7 @@ class CallController extends Controller
         }
         AuditLog::record('call.settings_changed', $request->user());
 
-        return back()->with('status', 'Call settings saved.');
+        return back()->with('status', __('Call settings saved.'));
     }
 
     /** A person says this call was the first real contact. The phone system only says it was answered. */
@@ -168,18 +168,18 @@ class CallController extends Controller
     {
         $lead = $call->lead;
         if (! $lead) {
-            return back()->with('error', 'This call is not attached to a lead yet.');
+            return back()->with('error', __('This call is not attached to a lead yet.'));
         }
         if (! $call->wasAnswered()) {
-            return back()->with('error', 'This call was not answered, so it cannot count as contact.');
+            return back()->with('error', __('This call was not answered, so it cannot count as contact.'));
         }
         if ($lead->first_response_at !== null) {
-            return back()->with('error', 'First contact was already recorded for this lead.');
+            return back()->with('error', __('First contact was already recorded for this lead.'));
         }
 
         $sla->markContacted($lead, $request->user()->name, 'call', 'confirmed from a call', $call->answered_at);
         AuditLog::record('call.counted_as_contact', $request->user(), $call, ['lead' => $lead->uuid]);
 
-        return back()->with('status', 'First contact recorded from this call.');
+        return back()->with('status', __('First contact recorded from this call.'));
     }
 }

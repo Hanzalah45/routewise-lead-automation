@@ -119,7 +119,7 @@ class AlertSettingsController extends Controller
 
         \App\Models\AuditLog::record('alerts.updated', $request->user(), null, ['reassign' => $settings->reassignOnMiss()]);
 
-        return redirect()->route('alerts.edit')->with('status', 'Alert settings saved. New leads use them straight away.');
+        return redirect()->route('alerts.edit')->with('status', __('Alert settings saved. New leads use them straight away.'));
     }
 
     /**

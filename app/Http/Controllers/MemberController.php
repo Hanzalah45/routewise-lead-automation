@@ -52,21 +52,21 @@ class MemberController extends Controller
     {
         $revoke->handle($this->current->require(), $request->user(), $invitation);
 
-        return back()->with('status', 'Invitation revoked.');
+        return back()->with('status', __('Invitation revoked.'));
     }
 
     public function updateRole(ChangeRoleRequest $request, int $member, ChangeMemberRole $change): RedirectResponse
     {
         $change->handle($this->current->require(), $request->user(), $member, $request->validated('role'), $request->customRoleId());
 
-        return back()->with('status', 'Role updated.');
+        return back()->with('status', __('Role updated.'));
     }
 
     public function remove(Request $request, int $member, RemoveMember $remove): RedirectResponse
     {
         $remove->handle($this->current->require(), $request->user(), $member);
 
-        return back()->with('status', 'Member removed. Their access ended immediately.');
+        return back()->with('status', __('Member removed. Their access ended immediately.'));
     }
 
     public function leave(Request $request, LeaveWorkspace $leave): RedirectResponse

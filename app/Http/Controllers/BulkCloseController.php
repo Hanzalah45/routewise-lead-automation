@@ -24,7 +24,7 @@ class BulkCloseController extends Controller
         abort_unless($request->user()->canAct(), 403);
         $leads = $this->selected($request->query('ids'));
         if ($leads->isEmpty()) {
-            return redirect()->route('leads.list')->with('error', 'No leads were ticked, so there is nothing to close. Tick the leads first.');
+            return redirect()->route('leads.list')->with('error', __('No leads were ticked, so there is nothing to close. Tick the leads first.'));
         }
 
         return view('leads.bulk-close', [
@@ -40,10 +40,10 @@ class BulkCloseController extends Controller
         $data = $request->validate([
             'reason' => ['required', Rule::in(array_keys(Lead::CLOSE_REASONS))],
             'note' => ['nullable', 'string', 'max:300'],
-        ], ['reason.required' => 'Choose why you are closing these leads.', 'reason.in' => 'Choose why you are closing these leads.', 'note.max' => 'The note can be at most 300 characters.']);
+        ], ['reason.required' => __('Choose why you are closing these leads.'), 'reason.in' => __('Choose why you are closing these leads.'), 'note.max' => __('The note can be at most 300 characters.')]);
         $leads = $this->selected($request->input('ids'));
         if ($leads->isEmpty()) {
-            return redirect()->route('leads.list')->with('error', 'None of those leads could be found, so nothing was changed.');
+            return redirect()->route('leads.list')->with('error', __('None of those leads could be found, so nothing was changed.'));
         }
 
         $done = $already = 0;

@@ -40,21 +40,21 @@ class MeetingController extends Controller
     {
         $manage->schedule($lead, $request->validated('title'), $request->startsAt(), (int) $request->validated('minutes'), $request->validated('location'), $request->validated('notes'), $request->user(), $request->boolean('overlap'));
 
-        return back()->with('status', 'Meeting planned. It is not sent to anyone and not added to a calendar: download the .ics file to add it.');
+        return back()->with('status', __('Meeting planned. It is not sent to anyone and not added to a calendar: download the .ics file to add it.'));
     }
 
     public function reschedule(\App\Http\Requests\Meetings\RescheduleMeetingRequest $request, Meeting $meeting, ManageMeeting $manage): RedirectResponse
     {
         $manage->reschedule($meeting, $request->startsAt(), (int) $request->validated('minutes'), $request->validated('reason'), $request->user(), $request->boolean('overlap'));
 
-        return back()->with('status', 'Meeting moved. A copy you already added to a calendar does not change.');
+        return back()->with('status', __('Meeting moved. A copy you already added to a calendar does not change.'));
     }
 
     public function cancel(Request $request, Meeting $meeting, ManageMeeting $manage): RedirectResponse
     {
         $manage->cancel($meeting, $request->validate(['reason' => ['nullable', 'string', 'max:300']])['reason'] ?? null, $request->user());
 
-        return back()->with('status', 'Meeting cancelled.');
+        return back()->with('status', __('Meeting cancelled.'));
     }
 
     public function close(Request $request, Meeting $meeting, ManageMeeting $manage): RedirectResponse

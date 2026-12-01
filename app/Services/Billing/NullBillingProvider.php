@@ -26,7 +26,7 @@ class NullBillingProvider implements BillingProvider
 
     public function startCheckout(Workspace $workspace, string $planKey, User $by, string $interval = 'month'): string
     {
-        throw RuleViolation::because('Online payment is not available yet. Contact us to arrange a plan.');
+        throw RuleViolation::because(__('Online payment is not available yet. Contact us to arrange a plan.'));
     }
 
     public function canManage(Workspace $workspace): bool
@@ -36,6 +36,6 @@ class NullBillingProvider implements BillingProvider
 
     public function managementUrl(Workspace $workspace): string
     {
-        throw RuleViolation::because('There is no online billing account to manage. Contact us about your plan.');
+        throw RuleViolation::because(__('There is no online billing account to manage. Contact us about your plan.'));
     }
 }

@@ -8,7 +8,7 @@ class UpdateStagesRequest extends FormRequest
 {
     public function messages(): array
     {
-        return ['stages.*.name.distinct' => 'Two stages have the same name. Give each stage its own name.', 'stages.*.name.required' => 'Every stage needs a name.', 'stages.*.probability.integer' => 'A win probability is a whole number from 0 to 100.', 'stages.*.probability.between' => 'A win probability is a whole number from 0 to 100.', 'stages.max' => 'A pipeline can have at most 20 stages.'];
+        return ['stages.*.name.distinct' => __('Two stages have the same name. Give each stage its own name.'), 'stages.*.name.required' => __('Every stage needs a name.'), 'stages.*.probability.integer' => __('A win probability is a whole number from 0 to 100.'), 'stages.*.probability.between' => __('A win probability is a whole number from 0 to 100.'), 'stages.max' => __('A pipeline can have at most 20 stages.')];
     }
 
     public function rules(): array

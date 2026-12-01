@@ -13,6 +13,6 @@ class LeadFilterRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['to.after_or_equal' => 'The "to" date cannot be earlier than the "from" date.', 'from.date_format' => 'Enter the date as year-month-day, for example 2026-11-30.', 'to.date_format' => 'Enter the date as year-month-day, for example 2026-11-30.'];
+        return ['to.after_or_equal' => __('The "to" date cannot be earlier than the "from" date.'), 'from.date_format' => __('Enter the date as year-month-day, for example 2026-11-30.'), 'to.date_format' => __('Enter the date as year-month-day, for example 2026-11-30.')];
     }
 }

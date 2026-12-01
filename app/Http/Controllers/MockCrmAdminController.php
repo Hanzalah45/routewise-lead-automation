@@ -42,7 +42,7 @@ class MockCrmAdminController extends Controller
             Setting::put('mock_crm.mode', 'ok');
             Setting::put('mock_crm.fail_remaining', '0');
 
-            return back()->with('status', 'The Mock CRM is healthy again.');
+            return back()->with('status', __('The Mock CRM is healthy again.'));
         }
 
         $remaining = $request->boolean('until_reset') ? -1 : (int) ($data['count'] ?? 1);

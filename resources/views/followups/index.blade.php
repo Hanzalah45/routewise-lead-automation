@@ -1,14 +1,14 @@
 @extends('layouts.shell')
-@section('title', 'Follow-ups')
+@section('title', __('Follow-ups'))
 
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Follow-ups</h1>
-        <p class="mt-1 text-[14px] text-ink-2">What people promised to do next, and what slipped. Only leads you may read are listed.</p>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Follow-ups') }}</h1>
+        <p class="mt-1 text-[14px] text-ink-2">{{ __('What people promised to do next, and what slipped. Only leads you may read are listed.') }}</p>
     </header>
 
-    <nav class="flex gap-1 overflow-x-auto px-5 pb-3 md:px-8" aria-label="Follow-up lists">
+    <nav class="flex gap-1 overflow-x-auto px-5 pb-3 md:px-8" aria-label="{{ __('Follow-up lists') }}">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('followups.index', ['tab' => $key]) }}" class="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition {{ $tab === $key ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">{{ $label }}<span class="text-[12px] {{ $tab === $key ? 'opacity-70' : 'text-ink-3' }}">{{ $counts[$key] }}</span></a>
         @endforeach
@@ -16,17 +16,17 @@
 
     <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
         @if ($tab === 'none')
-            <p class="px-5 py-4 text-[13.5px] text-ink-2 md:px-8">Leads someone has already contacted that have nothing planned next. A lead with no next step is how a promise gets lost.</p>
+            <p class="px-5 py-4 text-[13.5px] text-ink-2 md:px-8">{{ __('Leads someone has already contacted that have nothing planned next. A lead with no next step is how a promise gets lost.') }}</p>
             <ul role="list">
                 @forelse ($rows as $lead)
                     <li><a href="{{ route('leads.focus', $lead->uuid) }}" class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-5 py-3.5 transition-colors hover:bg-surface-2 md:px-8">
                         <span class="min-w-0 flex-1 basis-56"><span class="block truncate text-[14.5px] font-semibold">{{ $lead->fullName() }}</span><span class="block truncate text-[13px] text-ink-3">{{ $lead->company ?: 'No company' }}</span></span>
                         <span class="hidden w-36 shrink-0 truncate text-[13px] text-ink-2 md:block">{{ $lead->owner?->name ?? 'Unassigned' }}</span>
                         <span class="w-44 shrink-0 text-[13px] text-ink-3">Contacted {{ $time->show($lead->first_response_at) }}</span>
-                        <span class="shrink-0 text-[13px] font-medium text-accent">Plan the next step</span>
+                        <span class="shrink-0 text-[13px] font-medium text-accent">{{ __('Plan the next step') }}</span>
                     </a></li>
                 @empty
-                    <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">Every contacted lead has a next step.</p></li>
+                    <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">{{ __('Every contacted lead has a next step.') }}</p></li>
                 @endforelse
             </ul>
         @else

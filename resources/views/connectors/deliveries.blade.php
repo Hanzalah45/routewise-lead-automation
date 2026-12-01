@@ -1,16 +1,16 @@
 @extends('layouts.shell')
-@section('title', 'What was sent')
+@section('title', __('What was sent'))
 
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">What was sent</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('What was sent') }}</h1>
         <p class="mt-1 text-[14px] text-ink-2"><a href="{{ route('connectors.edit', $connector->uuid) }}" class="underline">{{ $connector->name }}</a> · {{ $connector->label() }}</p>
     </header>
 
     <div class="border-t border-line">
         @if ($rows->total() === 0)
-            <p class="px-5 py-6 text-[14px] text-ink-3 md:px-8">Nothing has been sent to this tool yet. New leads appear here a minute after they are saved.</p>
+            <p class="px-5 py-6 text-[14px] text-ink-3 md:px-8">{{ __('Nothing has been sent to this tool yet. New leads appear here a minute after they are saved.') }}</p>
         @else
             <ul role="list" class="px-5 md:px-8">
                 @foreach ($rows as $d)
@@ -23,7 +23,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="rounded-full px-2.5 py-0.5 text-[12px] font-medium {{ $tone }}">{{ \App\Models\ConnectorDelivery::STATUSES[$d->status] ?? $d->status }}</span>
-                            @if (in_array($d->status, ['dead', 'pending'], true))<form method="post" action="{{ route('connectors.retry', [$connector->uuid, $d->id]) }}">@csrf<button type="submit" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-3">Send again</button></form>@endif
+                            @if (in_array($d->status, ['dead', 'pending'], true))<form method="post" action="{{ route('connectors.retry', [$connector->uuid, $d->id]) }}">@csrf<button type="submit" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-3">{{ __('Send again') }}</button></form>@endif
                         </div>
                     </li>
                 @endforeach

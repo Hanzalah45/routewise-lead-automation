@@ -24,7 +24,7 @@ class InviteMember
         // Invitations go out from the platform's address to any person, so there is a daily ceiling per workspace.
         $limitKey = 'invitations:'.$workspace->id;
         if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, 30)) {
-            throw RuleViolation::because('This workspace sent 30 invitations today. Try again tomorrow.');
+            throw RuleViolation::because(__('This workspace sent 30 invitations today. Try again tomorrow.'));
         }
         \Illuminate\Support\Facades\RateLimiter::hit($limitKey, 86400);
 

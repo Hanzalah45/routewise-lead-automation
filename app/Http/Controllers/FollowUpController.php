@@ -38,27 +38,27 @@ class FollowUpController extends Controller
     {
         $schedule->handle($lead, $request->validated('kind'), $request->dueAt(), $request->validated('note'), $request->user());
 
-        return back()->with('status', 'Follow-up scheduled.');
+        return back()->with('status', __('Follow-up scheduled.'));
     }
 
     public function complete(Request $request, FollowUp $followUp, CompleteFollowUp $complete): RedirectResponse
     {
         $complete->handle($followUp, $request->validate(['outcome' => ['nullable', 'string', 'max:300']])['outcome'] ?? null, $request->user());
 
-        return back()->with('status', 'Follow-up marked done.');
+        return back()->with('status', __('Follow-up marked done.'));
     }
 
     public function reschedule(\App\Http\Requests\FollowUps\RescheduleFollowUpRequest $request, FollowUp $followUp, RescheduleFollowUp $reschedule): RedirectResponse
     {
         $reschedule->handle($followUp, $request->dueAt(), $request->validated('reason'), $request->user());
 
-        return back()->with('status', 'Follow-up moved.');
+        return back()->with('status', __('Follow-up moved.'));
     }
 
     public function cancel(Request $request, FollowUp $followUp, CancelFollowUp $cancel): RedirectResponse
     {
         $cancel->handle($followUp, $request->validate(['reason' => ['nullable', 'string', 'max:300']])['reason'] ?? null, $request->user());
 
-        return back()->with('status', 'Follow-up cancelled.');
+        return back()->with('status', __('Follow-up cancelled.'));
     }
 }

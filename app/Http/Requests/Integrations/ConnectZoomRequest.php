@@ -16,6 +16,6 @@ class ConnectZoomRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['secret_token.min' => 'That looks too short to be the Secret Token from your Zoom app.', 'webhook_account_id.regex' => 'The Zoom account ID is letters and digits only, as shown in Zoom.'];
+        return ['secret_token.min' => __('That looks too short to be the Secret Token from your Zoom app.'), 'webhook_account_id.regex' => __('The Zoom account ID is letters and digits only, as shown in Zoom.')];
     }
 }

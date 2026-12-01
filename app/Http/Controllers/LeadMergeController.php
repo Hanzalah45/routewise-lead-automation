@@ -19,7 +19,7 @@ class LeadMergeController extends Controller
     {
         $into = $merge->handle($lead, $request->user());
 
-        return redirect()->route('leads.focus', $into->uuid)->with('status', 'Merged. Everything from the second enquiry is now on this lead.');
+        return redirect()->route('leads.focus', $into->uuid)->with('status', __('Merged. Everything from the second enquiry is now on this lead.'));
     }
 
     /** Merges any other lead a person picked into this one. This lead stays; the picked lead's history moves here and its row is removed. */
@@ -28,7 +28,7 @@ class LeadMergeController extends Controller
         $uuid = $request->input('other');
         $other = is_string($uuid) && $uuid !== '' ? Lead::visible()->where('uuid', $uuid)->first() : null;
         if (! $other) {
-            return back()->with('error', 'Pick the lead to merge into this one: type at least 2 letters of a name, email or phone and choose from the list.');
+            return back()->with('error', __('Pick the lead to merge into this one: type at least 2 letters of a name, email or phone and choose from the list.'));
         }
         $name = $other->fullName();
         $into = $merge->handle($other, $lead, $request->user(), 'manual');

@@ -39,6 +39,6 @@ class CoachingController extends Controller
         $row = CallScore::whereIn('coachee_owner_id', $mine)->where('uuid', $score)->firstOrFail();
         $row->forceFill(['coaching_seen_at' => now()])->save();
 
-        return back()->with('status', 'Marked as read.');
+        return back()->with('status', __('Marked as read.'));
     }
 }

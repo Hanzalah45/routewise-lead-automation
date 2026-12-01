@@ -27,7 +27,7 @@ class BulkAssignController extends Controller
         $this->authorizeIt($request);
         $leads = $this->selected($request->query('ids'));
         if ($leads->isEmpty()) {
-            return redirect()->route('leads.list')->with('error', 'No leads were ticked, so there is nothing to give. Tick the leads first.');
+            return redirect()->route('leads.list')->with('error', __('No leads were ticked, so there is nothing to give. Tick the leads first.'));
         }
 
         return view('leads.bulk-assign', [
@@ -44,10 +44,10 @@ class BulkAssignController extends Controller
         $data = $request->validate([
             'owner_id' => ['required', fn ($attr, $value, $fail) => is_scalar($value) && ((string) $value === 'none' || (ctype_digit((string) $value) && Owner::where('id', (int) $value)->where('active', true)->exists())) ? null : $fail('Choose a person from the list, or "Nobody (take them off their owner)".')],
             'reason' => ['nullable', 'string', 'max:200'],
-        ], ['owner_id.required' => 'Choose who gets these leads.'], ['owner_id' => 'person']);
+        ], ['owner_id.required' => __('Choose who gets these leads.')], ['owner_id' => 'person']);
         $leads = $this->selected($request->input('ids'));
         if ($leads->isEmpty()) {
-            return redirect()->route('leads.list')->with('error', 'None of those leads could be found, so nothing was changed.');
+            return redirect()->route('leads.list')->with('error', __('None of those leads could be found, so nothing was changed.'));
         }
 
         $owner = (string) $data['owner_id'] === 'none' ? null : Owner::findOrFail((int) $data['owner_id']);

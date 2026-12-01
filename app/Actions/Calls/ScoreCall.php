@@ -21,7 +21,7 @@ class ScoreCall
     public function handle(CallRecord $call, User $scorer, array $ratings, ?string $note, ?string $coaching): CallScore
     {
         if (! $call->lead_id || ! $call->isFinal() || ! $call->wasAnswered()) {
-            throw RuleViolation::because('Only an answered call that belongs to a lead can be scored.');
+            throw RuleViolation::because(__('Only an answered call that belongs to a lead can be scored.'));
         }
 
         $rows = [];
@@ -30,7 +30,7 @@ class ScoreCall
         foreach (CallSettings::rubric() as $criterion) {
             $value = $ratings[$criterion['key']] ?? null;
             if (! is_numeric($value) || (int) $value < 1 || (int) $value > 5 || (string) (int) $value !== (string) $value) {
-                throw RuleViolation::because('Rate every criterion from 1 to 5.');
+                throw RuleViolation::because(__('Rate every criterion from 1 to 5.'));
             }
             $rows[] = $criterion + ['rating' => (int) $value];
             $total += $criterion['weight'] * 5;

@@ -1,15 +1,15 @@
 @extends('layouts.shell')
-@section('title', 'Meetings')
+@section('title', __('Meetings'))
 
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Meetings</h1>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Meetings') }}</h1>
         <p class="mt-1 text-[14px] text-ink-2">Meetings planned with leads, in {{ $time->zone() }}. This is HizFlow's own list: nothing is written to Google or Outlook, and nobody is invited by it.</p>
     </header>
 
-    <p class="px-5 pb-2 text-[13px] md:px-8"><a href="{{ route('calendar.month') }}" class="font-medium text-accent hover:underline">See them in a month calendar</a></p>
-    <nav class="flex gap-1 overflow-x-auto px-5 pb-3 md:px-8" aria-label="Meeting lists">
+    <p class="px-5 pb-2 text-[13px] md:px-8"><a href="{{ route('calendar.month') }}" class="font-medium text-accent hover:underline">{{ __('See them in a month calendar') }}</a></p>
+    <nav class="flex gap-1 overflow-x-auto px-5 pb-3 md:px-8" aria-label="{{ __('Meeting lists') }}">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('meetings.index', ['tab' => $key]) }}" class="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition {{ $tab === $key ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-surface-3' }}">{{ $label }}<span class="text-[12px] {{ $tab === $key ? 'opacity-70' : 'text-ink-3' }}">{{ $counts[$key] }}</span></a>
         @endforeach
@@ -33,22 +33,22 @@
                                 <form method="post" action="{{ route('meetings.close', $m) }}" class="flex w-full flex-wrap items-center gap-2 md:w-auto" x-data="busyForm" @submit="start" data-busy="Saving…">@csrf
                                     <label class="sr-only" for="mo-{{ $m->id }}">What happened (optional)</label>
                                     <input id="mo-{{ $m->id }}" name="outcome" maxlength="300" placeholder="What happened (optional)" class="h-9 w-44 rounded-lg border border-line bg-surface-2 px-3 text-[13px] outline-none focus:border-accent">
-                                    <button type="submit" name="result" value="held" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">It was held</button>
-                                    <button type="submit" name="result" value="no_show" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">No-show</button>
+                                    <button type="submit" name="result" value="held" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('It was held') }}</button>
+                                    <button type="submit" name="result" value="no_show" class="h-9 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('No-show') }}</button>
                                 </form>
                             @else
-                                <x-ui.confirm-delete :action="route('meetings.cancel', $m)" method="POST" message="This meeting will be cancelled. Nobody is notified." label="Cancel meeting" confirm="Yes, cancel it"/>
+                                <x-ui.confirm-delete :action="route('meetings.cancel', $m)" method="POST" message="{{ __('This meeting will be cancelled. Nobody is notified.') }}" label="{{ __('Cancel meeting') }}" confirm="{{ __('Yes, cancel it') }}"/>
                             @endif
                         @endif
                     @endcan
-                    <a href="{{ route('meetings.ics', $m) }}" class="shrink-0 text-[13px] font-medium text-ink-3 hover:text-ink">Add to calendar</a>
+                    <a href="{{ route('meetings.ics', $m) }}" class="shrink-0 text-[13px] font-medium text-ink-3 hover:text-ink">{{ __('Add to calendar') }}</a>
                 </li>
             @empty
-                <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">{{ $tab === 'close' ? 'Every past meeting has an outcome.' : 'No meetings here.' }}</p>@if ($tab !== 'close')<p class="mt-1 text-[13px] text-ink-3">Plan a meeting from a lead's page, under "Meetings, follow-ups and CRM".</p>@endif</li>
+                <li class="px-6 py-20 text-center"><p class="text-[15px] font-medium">{{ $tab === 'close' ? 'Every past meeting has an outcome.' : 'No meetings here.' }}</p>@if ($tab !== 'close')<p class="mt-1 text-[13px] text-ink-3">{{ __('Plan a meeting from a lead\'s page, under "Meetings, follow-ups and CRM".') }}</p>@endif</li>
             @endforelse
         </ul>
         <x-ui.pager :page="$rows" noun="meetings"/>
-        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">A meeting past its end that still says Scheduled is listed under "Needs an outcome", and stays there until someone records what happened. Meetings are not synced with Google or Outlook calendars; use "Add to calendar" on a row.</p>
+        <p class="px-5 py-4 text-[12.5px] text-ink-3 md:px-8">{{ __('A meeting past its end that still says Scheduled is listed under "Needs an outcome", and stays there until someone records what happened. Meetings are not synced with Google or Outlook calendars; use "Add to calendar" on a row.') }}</p>
     </div>
 </div>
 @endsection

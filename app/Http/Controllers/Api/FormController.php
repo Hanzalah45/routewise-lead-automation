@@ -104,8 +104,8 @@ class FormController extends Controller
             'job_title' => ['nullable', 'string', 'max:160'], 'country' => ['nullable', 'string', 'max:60'],
             'message' => ['nullable', 'string', 'max:5000'],
         ], [
-            'email.email' => 'Please enter a valid email address.',
-            'email.regex' => 'Please check your email address. It should look like name@example.com.',
+            'email.email' => __('Please enter a valid email address.'),
+            'email.regex' => __('Please check your email address. It should look like name@example.com.'),
             '*.max' => 'One of the fields is too long.',
         ]);
         $validator->after(function ($v) use ($payload) {

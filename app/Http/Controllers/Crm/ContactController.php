@@ -42,7 +42,7 @@ class ContactController extends Controller
     {
         $contact = $save->handle($request->validated(), $request->user());
 
-        return redirect()->route('contacts.show', $contact)->with('status', 'Contact saved.');
+        return redirect()->route('contacts.show', $contact)->with('status', __('Contact saved.'));
     }
 
     public function edit(Contact $contact): View
@@ -54,14 +54,14 @@ class ContactController extends Controller
     {
         $save->handle($request->validated(), $request->user(), $contact);
 
-        return redirect()->route('contacts.show', $contact)->with('status', 'Contact updated.');
+        return redirect()->route('contacts.show', $contact)->with('status', __('Contact updated.'));
     }
 
     public function destroy(Request $request, Contact $contact, DeleteCrmRecord $delete): RedirectResponse
     {
         $item = $delete->handle($contact, $request->user());
 
-        return redirect()->route('contacts.index')->with('status', 'Contact deleted. Their deals were kept. It stays in the trash for 30 days.')->with('undo_item', $item->id);
+        return redirect()->route('contacts.index')->with('status', __('Contact deleted. Their deals were kept. It stays in the trash for 30 days.'))->with('undo_item', $item->id);
     }
 
     /** @return array<string,mixed> */

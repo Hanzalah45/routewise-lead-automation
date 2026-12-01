@@ -1,6 +1,8 @@
 import '@fontsource-variable/geist';
 // The CSP build: the page policy forbids unsafe-eval, so every expression below is a plain property or method.
 import Alpine from '@alpinejs/csp';
+// Sentences built in the browser are looked up in window.hzT (written by the page in the person's language); anything missing stays English.
+const t = (s, v) => { let r = (window.hzT && window.hzT[s]) || s; if (v) { for (const k in v) { r = r.split(':' + k).join(String(v[k])); } } return r; };
 
 // Timers run on the server's clock: the page says what time the server thinks it is, and the browser only counts from there.
 const SKEW = (() => {
@@ -123,14 +125,14 @@ Alpine.data('today', () => ({
     get has() { return this.cur !== null; },
     get curLate() { return this.cur ? this.now > this.cur.due : false; },
     get curClock() { return this.cur ? clockText(this.cur.due, this.now, true) : ''; },
-    get curDue() { return this.cur ? (this.curLate ? 'Reply was due ' : 'Reply is due ') + this.cur.dueAt : ''; },
-    get curClockLabel() { return this.curLate ? 'Reply is overdue by' : 'Time left to reply'; },
+    get curDue() { return this.cur ? t(this.curLate ? 'Reply was due :time' : 'Reply is due :time', { time: this.cur.dueAt }) : ''; },
+    get curClockLabel() { return this.curLate ? t('Reply is overdue by') : t('Time left to reply'); },
     get curBox() { return 'mx-6 mt-5 border-y border-line py-4'; },
     get curBoxLabel() { return 'text-[11.5px] font-medium uppercase tracking-wide ' + (this.curLate ? 'text-late' : 'text-ink-3'); },
     get curBoxClock() { return 'clock mt-1 text-[34px] font-medium leading-none ' + (this.curLate ? 'text-late' : 'text-ink'); },
-    get curOwner() { return this.cur && this.cur.owner ? this.cur.owner : 'Not assigned'; },
+    get curOwner() { return this.cur && this.cur.owner ? this.cur.owner : t('Not assigned'); },
     get curOwnerClass() { return this.cur && this.cur.owner ? '' : 'text-late'; },
-    get curAction() { return this.cur ? (this.cur.action === 'Open' ? 'Open this lead' : this.cur.action + ' now') : ''; },
+    get curAction() { return this.cur ? (this.cur.action === 'Open' ? t('Open this lead') : t(':action now', { action: t(this.cur.action) })) : ''; },
     get curSub() { return this.cur ? this.cur.company || this.cur.source : ''; },
     get curAvatar() { return 'av av-' + (this.cur ? this.cur.hue : 0) + ' grid size-12 place-items-center rounded-full text-[15px] font-semibold'; },
     get curHasEvents() { return !!(this.cur && this.cur.events && this.cur.events.length); },
@@ -139,7 +141,7 @@ Alpine.data('today', () => ({
 
 /** The local demo account buttons on the sign-in page fill the form; the password is the seeded demo one. */
 Alpine.data('loginFill', () => ({
-    lock() { const b = this.$el.querySelector('button[type=submit]'); if (b) b.textContent = 'Signing in…'; },
+    lock() { const b = this.$el.querySelector('button[type=submit]'); if (b) b.textContent = t('Signing in…'); },
     fill(event) {
         document.getElementById('email').value = event.currentTarget.dataset.fill;
         document.getElementById('password').value = 'password';
@@ -153,7 +155,7 @@ Alpine.data('filterBox', () => ({
     init() { this.open = this.$el.dataset.open === '1'; },
     toggle() { this.open = !this.open; },
     get boxClass() { return this.open ? 'flex' : 'hidden md:flex'; },
-    get buttonLabel() { return this.open ? 'Hide filters' : 'Filters'; },
+    get buttonLabel() { return this.open ? t('Hide filters') : t('Filters'); },
 }));
 
 /** Search-as-you-type picker (see components/ui/lookup): 250 ms after typing stops it asks the server for at most 20 matches. */
@@ -175,13 +177,13 @@ Alpine.data('lookup', () => ({
         this.hasValue = false;
         clearTimeout(this.timer);
         const q = this.$refs.input.value.trim();
-        if (q.length < 2) { this.options = []; this.message = q.length ? 'Type at least 2 letters.' : ''; this.isOpen = q.length > 0; return; }
+        if (q.length < 2) { this.options = []; this.message = q.length ? t('Type at least 2 letters.') : ''; this.isOpen = q.length > 0; return; }
         this.timer = setTimeout(() => this.search(q), 250);
     },
     async search(q) {
         if (this.controller) this.controller.abort();
         this.controller = new AbortController();
-        this.message = 'Searching…';
+        this.message = t('Searching…');
         this.isOpen = true;
         try {
             const res = await fetch(this.url + '?q=' + encodeURIComponent(q), { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' }, credentials: 'same-origin', signal: this.controller.signal });
@@ -189,10 +191,10 @@ Alpine.data('lookup', () => ({
             const data = await res.json();
             this.options = data.options.map((o, i) => ({ ...o, domId: this.$refs.input.id + '-o' + i, selected: 'false', cls: 'cursor-pointer rounded-lg px-3 py-2 hover:bg-surface-3' }));
             this.active = -1; this.activeId = '';
-            this.message = data.options.length ? (data.more ? 'More than 20 match. Type more to narrow them.' : '') : 'Nothing matches "' + q + '".';
-            this.announce = data.options.length ? data.options.length + (data.more ? '+' : '') + ' results' : 'No results';
+            this.message = data.options.length ? (data.more ? t('More than 20 match. Type more to narrow them.') : '') : t('Nothing matches ":q".', { q });
+            this.announce = data.options.length ? t(':n results', { n: data.options.length + (data.more ? '+' : '') }) : t('No results');
         } catch (e) {
-            if (e.name !== 'AbortError') { this.options = []; this.message = 'Could not search. Try again.'; this.announce = 'Could not search'; }
+            if (e.name !== 'AbortError') { this.options = []; this.message = t('Could not search. Try again.'); this.announce = t('Could not search'); }
         }
     },
     mark(i) {
@@ -310,7 +312,7 @@ Alpine.data('busyForm', () => ({
         if (!btn) return;
         if (btn.dataset.sent) { event.preventDefault(); return; }
         btn.dataset.sent = '1';
-        btn.textContent = this.$el.dataset.busy || 'Working…';
+        btn.textContent = this.$el.dataset.busy || t('Working…');
         btn.classList.add('opacity-60', 'cursor-wait');
     },
 }));
@@ -336,7 +338,7 @@ Alpine.data('copyBtn', () => ({
             setTimeout(() => (this.failed = false), 2600);
         }
     },
-    get label() { return this.done ? 'Copied' : (this.failed ? 'Press Ctrl+C' : 'Copy'); },
+    get label() { return this.done ? t('Copied') : (this.failed ? t('Press Ctrl+C') : t('Copy')); },
 }));
 
 /** "Try a lead" on the scoring page: sends the fields, shows the score and each rule that fired. Nothing is stored. */
@@ -367,7 +369,7 @@ Alpine.data('simulator', () => ({
             const d = await res.json();
             this.score = d.score;
             this.tier = d.tier;
-            this.note = d.spam ? 'Spam is never routed to anyone.' : 'Goes to the ' + d.segment + ' segment. ' + d.route_reason;
+            this.note = d.spam ? t('Spam is never routed to anyone.') : t('Goes to the :segment segment. :reason', { segment: d.segment, reason: d.route_reason });
             this.lines = d.breakdown.map((b) => ({ key: b.key, label: b.label, detail: b.detail, text: (b.points > 0 ? '+' : '') + b.points, cls: 'clock text-[14px] font-semibold ' + (b.points >= 0 ? 'text-ok' : 'text-late') }));
             this.failed = false;
             this.ready = true;
@@ -406,7 +408,7 @@ Alpine.data('peoplePicker', () => ({
         this.names = ticked.map((box) => box.dataset.name || '');
     },
     get label() {
-        if (this.count === 0) return 'Choose people';
+        if (this.count === 0) return t('Choose people');
         if (this.count <= 2) return this.names.join(', ');
         return this.names[0] + ' and ' + (this.count - 1) + ' more';
     },
@@ -421,7 +423,7 @@ Alpine.data('dirtyForm', () => ({
 /** A form that asks "are you sure?" first; the question is in data-confirm. */
 Alpine.data('confirmForm', () => ({
     ask(event) {
-        if (!window.confirm(this.$el.dataset.confirm || 'Are you sure?')) event.preventDefault();
+        if (!window.confirm(this.$el.dataset.confirm || t('Are you sure?'))) event.preventDefault();
     },
 }));
 
@@ -431,7 +433,7 @@ Alpine.data('stageMove', () => ({
         const select = event.target;
         const chosen = select.selectedOptions[0];
         const kind = chosen ? chosen.dataset.kind : '';
-        if ((kind === 'won' || kind === 'lost') && !window.confirm('Move this deal to "' + chosen.dataset.name + '"? This closes the deal.')) {
+        if ((kind === 'won' || kind === 'lost') && !window.confirm(t('Move this deal to ":name"? This closes the deal.', { name: chosen.dataset.name }))) {
             select.value = select.dataset.current;
             return;
         }
@@ -561,7 +563,7 @@ Alpine.data('leadRow', () => ({
     get clock() { return clockText(this.due, this.now); },
     get clockClass() { return 'clock text-[20px] font-semibold leading-6 ' + (this.state === 'late' ? 'text-late' : this.state === 'soon' ? 'text-warn' : 'text-ink'); },
     // Every clock says what it measures: time left to reply, or how long the reply is overdue.
-    get clockCaption() { return this.state === 'late' ? 'overdue' : this.state === 'soon' ? 'left, due soon' : 'left to reply'; },
+    get clockCaption() { return this.state === 'late' ? t('overdue') : this.state === 'soon' ? t('left, due soon') : t('left to reply'); },
     get captionClass() { return 'text-[11px] font-medium ' + (this.state === 'late' ? 'text-late' : this.state === 'soon' ? 'text-warn' : 'text-ink-3'); },
     get railClass() { return 'absolute inset-y-0 start-0 w-[3px] ' + (this.state === 'late' ? 'bg-late' : this.state === 'soon' ? 'bg-warn' : 'bg-transparent'); },
     get hasZone() { return this.zone !== ''; },

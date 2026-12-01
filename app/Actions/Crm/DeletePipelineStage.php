@@ -12,13 +12,13 @@ class DeletePipelineStage
     public function handle(PipelineStage $stage, User $actor): void
     {
         if ($stage->kind !== 'open') {
-            throw RuleViolation::because('The Won and Lost stages cannot be deleted.');
+            throw RuleViolation::because(__('The Won and Lost stages cannot be deleted.'));
         }
         if ($stage->deals()->exists()) {
-            throw RuleViolation::because('This stage still has deals. Move them to another stage first.');
+            throw RuleViolation::because(__('This stage still has deals. Move them to another stage first.'));
         }
         if (PipelineStage::where('pipeline_id', $stage->pipeline_id)->where('kind', 'open')->count() <= 1) {
-            throw RuleViolation::because('A pipeline needs at least one open stage.');
+            throw RuleViolation::because(__('A pipeline needs at least one open stage.'));
         }
 
         $name = $stage->name;

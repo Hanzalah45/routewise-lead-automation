@@ -34,7 +34,7 @@ class AutomationController extends Controller
     {
         $save->handle($request->automationAttributes(), $request->user());
 
-        return redirect()->route('automations.index')->with('status', 'Automation saved.');
+        return redirect()->route('automations.index')->with('status', __('Automation saved.'));
     }
 
     public function edit(Automation $automation, PipelineProvisioner $pipelines): View
@@ -46,7 +46,7 @@ class AutomationController extends Controller
     {
         $save->handle($request->automationAttributes(), $request->user(), $automation);
 
-        return redirect()->route('automations.index')->with('status', 'Automation updated.');
+        return redirect()->route('automations.index')->with('status', __('Automation updated.'));
     }
 
     public function toggle(Request $request, Automation $automation, ToggleAutomation $toggle): RedirectResponse
@@ -60,7 +60,7 @@ class AutomationController extends Controller
     {
         $delete->handle($automation, $request->user());
 
-        return redirect()->route('automations.index')->with('status', 'Automation deleted.');
+        return redirect()->route('automations.index')->with('status', __('Automation deleted.'));
     }
 
     /** Every stage of every pipeline; with more than one pipeline the label says which ("Renewals: Won"). */

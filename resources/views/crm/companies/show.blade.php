@@ -9,7 +9,7 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <div class="flex h-[52px] shrink-0 items-center gap-2 px-5 text-[13px] md:px-8">
-        <a href="{{ route('companies.index') }}" class="text-ink-3 transition hover:text-ink">Companies</a>
+        <a href="{{ route('companies.index') }}" class="text-ink-3 transition hover:text-ink">{{ __('Companies') }}</a>
         <span class="text-ink-3">/</span>
         <span class="truncate font-medium">{{ $company->name }}</span>
     </div>
@@ -24,7 +24,7 @@
         </div>
         @if ($canAct)
         <div class="flex flex-wrap items-center gap-1">
-            <a href="{{ route('companies.edit', $company) }}" class="{{ $btn }}">Edit</a>
+            <a href="{{ route('companies.edit', $company) }}" class="{{ $btn }}">{{ __('Edit') }}</a>
             @if (app(\App\Support\RecordVisibility::class)->canDelete($company))<x-ui.confirm-delete :action="route('companies.destroy', $company)" :message="$company->name.' will move to the trash. Its contacts and deals are kept. You can bring it back for 30 days.'"/>@endif
         </div>
         @endif
@@ -39,7 +39,7 @@
                     <span class="min-w-0"><span class="block truncate text-[14px] font-medium">{{ $c->fullName() }}</span><span class="block truncate text-[12.5px] text-ink-3">{{ $c->job_title ?? $c->email }}</span></span>
                 </a>
             @empty
-                <p class="mt-3 text-[13.5px] text-ink-3">No contacts at this company yet.</p>
+                <p class="mt-3 text-[13.5px] text-ink-3">{{ __('No contacts at this company yet.') }}</p>
             @endforelse
 
             <h2 class="mt-8 text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">Deals · {{ $company->deals->count() }}</h2>
@@ -49,18 +49,18 @@
                     <span class="shrink-0 text-[13.5px] text-ink-2">{{ \App\Support\Money::format($d->amount_cents, $d->currency) }}</span>
                 </a>
             @empty
-                <p class="mt-3 text-[13.5px] text-ink-3">No deals yet.</p>
+                <p class="mt-3 text-[13.5px] text-ink-3">{{ __('No deals yet.') }}</p>
             @endforelse
         </div></div>
 
-        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="About this company">
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[340px] lg:border-s lg:border-t-0 lg:px-6" aria-label="{{ __('About this company') }}">
             @include('crm.partials.tags', ['record' => $company, 'routeBase' => 'companies'])
-            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">About</h2>
+            <h2 class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('About') }}</h2>
             <dl class="mt-4 grid gap-4 text-[13.5px]">
                 @foreach ([['Domain', $company->domain], ['Industry', $company->industry], ['Country', $company->country], ['Owner', $company->owner?->name]] as [$label, $value])
                     <div><dt class="text-[12px] text-ink-3">{{ $label }}</dt><dd class="truncate {{ $value ? '' : 'text-ink-3' }}">{{ $value ?: 'Not on file' }}</dd></div>
                 @endforeach
-                @if ($company->notes)<div><dt class="text-[12px] text-ink-3">Notes</dt><dd class="whitespace-pre-line">{{ $company->notes }}</dd></div>@endif
+                @if ($company->notes)<div><dt class="text-[12px] text-ink-3">{{ __('Notes') }}</dt><dd class="whitespace-pre-line">{{ $company->notes }}</dd></div>@endif
             </dl>
         </aside>
     </div>

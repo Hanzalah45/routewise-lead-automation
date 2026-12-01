@@ -21,6 +21,6 @@ class ResetPasswordRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['password.confirmed' => 'The two passwords do not match.'];
+        return ['password.confirmed' => __('The two passwords do not match.')];
     }
 }

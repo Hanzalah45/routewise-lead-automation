@@ -15,7 +15,7 @@ class TwoFactor
     public function begin(User $user): string
     {
         if ($user->hasTwoFactor()) {
-            throw RuleViolation::because('Two-step sign-in is already on. Turn it off first to set it up again.');
+            throw RuleViolation::because(__('Two-step sign-in is already on. Turn it off first to set it up again.'));
         }
         $secret = Totp::secret();
         $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null])->save();
@@ -27,7 +27,7 @@ class TwoFactor
     public function confirm(User $user, string $code): array
     {
         if ($user->hasTwoFactor() || blank($user->two_factor_secret)) {
-            throw RuleViolation::because('Start the setup again to get a new secret.');
+            throw RuleViolation::because(__('Start the setup again to get a new secret.'));
         }
         $step = Totp::verify($user->two_factor_secret, $code);
         if ($step === null) {
@@ -79,7 +79,7 @@ class TwoFactor
     {
         $this->requirePassword($user, $password, $field);
         if (! $user->hasTwoFactor()) {
-            throw RuleViolation::because('Turn two-step sign-in on first.');
+            throw RuleViolation::because(__('Turn two-step sign-in on first.'));
         }
         $codes = $this->newCodes($user);
         $user->save();

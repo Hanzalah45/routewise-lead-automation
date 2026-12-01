@@ -28,7 +28,7 @@ class DeleteCrmRecord
 
         // A member may only delete what they created or own; managers and above may delete any record they can read.
         if (! app(\App\Support\RecordVisibility::class)->canDelete($record, $actor)) {
-            throw \App\Exceptions\RuleViolation::because('You can delete records you created or own. Ask a manager to delete this one.');
+            throw \App\Exceptions\RuleViolation::because(__('You can delete records you created or own. Ask a manager to delete this one.'));
         }
 
         return DB::transaction(function () use ($record, $actor, $label, $name) {

@@ -18,17 +18,17 @@ class MergeDuplicate
     public function handle(Lead $duplicate, User $actor): Lead
     {
         if ($duplicate->status !== Lead::STATUS_DUPLICATE || ! $duplicate->duplicate_of_id) {
-            throw RuleViolation::because('This lead is not a linked duplicate, so there is nothing to merge.');
+            throw RuleViolation::because(__('This lead is not a linked duplicate, so there is nothing to merge.'));
         }
         $original = Lead::visible()->find($duplicate->duplicate_of_id);
         if (! $original || $original->id === $duplicate->id) {
-            throw RuleViolation::because('The earlier lead this one was linked to is not available to you, so it cannot be merged.');
+            throw RuleViolation::because(__('The earlier lead this one was linked to is not available to you, so it cannot be merged.'));
         }
         if ($original->status === Lead::STATUS_DUPLICATE || $original->status === Lead::STATUS_SPAM) {
-            throw RuleViolation::because('The earlier lead is itself a duplicate or marked as spam. Merge it first, or mark this one as spam instead.');
+            throw RuleViolation::because(__('The earlier lead is itself a duplicate or marked as spam. Merge it first, or mark this one as spam instead.'));
         }
         if ($original->erased_at !== null || $duplicate->erased_at !== null) {
-            throw RuleViolation::because('Personal data was erased for this person, so these leads cannot be merged.');
+            throw RuleViolation::because(__('Personal data was erased for this person, so these leads cannot be merged.'));
         }
 
         return $this->merge->handle($duplicate, $original, $actor, 'duplicate');

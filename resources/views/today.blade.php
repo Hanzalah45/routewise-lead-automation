@@ -42,7 +42,7 @@
         'phone' => 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z',
     ];
     $hour = now(app(\App\Support\WorkspaceTime::class)->zone())->hour;
-    $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
+    $greeting = $hour < 12 ? __('Good morning') : ($hour < 18 ? __('Good afternoon') : __('Good evening'));
 @endphp
 
 @section('content')
@@ -54,11 +54,11 @@
                 <p class="text-[13px] text-ink-3">{{ $greeting }}, {{ $firstName }}</p>
                 <h1 class="mt-0.5 text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">
                     @if ($queue->isEmpty() && $filtering)
-                        No lead matches these filters.
+                        {{ __('No lead matches these filters.') }}
                     @elseif ($queue->isEmpty())
-                        Everyone has been answered.
+                        {{ __('Everyone has been answered.') }}
                     @else
-                        {{ number_format($matchTotal) }} {{ \Illuminate\Support\Str::plural('lead', $matchTotal) }} {{ $matchTotal === 1 ? 'needs' : 'need' }} a first reply
+                        {{ trans_choice('{1} :count lead needs a first reply|[2,*] :count leads need a first reply', $matchTotal, ['count' => number_format($matchTotal)]) }}
                     @endif
                 </h1>
                 @if ($actionLine)<p class="mt-1.5 max-w-xl text-[14px] text-ink-2">{{ $actionLine }}</p>@endif
@@ -105,7 +105,7 @@
                 <svg viewBox="0 0 24 24" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
                 <input type="search" name="q" @input="type" @search="type" value="{{ request('q') }}" maxlength="80" placeholder="{{ __('Name, email or company') }}" aria-label="{{ __('Search waiting leads') }}" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
             </div>
-            <x-ui.pick name="when" label="{{ __('Deadline') }}" :value="request('when')" :options="['' => 'Any deadline', 'overdue' => 'Overdue', 'soon' => 'Due within 5 minutes', 'later' => 'Due later']"/>
+            <x-ui.pick name="when" label="{{ __('Deadline') }}" :value="request('when')" :options="['' => __('Any deadline'), 'overdue' => __('Overdue'), 'soon' => __('Due within 5 minutes'), 'later' => __('Due later')]"/>
             <x-ui.pick name="owner" label="{{ __('Owner') }}" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
             <x-ui.pick name="source" label="{{ __('Source') }}" :value="request('source')" :options="collect(['' => 'Any source'])->union($sources->pluck('name', 'id')->all())->all()"/>
             <button class="sr-only" type="submit">{{ __('Apply filters') }}</button>
@@ -118,9 +118,9 @@
 
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1 border-y border-line px-5 py-2.5 md:px-8">
             <div><span class="clock text-[22px] font-semibold">{{ number_format($matchTotal) }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ __('waiting for a first reply') }}</span></div>
-            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ number_format($overdue) }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ $overdue === 1 ? 'is' : 'are' }} past the deadline</span></div>
-            @unless ($filtering)<div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ \Illuminate\Support\Str::plural('first reply', $contactedToday) }} sent today</span></div>@endunless
-            <div class="hidden w-full text-[12.5px] text-ink-3 md:block md:text-end xl:ms-auto xl:w-auto"><span x-show="failed" x-cloak class="text-warn">{{ __('Could not update. Trying again.') }} </span><span>Live · updated {{ now(app(\App\Support\WorkspaceTime::class)->zone())->format('g:i:s A') }}</span></div>
+            <div><span class="clock text-[22px] font-semibold {{ $overdue ? 'text-late' : '' }}">{{ number_format($overdue) }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ trans_choice('{1} is past the deadline|[0,*] are past the deadline', $overdue) }}</span></div>
+            @unless ($filtering)<div><span class="clock text-[22px] font-semibold">{{ $contactedToday }}</span> <span class="ms-1 text-[12px] text-ink-3">{{ trans_choice('{1} first reply sent today|[0,*] first replies sent today', $contactedToday) }}</span></div>@endunless
+            <div class="hidden w-full text-[12.5px] text-ink-3 md:block md:text-end xl:ms-auto xl:w-auto"><span x-show="failed" x-cloak class="text-warn">{{ __('Could not update. Trying again.') }} </span><span>{{ __('Live · updated :time', ['time' => now(app(\App\Support\WorkspaceTime::class)->zone())->format('g:i:s A')]) }}</span></div>
         </div>
 
         <div data-today-list class="min-h-0 flex-1 overflow-y-auto pb-6">

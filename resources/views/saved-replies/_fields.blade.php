@@ -1,7 +1,7 @@
 {{-- The fields of a saved reply. $reply is an existing reply, or a new one holding the starting values. --}}
 <div class="flex flex-col gap-4">
     <x-ui.f-input name="title" label="Name" required maxlength="60" :value="$reply->title" placeholder="Thanks, can we call you?" hint="2 to 60 characters. Your team sees this name in the list when replying."/>
-    <x-ui.f-select name="channel" label="Where it can be used" required>
+    <x-ui.f-select name="channel" label="{{ __('Where it can be used') }}" required>
         @foreach (\App\Models\SavedReply::CHANNELS as $key => $label)<option value="{{ $key }}" @selected(old('channel', $reply->channel ?: 'any') === $key)>{{ $label }}</option>@endforeach
     </x-ui.f-select>
     <x-ui.f-input name="subject" label="Email subject (optional)" maxlength="150" :value="$reply->subject" placeholder="Thanks for contacting {business}" hint="Only used for email. Leave it empty and type the subject when you send."/>

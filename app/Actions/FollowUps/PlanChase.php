@@ -32,10 +32,10 @@ class PlanChase
     public function handle(Lead $lead, string $preset, string $kind, User $actor): array
     {
         if (! isset(self::PRESETS[$preset]) || ! isset(self::KINDS[$kind])) {
-            throw RuleViolation::because('Choose when to follow up and how.');
+            throw RuleViolation::because(__('Choose when to follow up and how.'));
         }
         if (FollowUp::where('lead_id', $lead->id)->where('status', 'open')->where('stops_on_reply', true)->exists()) {
-            throw RuleViolation::because('A chase is already planned for this lead. Cancel it first to plan another.');
+            throw RuleViolation::because(__('A chase is already planned for this lead. Cancel it first to plan another.'));
         }
 
         $days = self::PRESETS[$preset]['days'];

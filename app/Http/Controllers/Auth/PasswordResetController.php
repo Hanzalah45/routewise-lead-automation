@@ -23,7 +23,7 @@ class PasswordResetController extends Controller
     {
         Password::sendResetLink($request->only('email'));
 
-        return back()->with('status', 'If that address has an account, a reset link is on its way.');
+        return back()->with('status', __('If that address has an account, a reset link is on its way.'));
     }
 
     public function show(Request $request, string $token): View
@@ -35,6 +35,6 @@ class PasswordResetController extends Controller
     {
         $reset->handle($request->validated());
 
-        return redirect()->route('login')->with('status', 'Your password was changed. Sign in with the new one.');
+        return redirect()->route('login')->with('status', __('Your password was changed. Sign in with the new one.'));
     }
 }

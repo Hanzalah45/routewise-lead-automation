@@ -30,7 +30,7 @@ class MyAlertsController extends Controller
         $data = $request->validate([
             'quiet_from' => ['nullable', 'string', 'regex:'.self::TIME],
             'quiet_to' => ['nullable', 'string', 'regex:'.self::TIME],
-        ], ['quiet_from.regex' => 'Enter the time as hours and minutes, for example 22:00.', 'quiet_to.regex' => 'Enter the time as hours and minutes, for example 07:00.'], ['quiet_from' => 'quiet from', 'quiet_to' => 'quiet until']);
+        ], ['quiet_from.regex' => __('Enter the time as hours and minutes, for example 22:00.'), 'quiet_to.regex' => __('Enter the time as hours and minutes, for example 07:00.')], ['quiet_from' => 'quiet from', 'quiet_to' => 'quiet until']);
 
         $from = $data['quiet_from'] ?? null;
         $to = $data['quiet_to'] ?? null;
@@ -46,6 +46,6 @@ class MyAlertsController extends Controller
             'email_arrived' => $request->boolean('email_arrived'), 'email_mentions' => $request->boolean('email_mentions'), 'email_nudges' => $request->boolean('email_nudges'),
         ]);
 
-        return redirect()->route('my-alerts.edit')->with('status', 'Your alert settings are saved.');
+        return redirect()->route('my-alerts.edit')->with('status', __('Your alert settings are saved.'));
     }
 }

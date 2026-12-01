@@ -10,20 +10,20 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Search</h1>
-        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">Find a person, company, deal or tag by name, email, phone number or company. You only see the records you are allowed to see.</p>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Search') }}</h1>
+        <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ __('Find a person, company, deal or tag by name, email, phone number or company. You only see the records you are allowed to see.') }}</p>
         <form method="get" action="{{ route('search') }}" role="search" class="mt-4 flex max-w-xl flex-wrap items-center gap-2">
-            <label for="search-q" class="sr-only">Search (at least 2 characters)</label>
-            <input id="search-q" type="search" name="q" value="{{ $q }}" maxlength="100" required minlength="2" autofocus autocomplete="off" placeholder="Name, email, phone or company"
+            <label for="search-q" class="sr-only">{{ __('Search (at least 2 characters)') }}</label>
+            <input id="search-q" type="search" name="q" value="{{ $q }}" maxlength="100" required minlength="2" autofocus autocomplete="off" placeholder="{{ __('Name, email, phone or company') }}"
                    class="h-11 min-w-0 flex-1 basis-56 rounded-xl border bg-surface px-3.5 text-[14.5px] outline-none transition placeholder:text-ink-3 focus:border-accent {{ $tooShort ? 'border-late' : 'border-line' }}">
-            <button type="submit" class="h-11 rounded-xl bg-accent px-5 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Search</button>
+            <button type="submit" class="h-11 rounded-xl bg-accent px-5 text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">{{ __('Search') }}</button>
         </form>
-        @if ($tooShort)<p class="mt-2 text-[12.5px] text-late" role="alert">Type at least 2 characters.</p>@endif
+        @if ($tooShort)<p class="mt-2 text-[12.5px] text-late" role="alert">{{ __('Type at least 2 characters.') }}</p>@endif
     </header>
 
     @if ($results !== null)
         @if (! $any)
-            <p class="mx-5 mb-8 max-w-xl rounded-xl bg-surface-2 px-4 py-3 text-[14px] text-ink-2 md:mx-8" role="status">Nothing found for <b class="text-ink">{{ $q }}</b>. Try fewer letters, or a different spelling, email or phone number.</p>
+            <p class="mx-5 mb-8 max-w-xl rounded-xl bg-surface-2 px-4 py-3 text-[14px] text-ink-2 md:mx-8" role="status">{{ __('Nothing found for') }} <b class="text-ink">{{ $q }}</b>{{ __('. Try fewer letters, or a different spelling, email or phone number.') }}</p>
         @else
             @foreach ([
                 'leads' => ['Leads', fn ($l) => route('leads.focus', $l->uuid), route('leads.list', ['q' => $q])],

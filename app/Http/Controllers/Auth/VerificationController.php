@@ -24,16 +24,16 @@ class VerificationController extends Controller
             AuditLog::record('auth.email_verified', $request->user());
         }
 
-        return redirect()->intended(route('today'))->with('status', 'Your email address is verified.');
+        return redirect()->intended(route('today'))->with('status', __('Your email address is verified.'));
     }
 
     public function resend(Request $request): RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->route('today')->with('status', 'Your email address is already verified.');
+            return redirect()->route('today')->with('status', __('Your email address is already verified.'));
         }
         $request->user()->sendEmailVerificationNotification();
 
-        return back()->with('status', 'We sent a new verification link. It can take a minute to arrive.');
+        return back()->with('status', __('We sent a new verification link. It can take a minute to arrive.'));
     }
 }

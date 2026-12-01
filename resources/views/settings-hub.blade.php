@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'Settings')
+@section('title', __('Settings'))
 
 @php
     $ic = [
@@ -70,8 +70,8 @@
 @section('content')
 <div class="min-h-0 flex-1 overflow-y-auto">
     <header class="px-5 pt-6 pb-5 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Settings</h1>
-        <p class="mt-1 text-[14px] text-ink-2">Everything else in HizFlow lives here, grouped by what you are trying to do.</p>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Settings') }}</h1>
+        <p class="mt-1 text-[14px] text-ink-2">{{ __('Everything else in HizFlow lives here, grouped by what you are trying to do.') }}</p>
     </header>
 
     <div class="grid gap-x-10 gap-y-9 border-t border-line px-5 py-7 md:px-8 lg:grid-cols-2">
@@ -101,8 +101,8 @@
     </div>
 
     <details class="border-t border-line px-5 py-6 md:px-8">
-        <summary class="cursor-pointer text-[13.5px] font-medium text-ink-2 hover:text-ink">More tools</summary>
-        <p class="mt-2 text-[13px] text-ink-3">More screens: contacts, companies, reports and logs.</p>
+        <summary class="cursor-pointer text-[13.5px] font-medium text-ink-2 hover:text-ink">{{ __('More tools') }}</summary>
+        <p class="mt-2 text-[13px] text-ink-3">{{ __('More screens: contacts, companies, reports and logs.') }}</p>
         <ul class="mt-4 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3" role="list">
             @foreach (collect($more)->filter(fn ($m) => $m[2]) as [$name, $href])
                 <li><a href="{{ $href }}" class="block rounded-lg px-3 py-2 text-[13.5px] text-ink-2 transition hover:bg-surface-2 hover:text-ink">{{ $name }}</a></li>
@@ -111,9 +111,9 @@
     </details>
 
     <div class="border-t border-line px-5 py-6 md:px-8">
-        <p class="text-[13px] text-ink-3">Signed in as <b class="font-medium text-ink-2">{{ auth()->user()->email }}</b></p>
+        <p class="text-[13px] text-ink-3">{{ __('Signed in as') }} <b class="font-medium text-ink-2">{{ auth()->user()->email }}</b></p>
         <form method="post" action="{{ route('logout') }}" class="mt-3">@csrf
-            <button type="submit" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">Sign out</button>
+            <button type="submit" class="inline-flex h-10 items-center rounded-xl border border-line-strong px-4 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface-3">{{ __('Sign out') }}</button>
         </form>
     </div>
 </div>

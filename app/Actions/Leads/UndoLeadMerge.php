@@ -20,25 +20,25 @@ class UndoLeadMerge
     public function handle(LeadMerge $merge, User $actor): Lead
     {
         if ($merge->undone_at !== null) {
-            throw RuleViolation::because('This merge was already undone.');
+            throw RuleViolation::because(__('This merge was already undone.'));
         }
         if (! $merge->isOpen()) {
             throw RuleViolation::because('A merge can be undone for '.LeadMerge::DAYS.' days. This one is older.');
         }
         $survivor = Lead::visible()->find($merge->survivor_id);
         if (! $survivor) {
-            throw RuleViolation::because('The lead that stayed is no longer available, so this merge cannot be undone.');
+            throw RuleViolation::because(__('The lead that stayed is no longer available, so this merge cannot be undone.'));
         }
         if ($survivor->erased_at !== null) {
-            throw RuleViolation::because('Personal data was erased for this person, so this merge cannot be undone.');
+            throw RuleViolation::because(__('Personal data was erased for this person, so this merge cannot be undone.'));
         }
         $d = $merge->data();
         $row = $d['source_row'] ?? null;
         if (! is_array($row) || ! isset($row['id'])) {
-            throw RuleViolation::because('The saved copy of this merge is damaged, so it cannot be undone.');
+            throw RuleViolation::because(__('The saved copy of this merge is damaged, so it cannot be undone.'));
         }
         if (DB::table('leads')->where('id', $row['id'])->exists()) {
-            throw RuleViolation::because('A lead with this number exists again, so the merge cannot be undone.');
+            throw RuleViolation::because(__('A lead with this number exists again, so the merge cannot be undone.'));
         }
 
         return DB::transaction(function () use ($merge, $survivor, $actor, $d, $row) {
@@ -53,10 +53,10 @@ class UndoLeadMerge
                 $row['duplicate_of_id'] = null;
             }
             if (! DB::table('lead_sources')->where('id', $row['lead_source_id'])->exists()) {
-                throw RuleViolation::because('The source this lead came from was deleted, so the merge cannot be undone.');
+                throw RuleViolation::because(__('The source this lead came from was deleted, so the merge cannot be undone.'));
             }
             if (! empty($row['external_id']) && DB::table('leads')->where('lead_source_id', $row['lead_source_id'])->where('external_id', $row['external_id'])->exists()) {
-                throw RuleViolation::because('The same enquiry was received again since, so the merge cannot be undone.');
+                throw RuleViolation::because(__('The same enquiry was received again since, so the merge cannot be undone.'));
             }
 
             DB::table('leads')->insert($row);

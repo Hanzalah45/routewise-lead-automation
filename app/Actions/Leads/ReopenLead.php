@@ -12,10 +12,10 @@ class ReopenLead
     public function handle(Lead $lead, User $actor): Lead
     {
         if (! $lead->isClosed()) {
-            throw RuleViolation::because('This lead is not closed.');
+            throw RuleViolation::because(__('This lead is not closed.'));
         }
         if ($lead->erased_at !== null) {
-            throw RuleViolation::because('This person asked for their data to be erased, so there is nobody to reply to. The lead cannot be reopened.');
+            throw RuleViolation::because(__('This person asked for their data to be erased, so there is nobody to reply to. The lead cannot be reopened.'));
         }
         $was = Lead::closeLabel($lead->closed_reason);
         $lead->update(['closed_at' => null, 'closed_reason' => null, 'closed_by' => null]);

@@ -23,7 +23,7 @@ class ScheduleFollowUp
             throw RuleViolation::because('This lead is '.$lead->status.', so nothing can be scheduled for it.');
         }
         if ($lead->isClosed()) {
-            throw RuleViolation::because('This lead is closed. Reopen it to plan a follow-up.');
+            throw RuleViolation::because(__('This lead is closed. Reopen it to plan a follow-up.'));
         }
 
         $existing = FollowUp::where('lead_id', $lead->id)->where('status', 'open')->where('kind', $kind)->where('due_at', $dueAt)->first();

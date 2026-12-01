@@ -188,4 +188,13 @@ class LanguagesTest extends TestCase
         $this->assertStringContainsString("html[lang=ar]", $text);
         $this->assertStringContainsString('.lang-switch', $text);
     }
+
+    public function test_every_sentence_the_browser_script_builds_is_in_the_source_list(): void
+    {
+        $source = json_decode(file_get_contents(base_path('lang/_source.json')), true);
+
+        foreach (\App\Support\JsStrings::KEYS as $key) {
+            $this->assertArrayHasKey($key, $source, "Missing from lang/_source.json: {$key}");
+        }
+    }
 }

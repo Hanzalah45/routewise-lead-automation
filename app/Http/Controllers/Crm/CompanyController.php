@@ -37,7 +37,7 @@ class CompanyController extends Controller
     {
         $company = $save->handle($request->validated(), $request->user());
 
-        return redirect()->route('companies.show', $company)->with('status', 'Company saved.');
+        return redirect()->route('companies.show', $company)->with('status', __('Company saved.'));
     }
 
     public function edit(Company $company): View
@@ -49,14 +49,14 @@ class CompanyController extends Controller
     {
         $save->handle($request->validated(), $request->user(), $company);
 
-        return redirect()->route('companies.show', $company)->with('status', 'Company updated.');
+        return redirect()->route('companies.show', $company)->with('status', __('Company updated.'));
     }
 
     public function destroy(Request $request, Company $company, DeleteCrmRecord $delete): RedirectResponse
     {
         $item = $delete->handle($company, $request->user());
 
-        return redirect()->route('companies.index')->with('status', 'Company deleted. Its contacts and deals were kept. It stays in the trash for 30 days.')->with('undo_item', $item->id);
+        return redirect()->route('companies.index')->with('status', __('Company deleted. Its contacts and deals were kept. It stays in the trash for 30 days.'))->with('undo_item', $item->id);
     }
 
     /** @return array<string,mixed> */

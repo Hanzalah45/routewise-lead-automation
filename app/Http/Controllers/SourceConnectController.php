@@ -40,7 +40,7 @@ class SourceConnectController extends Controller
                 }
             }],
             'thanks_message' => ['nullable', 'string', 'max:200'],
-        ], ['allowed_origins.max' => 'The list of websites is too long.', 'thanks_message.max' => 'The thank-you message can be at most 200 characters.']);
+        ], ['allowed_origins.max' => __('The list of websites is too long.'), 'thanks_message.max' => __('The thank-you message can be at most 200 characters.')]);
 
         $enabled = $request->boolean('form_enabled');
         $source->update([
@@ -62,8 +62,8 @@ class SourceConnectController extends Controller
             'meta_page_id' => ['required', 'string', 'regex:/^[0-9]{5,30}$/'],
             'meta_token' => ['required', 'string', 'min:20', 'max:1000'],
         ], [
-            'meta_page_id.required' => 'Enter the number of your Facebook Page.', 'meta_page_id.regex' => 'The Page number is only digits, for example 112233445566.',
-            'meta_token.required' => 'Paste the access token for the Page.', 'meta_token.min' => 'That access token looks too short. Copy the whole token.',
+            'meta_page_id.required' => __('Enter the number of your Facebook Page.'), 'meta_page_id.regex' => __('The Page number is only digits, for example 112233445566.'),
+            'meta_token.required' => __('Paste the access token for the Page.'), 'meta_token.min' => __('That access token looks too short. Copy the whole token.'),
         ]);
 
         $taken = LeadSource::withoutGlobalScope('workspace')->where('meta_page_id', $data['meta_page_id'])->where('id', '!=', $source->id)->exists();
@@ -95,7 +95,7 @@ class SourceConnectController extends Controller
         $source->save();
         AuditLog::record('source.meta_disconnected', $request->user(), $source);
 
-        return redirect()->route('sources.connect', $source)->with('status', 'Facebook is disconnected. Leads from its forms no longer arrive here.');
+        return redirect()->route('sources.connect', $source)->with('status', __('Facebook is disconnected. Leads from its forms no longer arrive here.'));
     }
 
     /** Sends a real test through the public form address, so the whole path (guard, lead, routing) is exercised. */
@@ -119,8 +119,8 @@ class SourceConnectController extends Controller
             $lead = Lead::where('email', "test.visitor+{$stamp}@routewise-demo.example")->latest('id')->first();
 
             return $lead
-                ? redirect()->route('leads.show', $lead)->with('status', 'The form works. This test message arrived as a lead.')
-                : redirect()->route('sources.connect', $source)->with('status', 'The form answered, but no lead was created.');
+                ? redirect()->route('leads.show', $lead)->with('status', __('The form works. This test message arrived as a lead.'))
+                : redirect()->route('sources.connect', $source)->with('status', __('The form answered, but no lead was created.'));
         }
 
         return redirect()->route('sources.connect', $source)->with('error', 'The form did not accept the test: '.($json['message'] ?? 'unknown reason').' Nothing was saved.');

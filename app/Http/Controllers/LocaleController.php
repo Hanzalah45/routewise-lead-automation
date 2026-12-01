@@ -14,7 +14,7 @@ class LocaleController extends Controller
     {
         $code = $request->input('locale');
         if (! Locales::isSupported($code)) {
-            return back()->with('error', 'That language is not available.');
+            return back()->with('error', __('That language is not available.'));
         }
         if ($user = $request->user()) {
             $user->forceFill(['locale' => $code])->save();

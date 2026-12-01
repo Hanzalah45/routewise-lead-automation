@@ -37,7 +37,7 @@ class TrashController extends Controller
         abort_unless($visibility->canDelete($trashItem, $request->user()), 403);
         $trash->purge($trashItem, $request->user());
 
-        return redirect()->route('trash.index')->with('status', 'Removed for good.');
+        return redirect()->route('trash.index')->with('status', __('Removed for good.'));
     }
 
     /** Everything for managers and above; otherwise only what the person created or owns. */

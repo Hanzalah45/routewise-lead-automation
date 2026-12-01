@@ -18,7 +18,7 @@ class SavedViewController extends Controller
         $params = SavedView::clean((array) $request->input('filters', []));
 
         if ($params === []) {
-            return back()->with('error', 'Choose at least one filter first, then save the view.');
+            return back()->with('error', __('Choose at least one filter first, then save the view.'));
         }
         if (SavedView::count() >= SavedView::MAX_PER_WORKSPACE) {
             return back()->with('error', 'You have '.SavedView::MAX_PER_WORKSPACE.' saved views already. Delete one you no longer use.');

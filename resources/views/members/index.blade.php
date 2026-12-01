@@ -1,5 +1,5 @@
 @extends('layouts.shell')
-@section('title', 'People and roles')
+@section('title', __('People and roles'))
 
 @php
     $me = auth()->user();
@@ -10,8 +10,8 @@
 @section('content')
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <header class="px-5 pt-6 pb-4 md:px-8">
-        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">People and roles</h1>
-        <p class="mt-1 text-[14px] text-ink-2">Who can sign in to {{ $workspace->name }}, and what they may do. Choosing who leads are given to is a different list: <a href="{{ route('owners.index') }}" class="underline">Lead owners</a>.</p>
+        <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('People and roles') }}</h1>
+        <p class="mt-1 text-[14px] text-ink-2">Who can sign in to {{ $workspace->name }}, and what they may do. Choosing who leads are given to is a different list: <a href="{{ route('owners.index') }}" class="underline">{{ __('Lead owners') }}</a>.</p>
     </header>
 
     <div class="flex min-h-0 flex-1 flex-col border-t border-line lg:flex-row">
@@ -22,7 +22,7 @@
                     <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3.5 md:px-8">
                         <span class="av av-{{ crc32($m->user->name) % 6 }} grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold">{{ $m->user->initials() }}</span>
                         <span class="min-w-0 flex-1 basis-48">
-                            <span class="flex items-center gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $m->user->name }}</span>@if ($m->user_id === $me->id)<span class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">You</span>@endif</span>
+                            <span class="flex items-center gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $m->user->name }}</span>@if ($m->user_id === $me->id)<span class="rounded-md bg-surface-3 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">{{ __('You') }}</span>@endif</span>
                             <span class="block truncate text-[13px] text-ink-3">{{ $m->user->email }}</span>
                         </span>
                         @if ($m->rank() <= $myRank)
@@ -41,10 +41,10 @@
                 @endforeach
             </ul>
 
-            <h2 class="border-t border-line px-5 pt-5 pb-1 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3 md:px-8">Invitations</h2>
+            <h2 class="border-t border-line px-5 pt-5 pb-1 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3 md:px-8">{{ __('Invitations') }}</h2>
             <p class="px-5 pb-2 text-[12.5px] text-ink-3 md:px-8">Links work for {{ \App\Models\Invitation::VALID_DAYS }} days and only for the invited address.</p>
             @if ($invitations->isEmpty())
-                <p class="border-t border-line px-5 py-6 text-[13.5px] text-ink-3 md:px-8">No invitations yet.</p>
+                <p class="border-t border-line px-5 py-6 text-[13.5px] text-ink-3 md:px-8">{{ __('No invitations yet.') }}</p>
             @else
                 <ul role="list">
                     @foreach ($invitations as $i)
@@ -59,17 +59,17 @@
             @endif
         </div>
 
-        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[360px] lg:border-s lg:border-t-0 lg:px-6" aria-label="Invite and roles">
-            <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">Invite someone</h2>
+        <aside class="w-full shrink-0 border-t border-line px-5 py-6 lg:w-[360px] lg:border-s lg:border-t-0 lg:px-6" aria-label="{{ __('Invite and roles') }}">
+            <h2 class="text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Invite someone') }}</h2>
             <form method="post" action="{{ route('members.invite') }}" novalidate class="mt-4 grid gap-4">@csrf
-                <x-ui.f-input name="email" label="Email" type="email" required maxlength="190" placeholder="name@company.com"/>
-                <x-ui.f-select name="role" label="Role" required>@foreach ($assignable as $role)<option value="{{ $role }}" @selected(old('role', 'member') === $role)>{{ \App\Support\Roles::label($role) }}</option>@endforeach</x-ui.f-select>
-                <button type="submit" class="h-11 rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">Send invitation</button>
+                <x-ui.f-input name="email" label="{{ __('Email') }}" type="email" required maxlength="190" placeholder="name@company.com"/>
+                <x-ui.f-select name="role" label="{{ __('Role') }}" required>@foreach ($assignable as $role)<option value="{{ $role }}" @selected(old('role', 'member') === $role)>{{ \App\Support\Roles::label($role) }}</option>@endforeach</x-ui.f-select>
+                <button type="submit" class="h-11 rounded-xl bg-accent text-[14.5px] font-medium text-accent-ink transition hover:opacity-90 active:scale-[.98]">{{ __('Send invitation') }}</button>
             </form>
 
-            <p class="mt-3 text-[12.5px] text-ink-3">Want a role of your own, like "Sales rep"? Make one under <a href="{{ route('roles.index') }}" class="font-medium underline">Custom roles</a>, then give it to a person here after they join.</p>
+            <p class="mt-3 text-[12.5px] text-ink-3">{{ __('Want a role of your own, like "Sales rep"? Make one under') }} <a href="{{ route('roles.index') }}" class="font-medium underline">{{ __('Custom roles') }}</a>{{ __(', then give it to a person here after they join.') }}</p>
 
-            <h2 class="mt-8 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">What each role can do</h2>
+            <h2 class="mt-8 text-[12px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('What each role can do') }}</h2>
             <dl class="mt-3 grid gap-3 text-[13px]">
                 @foreach ($roles as $name => $what)<div><dt class="font-medium">{{ \App\Support\Roles::label($name) }}</dt><dd class="text-ink-3">{{ $what }}</dd></div>@endforeach
             </dl>

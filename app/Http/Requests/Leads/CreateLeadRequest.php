@@ -37,6 +37,6 @@ class CreateLeadRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['email.required_without' => 'Enter an email address or a phone number.', 'phone.required_without' => 'Enter an email address or a phone number.', 'temperature_reason.prohibited_unless' => 'Choose a temperature first, or leave the reason empty.', 'phone.regex' => 'Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.'];
+        return ['email.required_without' => 'Enter an email address or a phone number.', 'phone.required_without' => 'Enter an email address or a phone number.', 'temperature_reason.prohibited_unless' => 'Choose a temperature first, or leave the reason empty.', 'phone.regex' => __('Enter a phone number with digits, spaces and + ( ) - . only, for example +971 4 555 0188.')];
     }
 }

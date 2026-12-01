@@ -49,7 +49,7 @@ class DealController extends Controller
     {
         $deal = $save->handle($request->dealAttributes(), $request->user());
 
-        return redirect()->route('deals.show', $deal)->with('status', 'Deal created.');
+        return redirect()->route('deals.show', $deal)->with('status', __('Deal created.'));
     }
 
     public function edit(Deal $deal): View
@@ -61,7 +61,7 @@ class DealController extends Controller
     {
         $save->handle($request->dealAttributes(), $request->user(), $deal);
 
-        return redirect()->route('deals.show', $deal)->with('status', 'Deal updated.');
+        return redirect()->route('deals.show', $deal)->with('status', __('Deal updated.'));
     }
 
     public function move(MoveDealRequest $request, Deal $deal, MoveDeal $move): RedirectResponse
@@ -82,7 +82,7 @@ class DealController extends Controller
     {
         $item = $delete->handle($deal, $request->user());
 
-        return redirect()->route('deals.index')->with('status', 'Deal deleted. It stays in the trash for 30 days.')->with('undo_item', $item->id);
+        return redirect()->route('deals.index')->with('status', __('Deal deleted. It stays in the trash for 30 days.'))->with('undo_item', $item->id);
     }
 
     /** @return array<string,mixed> */

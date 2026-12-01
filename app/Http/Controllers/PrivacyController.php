@@ -49,7 +49,7 @@ class PrivacyController extends Controller
         }
         $found = $people->find($id);
         if ($this->isEmpty($found)) {
-            return redirect()->route('privacy.index', ['q' => $request->query('q')])->with('error', 'Nothing is held about that person, so there is nothing to download.');
+            return redirect()->route('privacy.index', ['q' => $request->query('q')])->with('error', __('Nothing is held about that person, so there is nothing to download.'));
         }
         AuditLog::record('privacy.exported', $request->user(), null, ['fingerprint' => $people->fingerprint($id), 'found' => array_filter($found['counts'])]);
 
@@ -67,9 +67,9 @@ class PrivacyController extends Controller
             'q' => ['required', 'string', 'max:254'],
             'confirm' => ['required', 'string'],
             'reference' => ['nullable', 'string', 'max:120'],
-        ], ['confirm.required' => 'Type ERASE to confirm.']);
+        ], ['confirm.required' => __('Type ERASE to confirm.')]);
         if (trim($data['confirm']) !== 'ERASE') {
-            return back()->withInput()->with('error', 'Nothing was erased. Type ERASE (capital letters) in the box to confirm.');
+            return back()->withInput()->with('error', __('Nothing was erased. Type ERASE (capital letters) in the box to confirm.'));
         }
         try {
             $id = $people->parse($data['q']);
@@ -78,10 +78,10 @@ class PrivacyController extends Controller
         }
         $found = $people->find($id);
         if ($this->isEmpty($found)) {
-            return redirect()->route('privacy.index', ['q' => $data['q']])->with('error', 'Nothing is held about that person any more. Nothing was changed.');
+            return redirect()->route('privacy.index', ['q' => $data['q']])->with('error', __('Nothing is held about that person any more. Nothing was changed.'));
         }
         if ($found['team_member']) {
-            return redirect()->route('privacy.index', ['q' => $data['q']])->with('error', 'This address belongs to a member of your team. Remove them on the People page instead. Nothing was changed.');
+            return redirect()->route('privacy.index', ['q' => $data['q']])->with('error', __('This address belongs to a member of your team. Remove them on the People page instead. Nothing was changed.'));
         }
 
         $done = $people->erase($id, $found, $request->user(), $data['reference'] ?? null);

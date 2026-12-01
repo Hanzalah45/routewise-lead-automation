@@ -73,10 +73,10 @@ class PublicBookingController extends Controller
             'slot' => ['required', 'string', 'max:40'],
             'agree' => ['accepted'],
             'website' => ['nullable', 'string', 'max:200'],
-        ], ['agree.accepted' => 'Please tick the box so we may contact you about this booking.', 'slot.required' => 'Please choose a time.'], ['name' => 'name', 'email' => 'email address', 'phone' => 'phone number', 'note' => 'note']);
+        ], ['agree.accepted' => 'Please tick the box so we may contact you about this booking.', 'slot.required' => __('Please choose a time.')], ['name' => 'name', 'email' => 'email address', 'phone' => 'phone number', 'note' => 'note']);
 
         if (filled($data['website'] ?? null)) {   // a hidden field only robots fill in: look as if it worked, store nothing
-            return redirect()->route('book.page', $slug)->with('status', 'Thank you.');
+            return redirect()->route('book.page', $slug)->with('status', __('Thank you.'));
         }
         try {
             $start = Carbon::createFromFormat('Y-m-d\TH:i:s\Z', $data['slot'], 'UTC');

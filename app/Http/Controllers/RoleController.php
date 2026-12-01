@@ -79,7 +79,7 @@ class RoleController extends Controller
     private function planBlock(): ?RedirectResponse
     {
         return app(\App\Services\Billing\Entitlements::class)->allows('custom_roles')
-            ? null : back()->with('error', 'Custom roles are not part of your plan. They are included in Growth: see Plan and usage.');
+            ? null : back()->with('error', __('Custom roles are not part of your plan. They are included in Growth: see Plan and usage.'));
     }
 
     /** @return array<string,mixed> */
@@ -89,7 +89,7 @@ class RoleController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:40'],
             'base_role' => ['required', Rule::in(array_keys(CustomRole::BASES))],
             'scope' => ['required', Rule::in(array_keys(CustomRole::SCOPES))],
-        ], ['base_role.in' => 'Choose viewer, member or manager.', 'scope.in' => 'Choose which leads this role can read.'], ['base_role' => 'starting role', 'scope' => 'leads they can read']);
+        ], ['base_role.in' => __('Choose viewer, member or manager.'), 'scope.in' => __('Choose which leads this role can read.')], ['base_role' => 'starting role', 'scope' => 'leads they can read']);
 
         $data['name'] = trim($data['name']);
         if (CustomRole::where('name', $data['name'])->when($except, fn ($q) => $q->where('id', '!=', $except->id))->exists()) {

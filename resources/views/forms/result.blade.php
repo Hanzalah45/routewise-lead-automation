@@ -19,7 +19,7 @@
 <main role="{{ $ok ? 'status' : 'alert' }}">
     <h1>{{ $ok ? 'Thank you' : 'Your message was not sent' }}</h1>
     <p>{{ $message }}</p>
-    @unless ($ok)<p style="margin-top:16px">@if (! empty($back))<a href="{{ $back }}">Go back and try again</a>@else Use your browser's back button to correct it and try again.@endif</p>@endunless
+    @unless ($ok)<p style="margin-top:16px">@if (! empty($back))<a href="{{ $back }}">{{ __('Go back and try again') }}</a>@else Use your browser's back button to correct it and try again.@endif</p>@endunless
 </main>
 </body>
 </html>

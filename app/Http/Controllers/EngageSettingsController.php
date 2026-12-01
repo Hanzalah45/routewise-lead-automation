@@ -76,6 +76,6 @@ class EngageSettingsController extends Controller
             'messaging.auto_reply' => $request->boolean('auto_reply') ? 1 : 0, 'messaging.brand' => $data['brand'],
         ]);
 
-        return redirect()->route('engage.settings')->with('status', 'Response time settings saved. New leads use them straight away.');
+        return redirect()->route('engage.settings')->with('status', __('Response time settings saved. New leads use them straight away.'));
     }
 }

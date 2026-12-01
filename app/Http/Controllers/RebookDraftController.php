@@ -25,13 +25,13 @@ class RebookDraftController extends Controller
         $back = fn () => redirect()->route('leads.show', $lead->uuid);
         $missed = self::missed($lead);
         if (! $missed) {
-            return $back()->with('error', 'This lead has no recent missed meeting.');
+            return $back()->with('error', __('This lead has no recent missed meeting.'));
         }
         if (! $settings->enabled()) {
-            return $back()->with('error', 'Turn on the booking page first (Settings > Booking page), so there is a link to offer.');
+            return $back()->with('error', __('Turn on the booking page first (Settings > Booking page), so there is a link to offer.'));
         }
         if (! SendLeadEmail::canEmail($lead) || $lead->erased_at !== null) {
-            return $back()->with('error', 'This lead has no usable email address, or did not agree to be contacted.');
+            return $back()->with('error', __('This lead has no usable email address, or did not agree to be contacted.'));
         }
         $first = trim((string) $lead->first_name) ?: 'there';
         $link = route('book.page', app(CurrentWorkspace::class)->require()->slug);
