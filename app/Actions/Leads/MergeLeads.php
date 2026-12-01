@@ -106,9 +106,12 @@ class MergeLeads
             }
 
             $moved = array_map('count', $undo['moved']);
+            $n = fn (int $count, string $one, string $many) => $count.' '.($count === 1 ? $one : $many);
+            $counts = $n($moved['lead_events'], 'history line', 'history lines').', '.$n($moved['messages'], 'message', 'messages').', '.$n($moved['follow_ups'], 'follow-up', 'follow-ups').', '
+                .$n($moved['meetings'], 'meeting', 'meetings').' and '.$n($moved['call_records'], 'call', 'calls');
             $text = $how === 'duplicate'
-                ? "{$actor->name} merged a duplicate enquiry received {$when} into this lead ({$moved['lead_events']} history lines, {$moved['messages']} messages, {$moved['follow_ups']} follow-ups, {$moved['meetings']} meetings and {$moved['call_records']} calls moved)."
-                : "{$actor->name} merged the lead {$other->fullName()} (received {$when}) into this lead ({$moved['lead_events']} history lines, {$moved['messages']} messages, {$moved['follow_ups']} follow-ups, {$moved['meetings']} meetings and {$moved['call_records']} calls moved).";
+                ? "{$actor->name} merged a duplicate enquiry received {$when} into this lead ({$counts} moved)."
+                : "{$actor->name} merged the lead {$other->fullName()} (received {$when}) into this lead ({$counts} moved).";
             $mergedEvent = $into->record('merged', $text);
             $created[] = $mergedEvent->id;
             $undo['events_created'] = $created;

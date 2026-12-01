@@ -3,7 +3,7 @@
 
 @php
     $canAct = auth()->user()->canAct();
-    $filtering = request()->hasAny(['q', 'owner', 'sort']);
+    $filtering = request()->hasAny(['q', 'owner', 'sort', 'tag']);
     $select = 'h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] text-ink-2 outline-none transition hover:border-line-strong focus:border-accent';
 @endphp
 
@@ -28,6 +28,7 @@
             <input type="search" name="q" @input="type" @search="type" maxlength="100" value="{{ request('q') }}" placeholder="Name, email, phone or company" aria-label="Search contacts" class="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13.5px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:bg-surface">
         </div>
         <x-ui.pick name="owner" label="Owner" :value="request('owner')" :options="collect(['' => 'Any owner', 'none' => 'Unassigned'])->union($owners->pluck('name', 'id')->all())->all()"/>
+        <x-ui.pick name="tag" label="Tag" :value="request('tag')" :options="collect(['' => 'Any tag'])->union(\App\Models\Tag::orderBy('name')->pluck('name', 'name')->all())->all()"/>
         <x-ui.pick name="sort" label="Order" :value="request('sort')" :options="[''=> 'By name', 'newest' => 'Newest first']"/>
         <button class="sr-only" type="submit">Apply</button>
         @if ($filtering)<a href="{{ route('contacts.index') }}" class="h-10 content-center rounded-xl px-3 text-[13.5px] font-medium text-ink-3 hover:text-ink">Clear</a>@endif

@@ -129,6 +129,21 @@ class CrmRecordTagsTest extends TestCase
         $this->assertEqualsCanonicalizing(['VIP', 'Quote sent'], $back->tags()->pluck('name')->all());
     }
 
+    public function test_the_contacts_and_companies_lists_can_be_filtered_by_tag(): void
+    {
+        $tagged = $this->contact();
+        $other = Contact::create(['first_name' => 'Omar', 'last_name' => 'Other', 'email' => 'omar@other.example', 'owner_id' => $this->owner->id]);
+        $co = $this->company();
+        Company::create(['name' => 'Plainco', 'domain' => 'plainco.example', 'owner_id' => $this->owner->id]);
+        $this->actingAs($this->manager)->post("/contacts/{$tagged->uuid}/tags", ['name' => 'VIP']);
+        $this->actingAs($this->manager)->post("/companies/{$co->uuid}/tags", ['name' => 'VIP']);
+
+        $this->actingAs($this->manager)->get('/contacts?tag=vip')->assertOk()->assertSee('Priya Nair')->assertDontSee('Omar Other');
+        $this->actingAs($this->manager)->get('/contacts')->assertSee('Priya Nair')->assertSee('Omar Other');
+        $this->actingAs($this->manager)->get('/companies?tag=VIP')->assertOk()->assertSee('Brightco')->assertDontSee('Plainco');
+        $this->actingAs($this->manager)->get('/contacts?tag[]=x')->assertOk();
+    }
+
     public function test_a_tag_deleted_in_settings_is_taken_off_every_record(): void
     {
         $c = $this->contact();

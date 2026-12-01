@@ -18,7 +18,7 @@ class CompanyController extends Controller
 {
     public function index(Request $request, CompanyList $list): View
     {
-        return view('crm.companies.index', ['companies' => $list->page($request->only('q')), 'total' => Company::visible()->count()]);
+        return view('crm.companies.index', ['companies' => $list->page($request->only(['q', 'tag'])), 'total' => Company::visible()->count()]);
     }
 
     public function show(Company $company): View

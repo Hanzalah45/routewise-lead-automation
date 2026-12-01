@@ -21,6 +21,9 @@ class ContactList
                 $w->orWhereHas('company', fn ($c) => \App\Support\Like::any($c, ['name'], $term));
             });
         }
+        if ($tag = trim((string) ($filters['tag'] ?? ''))) {
+            $query->whereHas('tags', fn ($t) => $t->where('tags.slug', \App\Models\Tag::slugOf($tag)));
+        }
         if ($owner = $filters['owner'] ?? null) {
             $owner === 'none' ? $query->whereNull('owner_id') : $query->where('owner_id', $owner);
         }

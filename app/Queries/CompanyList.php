@@ -16,6 +16,10 @@ class CompanyList
             \App\Support\Like::any($query, ['name', 'domain', 'industry'], $term);
         }
 
+        if ($tag = trim((string) ($filters['tag'] ?? ''))) {
+            $query->whereHas('tags', fn ($t) => $t->where('tags.slug', \App\Models\Tag::slugOf($tag)));
+        }
+
         return \App\Support\Paging::guard($query->paginate($perPage ?? \App\Support\Paging::size())->withQueryString());
     }
 }
