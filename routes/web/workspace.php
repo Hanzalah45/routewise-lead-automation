@@ -97,6 +97,8 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/details', [\App\Http\Controllers\LeadDetailsController::class, 'update'])->middleware('throttle:60,1')->name('details');
         Route::post('/merge', [\App\Http\Controllers\LeadMergeController::class, 'store'])->middleware('throttle:30,1')->name('merge');
         Route::post('/merge-duplicates', [\App\Http\Controllers\LeadMergeController::class, 'all'])->middleware('throttle:30,1')->name('merge-duplicates');
+        Route::post('/do-not-contact', [\App\Http\Controllers\ContactBlockController::class, 'block'])->middleware('throttle:30,1')->name('do-not-contact');
+        Route::post('/allow-contact', [\App\Http\Controllers\ContactBlockController::class, 'allow'])->middleware('throttle:30,1')->name('allow-contact');
         Route::post('/merge-another', [\App\Http\Controllers\LeadMergeController::class, 'another'])->middleware('throttle:30,1')->name('merge-another');
         Route::post('/merges/{merge}/undo', [\App\Http\Controllers\LeadMergeController::class, 'undo'])->whereNumber('merge')->middleware('throttle:30,1')->name('merge-undo');
         Route::post('/follow-ups', [FollowUpController::class, 'store'])->middleware('throttle:60,1')->name('followups.store');
@@ -126,6 +128,9 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::post('/trash/{trashItem}/restore', [\App\Http\Controllers\TrashController::class, 'restore'])->whereNumber('trashItem')->middleware('throttle:60,1')->name('trash.restore');
         Route::delete('/trash/{trashItem}', [\App\Http\Controllers\TrashController::class, 'destroy'])->whereNumber('trashItem')->name('trash.destroy');
         // Tags (rename, delete) and saved views of the Leads list.
+        Route::get('/settings/do-not-contact', [\App\Http\Controllers\ContactBlockController::class, 'index'])->name('contact-blocks.index');
+        Route::post('/settings/do-not-contact', [\App\Http\Controllers\ContactBlockController::class, 'store'])->middleware('throttle:30,1')->name('contact-blocks.store');
+        Route::delete('/settings/do-not-contact/{block}', [\App\Http\Controllers\ContactBlockController::class, 'destroy'])->whereNumber('block')->name('contact-blocks.destroy');
         Route::get('/settings/tags', [\App\Http\Controllers\TagController::class, 'index'])->name('tags.index');
         Route::put('/settings/tags/{tag}', [\App\Http\Controllers\TagController::class, 'update'])->whereNumber('tag')->middleware('throttle:60,1')->name('tags.update');
         Route::delete('/settings/tags/{tag}', [\App\Http\Controllers\TagController::class, 'destroy'])->whereNumber('tag')->name('tags.destroy');

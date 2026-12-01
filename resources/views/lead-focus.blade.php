@@ -136,6 +136,7 @@
             @include('leads.partials.write-here')
             @include('leads.partials.duplicates')
             @include('leads.partials.merge-another')
+            @include('leads.partials.do-not-contact')
             @include('leads.partials.review')
             @include('leads.partials.rebook')
             @include('leads.partials.tags')

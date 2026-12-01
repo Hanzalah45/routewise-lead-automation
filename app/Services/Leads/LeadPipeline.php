@@ -97,6 +97,13 @@ class LeadPipeline
                 return $lead;
             }
 
+            if (\App\Models\ContactBlock::matches($n['email_normalized'], $n['phone_e164'])) {
+                $lead->update(['status' => Lead::STATUS_HELD, 'consent' => false]);
+                $lead->record('held', 'This person is on your do-not-contact list, so the enquiry is stored but not routed, alerted or sent anywhere.');
+
+                return $lead;
+            }
+
             if ($n['consent'] === false) {
                 $lead->update(['status' => Lead::STATUS_HELD]);
                 $lead->record('held', 'The lead did not consent to be contacted, so it is stored but not routed or sent to the CRM.');

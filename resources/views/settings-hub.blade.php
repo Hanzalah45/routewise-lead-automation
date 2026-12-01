@@ -37,6 +37,7 @@
             ['board', 'Booking page', 'A link where customers pick a free time, with confirmation and reminders.', route('booking.settings'), $manage],
             ['send', 'Reviews', 'Your Google review link and the wording for asking happy customers.', route('reviews.settings'), $manage],
             ['board', 'Tags', 'Labels your team puts on leads, like VIP or Quote sent. Rename or delete them.', route('tags.index'), auth()->user()->canAct()],
+            ['lock', 'Do not contact', 'People who asked to be left alone. Nothing is sent to them, and new enquiries from them are held.', route('contact-blocks.index'), auth()->user()->canAct()],
             ['sliders', 'Your own fields', 'Details you want on every lead, like service needed or postcode.', route('custom-fields.index'), $manage],
             ['user', 'Lead owners', 'The people leads are given to, and for which countries.', route('owners.index'), true],
             ['board', 'Pipeline stages', 'The steps a deal moves through.', route('pipeline.edit'), $manage],
