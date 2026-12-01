@@ -35,6 +35,9 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @yield('head')
     @if($crumbs)<script type="application/ld+json">{!! \App\Site\StructuredData::breadcrumbs($crumbs) !!}</script>@endif
+    <meta name="color-scheme" content="light dark">
+    {{-- The person's own choice (the button in the header) is applied before the page paints, so there is no flash of the other theme. --}}
+    <script nonce="{{ $cspNonce ?? '' }}">try { var t = localStorage.getItem('hz-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
     @vite(['resources/css/site.scss', 'resources/js/site.js'])
 </head>
 <body>
@@ -42,7 +45,7 @@
 
 <header class="site-header">
     <div class="wrap bar">
-        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/hizflow-logo-clear.svg') }}" width="1102" height="192" alt="HizFlow"></a>
+        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img class="logo-light" src="{{ asset('brand/hizflow-logo-clear.svg') }}" width="1102" height="192" alt="HizFlow"><img class="logo-dark" src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="1102" height="192" alt="" aria-hidden="true"></a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <nav class="site-nav" id="site-nav" aria-label="Main">
             <ul class="site-menu">
@@ -59,6 +62,10 @@
                 <li><a class="m-link" href="{{ route('site.resources') }}" @if(request()->routeIs('site.resources', 'site.article')) aria-current="page" @endif>Resources</a></li>
             </ul>
             <div class="site-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to the dark theme" title="Switch theme">
+                    <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
                 @auth
                     <a class="btn btn-ink" href="{{ route('dashboard') }}">Open app</a>
                 @else

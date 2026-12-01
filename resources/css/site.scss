@@ -817,3 +817,14 @@ body { font-feature-settings: 'ss01' 0; letter-spacing: 0; }
 @media (max-width: 767.98px) { .pv-evidence { grid-template-columns: 1fr; } }
 .pv-sample-logo { display: inline-block; padding: 0.55rem 1.6rem; border: 1.5px dashed #b9b3a3; border-radius: 0.4rem; color: #8a8d85; font-weight: 600; }
 .pv-sample-note { margin: 0.5rem 0 0; font-weight: 600; color: #b8451a; }
+
+// ---------------------------------------------------------------- inner pages share the home page's rounded panels
+// The home page sits on tinted rounded panels; the inner pages (Platform, Solutions, Pricing, Integrations, Security, About, legal) now do too:
+// the page header is one panel and a dark band (.on-ink section) is a rounded dark panel with the same margins, so the whole site reads as one design.
+:root { --hz-panel-gap: clamp(0.75rem, 1.5vw, 1.25rem); --hz-sand: #ebe5d8; }
+.page-hero { margin: var(--hz-panel-gap) var(--hz-panel-gap) 0; border-bottom: 0; border-radius: 1.1rem; background: var(--hz-sand); }
+.section.on-ink, .section-tight.on-ink { margin-inline: var(--hz-panel-gap); border-radius: 1.1rem; }
+@media (max-width: 575.98px) { .page-hero { padding-inline: 0; } }
+
+// The dark theme (and its toggle). Last, so it can override the light rules above.
+@import 'site-dark';

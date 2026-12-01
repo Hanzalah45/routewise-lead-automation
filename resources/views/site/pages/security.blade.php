@@ -41,7 +41,7 @@
             <li><span>Uptime</span><p>No commitment. The free hosted instance can sleep when idle.</p></li>
             <li><span>Backups and region</span><p>Depend on the hosting plan and have not been independently verified.</p></li>
         </ul>
-        <div class="notice mt-5" style="background:var(--ink-2);color:#dfe5f1">
+        <div class="notice notice-dark mt-5">
             <strong style="color:#fff">Found a vulnerability?</strong> Tell us through the <a href="{{ route('site.contact', ['interest' => 'question']) }}" style="color:#fff">contact form</a> and give us reasonable time to fix it before you publish. We will not take legal action against good-faith research.
         </div>
     </div>

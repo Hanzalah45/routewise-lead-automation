@@ -160,11 +160,11 @@ None of these have been run against the real service:
 - [ ] Logo and brand images (`public/brand/routewise-*.png`), social image, favicon
 - [ ] Legal facts only the owner can give: legal entity name, registered address, governing law and courts, hosting company and country, email provider, refund rule. Then a lawyer review before the "(draft)" banner is removed (`SITE_LEGAL_FINAL`)
 - [ ] USD 49 pilot price confirmed, and what happens on day 61 of the pilot
-- [ ] Dashboard figures on the home page (76%, 17 min) labelled as an example
+- [x] Dashboard figures on the home page (76%, 17 min) labelled as an example - 1 Dec 2026
 - [ ] "Lead" versus "enquiry": one word across the site
-- [ ] Inner pages (Platform, Integrations, Security) moved to the new layout
+- [x] Inner pages (Platform, Integrations, Security and the rest) share the home page's rounded panels - 1 Dec 2026
 - [ ] SEO pass (see `docs/SEO.md`)
-- [ ] Dark theme for the marketing site
+- [x] Dark theme for the marketing site - built 1 Dec 2026: a light and a dark theme, a button in the header, follows the system setting until a person chooses
 - [ ] A real, non-AI founder photo (replace `public/images/founder/hanzalah.jpg` and `-224.jpg`)
 - [ ] Production server, backups passphrase, key rotation, domain mail (owner and operator tasks, see `docs/OPERATIONS.md`)
 - [ ] First pilots: after each one, add whatever the client asked for that is not on this list

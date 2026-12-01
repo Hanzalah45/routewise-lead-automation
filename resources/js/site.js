@@ -13,6 +13,20 @@ if (toggle && nav) {
     });
 }
 
+// Light or dark theme. The choice is kept in this browser only; with no choice the page follows the system setting (see the head of the layout).
+const themeButton = document.querySelector('[data-theme-toggle]');
+if (themeButton) {
+    const current = () => document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const label = () => themeButton.setAttribute('aria-label', current() === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme');
+    label();
+    themeButton.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('hz-theme', next); } catch (e) { /* private window: the choice lasts until the page closes */ }
+        label();
+    });
+}
+
 // Product dropdown: a button that discloses a list of links
 const dropdowns = $$('[data-dropdown]');
 const closeDropdowns = (except = null) => dropdowns.forEach((btn) => {

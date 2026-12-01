@@ -1,0 +1,157 @@
+// HizFlow public website: the dark theme. The light theme is the default in site.scss and is not changed by anything here.
+//
+// How it switches: <html data-theme="dark"> (the person's choice, kept in localStorage by the header button) turns it on; <html data-theme="light"> forces light;
+// with no choice made, it follows the visitor's system setting (prefers-color-scheme). The same rules are written once as a mixin and used for both routes.
+//
+// Dark bands that already exist in the light theme (.on-ink, .pv-dark, the footer, .pv-end) stay dark in both themes, a shade deeper here so they still read as bands.
+
+@mixin hz-dark {
+  color-scheme: dark;
+  --ink: #eceee8;          // text on dark paper
+  --ink-2: #d5dad0;
+  --ink-line: #2d3a34;
+  --paper: #0d1311;
+  --paper-2: #121a17;
+  --paper-3: #172019;
+  --rule: #26332d;
+  --muted: #a4aca5;
+  --saffron: #f08a5d;
+  --saffron-ink: #f4a07a;  // accent text on dark
+  --brand: #1f7a5a;
+  --ok: #52c597;
+  --clay: #ee7a63;
+  --bs-body-color: #dfe3db;
+  --bs-body-bg: #0d1311;
+  --bs-link-color: #eceee8;
+  --bs-link-hover-color: #f4a07a;
+  --bs-border-color: #26332d;
+  --hz-sand: #121a17;
+
+  body { background: var(--paper); color: #dfe3db; }
+  a { color: var(--ink); }
+  a:hover { color: #f4a07a; }
+  h1, h2, h3, .display, .statement { color: var(--ink); }
+  .lede, .muted, .fine, .closing .lede { color: var(--muted); }
+  .pv-kicker, .pv-h2 span, .pv-hero h1 span { color: #8f9992; }
+  .pv-sub, .pv-points li, .pv-path li, .d-msg, .d-phone span { color: #c4cac2; }
+
+  // header, menus, forms
+  .site-header { background: rgba(13, 19, 17, 0.94); border-bottom-color: var(--rule); }
+  .m-sub { background: #131c18; border-color: var(--rule); box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.7); }
+  .m-sub a:hover { background: #1a2620; }
+  .nav-toggle { border-color: var(--rule); }
+  @media (max-width: 991.98px) { .site-nav { background: var(--paper); border-bottom-color: var(--rule); } }
+  .form-control, .form-select { background-color: #131c18; border-color: #3a4a42; color: #eceee8; }
+  .form-control::placeholder { color: #7f8a83; }
+  .form-control:focus, .form-select:focus { background-color: #131c18; color: #eceee8; border-color: #f08a5d; }
+  .form-check-input { background-color: #131c18; border-color: #3a4a42; }
+  .notice { background: #131c18; }
+  .draft-banner { background: #3a3110; border-bottom-color: #5c4d17; color: #f1e3a8; }
+  .legal-todo { background: #4a3d12; color: #f6e8ae; }
+
+  // buttons
+  .btn-line { border-color: #46564d; color: var(--ink); }
+  .btn-line:hover { background: #eceee8; color: #0d1311; }
+  .closing .btn-line { color: var(--ink) !important; border-color: #46564d !important; }
+  .closing .btn-line:hover { background: #eceee8; color: #0d1311 !important; }
+  .btn-ink, .btn-saffron, .closing .btn-saffron { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn-ink:hover, .btn-saffron:hover { background: #26906d; border-color: #26906d; color: #fff; }
+
+  // bands stay dark, one shade deeper than the paper
+  .site-footer, .on-ink, .pv-dark, .pv-end, .spec { background: #08201a; }
+  .on-ink, .site-footer { border-top: 1px solid #1c3329; }
+  .on-paper-2 { background: var(--paper-2); }
+  .pv-sand { background: #121a17; }
+  .pv-sage { background: #10201a; }
+  .pv-white { background: #131c18; border-color: var(--rule); }
+
+  // rules and structure drawn with the ink colour stay visible
+  .sec-head, .ruled, .index-list, .index-nav, .rail::before { border-color: #3a4a42; }
+  .rail::before { background: #3a4a42; }
+  .rail li::before { background: var(--paper); border-color: #8a958d; }
+  .on-ink .rail li::before { background: #08201a; }
+  .cap-grid, .ruled, .index-list, .facts, .index-nav { border-top-color: #3a4a42; }
+  .plan-col { background: #131c18; border-color: var(--rule); }
+  .plan-col .price { color: var(--ink); }
+  .tbl thead th { border-bottom-color: #3a4a42; }
+
+  // product pictures and the animated demo: dark "windows" instead of white ones
+  .plate-frame { background: #131c18; border-color: #3a4a42; box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.8); }
+  .pv-win, .pv-case, .pv-job, .pv-float, .d-lead, .d-phone, .pv-tabs button[aria-selected='true'] {
+    background: #151e1a; border-color: rgba(255, 255, 255, 0.1); color: #dfe3db;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  }
+  .pv-win-bar { background: #101713; border-bottom-color: var(--rule); color: #8f9992; }
+  .pv-win-bar i { background: #3a4a42; }
+  .app-body { background: #101713; }
+  .d-row { background: #19231e; color: #a4aca5; }
+  .d-src, .d-time small, .pv-float small, .pv-bigring .t small, .pv-case dt { color: #8f9992; }
+  .d-chips em { background: #1d2a24; color: #c4d4c8; }
+  .d-chips em.hot { background: #3b2218; color: #f6b595; }
+  .d-owner, .pv-case dl { border-top-color: var(--rule); }
+  .d-lead { border-color: var(--rule); }
+  .d-track, .pv-bigring .track { stroke: rgba(255, 255, 255, 0.14); }
+  .pv-job span, .pv-tabs button small { color: #a4aca5; }
+  .pv-job .rule { background: #1d2a24; color: #c4d4c8; }
+  .pv-tabs button { color: #c4cac2; }
+  .pv-path::before { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 6px, transparent 6px 12px); }
+  .pv-path li::before { background: #151e1a; }
+  .pv-float.is-hot b, .d-phone b { color: #f4a07a; }
+  .pv-float.is-ok b, .d-state { color: #52c597; }
+  .pv-case, .pv-win, .pv-job { color: #dfe3db; }
+  .pv-win img, .plate-frame img { opacity: 0.94; }   // the pictures are light screenshots of the app: a touch softer on a dark page
+
+  // the rest of the home page's cards, lists and small print
+  .pv-controls, .pv-quote, .pv-plan { background: #151e1a; border-color: rgba(255, 255, 255, 0.1); color: #dfe3db; }
+  .pv-kicker, .pv-audit time, .pv-jobs .at, .pv-path .tt, .pv-faq summary::after { color: #8f9992; }
+  .pv-faq p, .pv-audit, .pv-jobs .n, .pv-jobs .t em, .pv-sources li, .pv-plan li, .pv-evidence figcaption, .pv-path li, .pv-quote figcaption { color: #c4cac2; }
+  .pv-founder-sign, .pv-price span, .pv-cite, .pv-bigring .t small { color: #a4aca5; }
+  .pv-jobs .t i, .pv-roles span { background: #1d2a24; color: #c4d4c8; }
+  .pv-acts span.is-ok, .d-log li.is-ok { color: #52c597; }
+  .d-log, .d-log li { color: #a4aca5; }
+  .d-log li.is-bad, .app[data-step='4'] .d-time, .app[data-step='4'] .d-state { color: #f4a07a; }
+  .d-arc { stroke: #52c597; }
+  .app[data-step='4'] .d-arc { stroke: #f4a07a; }
+  .pv-sample-note { color: #f4a07a; }
+  .pv-sample-logo { border-color: #46564d; color: #8f9992; }
+  .pv-evidence, .pv-quote, .pv-plan, .pv-controls, .pv-win, .d-lead { color: #dfe3db; }
+  .pv-evidence .n, .pv-evidence b, .pv-evidence strong { color: var(--ink); }
+  .pv-cite a { color: #52c597; }
+  ::selection { background: #1f7a5a; color: #fff; }
+  .pin { color: #1a1200; }
+  .pv-fig { color: #52c597; }
+  span.d-av, .pv-job span.d-av, .pv-mail span.d-av, .d-owner span.d-av { color: #fff; }
+
+  // the logo: the light-theme image has dark text, so the page shows the other one
+  .brandmark .logo-light { display: none; }
+  .brandmark .logo-dark { display: block; }
+
+  // text inside the dark bands is already light; keep the accents readable
+  .on-ink .label, .on-ink em, .site-footer em, .pv-dark em { color: #f4a07a; }
+}
+
+// Both logos are in the page; the light one shows unless the dark theme is on.
+.brandmark .logo-dark { display: none; }
+
+// 1. The visitor chose dark.
+html[data-theme='dark'] { @include hz-dark; }
+
+// 2. No choice yet: follow the system, unless light was chosen.
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) { @include hz-dark; }
+}
+
+// A deliberately dark note (the vulnerability box on Security): dark in both themes, so it cannot depend on the ink colour that flips.
+.notice.notice-dark { background: #26302b; color: #dfe5f1; }
+.notice.notice-dark strong, .notice.notice-dark a { color: #fff; }
+
+// The toggle in the header (sun in the dark theme, moon in the light one).
+.theme-toggle { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+.theme-toggle:hover { background: var(--paper-2); }
+.theme-toggle .i-sun { display: none; }
+html[data-theme='dark'] .theme-toggle .i-sun { display: block; }
+html[data-theme='dark'] .theme-toggle .i-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .theme-toggle .i-sun { display: block; }
+  html:not([data-theme='light']) .theme-toggle .i-moon { display: none; }
+}
