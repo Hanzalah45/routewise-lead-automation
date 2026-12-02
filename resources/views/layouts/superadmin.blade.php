@@ -23,7 +23,7 @@
             <a href="{{ route('api-docs') }}" class="rounded-lg px-3 py-1.5 text-ink-2 hover:bg-surface-2">API reference</a>
         </nav>
         <div class="ms-auto flex items-center gap-3 text-[13px] text-ink-2">
-            <a href="{{ url('/today') }}" class="underline">Back to the app</a>
+            @if (auth()->user()->memberships()->where('status', 'active')->exists())<a href="{{ url('/today') }}" class="underline">Back to the app</a>@endif
             <form method="post" action="{{ route('logout') }}">@csrf<button type="submit" class="underline">Sign out</button></form>
         </div>
     </div>

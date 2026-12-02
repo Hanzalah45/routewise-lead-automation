@@ -10,6 +10,7 @@ Only accounts made super admin **on the server**. No screen and no API can do it
 php artisan routewise:superadmin you@company.com          # give
 php artisan routewise:superadmin you@company.com --revoke  # take away (their super admin API tokens are revoked)
 php artisan routewise:superadmin --list
+php artisan db:seed --class=SuperAdminSeeder              # developer's machine only: superadmin@admin.com (password in the seeder)
 ```
 
 The person signs up (or already has an account) first. Everyone else gets "404 Not found". On any server other than a local or test one, a super admin must have **two-factor sign-in** switched on (`ROUTEWISE_SUPERADMIN_2FA`, default on).

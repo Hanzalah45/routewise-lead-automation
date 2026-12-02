@@ -55,7 +55,7 @@
                         <li><a href="{{ route('site.platform') }}"><strong>{{ __('Platform') }}</strong><span>{{ __('Every tool, from capture to reports') }}</span></a></li>
                         <li><a href="{{ route('site.integrations') }}"><strong>{{ __('Integrations') }}</strong><span>{{ __('How enquiries and messages reach you') }}</span></a></li>
                         <li><a href="{{ route('site.security') }}"><strong>{{ __('Security') }}</strong><span>{{ __('Roles, audit log and privacy') }}</span></a></li>
-                        <li><a href="{{ route('api-docs') }}"><strong>{{ __('API documentation') }}</strong><span>{{ __('Connect your own systems and try it live') }}</span></a></li>
+                        <li><a href="{{ route('docs') }}"><strong>{{ __('API documentation') }}</strong><span>{{ __('Connect your own systems and try it live') }}</span></a></li>
                     </ul>
                 </li>
                 <li><a class="m-link" href="{{ route('site.solutions') }}" @if(request()->routeIs('site.solutions')) aria-current="page" @endif>Solutions</a></li>
@@ -113,7 +113,7 @@
                 <h2>{{ __('Resources') }}</h2>
                 <ul>
                     <li><a href="{{ route('site.resources') }}">{{ __('Guides') }}</a></li>
-                    <li><a href="{{ route('api-docs') }}">{{ __('API documentation') }}</a></li>
+                    <li><a href="{{ route('docs') }}">{{ __('API documentation') }}</a></li>
                     <li><a href="{{ route('site.availability') }}">{{ __('Availability') }}</a></li>
                     <li><a href="{{ route('site.security') }}">{{ __('Security') }}</a></li>
                 </ul>

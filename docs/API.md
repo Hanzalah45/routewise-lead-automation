@@ -2,6 +2,7 @@
 
 A REST API for a workspace's own tools, and for the platform operator.
 
+- **Documentation site:** `/docs` (guides) and `/docs/reference` (every endpoint). Guides are Markdown files in `resources/docs/`; the reference is made from the OpenAPI description and the routes.
 - **Interactive reference (Swagger UI):** `/api/docs`. Press **Authorize**, paste a token, then **Try it out** on any endpoint: it calls the server for real.
 - **Machine-readable description (OpenAPI 3.0.3):** `/api/openapi.json`. Import it into Postman, Insomnia, Zapier, a code generator.
 - **Base address:** `https://<your-server>/api/v1`

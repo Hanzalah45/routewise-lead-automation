@@ -47,5 +47,14 @@ Route::post('/locale', [\App\Http\Controllers\LocaleController::class, 'update']
 Route::get('/f/{slug}/thanks', [\App\Http\Controllers\Api\FormController::class, 'thanks'])->where('slug', '[a-z0-9\-]+')->name('forms.thanks');
 
 // The API reference: Swagger UI and the OpenAPI description behind it.
+// The written API documentation (guides and reference); /api/docs below is the live "try it" console.
+Route::controller(\App\Http\Controllers\DocsController::class)->middleware('throttle:240,1')->group(function () {
+    Route::get('/docs', 'page')->name('docs');
+    Route::get('/docs/search.json', 'search')->name('docs.search');
+    Route::get('/docs/reference', 'reference')->name('docs.reference');
+    Route::get('/docs/reference/{group}', 'group')->name('docs.group');
+    Route::get('/docs/{page}.md', 'markdown')->where('page', '[a-z0-9\-]+')->name('docs.markdown');
+    Route::get('/docs/{page}', 'page')->where('page', '[a-z0-9\-]+')->name('docs.page');
+});
 Route::get('/api/docs', [\App\Http\Controllers\ApiDocsController::class, 'page'])->name('api-docs');
 Route::get('/api/openapi.json', [\App\Http\Controllers\ApiDocsController::class, 'spec'])->middleware('throttle:60,1')->name('api-docs.spec');

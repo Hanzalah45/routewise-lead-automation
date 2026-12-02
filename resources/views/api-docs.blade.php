@@ -14,6 +14,8 @@
     <span style="font-weight:400">
         <a href="{{ route('site.home') }}" style="color:#cfe3d8">Website</a>
         &nbsp;·&nbsp;
+        <a href="{{ route('docs') }}" style="color:#cfe3d8">Documentation</a>
+        &nbsp;·&nbsp;
         <a href="{{ url('/api/openapi.json') }}" style="color:#cfe3d8">openapi.json</a>
         &nbsp;·&nbsp;
         <a href="{{ url('/settings/api-tokens') }}" style="color:#cfe3d8">Make a token</a>

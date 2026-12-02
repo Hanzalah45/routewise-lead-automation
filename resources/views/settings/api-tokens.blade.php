@@ -6,7 +6,7 @@
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('API tokens') }}</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ __('Let your own tools read or change your workspace through the HizFlow API. A token acts as you and can never do more than your role.') }}
-            <a href="{{ route('api-docs') }}" class="text-accent underline" target="_blank" rel="noopener">{{ __('Open the API reference') }}</a></p>
+            <a href="{{ route('docs') }}" class="text-accent underline" target="_blank" rel="noopener">{{ __('Open the API reference') }}</a></p>
     </header>
 
     <div class="max-w-3xl border-t border-line px-5 py-6 md:px-8">

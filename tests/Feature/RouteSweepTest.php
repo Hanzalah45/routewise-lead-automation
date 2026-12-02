@@ -25,7 +25,7 @@ class RouteSweepTest extends TestCase
 
     /** Pages that are meant to be open to anyone. */
     private const PUBLIC_PREFIXES = ['/', '/platform', '/solutions', '/integrations', '/pricing', '/security', '/availability', '/about', '/terms', '/privacy', '/dpa', '/cookies', '/contact', '/resources',
-        '/sitemap.xml', '/robots.txt', '/features', '/login', '/register', '/forgot-password', '/reset-password', '/book/', '/f/', '/calendar/', '/invitations/', '/verify-email', '/up', '/api/v1/health', '/api/docs', '/api/openapi.json', '/storage', '/two-factor-challenge'];
+        '/sitemap.xml', '/robots.txt', '/features', '/login', '/register', '/forgot-password', '/reset-password', '/book/', '/f/', '/calendar/', '/invitations/', '/verify-email', '/up', '/api/v1/health', '/api/docs', '/api/openapi.json', '/docs','/storage', '/two-factor-challenge'];
 
     private array $fixtures = [];
 

@@ -56,6 +56,19 @@ final class Spec
         ];
     }
 
+    /** The operator's endpoints are listed only for a signed-in super admin; the public reference is the one customers need. */
+    public static function forAudience(string $serverUrl, bool $operator): array
+    {
+        $spec = self::build($serverUrl);
+        if (! $operator) {
+            $spec['paths'] = array_filter($spec['paths'], fn (string $path) => ! str_starts_with($path, '/admin/'), ARRAY_FILTER_USE_KEY);
+            $spec['tags'] = array_values(array_filter($spec['tags'], fn (array $tag) => $tag['name'] !== 'Super admin'));
+            unset($spec['components']['schemas']['Admin'], $spec['components']['schemas']['Workspace']);
+        }
+
+        return $spec;
+    }
+
     private static function operation(string $path, string $method, array $op): array
     {
         $out = ['tags' => [$op['tag']], 'summary' => $op['summary']];

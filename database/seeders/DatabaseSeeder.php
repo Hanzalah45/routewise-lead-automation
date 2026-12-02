@@ -52,6 +52,11 @@ class DatabaseSeeder extends Seeder
         }
 
         app(CurrentWorkspace::class)->runAs($workspace, fn () => $this->populate());
+
+        // Only on a developer's machine: the seeder refuses anywhere else.
+        if (app()->environment('local', 'testing') && ! config('routewise.public_demo')) {
+            $this->call(SuperAdminSeeder::class);
+        }
     }
 
     private function populate(): void

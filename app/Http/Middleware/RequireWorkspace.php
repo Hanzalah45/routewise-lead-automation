@@ -26,7 +26,12 @@ class RequireWorkspace
             // Someone whose only workspace the platform suspended is told so, rather than being asked to make a new one.
             $suspended = $request->user()?->memberships()->where('status', 'active')->whereHas('workspace', fn ($q) => $q->where('status', 'suspended'))->exists();
 
-            return $suspended ? response()->view('workspace-suspended', [], 403) : redirect()->route('onboarding.create');
+            if ($suspended) {
+                return response()->view('workspace-suspended', [], 403);
+            }
+
+            // The platform operator need not run a company of their own: their home is the super admin dashboard.
+            return redirect()->route($request->user()?->is_platform_admin ? 'superadmin.overview' : 'onboarding.create');
         }
 
         if ($workspace->isReadOnly() && ! $request->isMethodSafe() && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
