@@ -3478,5 +3478,7 @@
  "A workspace can have at most :max API tokens. Revoke one first.": "يمكن أن تضم مساحة العمل :max من رموز API على الأكثر. ألغِ واحدا أولا.",
  "Token made. Copy it now: it is shown only this once.": "تم إنشاء الرمز. انسخه الآن: يظهر هذه المرة فقط.",
  "Token revoked. Anything using it stops at once.": "أُلغي الرمز. يتوقف فورا كل ما يستخدمه.",
- "Keys for your own tools to use the HizFlow API, and its reference.": "مفاتيح لأدواتك لاستخدام HizFlow API ومرجعه."
+ "Keys for your own tools to use the HizFlow API, and its reference.": "مفاتيح لأدواتك لاستخدام HizFlow API ومرجعه.",
+ "API documentation": "توثيق API",
+ "Connect your own systems and try it live": "اربط أنظمتك وجرّبها مباشرة"
 }

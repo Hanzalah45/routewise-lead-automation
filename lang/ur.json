@@ -3478,5 +3478,7 @@
  "A workspace can have at most :max API tokens. Revoke one first.": "ایک ورک اسپیس میں زیادہ سے زیادہ :max API ٹوکن ہو سکتے ہیں۔ پہلے کوئی منسوخ کریں۔",
  "Token made. Copy it now: it is shown only this once.": "ٹوکن بن گیا۔ ابھی کاپی کریں: یہ صرف ایک بار دکھایا جاتا ہے۔",
  "Token revoked. Anything using it stops at once.": "ٹوکن منسوخ ہو گیا۔ اسے استعمال کرنے والی ہر چیز فوراً رک جاتی ہے۔",
- "Keys for your own tools to use the HizFlow API, and its reference.": "آپ کے اپنے ٹولز کے لیے HizFlow API کی کلیدیں اور اس کا حوالہ۔"
+ "Keys for your own tools to use the HizFlow API, and its reference.": "آپ کے اپنے ٹولز کے لیے HizFlow API کی کلیدیں اور اس کا حوالہ۔",
+ "API documentation": "API دستاویزات",
+ "Connect your own systems and try it live": "اپنے سسٹم جوڑیں اور براہِ راست آزمائیں"
 }

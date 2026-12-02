@@ -3478,5 +3478,7 @@
  "A workspace can have at most :max API tokens. Revoke one first.": "Un espace de travail peut avoir au plus :max jetons API. Révoquez-en un d’abord.",
  "Token made. Copy it now: it is shown only this once.": "Jeton créé. Copiez-le maintenant : il n’est affiché qu’une fois.",
  "Token revoked. Anything using it stops at once.": "Jeton révoqué. Tout ce qui l’utilise s’arrête immédiatement.",
- "Keys for your own tools to use the HizFlow API, and its reference.": "Clés pour que vos outils utilisent l’API HizFlow, et sa référence."
+ "Keys for your own tools to use the HizFlow API, and its reference.": "Clés pour que vos outils utilisent l’API HizFlow, et sa référence.",
+ "API documentation": "Documentation de l’API",
+ "Connect your own systems and try it live": "Connectez vos systèmes et essayez en direct"
 }
