@@ -6,6 +6,17 @@ use App\Http\Controllers\Api\WhatsAppWebhookController;
 use App\Http\Controllers\Api\ZoomWebhookController;
 use Illuminate\Support\Facades\Route;
 
+/*
+ * The REST API for customers' own tools, and for the super admin. Every route needs a bearer token (Settings > API tokens).
+ * Each group lives in its own file under routes/api/ and is documented in app/Http/Api/OpenApi/ (a test keeps the two in step).
+ */
+Route::prefix('v1')->middleware(['api.token', 'throttle:api-v1'])->name('api.')->group(function () {
+    foreach (glob(__DIR__.'/api/workspace-*.php') as $file) {
+        require $file;
+    }
+});
+Route::prefix('v1/admin')->middleware(['api.token:platform', 'throttle:api-v1'])->name('api.admin.')->group(__DIR__.'/api/platform.php');
+
 // Inbound lead webhook: POST /api/v1/webhooks/{source}, signed with that source's secret.
 Route::post('/v1/webhooks/{source}', WebhookController::class)->middleware('throttle:webhooks')->name('webhooks.receive');
 

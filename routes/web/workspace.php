@@ -235,6 +235,10 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::get('/calls/{call}/recording', [CallController::class, 'recording'])->middleware('throttle:30,1')->name('calls.recording');
     });
     Route::middleware('can:manage')->group(function () {
+        // API tokens for the workspace's own tools.
+        Route::get('/settings/api-tokens', [\App\Http\Controllers\ApiTokenController::class, 'index'])->name('api-tokens.index');
+        Route::post('/settings/api-tokens', [\App\Http\Controllers\ApiTokenController::class, 'store'])->middleware('throttle:10,1')->name('api-tokens.store');
+        Route::delete('/settings/api-tokens/{token}', [\App\Http\Controllers\ApiTokenController::class, 'destroy'])->whereNumber('token')->middleware('throttle:20,1')->name('api-tokens.destroy');
         // Privacy requests: find, download or erase everything held about one person.
         Route::get('/settings/privacy', [\App\Http\Controllers\PrivacyController::class, 'index'])->middleware('throttle:60,1')->name('privacy.index');
         Route::get('/settings/privacy/download', [\App\Http\Controllers\PrivacyController::class, 'export'])->middleware('throttle:20,1')->name('privacy.export');

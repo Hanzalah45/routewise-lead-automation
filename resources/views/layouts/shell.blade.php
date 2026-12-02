@@ -69,6 +69,7 @@
             @endforeach
         </nav>
         <div class="mt-2 grid shrink-0 gap-1">
+            @if (auth()->user()?->is_platform_admin)<a href="{{ route('superadmin.overview') }}" class="flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-medium text-ink-2 hover:bg-surface-3"><svg viewBox="0 0 24 24" class="size-[17px] text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/></svg>Super admin</a>@endif
             <div class="flex items-center gap-1 px-1">
                 <button type="button" @click="toggleDark" data-label-dark="{{ __('Dark mode') }}" data-label-light="{{ __('Light mode') }}" class="flex h-9 flex-1 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-2 transition hover:bg-surface-3 hover:text-ink" aria-label="{{ __('Switch between light and dark mode') }}">
                     <svg viewBox="0 0 24 24" class="size-[17px] text-ink-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>

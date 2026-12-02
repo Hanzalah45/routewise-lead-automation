@@ -107,6 +107,9 @@ class AppServiceProvider extends ServiceProvider
                 ->where(fn ($q) => $q->where('first_response_due_at', '<', now())->orWhere(fn ($x) => $x->whereNull('first_response_due_at')->where('escalation_level', '>=', 2)))->count())
             : 0));
 
+        // REST API: counted per token (the token is already known, ApiAuthenticate runs first), else per address.
+        RateLimiter::for('api-v1', fn (Request $request) => Limit::perMinute(120)->by('api|'.($request->attributes->get('api_token')?->id ?? $request->ip())));
+
         RateLimiter::for('webhooks', function (Request $request) {
             $perMinute = (int) config('routewise.webhook_rate_limit_per_minute');
             $tenantKey = $request->route('source') ?? $request->route('slug') ?? $request->route('key');

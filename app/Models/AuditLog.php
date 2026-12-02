@@ -44,6 +44,7 @@ class AuditLog extends Model
         'billing.plan_expired' => 'Plan ended', 'billing.plan_granted' => 'Plan granted',
         'privacy.exported' => "Downloaded a person's data", 'privacy.erased' => "Erased a person's data",
         'trash.restored' => 'Brought something back from the trash', 'trash.purged' => 'Removed something from the trash for good',
+        'platform.workspace_suspended' => 'Workspace suspended by the platform', 'platform.workspace_activated' => 'Workspace reactivated by the platform',
     ];
 
     public static function label(string $action): string

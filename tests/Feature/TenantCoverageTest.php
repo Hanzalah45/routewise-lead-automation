@@ -24,6 +24,7 @@ class TenantCoverageTest extends TestCase
 
     /** @var array<string,string> table => why it is not behind the global scope */
     private const NOT_SCOPED = [
+        'api_tokens' => 'A request has no workspace until its token is found; every list and revoke names the workspace (SuperAdminTest tries another workspace\'s token and gets 404).',
         'audit_logs' => 'AuditLog has its own workspace scope (rows without a workspace are visible to nobody); covered by TenantIsolationTest.',
         'billing_events' => 'Platform-level billing log written by the operator or the payment webhook; no route takes its id and the portal never lists it.',
         'subscriptions' => 'Platform-level paid period of a workspace; read through the workspace and never bound from a URL.',

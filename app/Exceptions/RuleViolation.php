@@ -36,6 +36,11 @@ class RuleViolation extends RuntimeException
 
     public function render(Request $request): RedirectResponse|JsonResponse
     {
+        if ($request->attributes->get('api')) {
+            $limit = $this instanceof LimitReached;
+
+            return \App\Http\Api\ApiError::response($limit ? 402 : 422, $limit ? 'limit_reached' : 'refused', $this->getMessage(), $this->field ? [$this->field => [$this->getMessage()]] : []);
+        }
         if ($request->expectsJson()) {
             return response()->json(['message' => $this->getMessage()], 422);
         }

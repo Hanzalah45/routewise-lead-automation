@@ -23,6 +23,9 @@ return [
     'followup_grace_minutes' => (int) env('ROUTEWISE_FOLLOWUP_GRACE', 60),
     // Content-Security-Policy: enforce (default), report (browser only reports violations) or off.
     'csp' => env('ROUTEWISE_CSP', 'enforce'),
+
+    // Super admins must have two-factor sign-in. Off only on a local or test machine unless set explicitly.
+    'superadmin_requires_2fa' => (bool) env('ROUTEWISE_SUPERADMIN_2FA', ! in_array(env('APP_ENV'), ['local', 'testing'], true)),
     'meeting_reminder_minutes' => (int) env('ROUTEWISE_MEETING_REMINDER', 60),
 
     /*

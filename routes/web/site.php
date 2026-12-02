@@ -45,3 +45,7 @@ Route::post('/locale', [\App\Http\Controllers\LocaleController::class, 'update']
 
 // The hosted "thank you" page a website form sends a visitor to when the site has no thank-you page of its own.
 Route::get('/f/{slug}/thanks', [\App\Http\Controllers\Api\FormController::class, 'thanks'])->where('slug', '[a-z0-9\-]+')->name('forms.thanks');
+
+// The API reference: Swagger UI and the OpenAPI description behind it.
+Route::get('/api/docs', [\App\Http\Controllers\ApiDocsController::class, 'page'])->name('api-docs');
+Route::get('/api/openapi.json', [\App\Http\Controllers\ApiDocsController::class, 'spec'])->middleware('throttle:60,1')->name('api-docs.spec');

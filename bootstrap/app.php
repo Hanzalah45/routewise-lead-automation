@@ -20,7 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // The workspace must be known before route-model binding, so it joins the web group and is ordered ahead of SubstituteBindings.
         $middleware->appendToGroup('web', \App\Http\Middleware\ResolveWorkspace::class);
         $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: \App\Http\Middleware\ResolveWorkspace::class);
-        $middleware->alias(['workspace.required' => \App\Http\Middleware\RequireWorkspace::class]);
+        $middleware->alias(['workspace.required' => \App\Http\Middleware\RequireWorkspace::class, 'api.token' => \App\Http\Middleware\ApiAuthenticate::class, 'superadmin' => \App\Http\Middleware\EnsurePlatformAdmin::class]);
+        // The token must be read (and the workspace set) before the request limit is counted and before a record is looked up.
+        $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: \App\Http\Middleware\ApiAuthenticate::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);   // global, so a 404 for an unknown path is covered too
         $middleware->appendToGroup('web', \App\Http\Middleware\SweepDueRetries::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\SetLocale::class);   // the page's language: own choice, cookie, browser, English
@@ -66,6 +68,19 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return null;
+        });
+        // The REST API (/api/v1, token requests) answers every refusal in one shape.
+        $exceptions->render(function (\Illuminate\Validation\ValidationException $e, Request $request) {
+            return $request->attributes->get('api') ? \App\Http\Api\ApiError::response(422, 'validation_failed', 'Some fields are not valid.', $e->errors()) : null;
+        });
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, Request $request) {
+            return $request->attributes->get('api') || $request->is('api/v1/*') ? \App\Http\Api\ApiError::response(404, 'not_found', 'Nothing was found at this address.') : null;
+        });
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e, Request $request) {
+            return $request->attributes->get('api') ? \App\Http\Api\ApiError::response(403, 'forbidden', 'Your role does not allow this.') : null;
+        });
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, Request $request) {
+            return $request->attributes->get('api') ? \App\Http\Api\ApiError::response(429, 'too_many_requests', 'Too many requests. Wait and try again.', headers: $e->getHeaders()) : null;
         });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

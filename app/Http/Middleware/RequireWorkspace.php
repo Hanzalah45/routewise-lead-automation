@@ -23,7 +23,10 @@ class RequireWorkspace
     {
         $workspace = $this->current->get();
         if (! $workspace) {
-            return redirect()->route('onboarding.create');
+            // Someone whose only workspace the platform suspended is told so, rather than being asked to make a new one.
+            $suspended = $request->user()?->memberships()->where('status', 'active')->whereHas('workspace', fn ($q) => $q->where('status', 'suspended'))->exists();
+
+            return $suspended ? response()->view('workspace-suspended', [], 403) : redirect()->route('onboarding.create');
         }
 
         if ($workspace->isReadOnly() && ! $request->isMethodSafe() && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
