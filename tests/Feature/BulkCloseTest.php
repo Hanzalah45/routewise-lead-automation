@@ -32,7 +32,7 @@ class BulkCloseTest extends TestCase
     {
         $email = Str::slug($first.'-'.Str::random(4)).'@bright.example';
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
@@ -49,7 +49,7 @@ class BulkCloseTest extends TestCase
         DB::table('follow_ups')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $a->id, 'kind' => 'call', 'due_at' => now()->addDay(), 'note' => 'Call back', 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
 
         $page = $this->actingAs($this->member)->get('/leads/bulk-close?'.http_build_query(['ids' => [$a->uuid, $b->uuid, $done->uuid]]))->assertOk();
-        $page->assertSee('Close 3 leads')->assertSee('Alma Nair')->assertSee('1 of these is already closed');
+        $page->assertSee('Close 3 leads')->assertSee('Alma Anderson')->assertSee('1 of these is already closed');
         $this->assertNull($a->fresh()->closed_at, 'looking at the page changes nothing');
 
         $this->close([$a, $b, $done], 'not_interested', null, ['note' => 'Spring clean'])->assertRedirect('/leads/list')

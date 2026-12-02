@@ -129,7 +129,7 @@ class AlertPreferencesTest extends TestCase
     public function test_deadline_alerts_and_other_urgent_rows_are_never_held_or_muted(): void
     {
         $this->prefs(['quiet_from' => '22:00', 'quiet_to' => '07:00', 'email_arrived' => false, 'email_mentions' => false, 'email_nudges' => false]);
-        $this->row(null, 'mia@team.example', 'Deadline missed: Priya Nair');
+        $this->row(null, 'mia@team.example', 'Deadline missed: Emma Anderson');
         $this->row('report', 'mia@team.example', 'Monday report');   // an unknown kind is treated as urgent
 
         $counts = $this->deliver();   // 23:30, everything switched off, and still:
@@ -176,8 +176,8 @@ class AlertPreferencesTest extends TestCase
 
     public function test_new_lead_alerts_are_courtesy_but_the_no_owner_safety_alert_is_urgent(): void
     {
-        $owner = $this->owner('Sam Ortega');
-        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'p@bright.example', 'email_normalized' => 'p@bright.example',
+        $owner = $this->owner('Sam Turner');
+        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'p@bright.example', 'email_normalized' => 'p@bright.example',
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'owner_id' => $owner->id]);
         app(AlertDispatcher::class)->arrived($lead);
         $this->assertSame(['arrived'], OutboxMessage::where('channel', 'email')->pluck('kind')->unique()->all());
@@ -191,7 +191,7 @@ class AlertPreferencesTest extends TestCase
     public function test_a_mention_email_is_marked_as_a_mention(): void
     {
         $mona = User::factory()->agent()->create(['name' => 'Mona Member']);
-        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'received_at' => now(), 'status' => 'synced', 'consent' => true]);
+        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'received_at' => now(), 'status' => 'synced', 'consent' => true]);
         $this->actingAs($mona)->post("/leads/{$lead->uuid}/note", ['body' => 'Look', 'mention' => $this->mia->id])->assertSessionHas('status');
         $this->assertSame('mention', OutboxMessage::firstOrFail()->kind);
     }

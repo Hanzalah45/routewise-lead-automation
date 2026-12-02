@@ -30,8 +30,8 @@ class MeetingTest extends TestCase
         parent::setUp();
         $this->workspace->forceFill(['timezone' => 'Asia/Karachi'])->save();   // UTC+5, no daylight saving
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
-        $this->sam = $this->owner('Sam Ortega');
-        $this->lead = $this->lead('Priya', 'Nair');
+        $this->sam = $this->owner('Sam Turner');
+        $this->lead = $this->lead('Emma', 'Anderson');
     }
 
     private function lead(string $first, string $last, string $status = 'synced'): Lead

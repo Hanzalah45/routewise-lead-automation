@@ -57,8 +57,8 @@
 
             <form x-ref="form" action="{{ route('scoring.simulate') }}" method="post" novalidate class="mt-4 grid grid-cols-2 gap-3" x-on:input="soon" x-on:submit.prevent="run">
                 @csrf
-                <div><label class="{{ $label }}" for="s-name">{{ __('Name') }}</label><input id="s-name" name="name" maxlength="160" value="Elena Fischer" class="{{ $field }}"></div>
-                <div><label class="{{ $label }}" for="s-email">{{ __('Email') }}</label><input id="s-email" name="email" maxlength="254" value="elena@northbeam-logistics.example" class="{{ $field }}"></div>
+                <div><label class="{{ $label }}" for="s-name">{{ __('Name') }}</label><input id="s-name" name="name" maxlength="160" value="Ellen Fisher" class="{{ $field }}"></div>
+                <div><label class="{{ $label }}" for="s-email">{{ __('Email') }}</label><input id="s-email" name="email" maxlength="254" value="ellen@northbeam-logistics.example" class="{{ $field }}"></div>
                 <div><label class="{{ $label }}" for="s-company">{{ __('Company') }}</label><input id="s-company" name="company" maxlength="160" value="Northbeam Logistics" class="{{ $field }}"></div>
                 <div><label class="{{ $label }}" for="s-title">{{ __('Job title') }}</label><input id="s-title" name="job_title" maxlength="160" value="Head of Operations" class="{{ $field }}"></div>
                 <div><label class="{{ $label }}" for="s-phone">{{ __('Phone') }}</label><input id="s-phone" name="phone" maxlength="40" value="+49 30 5550 1187" class="{{ $field }}"></div>

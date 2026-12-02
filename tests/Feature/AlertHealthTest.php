@@ -23,7 +23,7 @@ class AlertHealthTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 10:00:00');
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->admin = User::factory()->admin()->create();
         $this->agent = User::factory()->agent()->create();
     }

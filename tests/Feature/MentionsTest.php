@@ -35,7 +35,7 @@ class MentionsTest extends TestCase
     {
         $email = 'p'.Str::random(5).'@bright.example';
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
@@ -46,15 +46,15 @@ class MentionsTest extends TestCase
 
     public function test_a_note_can_tell_a_teammate_who_gets_an_email_with_the_note_and_a_link(): void
     {
-        $this->note(['body' => 'Please call Priya before 5pm', 'mention' => $this->mia->id])->assertRedirect()->assertSessionHas('status', 'Note saved. Mia Manager will be told.');
+        $this->note(['body' => 'Please call Emma before 5pm', 'mention' => $this->mia->id])->assertRedirect()->assertSessionHas('status', 'Note saved. Mia Manager will be told.');
 
         $event = $this->lead->events()->where('type', 'note')->firstOrFail();
-        $this->assertSame('Please call Priya before 5pm', $event->message);
+        $this->assertSame('Please call Emma before 5pm', $event->message);
         $this->assertSame(['by' => 'Mona Member', 'mention' => 'Mia Manager', 'mention_user_id' => $this->mia->id], $event->meta);
 
         $mail = OutboxMessage::firstOrFail();
-        $this->assertSame(['email', 'mia@team.example', 'Mona Member mentioned you on Priya Nair', $this->lead->id], [$mail->channel, $mail->recipient, $mail->subject, $mail->lead_id]);
-        $this->assertStringContainsString('Please call Priya before 5pm', $mail->body);
+        $this->assertSame(['email', 'mia@team.example', 'Mona Member mentioned you on Emma Anderson', $this->lead->id], [$mail->channel, $mail->recipient, $mail->subject, $mail->lead_id]);
+        $this->assertStringContainsString('Please call Emma before 5pm', $mail->body);
         $this->assertStringContainsString("/leads/{$this->lead->uuid}/focus", $mail->body);
 
         $this->actingAs($this->mia)->get("/leads/{$this->lead->uuid}/focus")->assertOk()->assertSee('Note by Mona Member · told Mia Manager');

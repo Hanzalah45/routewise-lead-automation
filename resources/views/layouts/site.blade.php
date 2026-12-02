@@ -45,7 +45,7 @@
 
 <header class="site-header">
     <div class="wrap bar">
-        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img class="logo-light" src="{{ asset('brand/hizflow-logo-clear.svg') }}" width="1102" height="192" alt="{{ __('HizFlow') }}"><img class="logo-dark" src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="1102" height="192" alt="{{ __('HizFlow') }}"></a>
+        <a class="brandmark" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img class="logo-light" src="{{ asset('brand/hizflow-logo-clear.svg') }}" width="860" height="192" alt="{{ __('HizFlow') }}"><img class="logo-dark" src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="860" height="192" alt="{{ __('HizFlow') }}"></a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="{{ __('Menu') }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <nav class="site-nav" id="site-nav" aria-label="{{ __('Main') }}">
             <ul class="site-menu">
@@ -96,7 +96,7 @@
     <div class="wrap">
         <div class="row g-5">
             <div class="col-12 col-lg-4">
-                <a class="footer-logo" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="1102" height="192" alt="{{ __('HizFlow') }}" loading="lazy"></a>
+                <a class="footer-logo" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} home"><img src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="860" height="192" alt="{{ __('HizFlow') }}" loading="lazy"></a>
                 <p class="footer-desc">{{ __('Lead response software with a built-in CRM.') }}</p>
                 @if($signup)<a class="btn btn-saffron" href="{{ route('register') }}">{{ __('Start free trial') }}</a>@else<a class="btn btn-saffron" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a demo</a>@endif
             </div>

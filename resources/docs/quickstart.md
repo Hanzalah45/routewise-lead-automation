@@ -28,7 +28,7 @@ curl "{{base}}/me" \
 ```json
 {
   "data": {
-    "user": { "name": "Amara Okafor", "email": "amara@example.com", "role": "owner" },
+    "user": { "name": "John Doe", "email": "john@example.com", "role": "owner" },
     "workspace": { "id": "9b2f6a1e-4c3d-4f5a-8b7e-2d1c0a9f8e76", "name": "Northwind Clinic", "plan": "growth", "read_only": false },
     "token": { "can_write": false }
   }

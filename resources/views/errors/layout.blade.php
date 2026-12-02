@@ -16,7 +16,7 @@
 <main class="grid min-h-dvh place-items-center px-5 py-10 text-center">
     <div class="max-w-md">
         <a href="{{ url('/') }}" class="inline-flex items-center gap-2.5">
-            <span class="grid size-9 place-items-center rounded-xl bg-ink text-canvas"><svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg></span>
+            <x-brand-mark class="size-9"/>
             <span class="text-[19px] font-semibold tracking-tight">{{ __('HizFlow') }}</span>
         </a>
         <p class="clock mt-10 text-[56px] font-semibold leading-none tracking-tight text-ink-3" aria-label="Error code @yield('code')">@yield('code')</p>

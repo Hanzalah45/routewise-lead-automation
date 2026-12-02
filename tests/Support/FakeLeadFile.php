@@ -9,8 +9,8 @@ namespace Tests\Support;
  */
 class FakeLeadFile
 {
-    private const FIRST = ['Asha', 'Bilal', 'Chen', 'Dara', 'Emi', 'Fatima', 'Gus', 'Hana', 'Ivan', 'Jamila', 'Karim', 'Lena', 'Mateo', 'Nora', 'Omar', 'Priya', 'Qasim', 'Rosa', 'Sana', 'Tariq', 'Uma', 'Victor', 'Wei', 'Yusuf', 'Zara'];
-    private const LAST = ['Khan', 'Ahmed', 'Wu', 'Malik', 'Sato', 'Noor', 'Lee', 'Ali', 'Petrov', 'Hassan', 'Rao', 'Silva', 'Brown', 'Nguyen', 'Garcia', 'Sharma', 'Iqbal', 'Smith', 'Cohen', 'Dubois'];
+    private const FIRST = ['Julia', 'Liam', 'Charlie', 'Dan', 'Amy', 'Claire', 'Gus', 'Anna', 'Ian', 'Sophie', 'Oscar', 'Leah', 'Matthew', 'Nora', 'Jack', 'Emma', 'Nathan', 'Rose', 'Lucy', 'Ethan', 'Ursula', 'Victor', 'Wendy', 'Mason', 'Ella'];
+    private const LAST = ['Williams', 'Johnson', 'Ward', 'Davis', 'Stone', 'Turner', 'Lee', 'Adams', 'Peters', 'Miller', 'Young', 'Sullivan', 'Brown', 'Newton', 'Gardner', 'Scott', 'Wilson', 'Smith', 'Cole', 'Dawson'];
 
     /** Share of leads: replied within 5 min, within 1 h, within 1 day, later, never. Each business answers differently. */
     public const PROFILES = [

@@ -40,7 +40,7 @@ class NativeCrmTest extends TestCase
 
     private function intake(array $override = []): Lead
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->webhook($this->source(), $this->goodLead($override))->assertCreated();
 
         return Lead::latest('id')->firstOrFail();
@@ -55,7 +55,7 @@ class NativeCrmTest extends TestCase
         $this->assertSame('synced', $lead->status);
         $contact = Contact::sole();
         $this->assertSame($contact->uuid, $lead->crm_contact_id);
-        $this->assertSame('elena@northbeam-logistics.example', $contact->email);
+        $this->assertSame('ellen@northbeam-logistics.example', $contact->email);
         $this->assertSame('Northbeam Logistics', $contact->company->name);
         $this->assertSame('northbeam-logistics.example', $contact->company->domain);
         $this->assertSame($lead->score, $contact->properties['lead_score']);
@@ -71,7 +71,7 @@ class NativeCrmTest extends TestCase
     public function test_the_same_person_and_company_are_never_created_twice(): void
     {
         $this->intake();
-        $this->webhook($this->source(), $this->goodLead(['phone' => '+49 30 5550 7777', 'name' => 'Elena Fischer-Weber']))->assertCreated();   // same email: a duplicate lead
+        $this->webhook($this->source(), $this->goodLead(['phone' => '+49 30 5550 7777', 'name' => 'Ellen Fisher-Webster']))->assertCreated();   // same email: a duplicate lead
 
         $this->webhook($this->source(), $this->goodLead(['email' => 'second@northbeam-logistics.example', 'name' => 'Karl Braun', 'phone' => '+49 30 5550 8888']))->assertCreated();
 
@@ -81,8 +81,8 @@ class NativeCrmTest extends TestCase
 
     public function test_a_free_email_address_does_not_become_the_company_domain(): void
     {
-        $this->owner('Sam Ortega');
-        $this->webhook($this->source(), $this->goodLead(['email' => 'elena@gmail.com', 'company' => 'Northbeam Logistics']))->assertCreated();
+        $this->owner('Sam Turner');
+        $this->webhook($this->source(), $this->goodLead(['email' => 'ellen@gmail.com', 'company' => 'Northbeam Logistics']))->assertCreated();
 
         $this->assertNull(Company::sole()->domain);
     }
@@ -114,19 +114,19 @@ class NativeCrmTest extends TestCase
 
     public function test_a_member_can_create_edit_and_delete_a_contact(): void
     {
-        $this->actingAs($this->member)->post('/contacts', ['first_name' => 'Ana', 'last_name' => 'Silva', 'email' => ' Ana@Silva.example ', 'company' => 'Silva Foods', 'country' => 'pt'])
+        $this->actingAs($this->member)->post('/contacts', ['first_name' => 'Ana', 'last_name' => 'Sullivan', 'email' => ' Ana@Sullivan.example ', 'company' => 'Sullivan Foods', 'country' => 'pt'])
             ->assertSessionHasNoErrors();
 
         $contact = Contact::sole();
-        $this->assertSame('ana@silva.example', $contact->email);
+        $this->assertSame('ana@sullivan.example', $contact->email);
         $this->assertSame('PT', $contact->country);
-        $this->assertSame('Silva Foods', $contact->company->name);
+        $this->assertSame('Sullivan Foods', $contact->company->name);
         $this->assertSame('manual', $contact->source);
 
-        $this->put("/contacts/{$contact->uuid}", ['first_name' => 'Ana', 'last_name' => 'Silva-Costa', 'email' => 'ana@silva.example'])->assertRedirect(route('contacts.show', $contact));
-        $this->assertSame('Silva-Costa', $contact->fresh()->last_name);
+        $this->put("/contacts/{$contact->uuid}", ['first_name' => 'Ana', 'last_name' => 'Sullivan-Costa', 'email' => 'ana@sullivan.example'])->assertRedirect(route('contacts.show', $contact));
+        $this->assertSame('Sullivan-Costa', $contact->fresh()->last_name);
 
-        $this->get("/contacts/{$contact->uuid}")->assertOk()->assertSee('Ana Silva-Costa');
+        $this->get("/contacts/{$contact->uuid}")->assertOk()->assertSee('Ana Sullivan-Costa');
         $this->delete("/contacts/{$contact->uuid}")->assertRedirect(route('contacts.index'));
         $this->assertSame(0, Contact::count());
         $this->assertSame(1, Company::count(), 'The company is kept');

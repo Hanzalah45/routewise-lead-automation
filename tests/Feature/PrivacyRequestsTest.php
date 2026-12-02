@@ -37,46 +37,46 @@ class PrivacyRequestsTest extends TestCase
         $this->pipeline = app(PipelineProvisioner::class)->ensureDefault();
         $this->admin = User::factory()->admin()->create(['name' => 'Ada Admin']);
         $this->lead = $this->makeLead();
-        $this->contact = Contact::create(['first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example', 'phone' => '+1 (415) 555-0123']);
+        $this->contact = Contact::create(['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example', 'phone' => '+1 (415) 555-0123']);
     }
 
     private function makeLead(array $o = []): Lead
     {
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example',
-            'email_normalized' => 'priya@bright.example', 'phone' => '+1 415 555 0123', 'phone_e164' => '+14155550123', 'company' => 'Bright Dental', 'job_title' => 'Owner', 'message' => 'Please call me about implants, my mother has diabetes.',
-            'raw_payload' => ['email' => 'priya@bright.example', 'message' => 'secret words'], 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now()->subDay(),
-            'sla_status' => 'met', 'first_response_at' => now()->subHours(23), 'attribution' => ['utm_campaign' => 'spring', 'gclid' => 'abc123', 'page_url' => 'https://x.example/?email=priya@bright.example', 'referrer' => 'https://g.example'],
-            'ai' => ['intent' => 'buying', 'summary' => 'Priya wants implants'], 'last_error' => 'failed for priya@bright.example']);
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example',
+            'email_normalized' => 'emma@bright.example', 'phone' => '+1 415 555 0123', 'phone_e164' => '+14155550123', 'company' => 'Bright Dental', 'job_title' => 'Owner', 'message' => 'Please call me about implants, my mother has diabetes.',
+            'raw_payload' => ['email' => 'emma@bright.example', 'message' => 'secret words'], 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now()->subDay(),
+            'sla_status' => 'met', 'first_response_at' => now()->subHours(23), 'attribution' => ['utm_campaign' => 'spring', 'gclid' => 'abc123', 'page_url' => 'https://x.example/?email=emma@bright.example', 'referrer' => 'https://g.example'],
+            'ai' => ['intent' => 'buying', 'summary' => 'Emma wants implants'], 'last_error' => 'failed for emma@bright.example']);
     }
 
     /** Everything a typical lead and contact carry, so erasing has something to remove everywhere. */
     private function fill(): void
     {
         $l = $this->lead;
-        $l->record('note', 'Priya mentioned her mother is ill', ['by' => 'Sam']);
-        DB::table('messages')->insert(['lead_id' => $l->id, 'workspace_id' => $this->workspace->id, 'direction' => 'in', 'channel' => 'email', 'kind' => 'text', 'body' => 'Hello, it is Priya', 'subject' => 'Implants', 'reply_to' => 'priya@bright.example', 'status' => 'received', 'sender' => 'Priya Nair', 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('follow_ups')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $l->id, 'kind' => 'call', 'due_at' => now()->addDay(), 'note' => 'Call Priya about implants', 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('meetings')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $l->id, 'title' => 'Consult with Priya', 'starts_at' => now()->addDays(2), 'ends_at' => now()->addDays(2)->addHour(), 'location' => 'Her home', 'notes' => 'Ill mother', 'status' => 'scheduled', 'created_at' => now(), 'updated_at' => now()]);
+        $l->record('note', 'Emma mentioned her mother is ill', ['by' => 'Sam']);
+        DB::table('messages')->insert(['lead_id' => $l->id, 'workspace_id' => $this->workspace->id, 'direction' => 'in', 'channel' => 'email', 'kind' => 'text', 'body' => 'Hello, it is Emma', 'subject' => 'Implants', 'reply_to' => 'emma@bright.example', 'status' => 'received', 'sender' => 'Emma Anderson', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('follow_ups')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $l->id, 'kind' => 'call', 'due_at' => now()->addDay(), 'note' => 'Call Emma about implants', 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('meetings')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $l->id, 'title' => 'Consult with Emma', 'starts_at' => now()->addDays(2), 'ends_at' => now()->addDays(2)->addHour(), 'location' => 'Her home', 'notes' => 'Ill mother', 'status' => 'scheduled', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('call_records')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $l->id, 'provider' => 'zoom', 'provider_call_id' => 'c1', 'direction' => 'inbound', 'from_number' => '+14155550123', 'to_number' => '+442071234567',
-            'status' => 'ended', 'transcript' => 'Priya: my mother is ill', 'summary' => 'Priya asked about implants', 'review_note' => 'Priya was upset', 'recording_ref' => 'rec-1', 'has_recording' => true, 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('outbox_messages')->insert(['workspace_id' => $this->workspace->id, 'lead_id' => $l->id, 'channel' => 'email', 'recipient' => 'priya@bright.example', 'subject' => 'Hello Priya', 'body' => 'Thanks Priya', 'status' => 'sent', 'created_at' => now()]);
+            'status' => 'ended', 'transcript' => 'Emma: my mother is ill', 'summary' => 'Emma asked about implants', 'review_note' => 'Emma was upset', 'recording_ref' => 'rec-1', 'has_recording' => true, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('outbox_messages')->insert(['workspace_id' => $this->workspace->id, 'lead_id' => $l->id, 'channel' => 'email', 'recipient' => 'emma@bright.example', 'subject' => 'Hello Emma', 'body' => 'Thanks Emma', 'status' => 'sent', 'created_at' => now()]);
         DB::table('call_intents')->insert(['workspace_id' => $this->workspace->id, 'lead_id' => $l->id, 'user_id' => $this->admin->id, 'number' => '+14155550123', 'created_at' => now()]);
-        DB::table('crm_sync_attempts')->insert(['lead_id' => $l->id, 'attempt' => 1, 'outcome' => 'failed', 'error' => 'bad email priya@bright.example', 'created_at' => now()]);
+        DB::table('crm_sync_attempts')->insert(['lead_id' => $l->id, 'attempt' => 1, 'outcome' => 'failed', 'error' => 'bad email emma@bright.example', 'created_at' => now()]);
 
         // The person was deleted once (a copy sits in the trash) and added again later, so a live record and a trashed one both exist.
         app(\App\Services\Crm\Trash::class)->put($this->contact, $this->admin);
         $this->contact->delete();
-        $this->contact = Contact::create(['first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example', 'phone' => '+1 (415) 555-0123']);
+        $this->contact = Contact::create(['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example', 'phone' => '+1 (415) 555-0123']);
 
         $co = Company::create(['name' => 'Bright Dental']);
         $this->contact->update(['company_id' => $co->id]);
         $stage = $this->pipeline->stages()->orderBy('position')->first();
-        $deal = Deal::create(['pipeline_id' => $this->pipeline->id, 'stage_id' => $stage->id, 'name' => 'Priya Nair - implants', 'contact_id' => $this->contact->id, 'company_id' => $co->id, 'amount_cents' => 900000, 'currency' => 'USD', 'status' => 'open']);
-        Activity::create(['contact_id' => $this->contact->id, 'kind' => 'note', 'body' => 'Priya likes morning slots']);
-        Activity::create(['contact_id' => $this->contact->id, 'deal_id' => $deal->id, 'kind' => 'note', 'body' => 'Priya wants a payment plan']);
-        MockCrmContact::create(['external_id' => 'm1', 'email' => 'PRIYA@bright.example', 'first_name' => 'Priya', 'last_name' => 'Nair']);
-        DB::table('unmatched_messages')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'channel' => 'email', 'from_address' => 'Priya@Bright.example', 'subject' => 'Hi', 'body' => 'Hello from Priya', 'state' => 'new', 'match_state' => 'none', 'received_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
-        AuditLog::record('crm.contact_deleted', $this->admin, null, ['name' => 'Priya Nair']);
+        $deal = Deal::create(['pipeline_id' => $this->pipeline->id, 'stage_id' => $stage->id, 'name' => 'Emma Anderson - implants', 'contact_id' => $this->contact->id, 'company_id' => $co->id, 'amount_cents' => 900000, 'currency' => 'USD', 'status' => 'open']);
+        Activity::create(['contact_id' => $this->contact->id, 'kind' => 'note', 'body' => 'Emma likes morning slots']);
+        Activity::create(['contact_id' => $this->contact->id, 'deal_id' => $deal->id, 'kind' => 'note', 'body' => 'Emma wants a payment plan']);
+        MockCrmContact::create(['external_id' => 'm1', 'email' => 'EMMA@bright.example', 'first_name' => 'Emma', 'last_name' => 'Anderson']);
+        DB::table('unmatched_messages')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'channel' => 'email', 'from_address' => 'Emma@Bright.example', 'subject' => 'Hi', 'body' => 'Hello from Emma', 'state' => 'new', 'match_state' => 'none', 'received_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        AuditLog::record('crm.contact_deleted', $this->admin, null, ['name' => 'Emma Anderson']);
     }
 
     private function search(string $q, ?User $as = null)
@@ -90,8 +90,8 @@ class PrivacyRequestsTest extends TestCase
     {
         foreach ([User::factory()->manager()->create(), User::factory()->agent()->create(), User::factory()->viewer()->create()] as $u) {
             $this->actingAs($u)->get('/settings/privacy')->assertForbidden();
-            $this->actingAs($u)->get('/settings/privacy/download?q=priya@bright.example')->assertForbidden();
-            $this->actingAs($u)->post('/settings/privacy/erase', ['q' => 'priya@bright.example', 'confirm' => 'ERASE'])->assertForbidden();
+            $this->actingAs($u)->get('/settings/privacy/download?q=emma@bright.example')->assertForbidden();
+            $this->actingAs($u)->post('/settings/privacy/erase', ['q' => 'emma@bright.example', 'confirm' => 'ERASE'])->assertForbidden();
         }
         $this->assertNotNull($this->lead->fresh()->email);
         $this->actingAs($this->admin)->get('/settings/privacy')->assertOk()->assertSee('No privacy requests handled yet');
@@ -101,11 +101,11 @@ class PrivacyRequestsTest extends TestCase
     public function test_the_search_understands_emails_and_phone_numbers_in_any_format_and_refuses_junk(): void
     {
         $p = app(PersonData::class);
-        $this->assertSame('priya@bright.example', $p->parse('  Priya@Bright.Example ')['email']);
+        $this->assertSame('emma@bright.example', $p->parse('  Emma@Bright.Example ')['email']);
         foreach (['+1 (415) 555-0123', '14155550123', '+14155550123', '1-415-555-0123'] as $format) {
             $this->assertContains('+14155550123', $p->parse($format)['phones'], $format);
         }
-        foreach (['', '   ', 'abc', '12345', '1234567890123456', 'a@b', 'priya@', '@x.example', '<script>alert(1)</script>', 'priya@bright.example; drop table leads', '+1 415 555 01 23 ext 5'] as $bad) {
+        foreach (['', '   ', 'abc', '12345', '1234567890123456', 'a@b', 'emma@', '@x.example', '<script>alert(1)</script>', 'emma@bright.example; drop table leads', '+1 415 555 01 23 ext 5'] as $bad) {
             try {
                 $p->parse($bad);
                 $this->fail("should refuse: {$bad}");
@@ -123,17 +123,17 @@ class PrivacyRequestsTest extends TestCase
         $this->fill();
         $this->makeLead(['first_name' => 'Zed', 'last_name' => 'Other', 'email' => 'zed@other.example', 'email_normalized' => 'zed@other.example', 'phone' => '+44 7000 000001', 'phone_e164' => '+447000000001']);
         $other = $this->makeWorkspace('Other customer');
-        $this->inWorkspace($other, fn () => Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('other-src')->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email_normalized' => 'priya@bright.example', 'received_at' => now(), 'status' => 'synced']));
+        $this->inWorkspace($other, fn () => Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('other-src')->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email_normalized' => 'emma@bright.example', 'received_at' => now(), 'status' => 'synced']));
 
         $keys = ['leads', 'contacts', 'messages', 'events', 'follow_ups', 'meetings', 'calls', 'notes', 'deals', 'unmatched', 'in_trash', 'demo_crm'];
-        foreach (['priya@bright.example', 'PRIYA@BRIGHT.EXAMPLE'] as $q) {
+        foreach (['emma@bright.example', 'EMMA@BRIGHT.EXAMPLE'] as $q) {
             $c = app(PersonData::class)->find(app(PersonData::class)->parse($q))['counts'];
             $this->assertSame([1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1], array_map(fn ($k) => $c[$k], $keys), $q);
         }
         // by phone: the lead, the contact (any way the number was typed) and the trash copy; the demo contact and the unmatched email carry no number
         $c = app(PersonData::class)->find(app(PersonData::class)->parse('+1 415 555 0123'))['counts'];
         $this->assertSame([1, 1, 1, 1, 1, 1, 1, 2, 1, 0, 1, 0], array_map(fn ($k) => $c[$k], $keys));
-        $this->search('priya@bright.example')->assertOk()->assertSeeText('Held about priya@bright.example')->assertSee('Download their data')->assertSee('Erase their data…')->assertDontSee('Zed Other');
+        $this->search('emma@bright.example')->assertOk()->assertSeeText('Held about emma@bright.example')->assertSee('Download their data')->assertSee('Erase their data…')->assertDontSee('Zed Other');
     }
 
     // ---- download
@@ -143,23 +143,23 @@ class PrivacyRequestsTest extends TestCase
         $this->fill();
         $this->makeLead(['first_name' => 'Zed', 'last_name' => 'Other', 'email' => 'zed@other.example', 'email_normalized' => 'zed@other.example', 'phone' => '+44 7000 000001', 'phone_e164' => '+447000000001']);
 
-        $r = $this->actingAs($this->admin)->get('/settings/privacy/download?q=priya@bright.example')->assertOk();
+        $r = $this->actingAs($this->admin)->get('/settings/privacy/download?q=emma@bright.example')->assertOk();
         $this->assertStringContainsString('attachment; filename="their-data-', $r->headers->get('Content-Disposition'));
         $this->assertStringContainsString('no-store', $r->headers->get('Cache-Control'));
         $this->assertStringContainsString('application/json', $r->headers->get('Content-Type'));
         $data = json_decode($r->getContent(), true);
-        $this->assertSame('Priya Nair', $data['leads'][0]['name']);
+        $this->assertSame('Emma Anderson', $data['leads'][0]['name']);
         $this->assertSame('Please call me about implants, my mother has diabetes.', $data['leads'][0]['what_they_wrote']);
-        $this->assertSame('Hello, it is Priya', $data['messages'][0]['body']);
-        $this->assertSame('Priya: my mother is ill', $data['calls'][0]['transcript']);
-        $this->assertEqualsCanonicalizing(['Priya likes morning slots', 'Priya wants a payment plan'], collect($data['notes_on_contacts'])->pluck('body')->all());
+        $this->assertSame('Hello, it is Emma', $data['messages'][0]['body']);
+        $this->assertSame('Emma: my mother is ill', $data['calls'][0]['transcript']);
+        $this->assertEqualsCanonicalizing(['Emma likes morning slots', 'Emma wants a payment plan'], collect($data['notes_on_contacts'])->pluck('body')->all());
         $this->assertStringNotContainsString('zed@other.example', $r->getContent());
         $this->assertStringNotContainsString('workspace_id', $r->getContent());
         $this->assertStringNotContainsString('"id"', $r->getContent());
 
         $log = AuditLog::where('action', 'privacy.exported')->firstOrFail();
         $this->assertNotEmpty($log->meta['fingerprint']);
-        $this->assertStringNotContainsString('priya', json_encode($log->meta));
+        $this->assertStringNotContainsString('emma', json_encode($log->meta));
     }
 
     public function test_downloading_for_nobody_or_a_bad_address_explains_instead_of_crashing(): void
@@ -172,7 +172,7 @@ class PrivacyRequestsTest extends TestCase
 
     // ---- erase
 
-    private function erase(string $q = 'priya@bright.example', string $confirm = 'ERASE', array $extra = [])
+    private function erase(string $q = 'emma@bright.example', string $confirm = 'ERASE', array $extra = [])
     {
         return $this->actingAs($this->admin)->post('/settings/privacy/erase', ['q' => $q, 'confirm' => $confirm] + $extra);
     }
@@ -181,9 +181,9 @@ class PrivacyRequestsTest extends TestCase
     {
         $this->fill();
         foreach (['', 'erase', 'yes', 'ERASEE', 'Erase', 'ERASE NOW'] as $wrong) {
-            $this->erase('priya@bright.example', $wrong)->assertSessionMissing('status');
-            $this->assertSame('priya@bright.example', $this->lead->fresh()->email, "confirm=[{$wrong}]");
-            $this->assertSame(1, Contact::where('email', 'priya@bright.example')->count(), "confirm=[{$wrong}]");
+            $this->erase('emma@bright.example', $wrong)->assertSessionMissing('status');
+            $this->assertSame('emma@bright.example', $this->lead->fresh()->email, "confirm=[{$wrong}]");
+            $this->assertSame(1, Contact::where('email', 'emma@bright.example')->count(), "confirm=[{$wrong}]");
         }
         $this->assertSame(0, AuditLog::where('action', 'privacy.erased')->count());
         $this->assertSame(1, TrashItem::count());
@@ -194,11 +194,11 @@ class PrivacyRequestsTest extends TestCase
         $this->fill();
         $bystander = $this->makeLead(['first_name' => 'Zed', 'last_name' => 'Other', 'email' => 'zed@other.example', 'email_normalized' => 'zed@other.example', 'phone' => '+44 7000 000001', 'phone_e164' => '+447000000001']);
         $other = $this->makeWorkspace('Other customer');
-        $theirs = $this->inWorkspace($other, fn () => Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('other-src')->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example', 'email_normalized' => 'priya@bright.example', 'received_at' => now(), 'status' => 'synced']));
+        $theirs = $this->inWorkspace($other, fn () => Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('other-src')->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example', 'email_normalized' => 'emma@bright.example', 'received_at' => now(), 'status' => 'synced']));
         $leadCount = Lead::count();
         $slaBefore = $this->lead->only(['received_at', 'first_response_at', 'sla_status', 'tier', 'score', 'status']);
 
-        $this->erase('priya@bright.example', 'ERASE', ['reference' => 'Ticket 4411'])->assertRedirect('/settings/privacy')->assertSessionHas('status', fn ($m) => str_starts_with($m, 'Erased.'));
+        $this->erase('emma@bright.example', 'ERASE', ['reference' => 'Ticket 4411'])->assertRedirect('/settings/privacy')->assertSessionHas('status', fn ($m) => str_starts_with($m, 'Erased.'));
 
         // the lead stays, the person goes
         $this->assertSame($leadCount, Lead::count(), 'the lead row stays, so counts stay true');
@@ -227,12 +227,12 @@ class PrivacyRequestsTest extends TestCase
         $this->assertNull(DB::table('crm_sync_attempts')->where('lead_id', $l->id)->value('error'));
 
         // contacts, deals, demo CRM, unmatched, trash, audit trail
-        $this->assertSame(0, Contact::where('email', 'priya@bright.example')->count());
-        $this->assertSame(0, DB::table('contacts')->whereRaw('lower(email) = ?', ['priya@bright.example'])->count());
+        $this->assertSame(0, Contact::where('email', 'emma@bright.example')->count());
+        $this->assertSame(0, DB::table('contacts')->whereRaw('lower(email) = ?', ['emma@bright.example'])->count());
         $deal = Deal::firstOrFail();
         $this->assertSame(['Deal (details erased)', null], [$deal->name, $deal->contact_id]);
         $this->assertSame(['[erased]'], Activity::where('deal_id', $deal->id)->pluck('body')->all());
-        $this->assertSame(0, Activity::whereNull('deal_id')->where('body', 'like', '%Priya%')->count());
+        $this->assertSame(0, Activity::whereNull('deal_id')->where('body', 'like', '%Emma%')->count());
         $this->assertSame(0, MockCrmContact::count());
         $this->assertSame(0, DB::table('unmatched_messages')->count());
         $this->assertSame(0, TrashItem::count());
@@ -241,17 +241,17 @@ class PrivacyRequestsTest extends TestCase
         // nobody else touched
         $this->assertSame('Zed', $bystander->fresh()->first_name);
         $this->assertSame('zed@other.example', $bystander->fresh()->email);
-        $this->inWorkspace($other, fn () => $this->assertSame('priya@bright.example', Lead::firstOrFail()->email));
+        $this->inWorkspace($other, fn () => $this->assertSame('emma@bright.example', Lead::firstOrFail()->email));
 
         // the trail keeps a fingerprint, never the person
         $log = AuditLog::where('action', 'privacy.erased')->firstOrFail();
         $this->assertSame('Ticket 4411', $log->meta['reference']);
         $this->assertSame(12, strlen($log->meta['fingerprint']));
-        $this->assertStringNotContainsStringIgnoringCase('priya', json_encode($log->meta));
+        $this->assertStringNotContainsStringIgnoringCase('emma', json_encode($log->meta));
         $this->assertStringNotContainsString('bright.example', json_encode($log->meta));
 
         // and the page confirms, once, and shows the request without the details
-        $this->actingAs($this->admin)->get('/settings/privacy')->assertOk()->assertSee('Erased a person')->assertSee('Ticket 4411')->assertDontSee('priya@bright.example');
+        $this->actingAs($this->admin)->get('/settings/privacy')->assertOk()->assertSee('Erased a person')->assertSee('Ticket 4411')->assertDontSee('emma@bright.example');
     }
 
     public function test_a_second_erase_for_the_same_person_says_nothing_is_left(): void
@@ -280,8 +280,8 @@ class PrivacyRequestsTest extends TestCase
         $this->actingAs($this->admin)->post('/settings/privacy/erase', ['q' => ['x'], 'confirm' => ['y']])->assertSessionHasErrors();
         $this->erase('nonsense')->assertRedirect('/settings/privacy')->assertSessionHas('error');
         $this->erase('nobody@nowhere.example')->assertRedirect()->assertSessionHas('error');
-        $this->erase('priya@bright.example', 'ERASE', ['reference' => str_repeat('r', 121)])->assertSessionHasErrors('reference');
-        $this->assertSame('priya@bright.example', $this->lead->fresh()->email);
+        $this->erase('emma@bright.example', 'ERASE', ['reference' => str_repeat('r', 121)])->assertSessionHasErrors('reference');
+        $this->assertSame('emma@bright.example', $this->lead->fresh()->email);
     }
 
     public function test_an_erased_lead_that_was_still_waiting_stops_its_clock_and_cannot_be_reopened(): void
@@ -315,9 +315,9 @@ class PrivacyRequestsTest extends TestCase
         $this->fill();
         $this->erase()->assertSessionHas('status');
         $uuid = $this->lead->uuid;
-        $this->actingAs($this->admin)->get("/leads/{$uuid}")->assertOk()->assertSee('Personal data erased')->assertSee('Erased person')->assertDontSee('priya@bright.example');
-        $this->actingAs($this->admin)->get("/leads/{$uuid}/focus")->assertOk()->assertSee('Personal data erased')->assertDontSee('Priya');
-        $this->actingAs($this->admin)->get('/leads/list')->assertOk()->assertDontSee('priya@bright.example');
+        $this->actingAs($this->admin)->get("/leads/{$uuid}")->assertOk()->assertSee('Personal data erased')->assertSee('Erased person')->assertDontSee('emma@bright.example');
+        $this->actingAs($this->admin)->get("/leads/{$uuid}/focus")->assertOk()->assertSee('Personal data erased')->assertDontSee('Emma');
+        $this->actingAs($this->admin)->get('/leads/list')->assertOk()->assertDontSee('emma@bright.example');
         $this->actingAs($this->admin)->get('/reports/missed-leads')->assertOk();
     }
 }

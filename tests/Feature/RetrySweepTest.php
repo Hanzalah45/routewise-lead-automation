@@ -19,7 +19,7 @@ class RetrySweepTest extends TestCase
     {
         parent::setUp();
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         Cache::flush();
     }
 

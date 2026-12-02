@@ -4,7 +4,7 @@ Last updated: 27 Nov 2026. Product working name in the code: Routewise (new name
 Companion file: `docs/PROJECT-SCOPE-AND-TODO.md` (what is done, what is left). This file explains **what the product does, step by step**.
 
 How to read it: each flow says what starts it, what the system does, what a person sees, and a short example. The example business is made up
-(a dental clinic with three staff: Nadia, Imran and Sara, and a manager). Example names and times are for explanation only.
+(a dental clinic with three staff: Olivia, Ryan and Sara, and a manager). Example names and times are for explanation only.
 Numbers marked "default" can be changed in Settings. Where something is not built or not proven on a live account, the flow says so.
 
 ---
@@ -24,7 +24,7 @@ a person types a lead in by hand, or a spreadsheet is imported.
 
 **What a person sees:** the lead appears on Today with a countdown. A refused request shows in Deliveries with the reason ("wrong secret", "old timestamp").
 
-**Example:** On Monday 10:00, Mrs Khan fills in the clinic's website form: "Tooth pain, can I come in today?" The form posts to Routewise. The lead is created
+**Example:** On Monday 10:00, Mrs Williams fills in the clinic's website form: "Tooth pain, can I come in today?" The form posts to Routewise. The lead is created
 with source "Website form" and the page she came from.
 
 **Not proven yet:** Meta and Google Ads intake is built from their documents and tested with fake signed payloads, not on a live account.
@@ -47,7 +47,7 @@ A person can also set their own hot, warm or cold choice. It is kept apart from 
 
 **What a person sees:** a score, a tier (hot, warm, cold), the rules that fired, and a deadline time.
 
-**Example:** Mrs Khan's message has "pain" and "today". The system marks it hot with high urgency. Deadline: 10:05.
+**Example:** Mrs Williams's message has "pain" and "today". The system marks it hot with high urgency. Deadline: 10:05.
 
 ---
 
@@ -61,11 +61,11 @@ A person can also set their own hot, warm or cold choice. It is kept apart from 
 3. The owner with the fewest leads today. Each owner has a daily limit.
 Anyone who is **paused**, **away until a date**, or **full** is skipped. If nobody fits, the lead goes to the **backup owner**. If there is no backup owner, it stays
 unassigned and the manager address is told.
-The reason is written on the lead ("Given to Nadia: covers PK, fewest leads today").
+The reason is written on the lead ("Given to Olivia: covers PK, fewest leads today").
 
 **What a person sees:** the owner's name and the reason on the lead page. The Assignment page lets an admin type a country and see who would get it.
 
-**Example:** Nadia has 2 leads today, Imran has 4, Sara is away until Friday. Nadia gets Mrs Khan's lead.
+**Example:** Olivia has 2 leads today, Ryan has 4, Sara is away until Friday. Olivia gets Mrs Williams's lead.
 
 ---
 
@@ -79,7 +79,7 @@ The reason is written on the lead ("Given to Nadia: covers PK, fewest leads toda
    Until WhatsApp is connected live, the messages are only recorded and shown, nothing is sent (simulated mode).
 3. The same alert is never sent twice. An invalid address is skipped and reported. If alerts cannot be delivered, Today says so at the top and the Outbox lists each one.
 
-**Example:** 10:00:20, Nadia gets an email: "New hot lead: Mrs Khan. Reply by 10:05."
+**Example:** 10:00:20, Olivia gets an email: "New hot lead: Mrs Williams. Reply by 10:05."
 
 ---
 
@@ -95,7 +95,7 @@ emails sent through the product are logged on the lead by themselves, with hones
 
 **Then:** the owner plans a **next step** (what, when, a note). It becomes a follow-up reminder.
 
-**Example:** 10:03, Nadia calls Mrs Khan and books her for 3 pm. She presses "I already contacted them" at 10:04. Response time: 4 minutes. The lead leaves the Today queue.
+**Example:** 10:03, Olivia calls Mrs Williams and books her for 3 pm. She presses "I already contacted them" at 10:04. Response time: 4 minutes. The lead leaves the Today queue.
 
 ---
 
@@ -113,9 +113,9 @@ This is the main promise of the product.
 4. The new owner gets a shorter window (default 15 minutes).
 5. The timeline records who had it, who missed it, who has it now, and why.
 
-**Example:** Nadia is with a patient and misses the 10:05 deadline. At 10:05 the lead moves to Imran (fewest leads among those free). Imran gets: "Escalated lead for you:
-Mrs Khan. Please respond within 15 minutes." Nadia and the manager are told. The lead page shows: "10:05 Deadline missed by Nadia. Reassigned to Imran. Reason: next best owner."
-Imran calls at 10:12 and records the contact. His response time counts from the original arrival (12 minutes), so the report stays honest.
+**Example:** Olivia is with a patient and misses the 10:05 deadline. At 10:05 the lead moves to Ryan (fewest leads among those free). Ryan gets: "Escalated lead for you:
+Mrs Williams. Please respond within 15 minutes." Olivia and the manager are told. The lead page shows: "10:05 Deadline missed by Olivia. Reassigned to Ryan. Reason: next best owner."
+Ryan calls at 10:12 and records the contact. His response time counts from the original arrival (12 minutes), so the report stays honest.
 
 **If reassigning is switched off:** the lead stays with the same person, who gets more minutes, and the manager is told "not reassigned".
 **If nobody else is free:** the lead stays where it is and the alert says "no other owner is available".
@@ -129,7 +129,7 @@ Imran calls at 10:12 and records the contact. His response time counts from the 
 **What the system does:** the manager address is alerted again and the **clock stops**. Nothing is moved a second time (so a lead cannot bounce around forever).
 The lead stays visible as "late, no first contact" in Today and the Monday report until someone answers or closes it.
 
-**Example:** Imran also misses. At 10:20 the manager gets: "Still no answer: Mrs Khan. Nobody has made contact." The manager calls her.
+**Example:** Ryan also misses. At 10:20 the manager gets: "Still no answer: Mrs Williams. Nobody has made contact." The manager calls her.
 
 ---
 
@@ -160,7 +160,7 @@ The product sends nothing by itself; it reminds the owner. When the customer rep
 **Close a lead:** with a reason (became a customer, not interested, tried several times with no reply, went to someone else, wrong number or not a real enquiry, other).
 Closing cancels open follow-ups, stops alerts and escalation, and takes the lead off Today. "Reopen this lead" brings it back.
 
-**Example:** Imran booked Mrs Khan but planned nothing after the visit. Three days later the 09:00 email tells him: "1 lead has no next step". He plans a check-in call.
+**Example:** Ryan booked Mrs Williams but planned nothing after the visit. Three days later the 09:00 email tells him: "1 lead has no next step". He plans a check-in call.
 
 ---
 
@@ -171,7 +171,7 @@ Closing cancels open follow-ups, stops alerts and escalation, and takes the lead
 - **Notes and mentions:** notes stay on the lead. "Tell" a teammate when saving a note; only people who can open the lead are told.
 - **Logging:** nothing to type. A WhatsApp sent from a person's own phone cannot be seen (platform limit), and the product says so.
 
-**Example:** Imran picks "Appointment confirmed", the box fills with Mrs Khan's first name and the clinic name, he reads it and presses Send.
+**Example:** Ryan picks "Appointment confirmed", the box fills with Mrs Williams's first name and the clinic name, he reads it and presses Send.
 
 ---
 
@@ -184,7 +184,7 @@ Closing cancels open follow-ups, stops alerts and escalation, and takes the lead
 4. A manager marks the call **reviewed** with a note (the note also goes on the lead), or scores it on a scorecard and leaves a **coaching note** for that lead owner.
 5. The lead owner sees their own coaching notes on the Coaching page and presses "I have read it". Opening the page does not count as read.
 
-**Example:** Imran's call with Mrs Khan is logged. The manager reviews it: "Good opening, ask about her insurance earlier." Imran sees the note and confirms.
+**Example:** Ryan's call with Mrs Williams is logged. The manager reviews it: "Good opening, ask about her insurance earlier." Ryan sees the note and confirms.
 
 **Not proven:** built and tested with faked Zoom and AI responses; awaiting real Zoom credentials.
 
@@ -286,13 +286,13 @@ and the same customer is not asked again for 30 days. No automatic sending, no r
 | Time | What happens | Flow |
 |---|---|---|
 | 09:55 | Clinic signs up, connects the website form, presses Send test lead | 17, 1 |
-| 10:00 | Mrs Khan fills in the form: "Tooth pain, today?" | 1 |
-| 10:00 | Scored hot (pain, today). Deadline 10:05. Given to Nadia | 2, 3 |
-| 10:00 | Nadia is emailed; Mrs Khan gets an instant reply (if WhatsApp is live) | 4 |
-| 10:05 | Nadia has not answered. Lead moves to Imran. Nadia and manager told | 6 |
-| 10:12 | Imran calls, books 3 pm, presses "I already contacted them" | 5 |
-| 10:13 | Imran plans a follow-up for the day after the visit | 9 |
-| 15:00 | Visit. Next day Imran marks the deal won and presses Ask for a review | 11, 13 |
+| 10:00 | Mrs Williams fills in the form: "Tooth pain, today?" | 1 |
+| 10:00 | Scored hot (pain, today). Deadline 10:05. Given to Olivia | 2, 3 |
+| 10:00 | Olivia is emailed; Mrs Williams gets an instant reply (if WhatsApp is live) | 4 |
+| 10:05 | Olivia has not answered. Lead moves to Ryan. Olivia and manager told | 6 |
+| 10:12 | Ryan calls, books 3 pm, presses "I already contacted them" | 5 |
+| 10:13 | Ryan plans a follow-up for the day after the visit | 9 |
+| 15:00 | Visit. Next day Ryan marks the deal won and presses Ask for a review | 11, 13 |
 | Monday | Owner reads the Monday report: this lead shows as "answered late, 12 min, escalated once" | 14 |
 
 ---

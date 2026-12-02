@@ -32,8 +32,8 @@ class FollowUpTest extends TestCase
         $this->workspace->forceFill(['timezone' => 'Asia/Karachi'])->save();   // UTC+5, so a stored UTC time and a shown local time differ
         app(\App\Support\CurrentWorkspace::class)->set($this->workspace->refresh());
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
-        $owner = $this->owner('Sam Ortega');
-        $this->lead = $this->lead('Priya', 'Nair', $owner);
+        $owner = $this->owner('Sam Turner');
+        $this->lead = $this->lead('Emma', 'Anderson', $owner);
     }
 
     private function lead(string $first, string $last, $owner = null, string $status = 'synced', bool $contacted = false): Lead
@@ -171,7 +171,7 @@ class FollowUpTest extends TestCase
         $this->assertNull($future->refresh()->reminded_at);
         $mail = OutboxMessage::where('subject', 'like', 'Follow-up due%')->get();
         $this->assertCount(1, $mail);
-        $this->assertSame('sam.ortega@routewise.test', $mail->first()->recipient);
+        $this->assertSame('sam.turner@routewise.test', $mail->first()->recipient);
         $this->assertSame(1, $this->lead->events()->where('type', 'followup_reminder')->count());
     }
 
@@ -245,7 +245,7 @@ class FollowUpTest extends TestCase
         $this->actingAs($this->member)->get('/follow-ups?tab=overdue')->assertOk()->assertSee('overdue-note')->assertDontSee('upcoming-note');
         $this->actingAs($this->member)->get('/follow-ups?tab=upcoming')->assertOk()->assertSee('upcoming-note')->assertDontSee('overdue-note');
         $this->actingAs($this->member)->get('/follow-ups?tab=done')->assertOk()->assertSee('done-note');
-        $this->actingAs($this->member)->get('/follow-ups?tab=none')->assertOk()->assertSee('Worked Lead')->assertDontSee('Priya Nair')->assertSee('Plan the next step');
+        $this->actingAs($this->member)->get('/follow-ups?tab=none')->assertOk()->assertSee('Worked Lead')->assertDontSee('Emma Anderson')->assertSee('Plan the next step');
         $this->actingAs($this->member)->get('/follow-ups?tab=bogus')->assertOk()->assertSee('overdue-note');
     }
 
@@ -285,12 +285,12 @@ class FollowUpTest extends TestCase
     {
         $f = $this->open();
         $done = $this->open(['status' => 'done', 'completed_at' => now(), 'kind' => 'email']);
-        $lena = $this->owner('Lena Park');
+        $leah = $this->owner('Leah Park');
         $manager = User::factory()->manager()->create();
-        $this->actingAs($manager)->post("/leads/{$this->lead->uuid}/assign", ['owner_id' => $lena->id])->assertRedirect();
+        $this->actingAs($manager)->post("/leads/{$this->lead->uuid}/assign", ['owner_id' => $leah->id])->assertRedirect();
 
-        $this->assertSame($lena->id, $f->refresh()->owner_id);
-        $this->assertNotSame($lena->id, $done->refresh()->owner_id, 'finished work keeps who it belonged to');
+        $this->assertSame($leah->id, $f->refresh()->owner_id);
+        $this->assertNotSame($leah->id, $done->refresh()->owner_id, 'finished work keeps who it belonged to');
     }
 
     public function test_workspace_time_converts_both_ways(): void

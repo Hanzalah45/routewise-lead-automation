@@ -33,8 +33,8 @@ class CallsFocusTest extends TestCase
     private function lead(): Lead
     {
         $this->seedScoring();
-        $this->owner('Sam Ortega');
-        $this->webhook($this->source(), $this->goodLead(['name' => 'Elena Fischer', 'email' => 'elena@one.example', 'phone' => '+442071234567']))->assertCreated();
+        $this->owner('Sam Turner');
+        $this->webhook($this->source(), $this->goodLead(['name' => 'Ellen Fisher', 'email' => 'ellen@one.example', 'phone' => '+442071234567']))->assertCreated();
 
         return Lead::firstOrFail();
     }
@@ -52,7 +52,7 @@ class CallsFocusTest extends TestCase
 
         $html = $this->actingAs($this->member($this->workspace))->get('/calls/recent')->assertOk()->getContent();
 
-        $this->assertStringContainsString('Elena Fischer', $html);
+        $this->assertStringContainsString('Ellen Fisher', $html);
         $this->assertStringContainsString('2 min 5 s', $html);
         $this->assertStringContainsString('Missed', $html);
         $this->assertStringContainsString('not answered', $html);

@@ -34,7 +34,7 @@ class WhatsAppStaffAlertsTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 10:00:00');
         $this->seedScoring();
-        $this->sam = $this->owner('Sam Ortega');
+        $this->sam = $this->owner('Sam Turner');
         $this->dan = $this->owner('Dan Cole');
         $this->admin = User::factory()->admin()->create();
         $this->agent = User::factory()->agent()->create();
@@ -287,7 +287,7 @@ class WhatsAppStaffAlertsTest extends TestCase
 
     // ------------------------------------------------------------------ sending
 
-    private function queued(Owner $o, string $text = 'Elena Fischer (Acme) was assigned to you (score 82).'): OutboxMessage
+    private function queued(Owner $o, string $text = 'Ellen Fisher (Acme) was assigned to you (score 82).'): OutboxMessage
     {
         $this->queuedLeadId ??= $this->lead()->id;   // a real alert belongs to a lead; a test press does not
 
@@ -303,7 +303,7 @@ class WhatsAppStaffAlertsTest extends TestCase
             $row = OutboxMessage::create(['channel' => 'whatsapp', 'recipient' => $this->sam->whatsapp_e164, 'subject' => 'Test alert', 'body' => 'This is a test alert']);
             $this->assertSame('sent', app(OutboxDelivery::class)->deliverNow($row));
         }
-        $real = $this->queued($this->sam, 'Elena Fischer was assigned to you');
+        $real = $this->queued($this->sam, 'Ellen Fisher was assigned to you');
 
         app(OutboxDelivery::class)->run(50);
 
@@ -315,7 +315,7 @@ class WhatsAppStaffAlertsTest extends TestCase
         $this->ready();
         $this->allow($this->sam);
         Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.X']]], 200)]);
-        $row = $this->queued($this->sam, "Elena   Fischer\nwas assigned to you (score 82).");
+        $row = $this->queued($this->sam, "Ellen   Fisher\nwas assigned to you (score 82).");
 
         $counts = app(OutboxDelivery::class)->run();
 
@@ -327,7 +327,7 @@ class WhatsAppStaffAlertsTest extends TestCase
             return str_contains($request->url(), '/1/messages') && $request->hasHeader('Authorization', 'Bearer t') && $d['to'] === '97145550188' && $d['type'] === 'template'
                 && $d['template']['name'] === 'routewise_alert' && $d['template']['language']['code'] === 'en'
                 && $d['template']['components'][0]['parameters'][0]['text'] === 'Sam'
-                && $d['template']['components'][0]['parameters'][1]['text'] === 'Elena Fischer was assigned to you (score 82)';
+                && $d['template']['components'][0]['parameters'][1]['text'] === 'Ellen Fisher was assigned to you (score 82)';
         });
     }
 

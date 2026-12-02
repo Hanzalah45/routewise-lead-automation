@@ -41,7 +41,7 @@ class CrmCustomFieldsTest extends TestCase
 
     private function contact(): Contact
     {
-        return Contact::create(['first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@brightco.example', 'owner_id' => $this->owner->id]);
+        return Contact::create(['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@brightco.example', 'owner_id' => $this->owner->id]);
     }
 
     private function deal(): Deal
@@ -100,9 +100,9 @@ class CrmCustomFieldsTest extends TestCase
     {
         config(['routewise.crm.driver' => 'native']);
         $this->seedScoring();
-        $existing = Contact::create(['first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example', 'owner_id' => $this->owner->id, 'custom' => [(string) $this->service->id => 'Electric']]);
+        $existing = Contact::create(['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example', 'owner_id' => $this->owner->id, 'custom' => [(string) $this->service->id => 'Electric']]);
 
-        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example', 'email_normalized' => 'priya@bright.example',
+        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example', 'email_normalized' => 'emma@bright.example',
             'consent' => true, 'score' => 80, 'tier' => 'hot', 'status' => Lead::STATUS_ROUTED, 'received_at' => now(), 'sla_status' => 'pending', 'owner_id' => $this->owner->id,
             'custom' => [(string) $this->service->id => 'Heating', (string) $this->budget->id => '900']]);
         app(\App\Services\Crm\CrmSyncService::class)->sync($lead);
@@ -138,10 +138,10 @@ class CrmCustomFieldsTest extends TestCase
         $d->update(['contact_id' => $id]);
         $d->forceFill(['custom' => [(string) $this->service->id => 'Electric']])->save();
         $admin = User::factory()->admin()->create();
-        $export = $this->actingAs($admin)->get('/settings/privacy/download?q=priya@brightco.example')->assertOk()->getContent();
+        $export = $this->actingAs($admin)->get('/settings/privacy/download?q=emma@brightco.example')->assertOk()->getContent();
         $this->assertStringContainsString('Heating', $export);
 
-        $this->actingAs($admin)->post('/settings/privacy/erase', ['q' => 'priya@brightco.example', 'confirm' => 'ERASE'])->assertRedirect();
+        $this->actingAs($admin)->post('/settings/privacy/erase', ['q' => 'emma@brightco.example', 'confirm' => 'ERASE'])->assertRedirect();
         $this->assertNull(Contact::find($id));
         $this->assertNull($d->fresh()->custom, 'the deal that is kept loses its fields');
     }

@@ -19,7 +19,7 @@ class InboxFocusTest extends TestCase
     {
         parent::setUp();
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->connectWhatsApp();
     }
 
@@ -51,12 +51,12 @@ class InboxFocusTest extends TestCase
 
     public function test_a_customer_message_shows_in_needs_a_reply_with_the_whole_thread(): void
     {
-        $lead = $this->lead('Elena Fischer', 'elena@one.example', '+49 30 5550 1187');
+        $lead = $this->lead('Ellen Fisher', 'ellen@one.example', '+49 30 5550 1187');
         $this->inbound($lead, 'Can you do Thursday for the demo?');
 
         $html = $this->actingAs($this->member($this->workspace))->get('/inbox/conversations')->assertOk()->getContent();
 
-        $this->assertStringContainsString('Elena Fischer', $html);
+        $this->assertStringContainsString('Ellen Fisher', $html);
         $this->assertStringContainsString('Waiting for your reply', $html);
         $this->assertStringContainsString('Can you do Thursday for the demo?', $html);
         $this->assertStringContainsString('thanks for contacting our sales team', $html, 'the earlier automatic reply is part of the thread');
@@ -73,24 +73,24 @@ class InboxFocusTest extends TestCase
 
     public function test_choosing_a_lead_shows_that_leads_thread(): void
     {
-        $a = $this->lead('Elena Fischer', 'elena@one.example', '+49 30 5550 1187');
+        $a = $this->lead('Ellen Fisher', 'ellen@one.example', '+49 30 5550 1187');
         $b = $this->lead('Marcus Lee', 'marcus@two.example', '+44 20 7946 0101');
-        $this->inbound($a, 'Message from Elena only');
+        $this->inbound($a, 'Message from Ellen only');
         $this->inbound($b, 'Message from Marcus only');
 
         $html = $this->actingAs($this->member($this->workspace))->get('/inbox/conversations?lead='.$b->uuid)->assertOk()->getContent();
 
         $conversation = substr($html, strpos($html, 'aria-label="Conversation"'));
         $this->assertStringContainsString('Message from Marcus only', $conversation);
-        $this->assertStringNotContainsString('Message from Elena only', $conversation, 'the other lead\'s thread is not in the open conversation');
+        $this->assertStringNotContainsString('Message from Ellen only', $conversation, 'the other lead\'s thread is not in the open conversation');
     }
 
     public function test_another_workspace_sees_nothing_and_cannot_pick_a_lead_by_id(): void
     {
-        $lead = $this->lead('Elena Fischer', 'elena@one.example', '+49 30 5550 1187');
+        $lead = $this->lead('Ellen Fisher', 'ellen@one.example', '+49 30 5550 1187');
         $this->inbound($lead, 'Private message');
         $other = $this->makeWorkspace('Customer B');
 
-        $this->actingAs($this->member($other))->get('/inbox/conversations?lead='.$lead->uuid)->assertOk()->assertDontSee('Private message')->assertDontSee('Elena Fischer')->assertSee('Choose a conversation.');
+        $this->actingAs($this->member($other))->get('/inbox/conversations?lead='.$lead->uuid)->assertOk()->assertDontSee('Private message')->assertDontSee('Ellen Fisher')->assertSee('Choose a conversation.');
     }
 }

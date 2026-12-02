@@ -23,7 +23,7 @@ class SpeedToLeadTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 10:00:00');   // a Tuesday
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->owner('Dan Cole');
     }
 
@@ -131,15 +131,15 @@ class SpeedToLeadTest extends TestCase
         $lead = $this->lead();
         $this->later(3);
 
-        $lead = $this->sla()->markContacted($lead, 'Sam Ortega', 'call', 'asked about seats');
+        $lead = $this->sla()->markContacted($lead, 'Sam Turner', 'call', 'asked about seats');
 
-        $this->assertSame(['met', 'Sam Ortega', 'call'], [$lead->sla_status, $lead->first_response_by, $lead->first_response_channel]);
+        $this->assertSame(['met', 'Sam Turner', 'call'], [$lead->sla_status, $lead->first_response_by, $lead->first_response_channel]);
         $this->assertStringContainsString('within the deadline', $lead->events->last()->message);
         $this->assertFalse($lead->awaitingFirstResponse());
 
         $this->later(10);
         $again = $this->sla()->markContacted($lead, 'Someone Else', 'email');
-        $this->assertSame('Sam Ortega', $again->first_response_by);
+        $this->assertSame('Sam Turner', $again->first_response_by);
         $this->assertSame(1, $lead->events()->where('type', 'contacted')->count());
     }
 
@@ -148,7 +148,7 @@ class SpeedToLeadTest extends TestCase
         $lead = $this->lead();
         $this->later(12);
 
-        $lead = $this->sla()->markContacted($lead, 'Sam Ortega', 'email');
+        $lead = $this->sla()->markContacted($lead, 'Sam Turner', 'email');
 
         $this->assertSame('breached', $lead->sla_status);
         $this->assertNotNull($lead->first_response_at);

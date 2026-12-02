@@ -71,9 +71,9 @@ class OpenItemsClosedTest extends TestCase
         config(['routewise.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Ana Agent');
-        Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('site')->id, 'first_name' => 'Priya', 'email' => 'priya@x.example', 'email_normalized' => 'priya@x.example',
+        Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('site')->id, 'first_name' => 'Emma', 'email' => 'emma@x.example', 'email_normalized' => 'emma@x.example',
             'status' => 'routed', 'received_at' => now()->subHour(), 'score' => 10, 'tier' => 'cold', 'sla_status' => 'pending']);
-        $payload = ['from' => 'Priya <priya@x.example>', 'subject' => 'Hello', 'text' => 'Can you call me today?'];
+        $payload = ['from' => 'Emma <emma@x.example>', 'subject' => 'Hello', 'text' => 'Can you call me today?'];
         $svc = $this->app->make(InboundMessages::class);
 
         $this->assertSame('stored', $svc->email($payload));
@@ -91,7 +91,7 @@ class OpenItemsClosedTest extends TestCase
         $pipeline = app(PipelineProvisioner::class)->ensureDefault();
         $manager = User::factory()->manager()->create();
         $owner = $this->owner('Ana Agent');
-        $contact = Contact::create(['first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@brightco.example', 'owner_id' => $owner->id]);
+        $contact = Contact::create(['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@brightco.example', 'owner_id' => $owner->id]);
         $stage = $pipeline->stages()->orderBy('position')->first();
         $deal = Deal::create(['pipeline_id' => $pipeline->id, 'stage_id' => $stage->id, 'name' => 'Big deal', 'owner_id' => $owner->id, 'contact_id' => $contact->id,
             'amount_cents' => 1000, 'amount_status' => 'estimated', 'currency' => 'USD', 'status' => 'open']);

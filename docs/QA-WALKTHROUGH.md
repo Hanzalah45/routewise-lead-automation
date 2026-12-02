@@ -1,6 +1,6 @@
 # Routewise: first-day walkthrough as a new, non-technical customer
 
-Date: 12 November 2026. Method: a brand-new person (a dental clinic owner, "Priya Sharma") used the product in a real browser from the
+Date: 12 November 2026. Method: a brand-new person (a dental clinic owner, "Emma Scott") used the product in a real browser from the
 public website to answering her first lead, with no knowledge of how it works. Every screen was read for words, layout, errors and
 what happens when something is left empty or filled in wrongly. Then the same journey was written as an automated test
 (`tests/Feature/UserJourneyTest.php`) so it is checked on every change.
@@ -21,7 +21,7 @@ Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not chan
 
 | # | Where | What a new person experienced | Change |
 |---|-------|-------------------------------|--------|
-| 1 | First lead | The first lead went to "Sample Owner One" (a made-up person) and the alert email to a made-up address: Priya was told nothing. With no practice leads, a lead would land with nobody at all. | The person who signs up is now the first owner, the backup owner, and the address told when a deadline is missed. |
+| 1 | First lead | The first lead went to "Sample Owner One" (a made-up person) and the alert email to a made-up address: Emma was told nothing. With no practice leads, a lead would land with nobody at all. | The person who signs up is now the first owner, the backup owner, and the address told when a deadline is missed. |
 | 2 | Lead page | After answering, the page said "Alex was answered 1 second before." (before what?) | Now "was answered 1 minute ago." |
 | 3 | Lead page, Activity | A first contact made in time had a red warning triangle, like a problem. | Shown as a normal, green message. |
 | 4 | Today | A brand-new person saw "Alerts are not going out the way you set them" before setting anything: alarming and confusing. | Now "Some alerts cannot reach anyone yet." with the same link to fix it. |
@@ -51,7 +51,7 @@ Legend: **FIXED** = changed and tested in this round. **OPEN** = found, not chan
 | 28 | Lead owners | The "backup owner" form crashed (500) when sent a list instead of one choice. | Refused with a message. Found by the new sweep below. |
 | 29 | Adding a lead twice | The second entry of the same person showed a red error box ("This person already exists...") though nothing failed. | Shown as a plain notice; the same goes for a lead held back for consent. |
 | 30 | Forms far down a page | A refused follow-up reloaded the page at the top, with the form far below, so the person did not see what was wrong. | The first field with a problem is scrolled into view and given the cursor, on every page. The follow-up fields now say what is wrong under themselves. |
-| 31 | Lead page, medium window | The name, the one-line summary and the chips were squeezed into a narrow strip beside the clock ("Zainab / Malik"). | Below the wide layout the header stacks: name, then clock and buttons. |
+| 31 | Lead page, medium window | The name, the one-line summary and the chips were squeezed into a narrow strip beside the clock ("Holly / Davis"). | Below the wide layout the header stacks: name, then clock and buttons. |
 | 32 | Lead page, medium window | "I already contacted them", the most important action after calling, sat under the whole activity list. | A link under the Call button ("Already contacted? Record it") opens it and puts the cursor in it. |
 | 33 | Deal amount | "-500" got "Enter the amount as a number", which is wrong: it is a number. | Says: a positive number, no letters, no minus sign, at most two decimals. |
 | 34 | Response time | Errors read "Minutes hot must be at least 1", and the top of the page repeated the sentence already under the field. | "Hot lead deadline (minutes) must be at least 1." once, under the field. The same repeated banner was removed from Alerts and Pipeline stages. |
@@ -98,7 +98,7 @@ which needs scoring presets per kind of business (a product decision).
 ## Round four: import and people
 
 Walked a CSV import end to end at 835 px (upload, column guess, preview with 3 ready / 1 existing / 2 invalid, result). Found and fixed the
-reply-clock problem above. Still open: a name written "Raza, Ahmed" is not turned into "Ahmed Raza"; the duplicate-contact error does not
+reply-clock problem above. Still open: a name written "Collins, David" is not turned into "David Collins"; the duplicate-contact error does not
 link to the existing contact; Won/Lost confirmation while dragging a card and touch dragging are untested. Not yet walked: changing a role,
 revoking an invitation, meetings, inbox reply, editing scoring rules and pipeline stages.
 

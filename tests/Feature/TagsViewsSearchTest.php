@@ -33,7 +33,7 @@ class TagsViewsSearchTest extends TestCase
         $this->manager = User::factory()->manager()->create(['name' => 'Mia Manager']);
     }
 
-    private function lead(string $first, string $last = 'Nair', array $o = []): Lead
+    private function lead(string $first, string $last = 'Anderson', array $o = []): Lead
     {
         $email = Str::slug($first.'-'.$last.'-'.Str::random(4)).'@bright.example';
 
@@ -55,7 +55,7 @@ class TagsViewsSearchTest extends TestCase
 
     public function test_a_tag_is_added_once_whatever_the_case_and_shows_in_the_history_and_on_the_page(): void
     {
-        $lead = $this->lead('Priya');
+        $lead = $this->lead('Emma');
         $this->tag($lead, '  VIP   customer ')->assertRedirect()->assertSessionHas('status', fn ($m) => str_contains($m, 'VIP customer'));
         $this->tag($lead, 'vip CUSTOMER')->assertSessionHas('status', fn ($m) => str_contains($m, 'already has'));
         $this->assertSame(1, Tag::count());
@@ -76,7 +76,7 @@ class TagsViewsSearchTest extends TestCase
 
     public function test_bad_tag_names_are_refused_with_a_message(): void
     {
-        $lead = $this->lead('Priya');
+        $lead = $this->lead('Emma');
         foreach (['', '   ', str_repeat('x', 31), '<script>alert(1)</script>', 'a,b', '-leading', "\u{202E}evil", 'zero​width', '😀'] as $bad) {
             $this->tag($lead, $bad)->assertSessionHas('error');
         }
@@ -91,7 +91,7 @@ class TagsViewsSearchTest extends TestCase
 
     public function test_limits_a_lead_holds_ten_tags_and_a_workspace_one_hundred(): void
     {
-        $lead = $this->lead('Priya');
+        $lead = $this->lead('Emma');
         for ($i = 1; $i <= 10; $i++) {
             $this->tag($lead, "Tag {$i}")->assertSessionMissing('error');
         }
@@ -109,7 +109,7 @@ class TagsViewsSearchTest extends TestCase
 
     public function test_viewers_cannot_tag_and_other_workspaces_are_separate(): void
     {
-        $lead = $this->lead('Priya');
+        $lead = $this->lead('Emma');
         $viewer = User::factory()->viewer()->create();
         $this->tag($lead, 'VIP', $viewer)->assertForbidden();
         $this->tag($lead, 'VIP');
@@ -251,7 +251,7 @@ class TagsViewsSearchTest extends TestCase
     public function test_search_finds_leads_contacts_companies_deals_and_tags_and_says_how_many(): void
     {
         $pipeline = app(PipelineProvisioner::class)->ensureDefault();
-        $lead = $this->lead('Priya', 'Nair', ['phone' => '+1 (415) 555-0123', 'phone_e164' => '+14155550123', 'company' => 'Brightsmile']);
+        $lead = $this->lead('Emma', 'Anderson', ['phone' => '+1 (415) 555-0123', 'phone_e164' => '+14155550123', 'company' => 'Brightsmile']);
         $this->tag($lead, 'Brightsmile VIP');
         Contact::create(['first_name' => 'Brighton', 'last_name' => 'Doe', 'email' => 'bd@x.example', 'phone' => '020 7946 0000']);
         Company::create(['name' => 'Bright Dental Group', 'domain' => 'brightdental.example']);
@@ -263,15 +263,15 @@ class TagsViewsSearchTest extends TestCase
         $page->assertSee(route('leads.focus', $lead->uuid), false);
 
         foreach (['+14155550123', '415 555 0123', '(415)555-0123', '4155550123'] as $phone) {
-            $this->actingAs($this->member)->get('/search?q='.urlencode($phone))->assertOk()->assertSee('Priya Nair', false);
+            $this->actingAs($this->member)->get('/search?q='.urlencode($phone))->assertOk()->assertSee('Emma Anderson', false);
         }
         $this->actingAs($this->member)->get('/search?q='.urlencode('020 7946'))->assertOk()->assertDontSee('Nothing found');   // fewer than 6 digits: treated as text, still no crash
-        $this->actingAs($this->member)->get('/search?q='.urlencode('Priya Nair'))->assertOk()->assertSee('Leads · 1');   // every word, any column
+        $this->actingAs($this->member)->get('/search?q='.urlencode('Emma Anderson'))->assertOk()->assertSee('Leads · 1');   // every word, any column
     }
 
     public function test_search_input_is_checked_and_special_characters_are_literal_and_escaped(): void
     {
-        $this->lead('Priya');
+        $this->lead('Emma');
         $this->actingAs($this->member)->get('/search')->assertOk()->assertSee('Search')->assertDontSee('Nothing found');
         $this->actingAs($this->member)->get('/search?q=a')->assertOk()->assertSee('at least 2 characters')->assertDontSee('Leads ·');
         $this->actingAs($this->member)->get('/search?q=zzzzqqq')->assertOk()->assertSee('Nothing found for');
@@ -303,12 +303,12 @@ class TagsViewsSearchTest extends TestCase
         $ownerAna->update(['user_id' => $ana->id]);
         $ownerBen->update(['user_id' => $ben->id]);
         $mine = $this->lead('Mine', 'Searchterm', ['owner_id' => $ownerAna->id]);
-        $his = $this->lead('Hisben', 'Searchterm', ['owner_id' => $ownerBen->id]);
+        $his = $this->lead('Owen', 'Searchterm', ['owner_id' => $ownerBen->id]);
         Setting::put(RecordVisibility::SCOPE_KEY, 'own');
         app(RecordVisibility::class)->flush();
 
-        $this->actingAs($ana)->get('/search?q=searchterm')->assertOk()->assertSee('Mine Searchterm')->assertDontSee('Hisben');
-        $this->actingAs($this->manager)->get('/search?q=searchterm')->assertOk()->assertSee('Mine Searchterm')->assertSee('Hisben');
+        $this->actingAs($ana)->get('/search?q=searchterm')->assertOk()->assertSee('Mine Searchterm')->assertDontSee('Owen');
+        $this->actingAs($this->manager)->get('/search?q=searchterm')->assertOk()->assertSee('Mine Searchterm')->assertSee('Owen');
 
         $other = $this->makeWorkspace('Other customer');
         $this->inWorkspace($other, fn () => Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('o2')->id, 'first_name' => 'Secret', 'last_name' => 'Searchterm', 'received_at' => now(), 'status' => 'synced']));

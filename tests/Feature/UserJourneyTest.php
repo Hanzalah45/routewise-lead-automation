@@ -37,10 +37,10 @@ class UserJourneyTest extends TestCase
 
         // 2. Signing up: a clear message for each mistake, then the real thing.
         $this->post('/register', [])->assertSessionHasErrors(['name', 'email', 'password', 'terms']);
-        $this->post('/register', ['name' => 'Priya Sharma', 'email' => 'not-an-email', 'password' => 'short', 'password_confirmation' => 'short', 'terms' => '1'])->assertSessionHasErrors(['email', 'password']);
-        $this->post('/register', ['name' => 'Priya Sharma', 'email' => 'priya@clinic.example', 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'terms' => '1'])
+        $this->post('/register', ['name' => 'Emma Scott', 'email' => 'not-an-email', 'password' => 'short', 'password_confirmation' => 'short', 'terms' => '1'])->assertSessionHasErrors(['email', 'password']);
+        $this->post('/register', ['name' => 'Emma Scott', 'email' => 'emma@clinic.example', 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'terms' => '1'])
             ->assertRedirect(route('verification.notice'));
-        $user = User::where('email', 'priya@clinic.example')->firstOrFail();
+        $user = User::where('email', 'emma@clinic.example')->firstOrFail();
 
         // 3. Nothing works until the email is confirmed; the link in the email does it.
         $this->get('/today')->assertRedirect(route('verification.notice'));
@@ -52,15 +52,15 @@ class UserJourneyTest extends TestCase
         $this->get('/today')->assertRedirect(route('onboarding.create'));
         $this->get('/onboarding')->assertOk()->assertSee('Set up your workspace');
         $this->post('/onboarding', [])->assertSessionHasErrors(['name', 'country', 'timezone', 'business_type']);
-        $this->post('/onboarding', ['name' => 'Sharma Dental Care', 'country' => 'PK', 'timezone' => 'Asia/Karachi', 'business_type' => 'healthcare', 'team_size' => '2-5', 'primary_use_case' => 'lead_routing', 'sample_data' => '1'])
+        $this->post('/onboarding', ['name' => 'Anderson Dental Care', 'country' => 'PK', 'timezone' => 'Asia/Karachi', 'business_type' => 'healthcare', 'team_size' => '2-5', 'primary_use_case' => 'lead_routing', 'sample_data' => '1'])
             ->assertRedirect();
-        $workspace = Workspace::where('name', 'Sharma Dental Care')->firstOrFail();
+        $workspace = Workspace::where('name', 'Anderson Dental Care')->firstOrFail();
         $this->assertSame('trial', $workspace->plan);
 
         // 5. The first screen: practice leads are labelled as such, and she is already set up as an owner, the backup owner and the manager address.
         $today = $this->get('/today')->assertOk();
-        $today->assertSee('You are looking at practice leads')->assertSee('Priya')->assertSee('Free trial');
-        $this->assertSame('priya@clinic.example', $this->inWorkspace($workspace, fn () => app(\App\Services\Engage\EngageSettings::class)->managerEmail()));
+        $today->assertSee('You are looking at practice leads')->assertSee('Emma')->assertSee('Free trial');
+        $this->assertSame('emma@clinic.example', $this->inWorkspace($workspace, fn () => app(\App\Services\Engage\EngageSettings::class)->managerEmail()));
         $me = $this->inWorkspace($workspace, fn () => Owner::where('user_id', $user->id)->firstOrFail());
         $this->assertSame((string) $me->id, $this->inWorkspace($workspace, fn () => \App\Models\Setting::get('routing.fallback_owner_id')));
 
@@ -78,30 +78,30 @@ class UserJourneyTest extends TestCase
         $this->get('/sources')->assertOk()->assertSee('Note to send to your web developer')->assertDontSee('Start here:')->assertSee("/api/v1/webhooks/{$source->slug}", false);
 
         // 8. A real enquiry arrives from her website. A wrong signature is refused; the right one is accepted.
-        $body = json_encode(['name' => 'Ahmed Raza', 'email' => 'ahmed@example.test', 'phone' => '+92 300 1234567', 'message' => 'I need a root canal this week, how much is it?', 'consent' => true, 'external_id' => 'form-1001']);
+        $body = json_encode(['name' => 'David Collins', 'email' => 'johnson@example.test', 'phone' => '+92 300 1234567', 'message' => 'I need a root canal this week, how much is it?', 'consent' => true, 'external_id' => 'form-1001']);
         $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => 't='.time().',v1=wrong'], $body)->assertStatus(401);
         $signature = app(SignatureVerifier::class)->sign($secret, $body);
         $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => $signature];
         $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], $headers, $body)->assertCreated();
         $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], $headers, $body)->assertOk();   // the same form sent twice makes one lead
-        $lead = $this->inWorkspace($workspace, fn () => Lead::where('email', 'ahmed@example.test')->firstOrFail());
+        $lead = $this->inWorkspace($workspace, fn () => Lead::where('email', 'johnson@example.test')->firstOrFail());
         $this->assertSame(1, $this->inWorkspace($workspace, fn () => Lead::count()));
 
         // 9. The lead has an owner (her), a clock, and she was told by email in the Outbox.
         $this->assertSame($me->id, $lead->owner_id, 'a lead no rule fits goes to the person who signed up');
         $this->assertNotNull($lead->first_response_due_at);
-        $alert = $this->inWorkspace($workspace, fn () => OutboxMessage::where('recipient', 'priya@clinic.example')->where('subject', 'like', '%Ahmed Raza%')->first());
+        $alert = $this->inWorkspace($workspace, fn () => OutboxMessage::where('recipient', 'emma@clinic.example')->where('subject', 'like', '%David Collins%')->first());
         $this->assertNotNull($alert, 'the owner of a new lead is told');
 
         // 10. Today shows it, the lead page opens, and she answers it.
-        $this->get('/today')->assertOk()->assertSee('Ahmed Raza')->assertSee('1 lead need')->assertSee('href="'.route('leads.focus', $lead->uuid).'"', false)->assertDontSee('You are looking at practice leads');
-        $this->get("/leads/{$lead->uuid}/focus")->assertOk()->assertSee('Ahmed Raza')->assertSee('Call now');
+        $this->get('/today')->assertOk()->assertSee('David Collins')->assertSee('1 lead need')->assertSee('href="'.route('leads.focus', $lead->uuid).'"', false)->assertDontSee('You are looking at practice leads');
+        $this->get("/leads/{$lead->uuid}/focus")->assertOk()->assertSee('David Collins')->assertSee('Call now');
         $this->post("/leads/{$lead->uuid}/contacted", ['channel' => 'call', 'note' => 'Booked Friday 10am'])->assertSessionHas('status');
-        $this->get("/leads/{$lead->uuid}/focus")->assertOk()->assertSee('Ahmed was answered')->assertSee('ago')->assertDontSee('before.')->assertSee('Booked Friday 10am');
+        $this->get("/leads/{$lead->uuid}/focus")->assertOk()->assertSee('David was answered')->assertSee('ago')->assertDontSee('before.')->assertSee('Booked Friday 10am');
         $this->post("/leads/{$lead->uuid}/note", ['body' => 'Allergic to penicillin'])->assertSessionHasNoErrors();
         $this->get("/leads/{$lead->uuid}/focus")->assertSee('Allergic to penicillin');
         $this->get('/today')->assertOk()->assertSee('Nothing is waiting');
-        $this->get('/leads/list')->assertOk()->assertSee('Ahmed Raza');
+        $this->get('/leads/list')->assertOk()->assertSee('David Collins');
 
         // 11. She plans a follow-up, and it shows on her list.
         $this->post("/leads/{$lead->uuid}/follow-ups", ['kind' => 'call', 'due_at' => now()->addDay()->format('Y-m-d\TH:i'), 'note' => 'Confirm the visit'])->assertSessionHas('status');
@@ -141,8 +141,8 @@ class UserJourneyTest extends TestCase
         // 18. She signs out, cannot reach the app, and signs back in the next day.
         $this->post('/logout')->assertRedirect();
         $this->get('/today')->assertRedirect(route('login'));
-        $this->post('/login', ['email' => 'priya@clinic.example', 'password' => 'wrong-password'])->assertSessionHasErrors();
-        $this->post('/login', ['email' => 'priya@clinic.example', 'password' => self::PASSWORD])->assertRedirect();
+        $this->post('/login', ['email' => 'emma@clinic.example', 'password' => 'wrong-password'])->assertSessionHasErrors();
+        $this->post('/login', ['email' => 'emma@clinic.example', 'password' => self::PASSWORD])->assertRedirect();
         $this->get('/today')->assertOk()->assertSee('Good');
     }
 

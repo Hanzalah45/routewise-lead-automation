@@ -42,7 +42,7 @@ class ApiSettingsTest extends TestCase
 
     public function test_owners_are_listed_added_and_changed_with_the_web_rules(): void
     {
-        $id = $this->api('POST', 'owners', ['name' => 'Omar Reed', 'email' => 'omar@reed.example', 'regions' => 'us, ca', 'capacity_per_day' => 5, 'whatsapp_number' => '+14155550188', 'whatsapp_allowed' => true])
+        $id = $this->api('POST', 'owners', ['name' => 'Jack Reed', 'email' => 'jack@reed.example', 'regions' => 'us, ca', 'capacity_per_day' => 5, 'whatsapp_number' => '+14155550188', 'whatsapp_allowed' => true])
             ->assertCreated()->assertJsonPath('data.regions', ['US', 'CA'])->assertJsonPath('data.whatsapp_allowed', true)->json('data.id');
 
         // only what is sent changes
@@ -50,7 +50,7 @@ class ApiSettingsTest extends TestCase
             ->assertJsonPath('data.regions', ['US', 'CA'])->assertJsonPath('data.whatsapp_number', '+14155550188')->assertJsonPath('data.whatsapp_allowed', true)->assertJsonPath('data.active', true);
         $this->api('PUT', "owners/{$id}", ['active' => false, 'regions' => null])->assertOk()->assertJsonPath('data.active', false)->assertJsonPath('data.regions', []);
         $this->api('PUT', "owners/{$id}", ['regions' => 'ZZ'])->assertStatus(422)->assertJsonPath('error.code', 'validation_failed');
-        $this->api('POST', 'owners', ['name' => 'Twin', 'email' => 'omar@reed.example', 'capacity_per_day' => 5])->assertStatus(422);
+        $this->api('POST', 'owners', ['name' => 'Twin', 'email' => 'jack@reed.example', 'capacity_per_day' => 5])->assertStatus(422);
         $this->api('GET', 'owners')->assertOk()->assertJsonPath('meta.total', 1);
 
         $viewer = User::factory()->viewer()->create();
@@ -82,7 +82,7 @@ class ApiSettingsTest extends TestCase
         $this->assertSame([33, true], [$rule->fresh()->points, $rule->fresh()->active]);
         $this->api('PUT', 'scoring/rules', ['rules' => [['id' => $rule->id, 'points' => 101]]])->assertStatus(422);
 
-        $this->api('POST', 'scoring/simulate', ['company' => 'Northbeam', 'email' => 'e@northbeam.example', 'name' => 'Elena'])->assertOk()
+        $this->api('POST', 'scoring/simulate', ['company' => 'Northbeam', 'email' => 'e@northbeam.example', 'name' => 'Ellen'])->assertOk()
             ->assertJsonStructure(['data' => ['score', 'tier', 'breakdown', 'segment', 'route_reason']]);
         $this->assertDatabaseCount('leads', 0);
     }

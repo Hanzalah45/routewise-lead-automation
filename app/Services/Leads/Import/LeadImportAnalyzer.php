@@ -95,7 +95,7 @@ class LeadImportAnalyzer
      * @param  Collection<string,Owner>  $owners  keyed by lower-case email
      * @return array{payload:array<string,mixed>,custom:array<string,string>,issues:list<string>,email:?string,phone:?string,temperature:?string,owner:?Owner}
      */
-    /** "Raza, Ahmed" (the way many spreadsheets write it) becomes "Ahmed Raza". Company endings like "Acme, Inc." are left alone. */
+    /** "Collins, David" (the way many spreadsheets write it) becomes "David Collins". Company endings like "Acme, Inc." are left alone. */
     public static function firstNameFirst(string $name): string
     {
         $name = trim($name);

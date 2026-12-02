@@ -32,7 +32,7 @@ class TenantIsolationTest extends TestCase
     {
         parent::setUp();
         $this->seedScoring();
-        $this->ownerA = $this->owner('Sam Ortega');
+        $this->ownerA = $this->owner('Sam Turner');
         $this->sourceA = $this->source();
         $this->webhook($this->sourceA, $this->goodLead())->assertCreated();
         $this->leadA = Lead::firstOrFail();
@@ -84,9 +84,9 @@ class TenantIsolationTest extends TestCase
 
     public function test_the_lead_list_and_its_search_never_include_another_workspace(): void
     {
-        $this->actingAs($this->bAdmin)->get('/leads/list')->assertOk()->assertDontSee('Elena Fischer');
-        $this->get('/leads/list?q=Elena')->assertOk()->assertDontSee('Elena Fischer');
-        $this->get('/leads/list?owner='.$this->ownerA->id)->assertOk()->assertDontSee('Elena Fischer');
+        $this->actingAs($this->bAdmin)->get('/leads/list')->assertOk()->assertDontSee('Ellen Fisher');
+        $this->get('/leads/list?q=Ellen')->assertOk()->assertDontSee('Ellen Fisher');
+        $this->get('/leads/list?owner='.$this->ownerA->id)->assertOk()->assertDontSee('Ellen Fisher');
     }
 
     public function test_an_owner_from_another_workspace_cannot_be_assigned_to_a_lead(): void
@@ -113,7 +113,7 @@ class TenantIsolationTest extends TestCase
         $this->put("/owners/{$this->ownerA->id}", ['name' => 'Hacked', 'email' => 'h@h.example', 'capacity_per_day' => 1])->assertNotFound();
         $this->post("/sources/{$this->sourceA->id}/rotate")->assertNotFound();
         $this->post("/sources/{$this->sourceA->id}/toggle")->assertNotFound();
-        $this->assertSame('Sam Ortega', $this->inWorkspace($this->workspace, fn () => $this->ownerA->fresh()->name));
+        $this->assertSame('Sam Turner', $this->inWorkspace($this->workspace, fn () => $this->ownerA->fresh()->name));
 
         $this->inWorkspace($this->workspace, fn () => Setting::put('secret.flag', 'A-only'));
         $this->assertNull($this->inWorkspace($this->other, fn () => Setting::get('secret.flag')));

@@ -36,7 +36,7 @@ class ZoomApiTest extends TestCase
 
     private function lead(): Lead
     {
-        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'phone' => self::PHONE, 'phone_e164' => self::PHONE,
+        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'phone' => self::PHONE, 'phone_e164' => self::PHONE,
             'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 

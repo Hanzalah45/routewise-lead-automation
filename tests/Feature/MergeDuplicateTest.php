@@ -31,28 +31,28 @@ class MergeDuplicateTest extends TestCase
         parent::setUp();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         $this->viewer = User::factory()->viewer()->create();
-        $this->original = $this->lead('Priya', ['message' => 'First enquiry: AC repair', 'phone' => null, 'phone_e164' => null, 'company' => 'Bright Dental', 'owner_id' => $this->owner('Sam Ortega')->id,
+        $this->original = $this->lead('Emma', ['message' => 'First enquiry: AC repair', 'phone' => null, 'phone_e164' => null, 'company' => 'Bright Dental', 'owner_id' => $this->owner('Sam Turner')->id,
             'score' => 70, 'tier' => 'hot', 'first_response_at' => now()->subHour(), 'sla_status' => 'met']);
     }
 
     private function lead(string $first, array $o = []): Lead
     {
-        $email = 'priya@bright.example';
+        $email = 'emma@bright.example';
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email.Str::random(2), 'email_normalized' => $email.Str::random(2),
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email.Str::random(2), 'email_normalized' => $email.Str::random(2),
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now()->subDay(), 'sla_status' => 'pending']);
     }
 
     private function dup(array $o = []): Lead
     {
-        return $this->lead('Priya', $o + ['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $this->original->id, 'message' => 'Second enquiry: heating too', 'phone' => '+44 7000 000001', 'phone_e164' => '+447000000001',
+        return $this->lead('Emma', $o + ['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $this->original->id, 'message' => 'Second enquiry: heating too', 'phone' => '+44 7000 000001', 'phone_e164' => '+447000000001',
             'company' => 'Other name', 'job_title' => 'Owner', 'country' => 'GB', 'received_at' => now()->subHours(3), 'score' => 10]);
     }
 
     private function fill(Lead $dup): void
     {
         $dup->record('note', 'Called the number, no answer', ['by' => 'Sam']);
-        DB::table('messages')->insert(['lead_id' => $dup->id, 'workspace_id' => $this->workspace->id, 'direction' => 'in', 'channel' => 'whatsapp', 'kind' => 'text', 'body' => 'Hello again', 'status' => 'received', 'sender' => 'Priya', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('messages')->insert(['lead_id' => $dup->id, 'workspace_id' => $this->workspace->id, 'direction' => 'in', 'channel' => 'whatsapp', 'kind' => 'text', 'body' => 'Hello again', 'status' => 'received', 'sender' => 'Emma', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('follow_ups')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $dup->id, 'kind' => 'call', 'due_at' => now()->addDay(), 'note' => 'Call back', 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('meetings')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $dup->id, 'title' => 'Visit', 'starts_at' => now()->addDays(2), 'ends_at' => now()->addDays(2)->addHour(), 'status' => 'scheduled', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('outbox_messages')->insert(['workspace_id' => $this->workspace->id, 'lead_id' => $dup->id, 'channel' => 'email', 'recipient' => 'x@y.example', 'subject' => 'Alert', 'body' => 'b', 'status' => 'sent', 'created_at' => now()]);

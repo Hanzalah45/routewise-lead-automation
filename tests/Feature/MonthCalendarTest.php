@@ -25,14 +25,14 @@ class MonthCalendarTest extends TestCase
         parent::setUp();
         $this->travelTo(now()->setDate(2026, 12, 10)->setTime(9, 0));
         $this->member = User::factory()->agent()->create();
-        $this->lead = $this->lead('Priya');
+        $this->lead = $this->lead('Emma');
     }
 
     private function lead(string $first, array $o = []): Lead
     {
         $email = Str::slug($first.'-'.Str::random(4)).'@bright.example';
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending']);
     }
 
@@ -56,7 +56,7 @@ class MonthCalendarTest extends TestCase
         $this->meeting($this->lead, 'January visit', '2027-01-20 10:00:00');
 
         $r = $this->actingAs($this->member)->get('/calendar?month=2026-12&day=2026-12-15')->assertOk();
-        $r->assertSee('December 2026')->assertSee('Site visit')->assertSee('Call')->assertSee('Priya Nair')->assertSee('Tuesday 15 December')
+        $r->assertSee('December 2026')->assertSee('Site visit')->assertSee('Call')->assertSee('Emma Anderson')->assertSee('Tuesday 15 December')
             ->assertDontSee('Cancelled visit')->assertDontSee('January visit');
         $days = $r->viewData('days');
         $this->assertSame(['2026-12-15'], array_keys($days), 'a cancelled meeting, a done follow-up and next month do not appear');

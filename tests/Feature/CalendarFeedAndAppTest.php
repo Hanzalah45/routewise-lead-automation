@@ -93,7 +93,7 @@ class CalendarFeedAndAppTest extends TestCase
 
     public function test_the_feed_is_a_calendar_with_the_meeting_the_person_and_a_link_back_but_no_contact_details(): void
     {
-        $lead = $this->lead('Priya');
+        $lead = $this->lead('Emma');
         $m = $this->meeting($lead);
         $url = $this->makeUrl($this->admin);
 
@@ -101,19 +101,19 @@ class CalendarFeedAndAppTest extends TestCase
         $ics = $r->getContent();
         $this->assertStringStartsWith("BEGIN:VCALENDAR\r\n", $ics);
         $this->assertStringContainsString("END:VCALENDAR\r\n", $ics);
-        $this->assertStringContainsString('SUMMARY:Quote visit · Priya', $ics);
+        $this->assertStringContainsString('SUMMARY:Quote visit · Emma', $ics);
         $this->assertStringContainsString('UID:'.$m->uuid.'@', $ics);
         $this->assertStringContainsString('LOCATION:Tenant\, flat 4', $ics);
         $this->assertStringContainsString('URL:'.route('leads.show', $lead->uuid), $ics);
         $this->assertStringContainsString('REFRESH-INTERVAL', $ics);
-        $this->assertStringNotContainsString('priya@x.example', $ics);
+        $this->assertStringNotContainsString('emma@x.example', $ics);
         $this->assertStringNotContainsString('+14155550123', $ics);
         $this->assertNotNull(CalendarFeed::sole()->last_used_at);
     }
 
     public function test_the_window_cancelled_meetings_and_the_cap(): void
     {
-        $lead = $this->lead('Priya');
+        $lead = $this->lead('Emma');
         $this->meeting($lead, ['title' => 'Soon']);
         $this->meeting($lead, ['title' => 'Cancelled one', 'status' => 'cancelled']);
         $this->meeting($lead, ['title' => 'Held already', 'status' => 'done']);

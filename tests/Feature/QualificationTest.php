@@ -20,7 +20,7 @@ class QualificationTest extends TestCase
     {
         parent::setUp();
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
     }
 
     private function lead(array $override = []): Lead
@@ -47,7 +47,7 @@ class QualificationTest extends TestCase
         $this->assertSame('Rule-based (not AI)', $lead->ai_provider);
         $this->assertFalse($lead->ai['is_ai']);
         $this->assertSame(['buying', 'high', 'implied', 'this week', 40], [$lead->ai['intent'], $lead->ai['urgency'], $lead->ai['budget_signal'], $lead->ai['timeline'], $lead->ai['team_size']]);
-        $this->assertStringContainsString('Elena Fischer (Northbeam Logistics) shows buying interest', $lead->ai['summary']);
+        $this->assertStringContainsString('Ellen Fisher (Northbeam Logistics) shows buying interest', $lead->ai['summary']);
         $this->assertTrue($lead->fast_track, 'Buying intent with high urgency is fast-tracked');
         $this->assertContains('qualified', $lead->events->pluck('type')->all());
     }

@@ -28,7 +28,7 @@ class LeadFocusTest extends TestCase
     {
         $this->seedScoring();
         $this->owner('Maya Brooks');
-        $this->webhook($this->source(), $this->goodLead(['name' => 'Elena Fischer', 'email' => 'elena@northbeam.example', 'phone' => '+49 30 5550 1187', 'company' => 'Northbeam Logistics']))->assertCreated();
+        $this->webhook($this->source(), $this->goodLead(['name' => 'Ellen Fisher', 'email' => 'ellen@northbeam.example', 'phone' => '+49 30 5550 1187', 'company' => 'Northbeam Logistics']))->assertCreated();
 
         return Lead::firstOrFail();
     }
@@ -47,7 +47,7 @@ class LeadFocusTest extends TestCase
 
         $html = $this->actingAs($this->member($this->workspace))->get("/leads/{$lead->uuid}/focus")->assertOk()->getContent();
 
-        $this->assertStringContainsString('Elena Fischer', $html);
+        $this->assertStringContainsString('Ellen Fisher', $html);
         $this->assertStringContainsString('36 minutes overdue', $html);
         $this->assertStringContainsString('Call now', $html);
         $this->assertStringContainsString('tel:+493055501187', $html);

@@ -43,7 +43,7 @@ class IdempotencyGuardTest extends TestCase
     public function test_two_messages_with_the_same_provider_id_cannot_both_be_stored(): void
     {
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->webhook($this->source(), $this->goodLead())->assertCreated();
         $lead = Lead::firstOrFail();
         $row = ['lead_id' => $lead->id, 'direction' => 'in', 'channel' => 'whatsapp', 'kind' => 'inbound', 'body' => 'hi', 'status' => 'received', 'external_id' => 'wamid.SAME'];
@@ -57,7 +57,7 @@ class IdempotencyGuardTest extends TestCase
     public function test_messages_without_a_provider_id_are_not_affected(): void
     {
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->webhook($this->source(), $this->goodLead())->assertCreated();
         $lead = Lead::firstOrFail();
         $row = ['lead_id' => $lead->id, 'direction' => 'out', 'channel' => 'whatsapp', 'kind' => 'manual', 'body' => 'a', 'status' => 'recorded', 'external_id' => null];

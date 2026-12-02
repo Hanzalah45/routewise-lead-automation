@@ -172,15 +172,15 @@ class AccountLifecycleTest extends TestCase
 
     public function test_the_person_who_signs_up_is_the_first_owner_of_leads_the_backup_owner_and_the_manager_address(): void
     {
-        $user = User::factory()->create(['name' => 'Priya Sharma', 'email' => 'priya@clinic.example']);
+        $user = User::factory()->create(['name' => 'Emma Scott', 'email' => 'emma@clinic.example']);
         $this->actingAs($user)->post('/onboarding', $this->workspaceInput());
         $workspace = Workspace::firstOrFail();
 
         $this->inWorkspace($workspace, function () use ($user) {
             $me = \App\Models\Owner::firstOrFail();
-            $this->assertSame(['Priya Sharma', 'priya@clinic.example', $user->id, true], [$me->name, $me->email, $me->user_id, $me->active]);
+            $this->assertSame(['Emma Scott', 'emma@clinic.example', $user->id, true], [$me->name, $me->email, $me->user_id, $me->active]);
             $this->assertSame((string) $me->id, \App\Models\Setting::get('routing.fallback_owner_id'), 'a lead no rule fits goes to them, not to nobody');
-            $this->assertSame('priya@clinic.example', app(\App\Services\Engage\EngageSettings::class)->managerEmail());
+            $this->assertSame('emma@clinic.example', app(\App\Services\Engage\EngageSettings::class)->managerEmail());
         });
     }
 

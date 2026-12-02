@@ -29,15 +29,15 @@
                     <div class="d-feed">
                         <div class="d-lead">
                             <div class="d-src">{{ __('Website form · 10:02') }}</div>
-                            <span class="d-name">{{ __('Sarah Ahmed') }}</span>
+                            <span class="d-name">{{ __('Sarah Johnson') }}</span>
                             <span class="d-msg">{{ __('“Hi, I’d like a dental cleaning this week. Is Thursday free?”') }}</span>
                             <div class="d-chips"><em class="hot">{{ __('Hot · 82') }}</em><em>{{ __('Asks for an appointment') }}</em><em>{{ __('Wants it this week') }}</em><em>{{ __('Phone number given') }}</em></div>
-                            <div class="d-owner"><span class="d-av" data-av>N</span><span><b data-owner>{{ __('Nadia, reception') }}</b></span></div>
+                            <div class="d-owner"><span class="d-av" data-av>O</span><span><b data-owner>{{ __('Olivia, reception') }}</b></span></div>
                         </div>
                         <ul class="d-log">
                             <li>{{ __('10:02 · Received and scored') }}</li>
-                            <li>{{ __('10:03 · Given to Nadia, 5 minutes to reply') }}</li>
-                            <li class="is-ok">{{ __('10:05 · Nadia replied in 2 min 48 s') }}</li>
+                            <li>{{ __('10:03 · Given to Olivia, 5 minutes to reply') }}</li>
+                            <li class="is-ok">{{ __('10:05 · Olivia replied in 2 min 48 s') }}</li>
                         </ul>
                     </div>
                     <div class="d-side">
@@ -49,7 +49,7 @@
                     </div>
                 </div>
             </div>
-            <div class="d-phone"><b>{{ __('New enquiry for you') }}</b><span class="d-av">N</span><span>{{ __('Sarah Ahmed · dental cleaning · reply within 5 minutes') }}</span></div>
+            <div class="d-phone"><b>{{ __('New enquiry for you') }}</b><span class="d-av">O</span><span>{{ __('Sarah Johnson · dental cleaning · reply within 5 minutes') }}</span></div>
         </div>
     </div>
 </section>
@@ -90,10 +90,10 @@
             <p class="pv-sub">{{ __('Messages land in a shared inbox, a spreadsheet or a phone. Everyone assumes someone else has it. By the time anyone looks, the customer may have booked somewhere else.') }}</p>
         </div>
         <div class="pv-inbox" aria-label="{{ __('An example inbox where nobody has replied') }}">
-            <div class="pv-mail"><span class="d-av">S</span><div><b>{{ __('Sarah Ahmed') }}</b><span>{{ __('Dental cleaning this week? Is Thursday free?') }}</span></div><div class="age"><span>{{ __('2 h 15 min') }}</span><small>{{ __('no reply') }}</small></div></div>
+            <div class="pv-mail"><span class="d-av">S</span><div><b>{{ __('Sarah Johnson') }}</b><span>{{ __('Dental cleaning this week? Is Thursday free?') }}</span></div><div class="age"><span>{{ __('2 h 15 min') }}</span><small>{{ __('no reply') }}</small></div></div>
             <div class="pv-mail"><span class="d-av">T</span><div><b>{{ __('Tom Becker') }}</b><span>{{ __('Water leaking under the sink, can someone come today?') }}</span></div><div class="age"><span>{{ __('1 h 5 min') }}</span><small>{{ __('no reply') }}</small></div></div>
-            <div class="pv-mail"><span class="d-av">L</span><div><b>{{ __('Layla Aziz') }}</b><span>{{ __('Bridal package for 12 March, how much for four?') }}</span></div><div class="age"><span>{{ __('22 min') }}</span><small>{{ __('no reply') }}</small></div></div>
-            <div class="pv-mail"><span class="d-av">O</span><div><b>{{ __('Omar Said') }}</b><span>{{ __('Is the two-bedroom on Palm Street still available?') }}</span></div><div class="age"><span>{{ __('11 min') }}</span><small>{{ __('no reply') }}</small></div></div>
+            <div class="pv-mail"><span class="d-av">M</span><div><b>{{ __('Molly Austin') }}</b><span>{{ __('Bridal package for 12 March, how much for four?') }}</span></div><div class="age"><span>{{ __('22 min') }}</span><small>{{ __('no reply') }}</small></div></div>
+            <div class="pv-mail"><span class="d-av">J</span><div><b>{{ __('Jack Reed') }}</b><span>{{ __('Is the two-bedroom on Palm Street still available?') }}</span></div><div class="age"><span>{{ __('11 min') }}</span><small>{{ __('no reply') }}</small></div></div>
         </div>
     </div>
 </section>
@@ -115,10 +115,10 @@
 <section class="pv-panel pv-sand pv-reveal">
     <div class="pv-split is-flip">
         <div class="pv-assign" aria-label="{{ __('Four enquiries, each given to a person with the reason') }}">
-            <div class="pv-job"><div><b>{{ __('Sarah Ahmed · dental cleaning') }}</b><span>{{ __('Website form') }}</span><br><span class="rule">{{ __('Because Nadia covers this area and has room today') }}</span></div><span class="pv-who"><span class="d-av">N</span>{{ __('Nadia') }}</span></div>
+            <div class="pv-job"><div><b>{{ __('Sarah Johnson · dental cleaning') }}</b><span>{{ __('Website form') }}</span><br><span class="rule">{{ __('Because Olivia covers this area and has room today') }}</span></div><span class="pv-who"><span class="d-av">O</span>{{ __('Olivia') }}</span></div>
             <div class="pv-job"><div><b>{{ __('Tom Becker · leaking sink') }}</b><span>{{ __('Website form') }}</span><br><span class="rule">{{ __('Because Jo is on call for emergencies') }}</span></div><span class="pv-who"><span class="d-av b">J</span>{{ __('Jo') }}</span></div>
-            <div class="pv-job"><div><b>{{ __('Layla Aziz · bridal package') }}</b><span>{{ __('Link in bio') }}</span><br><span class="rule">{{ __('Because Mira has the fewest open enquiries today') }}</span></div><span class="pv-who"><span class="d-av">M</span>{{ __('Mira') }}</span></div>
-            <div class="pv-job"><div><b>{{ __('Omar Said · two-bedroom viewing') }}</b><span>{{ __('WhatsApp') }}</span><br><span class="rule">{{ __('Because Hana is the agent for Palm Street') }}</span></div><span class="pv-who"><span class="d-av b">H</span>{{ __('Hana') }}</span></div>
+            <div class="pv-job"><div><b>{{ __('Molly Austin · bridal package') }}</b><span>{{ __('Link in bio') }}</span><br><span class="rule">{{ __('Because Mary has the fewest open enquiries today') }}</span></div><span class="pv-who"><span class="d-av">M</span>{{ __('Mary') }}</span></div>
+            <div class="pv-job"><div><b>{{ __('Jack Reed · two-bedroom viewing') }}</b><span>{{ __('WhatsApp') }}</span><br><span class="rule">{{ __('Because Anna is the agent for Palm Street') }}</span></div><span class="pv-who"><span class="d-av b">A</span>{{ __('Anna') }}</span></div>
         </div>
         <div>
             <p class="pv-kicker">{{ __('Every enquiry gets an owner') }}</p>
@@ -149,9 +149,9 @@
                 <div class="t">05:00<small>{{ __('to first reply') }}</small></div>
             </div>
             <ol class="pv-path">
-                <li><span class="tt">0:00</span><b>{{ __('Nadia gets it') }}</b>{{ __('The enquiry, the reason, and a 5-minute clock') }}</li>
+                <li><span class="tt">0:00</span><b>{{ __('Olivia gets it') }}</b>{{ __('The enquiry, the reason, and a 5-minute clock') }}</li>
                 <li class="late"><span class="tt">5:00</span><b>{{ __('Time is up') }}</b>{{ __('The miss is recorded on the enquiry and the managers you chose are alerted') }}</li>
-                <li><span class="tt">5:00</span><b>{{ __('Imran gets it') }}</b>{{ __('A fresh deadline starts and the first miss stays on the record') }}</li>
+                <li><span class="tt">5:00</span><b>{{ __('Ryan gets it') }}</b>{{ __('A fresh deadline starts and the first miss stays on the record') }}</li>
             </ol>
         </div>
     </div>
@@ -241,7 +241,7 @@
         <div class="pv-win"><div class="pv-win-bar"><i></i><i></i><i></i><span>{{ __('HizFlow · Enquiry') }}</span></div><x-site.shot image="lead-escalated" sizes="(min-width: 1240px) 1100px, 100vw" alt="{{ __('A HizFlow lead record: the contact, the message, a reading of what the customer wants, the Speed to lead panel with a deadline, and the owner') }}" /></div>
         <div class="pv-float is-hot" style="inset-inline-start:-5.2rem;top:14%"><small>{{ __('Score') }}</small><b>{{ __('Hot · 75') }}</b></div>
         <div class="pv-float" style="inset-inline-start:2rem;bottom:-1.4rem"><small>{{ __('Reason') }}</small><b style="font-size:0.98rem">{{ __('Asks for pricing and a demo today') }}</b></div>
-        <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>{{ __('Owner and deadline') }}</small><b style="font-size:0.98rem">{{ __('Sam Ortega · due in 14 min') }}</b></div>
+        <div class="pv-float" style="inset-inline-end:2rem;top:-1.4rem"><small>{{ __('Owner and deadline') }}</small><b style="font-size:0.98rem">{{ __('Sam Turner · due in 14 min') }}</b></div>
     </div>
 </section>
 
@@ -307,8 +307,8 @@
         <div class="pv-controls">
             <div class="pv-roles"><span class="is-on">{{ __('Owner') }}</span><span>{{ __('Admin') }}</span><span>{{ __('Manager') }}</span><span>{{ __('Member') }}</span><span>{{ __('Viewer') }}</span></div>
             <ul class="pv-audit">
-                <li><time>10:11</time> {{ __('Nadia changed Imran’s role to Manager') }}</li>
-                <li><time>10:14</time> {{ __('Imran exported 12 contacts') }}</li>
+                <li><time>10:11</time> {{ __('Olivia changed Ryan’s role to Manager') }}</li>
+                <li><time>10:14</time> {{ __('Ryan exported 12 contacts') }}</li>
                 <li><time>10:20</time> {{ __('Consent withdrawn, reminders stopped') }}</li>
             </ul>
             <div class="pv-acts"><span class="is-ok">{{ __('Consent given') }}</span><span>{{ __('Export') }}</span><span>{{ __('Erase') }}</span></div>

@@ -123,13 +123,13 @@ class IntegrationsPageTest extends TestCase
     {
         config(['routewise.crm.driver' => 'native']);
         $this->seedScoring();
-        $this->owner('Sam Ortega');
-        $this->actingAs(User::factory()->agent()->create())->post('/leads', ['name' => 'Priya Nair', 'email' => 'priya@bright.example', 'phone' => '+971 4 555 0188', 'consent' => '1'])->assertRedirect();
+        $this->owner('Sam Turner');
+        $this->actingAs(User::factory()->agent()->create())->post('/leads', ['name' => 'Emma Anderson', 'email' => 'emma@bright.example', 'phone' => '+971 4 555 0188', 'consent' => '1'])->assertRedirect();
 
         // a manual lead gets no automatic message at all; an intake lead gets one that is only "recorded"
         $this->assertSame(0, \App\Models\Message::count());
         $source = $this->source();
-        $lead = app(\App\Services\Leads\LeadPipeline::class)->ingest($source, $this->goodLead(['email' => 'elena@nb.example', 'phone' => '+49 30 5550 1111']));
+        $lead = app(\App\Services\Leads\LeadPipeline::class)->ingest($source, $this->goodLead(['email' => 'ellen@nb.example', 'phone' => '+49 30 5550 1111']));
         $message = \App\Models\Message::where('lead_id', $lead->id)->firstOrFail();
         $this->assertSame('recorded', $message->status);
         $this->assertNotSame('sent', $message->status);

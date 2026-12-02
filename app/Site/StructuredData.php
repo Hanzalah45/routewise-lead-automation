@@ -28,7 +28,7 @@ final class StructuredData
         $base = Seo::baseUrl();
 
         return self::encode(['@context' => 'https://schema.org', '@graph' => [
-            ['@type' => 'Organization', '@id' => $base.'/#organization', 'name' => config('site.company'), 'url' => $base.'/', 'logo' => $base.'/brand/routewise-logo.png'],
+            ['@type' => 'Organization', '@id' => $base.'/#organization', 'name' => config('site.company'), 'url' => $base.'/', 'logo' => $base.'/pwa/icon-512.png'],
             ['@type' => 'WebSite', '@id' => $base.'/#website', 'name' => config('app.name'), 'url' => $base.'/', 'publisher' => ['@id' => $base.'/#organization'], 'inLanguage' => 'en'],
         ]]);
     }
@@ -52,7 +52,7 @@ final class StructuredData
             'datePublished' => $article['published'] ?? null,
             'dateModified' => $article['modified'] ?? ($article['published'] ?? null),
             'author' => ['@type' => 'Organization', 'name' => config('site.company')],
-            'publisher' => ['@type' => 'Organization', 'name' => config('site.company'), 'logo' => ['@type' => 'ImageObject', 'url' => Seo::baseUrl().'/brand/routewise-logo.png']],
+            'publisher' => ['@type' => 'Organization', 'name' => config('site.company'), 'logo' => ['@type' => 'ImageObject', 'url' => Seo::baseUrl().'/pwa/icon-512.png']],
             'mainEntityOfPage' => Seo::baseUrl().'/resources/'.($article['slug'] ?? ''),
             'inLanguage' => 'en',
         ]));

@@ -17,7 +17,7 @@
 <header class="d-head">
     <div class="d-bar">
         <button type="button" class="d-icon d-menu" data-menu aria-expanded="false" aria-controls="d-side" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <a class="d-brand" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} website"><img class="logo-light" src="{{ asset('brand/hizflow-logo-clear.svg') }}" width="1102" height="192" alt="{{ config('app.name') }}"><img class="logo-dark" src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="1102" height="192" alt="{{ config('app.name') }}"></a>
+        <a class="d-brand" href="{{ route('site.home') }}" aria-label="{{ config('app.name') }} website"><img class="logo-light" src="{{ asset('brand/hizflow-logo-clear.svg') }}" width="860" height="192" alt="{{ config('app.name') }}"><img class="logo-dark" src="{{ asset('brand/hizflow-logo-clear-reversed.svg') }}" width="860" height="192" alt="{{ config('app.name') }}"></a>
         <button type="button" class="d-search-open" data-search-open><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Search...</span><kbd>Ctrl K</kbd></button>
         <div class="d-actions">
             <a class="d-link" href="{{ route('site.contact') }}">Support</a>

@@ -33,9 +33,9 @@ class RouteSweepTest extends TestCase
     {
         parent::setUp();
         $this->seedScoring();
-        $owner = $this->owner('Sam Ortega');
+        $owner = $this->owner('Sam Turner');
         $source = $this->source();
-        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $source->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'p@x.example', 'email_normalized' => 'p@x.example',
+        $lead = Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $source->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'p@x.example', 'email_normalized' => 'p@x.example',
             'phone' => '+14155550123', 'phone_e164' => '+14155550123', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'owner_id' => $owner->id, 'received_at' => now(), 'sla_status' => 'pending']);
         $meeting = Meeting::create(['lead_id' => $lead->id, 'owner_id' => $owner->id, 'title' => 'Visit', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()]);
         $reply = SavedReply::create(['title' => 'Hi', 'channel' => 'any', 'body' => 'Hello {first_name}']);

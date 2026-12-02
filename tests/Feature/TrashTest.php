@@ -51,9 +51,9 @@ class TrashTest extends TestCase
         return Company::create($extra + ['name' => $name, 'domain' => strtolower($name).'.example', 'owner_id' => ($owner ?? $this->ownerAna)->id]);
     }
 
-    private function contact(string $first = 'Priya', ?Company $company = null, ?Owner $owner = null, array $extra = []): Contact
+    private function contact(string $first = 'Emma', ?Company $company = null, ?Owner $owner = null, array $extra = []): Contact
     {
-        return Contact::create($extra + ['first_name' => $first, 'last_name' => 'Nair', 'email' => strtolower($first).'@brightco.example', 'company_id' => $company?->id, 'owner_id' => ($owner ?? $this->ownerAna)->id]);
+        return Contact::create($extra + ['first_name' => $first, 'last_name' => 'Anderson', 'email' => strtolower($first).'@brightco.example', 'company_id' => $company?->id, 'owner_id' => ($owner ?? $this->ownerAna)->id]);
     }
 
     private function deal(string $name = 'Big deal', ?Contact $contact = null, ?Company $company = null, ?Owner $owner = null): Deal
@@ -80,8 +80,8 @@ class TrashTest extends TestCase
     public function test_a_deleted_contact_comes_back_with_its_notes_deals_and_links(): void
     {
         $co = $this->company();
-        $c = $this->contact('Priya', $co, null, ['properties' => ['vip' => true, 'note' => 'Prefers email']]);
-        $d = $this->deal('Priya deal', $c, $co);
+        $c = $this->contact('Emma', $co, null, ['properties' => ['vip' => true, 'note' => 'Prefers email']]);
+        $d = $this->deal('Emma deal', $c, $co);
         Activity::create(['contact_id' => $c->id, 'kind' => 'note', 'body' => 'Called, left a message']);
         $onDeal = Activity::create(['contact_id' => $c->id, 'deal_id' => $d->id, 'kind' => 'note', 'body' => 'Sent the quote']);
         $id = $c->id;
@@ -92,11 +92,11 @@ class TrashTest extends TestCase
         $this->assertNull($d->fresh()->contact_id, 'its deal lost the link, as before');
         $this->assertNull($onDeal->fresh()->contact_id);
         $item = TrashItem::firstOrFail();
-        $this->assertSame(['contact', 'Priya Nair', 'priya@brightco.example'], [$item->kind, $item->title, $item->detail]);
+        $this->assertSame(['contact', 'Emma Anderson', 'emma@brightco.example'], [$item->kind, $item->title, $item->detail]);
         $this->assertSame('Mia Manager', $item->deleted_by);
         $this->assertTrue($item->expires_at->isSameDay(now()->addDays(30)));
 
-        $this->restore($item)->assertRedirect('/contacts')->assertSessionHas('status', fn ($m) => str_contains($m, 'Priya Nair'));
+        $this->restore($item)->assertRedirect('/contacts')->assertSessionHas('status', fn ($m) => str_contains($m, 'Emma Anderson'));
         $back = Contact::findOrFail($id);
         $this->assertSame($uuid, $back->uuid);
         $this->assertSame(['vip' => true, 'note' => 'Prefers email'], $back->properties);
@@ -110,36 +110,36 @@ class TrashTest extends TestCase
 
     public function test_a_contact_cannot_come_back_when_its_email_was_taken_and_nothing_changes(): void
     {
-        $c = $this->contact('Priya');
+        $c = $this->contact('Emma');
         $this->del('contacts', $c);
-        Contact::create(['first_name' => 'Pia', 'last_name' => 'Other', 'email' => 'priya@brightco.example', 'owner_id' => $this->ownerAna->id]);
+        Contact::create(['first_name' => 'Pia', 'last_name' => 'Other', 'email' => 'emma@brightco.example', 'owner_id' => $this->ownerAna->id]);
 
-        $this->restore(TrashItem::firstOrFail())->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'priya@brightco.example'));
+        $this->restore(TrashItem::firstOrFail())->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'emma@brightco.example'));
         $this->assertSame(1, TrashItem::count(), 'still in the trash');
-        $this->assertSame(1, Contact::where('email', 'priya@brightco.example')->count());
+        $this->assertSame(1, Contact::where('email', 'emma@brightco.example')->count());
     }
 
     public function test_the_same_email_in_another_workspace_does_not_block_a_restore(): void
     {
-        $c = $this->contact('Priya');
+        $c = $this->contact('Emma');
         $this->del('contacts', $c);
         $other = $this->makeWorkspace('Other customer');
-        $this->inWorkspace($other, fn () => Contact::create(['first_name' => 'Same', 'last_name' => 'Mail', 'email' => 'priya@brightco.example']));
+        $this->inWorkspace($other, fn () => Contact::create(['first_name' => 'Same', 'last_name' => 'Mail', 'email' => 'emma@brightco.example']));
 
         $this->restore(TrashItem::firstOrFail())->assertSessionHasNoErrors()->assertSessionMissing('error');
-        $this->assertSame(1, Contact::where('email', 'priya@brightco.example')->count());
+        $this->assertSame(1, Contact::where('email', 'emma@brightco.example')->count());
     }
 
     public function test_a_contacts_company_or_owner_that_has_gone_since_is_dropped_not_invented(): void
     {
         $co = $this->company('Goneco');
-        $c = $this->contact('Priya', $co);
+        $c = $this->contact('Emma', $co);
         $this->del('contacts', $c);
         DB::table('companies')->where('id', $co->id)->delete();
         DB::table('owners')->where('id', $this->ownerAna->id)->delete();
 
         $this->restore(TrashItem::firstOrFail())->assertSessionMissing('error');
-        $back = Contact::where('email', 'priya@brightco.example')->firstOrFail();
+        $back = Contact::where('email', 'emma@brightco.example')->firstOrFail();
         $this->assertNull($back->company_id);
         $this->assertNull($back->owner_id);
     }
@@ -149,7 +149,7 @@ class TrashTest extends TestCase
     public function test_a_deleted_company_comes_back_and_its_people_and_deals_are_linked_again(): void
     {
         $co = $this->company();
-        $c = $this->contact('Priya', $co);
+        $c = $this->contact('Emma', $co);
         $d = $this->deal('Co deal', null, $co);
         $this->del('companies', $co)->assertRedirect('/companies')->assertSessionHas('undo_item');
         $this->assertNull($c->fresh()->company_id);
@@ -225,20 +225,20 @@ class TrashTest extends TestCase
     public function test_a_member_sees_and_restores_only_what_they_could_have_deleted(): void
     {
         $mine = $this->contact('Mine', null, $this->ownerAna);
-        $his = $this->contact('Hisben', null, $this->ownerBen);
+        $his = $this->contact('Owen', null, $this->ownerBen);
         $this->del('contacts', $mine);
         $this->del('contacts', $his);
-        $mineItem = TrashItem::where('title', 'Mine Nair')->firstOrFail();
-        $hisItem = TrashItem::where('title', 'Hisben Nair')->firstOrFail();
+        $mineItem = TrashItem::where('title', 'Mine Anderson')->firstOrFail();
+        $hisItem = TrashItem::where('title', 'Owen Anderson')->firstOrFail();
 
-        $this->actingAs($this->ana)->get('/settings/trash')->assertOk()->assertSee('Mine Nair')->assertDontSee('Hisben Nair');
+        $this->actingAs($this->ana)->get('/settings/trash')->assertOk()->assertSee('Mine Anderson')->assertDontSee('Owen Anderson');
         $this->restore($hisItem, $this->ana)->assertForbidden();
         $this->actingAs($this->ana)->delete('/trash/'.$hisItem->id)->assertForbidden();
         $this->assertSame(2, TrashItem::count());
         $this->restore($mineItem, $this->ana)->assertRedirect('/contacts');
         $this->assertNotNull(Contact::where('first_name', 'Mine')->first());
 
-        $this->actingAs($this->manager)->get('/settings/trash')->assertOk()->assertSee('Hisben Nair');
+        $this->actingAs($this->manager)->get('/settings/trash')->assertOk()->assertSee('Owen Anderson');
     }
 
     public function test_a_viewer_cannot_open_or_use_the_trash_and_other_workspaces_are_invisible(): void
@@ -259,7 +259,7 @@ class TrashTest extends TestCase
 
     public function test_a_member_who_may_not_delete_a_record_leaves_nothing_in_the_trash(): void
     {
-        $his = $this->contact('Hisben', null, $this->ownerBen);
+        $his = $this->contact('Owen', null, $this->ownerBen);
         $this->actingAs($this->ana)->delete('/contacts/'.$his->uuid)->assertStatus(404);   // not even visible to her
         $this->assertSame(0, TrashItem::count());
         $this->assertNotNull(Contact::find($his->id));
@@ -314,10 +314,10 @@ class TrashTest extends TestCase
         $this->del('contacts', $new);
         TrashItem::where('record_id', $old->id)->update(['expires_at' => now()->subMinute()]);
 
-        $this->actingAs($this->manager)->get('/settings/trash')->assertOk()->assertSee('Fresh Nair')->assertDontSee('Old Nair');
+        $this->actingAs($this->manager)->get('/settings/trash')->assertOk()->assertSee('Fresh Anderson')->assertDontSee('Old Anderson');
         $this->artisan('routewise:prune')->assertSuccessful();
         $this->assertSame(1, TrashItem::count());
-        $this->assertSame('Fresh Nair', TrashItem::firstOrFail()->title);
+        $this->assertSame('Fresh Anderson', TrashItem::firstOrFail()->title);
     }
 
     public function test_the_trash_page_and_the_undo_button_show_up(): void

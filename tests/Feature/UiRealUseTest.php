@@ -101,8 +101,8 @@ class UiRealUseTest extends TestCase
 
     public function test_a_second_entry_of_the_same_person_is_news_not_an_error(): void
     {
-        $this->actingAs($this->admin)->post('/leads', ['name' => 'Zainab Malik', 'email' => 'zainab@example.test'])->assertSessionHas('status');
-        $second = $this->actingAs($this->admin)->post('/leads', ['name' => 'Zainab M.', 'email' => 'Zainab@Example.test']);
+        $this->actingAs($this->admin)->post('/leads', ['name' => 'Holly Davis', 'email' => 'holly@example.test'])->assertSessionHas('status');
+        $second = $this->actingAs($this->admin)->post('/leads', ['name' => 'Holly M.', 'email' => 'Holly@Example.test']);
 
         $second->assertSessionHas('notice')->assertSessionMissing('error');
     }
@@ -190,11 +190,11 @@ class UiRealUseTest extends TestCase
 
     public function test_a_repeated_contact_email_offers_a_link_to_the_contact_that_exists(): void
     {
-        $existing = \App\Models\Contact::create(['first_name' => 'Sana', 'last_name' => 'Iqbal', 'email' => 'sana@example.test']);
+        $existing = \App\Models\Contact::create(['first_name' => 'Lucy', 'last_name' => 'Wilson', 'email' => 'lucy@example.test']);
 
-        $page = $this->actingAs($this->admin)->from('/contacts/new')->followingRedirects()->post('/contacts', ['first_name' => 'Sana', 'email' => 'sana@example.test'])->assertOk();
+        $page = $this->actingAs($this->admin)->from('/contacts/new')->followingRedirects()->post('/contacts', ['first_name' => 'Lucy', 'email' => 'lucy@example.test'])->assertOk();
 
-        $page->assertSee('A contact with this email address already exists.')->assertSee('Open Sana Iqbal')->assertSee(route('contacts.show', $existing), false);
+        $page->assertSee('A contact with this email address already exists.')->assertSee('Open Lucy Wilson')->assertSee(route('contacts.show', $existing), false);
     }
 
     // ------------------------------------------------------------------ the deals board

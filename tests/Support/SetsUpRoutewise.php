@@ -77,7 +77,7 @@ trait SetsUpRoutewise
     protected function goodLead(array $override = []): array
     {
         return $override + [
-            'name' => 'Elena Fischer', 'email' => 'elena@northbeam-logistics.example', 'phone' => '+49 30 5550 1187',
+            'name' => 'Ellen Fisher', 'email' => 'ellen@northbeam-logistics.example', 'phone' => '+49 30 5550 1187',
             'company' => 'Northbeam Logistics', 'job_title' => 'Head of Operations', 'country' => 'DE',
             'message' => 'We need pricing for about 40 seats and would like a demo this week, please. Our current form-to-CRM process is manual.', 'consent' => true,
         ];

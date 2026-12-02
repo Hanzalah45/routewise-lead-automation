@@ -70,7 +70,7 @@ class ContentSecurityPolicyTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $payload = '<script>alert(1)</script>';
-        $this->actingAs($admin)->post('/leads', ['name' => $payload.' Nair', 'email' => 'x@evil.example', 'consent' => '1'])->assertRedirect();
+        $this->actingAs($admin)->post('/leads', ['name' => $payload.' Anderson', 'email' => 'x@evil.example', 'consent' => '1'])->assertRedirect();
         $page = $this->actingAs($admin)->get('/leads/list')->assertOk();
 
         $this->assertStringNotContainsString($payload, $page->getContent());

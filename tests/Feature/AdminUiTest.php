@@ -56,7 +56,7 @@ class AdminUiTest extends TestCase
 
     public function test_every_page_renders_for_an_admin_with_data_in_the_system(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $lead = $this->lead();
         $this->crmMode('down', 1);
         $this->lead(['email' => 'second@elsewhere.example', 'phone' => '+1 415 555 0111']);
@@ -92,7 +92,7 @@ class AdminUiTest extends TestCase
 
     public function test_agents_cannot_change_owners_rules_or_sources(): void
     {
-        $owner = $this->owner('Sam Ortega');
+        $owner = $this->owner('Sam Turner');
         $source = $this->source();
         $rule = ScoringRule::first();
 
@@ -105,7 +105,7 @@ class AdminUiTest extends TestCase
         $this->post("/sources/{$source->id}/toggle")->assertForbidden();
         $this->post("/sources/{$source->id}/test")->assertForbidden();
 
-        $this->assertSame('Sam Ortega', $owner->fresh()->name);
+        $this->assertSame('Sam Turner', $owner->fresh()->name);
         $this->assertNotSame(99, $rule->fresh()->points);
         $this->assertTrue($source->fresh()->active);
         $this->assertSame($this->secret, $source->fresh()->secret());
@@ -187,12 +187,12 @@ class AdminUiTest extends TestCase
     public function test_owner_input_is_validated(): void
     {
         $this->actingAs($this->admin);
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
 
         $this->post('/owners', ['name' => '', 'email' => 'bad', 'capacity_per_day' => 0])->assertSessionHasErrors(['name', 'email', 'capacity_per_day']);
         $this->post('/owners', ['name' => 'A', 'email' => 'a@b.example', 'regions' => 'USA', 'capacity_per_day' => 5])->assertSessionHasErrors('regions');
         $this->post('/owners', ['name' => 'A', 'email' => 'a@b.example', 'segments' => 'gold', 'capacity_per_day' => 5])->assertSessionHasErrors('segments');
-        $this->post('/owners', ['name' => 'A', 'email' => 'sam.ortega@routewise.test', 'capacity_per_day' => 5])->assertSessionHasErrors('email');
+        $this->post('/owners', ['name' => 'A', 'email' => 'sam.turner@routewise.test', 'capacity_per_day' => 5])->assertSessionHasErrors('email');
     }
 
     // ------------------------------------------------------------------ scoring rules
@@ -224,17 +224,17 @@ class AdminUiTest extends TestCase
 
     public function test_the_simulator_scores_without_storing_anything(): void
     {
-        $this->owner('Priya Nair', 'DE');
+        $this->owner('Emma Anderson', 'DE');
 
-        $this->actingAs($this->agent)->postJson('/scoring/simulate', ['name' => 'Elena', 'email' => 'elena@northbeam-logistics.example', 'company' => 'Northbeam', 'job_title' => 'CTO', 'country' => 'DE', 'message' => 'Pricing and a demo please, we have a budget approved for this quarter already.'])
-            ->assertOk()->assertJsonPath('tier', 'hot')->assertJsonPath('segment', 'enterprise')->assertJsonPath('owner', 'Priya Nair')->assertJsonStructure(['score', 'breakdown' => [['key', 'label', 'points', 'detail']]]);
+        $this->actingAs($this->agent)->postJson('/scoring/simulate', ['name' => 'Ellen', 'email' => 'ellen@northbeam-logistics.example', 'company' => 'Northbeam', 'job_title' => 'CTO', 'country' => 'DE', 'message' => 'Pricing and a demo please, we have a budget approved for this quarter already.'])
+            ->assertOk()->assertJsonPath('tier', 'hot')->assertJsonPath('segment', 'enterprise')->assertJsonPath('owner', 'Emma Anderson')->assertJsonStructure(['score', 'breakdown' => [['key', 'label', 'points', 'detail']]]);
 
         $this->assertSame(0, Lead::count());
     }
 
     public function test_the_simulator_reports_spam_and_never_routes_it(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
 
         $this->actingAs($this->agent)->postJson('/scoring/simulate', ['email' => 'x@y.example', 'message' => 'cheap backlinks click here'])
             ->assertOk()->assertJsonPath('tier', 'spam')->assertJsonPath('owner', null);
@@ -279,7 +279,7 @@ class AdminUiTest extends TestCase
     public function test_the_test_button_sends_a_real_signed_request_through_the_public_endpoint(): void
     {
         $source = $this->source();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
 
         $response = $this->actingAs($this->admin)->post("/sources/{$source->id}/test");
 
@@ -294,7 +294,7 @@ class AdminUiTest extends TestCase
 
     public function test_retry_now_recovers_a_dead_lead_from_the_ui(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->crmMode('reject', 1);
         $lead = $this->lead();
         $this->assertSame('dead', $lead->status);
@@ -306,7 +306,7 @@ class AdminUiTest extends TestCase
 
     public function test_retry_reports_when_the_crm_is_still_failing(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->crmMode('reject', 1);
         $lead = $this->lead();
         $this->crmMode('down', -1);
@@ -325,7 +325,7 @@ class AdminUiTest extends TestCase
 
     public function test_reassigning_updates_the_owner_here_and_in_the_crm(): void
     {
-        $sam = $this->owner('Sam Ortega');
+        $sam = $this->owner('Sam Turner');
         $lead = $this->lead();
         $dan = $this->owner('Dan Cole', 'US');
 
@@ -341,7 +341,7 @@ class AdminUiTest extends TestCase
 
     public function test_a_failed_crm_owner_update_is_reported_and_recorded(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $lead = $this->lead();
         $dan = $this->owner('Dan Cole', 'US');
         $this->crmMode('down', -1);
@@ -354,7 +354,7 @@ class AdminUiTest extends TestCase
 
     public function test_a_lead_can_be_unassigned_and_the_owner_must_exist(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $lead = $this->lead();
 
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/assign", ['owner_id' => ''])->assertSessionHas('status');
@@ -381,7 +381,7 @@ class AdminUiTest extends TestCase
 
     public function test_the_lead_list_filters_by_status_tier_source_owner_and_search(): void
     {
-        $sam = $this->owner('Sam Ortega');
+        $sam = $this->owner('Sam Turner');
         $this->lead(['name' => 'Alpha Person', 'email' => 'alpha@alpha-co.example', 'phone' => '+1 415 555 0101']);
         $this->lead(['name' => 'Beta Person', 'email' => 'beta@gmail.com', 'phone' => '+1 415 555 0102', 'message' => 'hello', 'job_title' => '', 'company' => '']);
         $this->crmMode('reject', 1);
@@ -410,7 +410,7 @@ class AdminUiTest extends TestCase
 
     public function test_the_failure_simulator_changes_how_the_next_leads_are_delivered(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->actingAs($this->agent)->put('/mock-crm', ['mode' => 'down', 'count' => 1])->assertSessionHas('status');
         $this->assertSame(['down', '1'], [Setting::get('mock_crm.mode'), Setting::get('mock_crm.fail_remaining')]);
 
@@ -430,7 +430,7 @@ class AdminUiTest extends TestCase
 
     public function test_dashboard_numbers_match_the_stored_leads(): void
     {
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->lead();                                                                              // hot, synced
         $this->lead(['name' => 'Cold One', 'email' => 'c@gmail.com', 'phone' => '+1 415 555 0140', 'company' => '', 'job_title' => '', 'message' => 'hi']);
         $this->webhook($this->source(), ['email' => 'spam@x.example', 'message' => 'cheap backlinks'])->assertCreated();

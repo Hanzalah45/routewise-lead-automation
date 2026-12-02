@@ -33,7 +33,7 @@ class ZoomCallsTest extends TestCase
         parent::setUp();
         $this->workspace->forceFill(['timezone' => 'UTC'])->save();
         $this->key = ZoomConnection::save(self::SECRET, 'ACC123');
-        $this->lead = $this->lead('Priya', 'Nair', self::LEAD_PHONE);
+        $this->lead = $this->lead('Emma', 'Anderson', self::LEAD_PHONE);
     }
 
     private function lead(string $first, string $last, ?string $phone, string $status = 'synced'): Lead
@@ -328,7 +328,7 @@ class ZoomCallsTest extends TestCase
         Setting::put(RecordVisibility::SCOPE_KEY, 'own');
         app(RecordVisibility::class)->flush();
 
-        $this->actingAs($ana)->get('/calls')->assertOk()->assertDontSee('Priya');
+        $this->actingAs($ana)->get('/calls')->assertOk()->assertDontSee('Emma');
         $this->actingAs($ana)->post("/calls/{$call->uuid}/contact")->assertNotFound();
         $this->actingAs($ana)->get("/leads/{$this->lead->uuid}")->assertNotFound();
         $this->assertNull($this->lead->refresh()->first_response_at);

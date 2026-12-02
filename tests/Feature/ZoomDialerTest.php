@@ -36,7 +36,7 @@ class ZoomDialerTest extends TestCase
 
     private function lead(?string $phone = self::PHONE, string $slug = 'website'): Lead
     {
-        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source($slug)->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'phone' => $phone, 'phone_e164' => $phone,
+        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source($slug)->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'phone' => $phone, 'phone_e164' => $phone,
             'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 

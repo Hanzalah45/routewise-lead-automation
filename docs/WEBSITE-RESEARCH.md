@@ -30,7 +30,7 @@ Each site's home page was opened in a real browser and read from its live page: 
 | Podium | 2 | Graphik (licensed) | sans-serif |
 | Birdeye | 16 | Geist | Geist |
 | Thryv | 8 | Inter | Inter |
-| ServiceTitan | 4 | Sofia Pro | Nunito Sans |
+| ServiceTitan | 4 | Sophie Pro | Nunito Sans |
 | Jobber | 3 | JobberPro (own) | Inter |
 | Calendly | 13 | Calendly Sans (own) | Geist |
 | Smartlead | 19 | Bricolage Grotesque | Inter |

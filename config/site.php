@@ -98,7 +98,7 @@ return [
     // Real customers only. Both lists are empty on purpose: the sections appear on the home page by themselves once a real, approved entry is added.
     // Never add a logo or a quote that a real customer has not agreed to in writing, and never write one for them.
     //   customer_logos: ['name' => 'Acme Dental', 'logo' => 'images/customers/acme.svg', 'url' => 'https://acme.example']
-    //   testimonials:   ['quote' => '...', 'name' => 'Dr Sara Khan', 'role' => 'Owner', 'business' => 'Acme Dental', 'approved' => true]
+    //   testimonials:   ['quote' => '...', 'name' => 'Dr Sara Williams', 'role' => 'Owner', 'business' => 'Acme Dental', 'approved' => true]
     'customer_logos' => [],
     'testimonials' => [],
 

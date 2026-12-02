@@ -18,7 +18,7 @@
 <main class="mx-auto grid min-h-dvh w-full max-w-[1100px] items-center px-5 py-10 md:grid-cols-[1fr_400px] md:gap-16 md:px-10">
     <section class="hidden md:block" aria-hidden="true">
         <a href="{{ url('/') }}" class="flex items-center gap-2.5">
-            <span class="grid size-9 place-items-center rounded-xl bg-ink text-canvas"><svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg></span>
+            <x-brand-mark class="size-9"/>
             <span class="text-[19px] font-semibold tracking-tight">{{ __('HizFlow') }}</span>
         </a>
         <p class="mt-12 max-w-md text-[40px] font-semibold leading-[46px] tracking-[-0.03em]">{{ __('Answer every lead fast, and never lose one.') }}</p>
@@ -27,7 +27,7 @@
 
     <section class="mx-auto w-full max-w-[400px]">
         <a href="{{ url('/') }}" class="mb-8 flex items-center gap-2.5 md:hidden">
-            <span class="grid size-8 place-items-center rounded-lg bg-ink text-canvas"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg></span>
+            <x-brand-mark class="size-8"/>
             <span class="text-[17px] font-semibold tracking-tight">{{ __('HizFlow') }}</span>
         </a>
         <div class="rounded-2xl border border-line bg-surface p-7 shadow-pop">

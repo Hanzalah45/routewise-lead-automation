@@ -60,7 +60,7 @@ class MessageLoggingTest extends TestCase
 
     public function test_a_message_is_labelled_with_who_wrote_it_and_what_really_happened_to_it(): void
     {
-        $lead = $this->lead('priya@bright.example');
+        $lead = $this->lead('emma@bright.example');
         $lines = [
             'Automatic reply · WhatsApp · Recorded only: nothing was sent to WhatsApp (practice mode)' => $this->msg($lead, ['kind' => 'auto', 'sender' => 'HizFlow assistant', 'status' => 'recorded']),
             'Sam Seller · WhatsApp · Sent to WhatsApp (not yet delivered)' => $this->msg($lead, ['status' => 'sent']),
@@ -69,7 +69,7 @@ class MessageLoggingTest extends TestCase
             'Sam Seller · WhatsApp · Not sent: WhatsApp refused the message' => $this->msg($lead, ['status' => 'failed', 'error' => 'WhatsApp refused the message.']),
             'Sam Seller · Email · Handed to the mail service (not proof it arrived)' => $this->msg($lead, ['channel' => 'email', 'status' => 'sent']),
             'Sam Seller · Email · Recorded only: nothing left HizFlow because email sending is switched off' => $this->msg($lead, ['channel' => 'email', 'status' => 'recorded']),
-            'Priya Nair wrote · WhatsApp' => $this->msg($lead, ['direction' => 'in', 'kind' => 'inbound', 'sender' => 'Priya Nair', 'status' => 'received']),
+            'Emma Anderson wrote · WhatsApp' => $this->msg($lead, ['direction' => 'in', 'kind' => 'inbound', 'sender' => 'Emma Anderson', 'status' => 'received']),
             'The customer wrote · Email' => $this->msg($lead, ['direction' => 'in', 'channel' => 'email', 'kind' => 'inbound', 'sender' => null, 'status' => 'received']),
         ];
 
@@ -82,7 +82,7 @@ class MessageLoggingTest extends TestCase
 
     public function test_the_lead_page_shows_a_failed_or_recorded_message_as_a_problem_and_a_delivered_one_as_fine(): void
     {
-        $lead = $this->lead('priya@bright.example');
+        $lead = $this->lead('emma@bright.example');
         $this->msg($lead, ['status' => 'failed', 'error' => 'WhatsApp refused the message.', 'body' => 'FAILEDTEXT']);
         $this->msg($lead, ['status' => 'delivered', 'body' => 'DELIVEREDTEXT']);
         $this->msg($lead, ['kind' => 'auto', 'sender' => 'HizFlow assistant', 'status' => 'sent', 'body' => 'AUTOTEXT']);
@@ -101,18 +101,18 @@ class MessageLoggingTest extends TestCase
 
     public function test_the_inbox_uses_the_same_honest_wording(): void
     {
-        $lead = $this->lead('priya@bright.example');
-        $this->msg($lead, ['direction' => 'in', 'kind' => 'inbound', 'sender' => 'Priya Nair', 'status' => 'received', 'body' => 'Can you call me?']);
+        $lead = $this->lead('emma@bright.example');
+        $this->msg($lead, ['direction' => 'in', 'kind' => 'inbound', 'sender' => 'Emma Anderson', 'status' => 'received', 'body' => 'Can you call me?']);
         $this->msg($lead, ['status' => 'failed', 'error' => 'Could not reach WhatsApp (connection failed).', 'body' => 'Calling now']);
 
         $this->actingAs($this->admin)->get('/inbox/conversations?lead='.$lead->uuid)->assertOk()
-            ->assertSee('Priya Nair wrote · WhatsApp')->assertSee('Sam Seller · WhatsApp · Not sent: Could not reach WhatsApp (connection failed)');
+            ->assertSee('Emma Anderson wrote · WhatsApp')->assertSee('Sam Seller · WhatsApp · Not sent: Could not reach WhatsApp (connection failed)');
     }
 
     public function test_an_open_conversation_gets_the_full_width_below_the_wide_layout_with_a_way_back(): void
     {
-        $lead = $this->lead('priya@bright.example');
-        $this->msg($lead, ['direction' => 'in', 'kind' => 'inbound', 'sender' => 'Priya', 'status' => 'received', 'body' => 'Hello']);
+        $lead = $this->lead('emma@bright.example');
+        $this->msg($lead, ['direction' => 'in', 'kind' => 'inbound', 'sender' => 'Emma', 'status' => 'received', 'body' => 'Hello']);
 
         $open = $this->actingAs($this->admin)->get('/inbox/conversations?lead='.$lead->uuid.'&tab=all')->assertOk()->getContent();
         $this->assertStringContainsString('hidden xl:flex min-h-0 w-full shrink-0 flex-col border-line xl:w-[360px]', $open, 'the list steps aside until there is room for both');
@@ -128,7 +128,7 @@ class MessageLoggingTest extends TestCase
     {
         $lead = $this->lead('rana@customer.example');
 
-        $this->inbound(['from' => 'Sam Seller <Sam.Seller@Acme.example>', 'to' => 'Rana <rana@customer.example>', 'message_id' => '<m1@acme>'])->assertOk()->assertJsonPath('status', 'logged');
+        $this->inbound(['from' => 'Sam Seller <Sam.Seller@Acme.example>', 'to' => 'Susan <rana@customer.example>', 'message_id' => '<m1@acme>'])->assertOk()->assertJsonPath('status', 'logged');
 
         $m = Message::where('lead_id', $lead->id)->firstOrFail();
         $this->assertSame('out', $m->direction);

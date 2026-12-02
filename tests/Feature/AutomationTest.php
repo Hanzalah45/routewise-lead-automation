@@ -28,7 +28,7 @@ class AutomationTest extends TestCase
         parent::setUp();
         config(['routewise.crm.driver' => 'native']);
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->admin = User::factory()->admin()->create();
     }
 
@@ -122,7 +122,7 @@ class AutomationTest extends TestCase
 
     public function test_assigning_an_owner_updates_the_contact_and_the_deal(): void
     {
-        $other = Owner::create(['name' => 'Priya Nair', 'email' => 'priya@routewise.test', 'capacity_per_day' => 5, 'active' => true]);
+        $other = Owner::create(['name' => 'Emma Anderson', 'email' => 'emma@routewise.test', 'capacity_per_day' => 5, 'active' => true]);
         $this->automation(['conditions' => [], 'actions' => [['type' => 'assign_owner', 'owner_id' => $other->id]]]);
 
         $this->intake();

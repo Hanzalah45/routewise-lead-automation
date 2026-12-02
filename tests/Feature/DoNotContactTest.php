@@ -27,12 +27,12 @@ class DoNotContactTest extends TestCase
         parent::setUp();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         $this->viewer = User::factory()->viewer()->create();
-        $this->lead = $this->lead('Priya', 'priya@bright.example', '+447000000001');
+        $this->lead = $this->lead('Emma', 'emma@bright.example', '+447000000001');
     }
 
     private function lead(string $first, string $email, ?string $phone = null, array $o = []): Lead
     {
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'phone' => $phone, 'phone_e164' => $phone, 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending']);
     }
 
@@ -43,14 +43,14 @@ class DoNotContactTest extends TestCase
 
     public function test_putting_a_person_on_the_list_blocks_every_lead_of_theirs_and_everything_that_sends(): void
     {
-        $again = $this->lead('Priya', 'priya@bright.example', null);   // a second enquiry, same email
-        $other = $this->lead('Omar', 'omar@other.example', '+447000000002');
+        $again = $this->lead('Emma', 'emma@bright.example', null);   // a second enquiry, same email
+        $other = $this->lead('Jack', 'jack@other.example', '+447000000002');
         $this->followUp($this->lead);
 
         $this->actingAs($this->member)->post("/leads/{$this->lead->uuid}/do-not-contact", ['reason' => 'Asked by phone'])->assertRedirect()->assertSessionHas('status', fn ($m) => str_contains($m, '2 of their leads'));
 
         $this->assertSame([false, false, true], [$this->lead->fresh()->consent, $again->fresh()->consent, $other->fresh()->consent]);
-        $this->assertEqualsCanonicalizing([['email', 'priya@bright.example'], ['phone', '+447000000001']], ContactBlock::get()->map(fn ($b) => [$b->kind, $b->value])->all());
+        $this->assertEqualsCanonicalizing([['email', 'emma@bright.example'], ['phone', '+447000000001']], ContactBlock::get()->map(fn ($b) => [$b->kind, $b->value])->all());
         $this->assertSame('cancelled', DB::table('follow_ups')->where('lead_id', $this->lead->id)->value('status'));
         $this->assertTrue($this->lead->events()->where('type', 'do_not_contact')->where('message', 'like', '%Mona Member put this person on the do-not-contact list: Asked by phone%')->exists());
         $this->assertSame(1, AuditLog::where('action', 'lead.do_not_contact')->count());
@@ -67,9 +67,9 @@ class DoNotContactTest extends TestCase
     public function test_a_new_enquiry_from_a_listed_address_or_number_is_kept_but_held(): void
     {
         $this->actingAs($this->member)->post("/leads/{$this->lead->uuid}/do-not-contact");
-        $owner = $this->owner('Sam Ortega');
+        $owner = $this->owner('Sam Turner');
 
-        $byEmail = app(LeadPipeline::class)->ingest($this->source(), ['first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'Priya@Bright.example', 'message' => 'Hello again']);
+        $byEmail = app(LeadPipeline::class)->ingest($this->source(), ['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'Emma@Bright.example', 'message' => 'Hello again']);
         $byPhone = app(LeadPipeline::class)->ingest($this->source(), ['first_name' => 'Pri', 'email' => 'new-address@x.example', 'phone' => '+44 7000 000001', 'country' => 'GB', 'message' => 'Hi']);
         $fresh = app(LeadPipeline::class)->ingest($this->source(), ['first_name' => 'Zed', 'email' => 'zed@x.example', 'message' => 'Hello']);
 
@@ -93,7 +93,7 @@ class DoNotContactTest extends TestCase
         $this->assertTrue($this->lead->events()->where('type', 'contact_allowed')->exists());
         $this->actingAs($this->member)->get("/leads/{$this->lead->uuid}/focus")->assertOk()->assertSee('Do not contact this person');
 
-        $fresh = app(LeadPipeline::class)->ingest($this->source(), ['first_name' => 'Priya', 'email' => 'priya@bright.example', 'message' => 'Hello again']);
+        $fresh = app(LeadPipeline::class)->ingest($this->source(), ['first_name' => 'Emma', 'email' => 'emma@bright.example', 'message' => 'Hello again']);
         $this->assertNotSame(Lead::STATUS_HELD, $fresh->fresh()->status);
     }
 
@@ -113,10 +113,10 @@ class DoNotContactTest extends TestCase
     {
         $this->actingAs($this->member)->get('/settings/do-not-contact')->assertOk()->assertSee('Nobody is on the list');
 
-        $this->actingAs($this->member)->post('/settings/do-not-contact', ['value' => ' PRIYA@Bright.example ', 'reason' => 'Asked by letter'])->assertRedirect()->assertSessionHas('status', fn ($m) => str_contains($m, '1 existing lead was marked'));
+        $this->actingAs($this->member)->post('/settings/do-not-contact', ['value' => ' EMMA@Bright.example ', 'reason' => 'Asked by letter'])->assertRedirect()->assertSessionHas('status', fn ($m) => str_contains($m, '1 existing lead was marked'));
         $this->assertFalse($this->lead->fresh()->consent);
         $this->actingAs($this->member)->post('/settings/do-not-contact', ['value' => '+44 7700 900123', 'country' => 'GB'])->assertRedirect();
-        $this->actingAs($this->member)->post('/settings/do-not-contact', ['value' => 'priya@bright.example'])->assertSessionHas('status', fn ($m) => str_contains($m, 'already on the list'));
+        $this->actingAs($this->member)->post('/settings/do-not-contact', ['value' => 'emma@bright.example'])->assertSessionHas('status', fn ($m) => str_contains($m, 'already on the list'));
         $this->assertSame(2, ContactBlock::count());
 
         foreach (['', 'not an email or number', 'a@@b', str_repeat('9', 40)] as $bad) {
@@ -126,7 +126,7 @@ class DoNotContactTest extends TestCase
         $this->actingAs($this->member)->post('/settings/do-not-contact', ['value' => ['x']])->assertSessionHasErrors('value');
         $this->assertSame(2, ContactBlock::count());
 
-        $this->actingAs($this->member)->get('/settings/do-not-contact')->assertOk()->assertSee('priya@bright.example')->assertSee('Asked by letter');
+        $this->actingAs($this->member)->get('/settings/do-not-contact')->assertOk()->assertSee('emma@bright.example')->assertSee('Asked by letter');
         $this->actingAs($this->member)->delete('/settings/do-not-contact/'.ContactBlock::first()->id)->assertRedirect()->assertSessionHas('status');
         $this->assertSame(1, ContactBlock::count());
         $this->assertFalse($this->lead->fresh()->consent, 'a lead already marked stays marked until someone allows it');

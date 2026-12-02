@@ -24,10 +24,10 @@ class EngageUiTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 10:00:00');
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->owner('Dan Cole');
         $this->admin = User::factory()->admin()->create();
-        $this->agent = User::factory()->agent()->create(['name' => 'Jonas Weber']);
+        $this->agent = User::factory()->agent()->create(['name' => 'James Webster']);
     }
 
     protected function tearDown(): void
@@ -53,7 +53,7 @@ class EngageUiTest extends TestCase
             ->assertSee('Speed to lead')->assertSee('Fast track')->assertSee('Due in 5 minutes')->assertSee('Mark contacted')
             ->assertSee('Qualification')->assertSee('Rule-based (not AI)')->assertSee('simple keyword check, not AI')->assertSee('shows buying interest')
             ->assertSee('Suggested next step')->assertSee('Call now and offer a demo slot')
-            ->assertSee('Conversation')->assertSee('WhatsApp (simulated)')->assertSee('nothing is actually sent')->assertSee('Hi Elena, thanks for contacting');
+            ->assertSee('Conversation')->assertSee('WhatsApp (simulated)')->assertSee('nothing is actually sent')->assertSee('Hi Ellen, thanks for contacting');
     }
 
     public function test_an_overdue_lead_says_so_and_a_contacted_one_shows_the_response_time(): void
@@ -62,8 +62,8 @@ class EngageUiTest extends TestCase
         Carbon::setTestNow(now()->addMinutes(8));
         $this->actingAs($this->agent)->get("/leads/{$lead->uuid}")->assertSee('Overdue by 3 minutes');
 
-        app(SlaService::class)->markContacted($lead->refresh(), 'Sam Ortega', 'call');
-        $this->actingAs($this->agent)->get("/leads/{$lead->uuid}")->assertSee('8 min')->assertSee('to first contact by Sam Ortega')->assertSee('after the deadline')->assertDontSee('Mark contacted');
+        app(SlaService::class)->markContacted($lead->refresh(), 'Sam Turner', 'call');
+        $this->actingAs($this->agent)->get("/leads/{$lead->uuid}")->assertSee('8 min')->assertSee('to first contact by Sam Turner')->assertSee('after the deadline')->assertDontSee('Mark contacted');
     }
 
     public function test_an_agent_records_first_contact_from_the_page(): void
@@ -75,7 +75,7 @@ class EngageUiTest extends TestCase
             ->assertRedirect("/leads/{$lead->uuid}")->assertSessionHas('status', 'First contact recorded within the deadline.');
 
         $lead->refresh();
-        $this->assertSame(['met', 'Jonas Weber', 'call'], [$lead->sla_status, $lead->first_response_by, $lead->first_response_channel]);
+        $this->assertSame(['met', 'James Webster', 'call'], [$lead->sla_status, $lead->first_response_by, $lead->first_response_channel]);
         $this->assertStringContainsString('left a voicemail', $lead->events->last()->message);
 
         $this->actingAs($this->agent)->from("/leads/{$lead->uuid}")->post("/leads/{$lead->uuid}/contacted", ['channel' => 'email'])
@@ -115,18 +115,18 @@ class EngageUiTest extends TestCase
         $this->bindSentWhatsApp();
         $lead = $this->lead();
 
-        $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/message", ['body' => 'Hi Elena, Jonas here. Free at 3?'])->assertSessionHas('status', 'Message sent.');
+        $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/message", ['body' => 'Hi Ellen, James here. Free at 3?'])->assertSessionHas('status', 'Message sent.');
 
         $this->assertSame(['auto', 'manual'], $lead->messages()->pluck('kind')->all());
         $this->assertSame('met', $lead->refresh()->sla_status);
-        $this->actingAs($this->agent)->get("/leads/{$lead->uuid}")->assertSee('Hi Elena, Jonas here. Free at 3?')->assertSee('Jonas Weber');
+        $this->actingAs($this->agent)->get("/leads/{$lead->uuid}")->assertSee('Hi Ellen, James here. Free at 3?')->assertSee('James Webster');
     }
 
     public function test_writing_when_whatsapp_is_not_connected_says_it_was_only_recorded_and_does_not_stop_the_clock(): void
     {
         $lead = $this->lead();
 
-        $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/message", ['body' => 'Hi Elena, Jonas here.'])->assertSessionHas('error', fn ($e) => str_contains($e, 'recorded but not delivered'));
+        $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/message", ['body' => 'Hi Ellen, James here.'])->assertSessionHas('error', fn ($e) => str_contains($e, 'recorded but not delivered'));
 
         $this->assertSame('pending', $lead->refresh()->sla_status);
         $this->assertNull($lead->first_response_at);

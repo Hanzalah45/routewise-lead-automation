@@ -63,7 +63,7 @@ class EveryScreenOpensTest extends TestCase
     {
         $this->seedScoring();
         $this->owner('Maya Brooks');
-        $this->webhook($this->source(), $this->goodLead(['name' => 'Elena Fischer', 'email' => 'elena@one.example', 'phone' => '+49 30 5550 1187', 'company' => 'Northbeam']))->assertCreated();
+        $this->webhook($this->source(), $this->goodLead(['name' => 'Ellen Fisher', 'email' => 'ellen@one.example', 'phone' => '+49 30 5550 1187', 'company' => 'Northbeam']))->assertCreated();
         $lead = Lead::firstOrFail();
 
         $this->assertNoCrash($this->member($this->workspace, 'admin'), 'data/admin');

@@ -42,7 +42,7 @@ class LeadFieldFilterTest extends TestCase
     {
         $email = Str::slug($first.'-'.Str::random(4)).'@bright.example';
 
-        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending',
             'custom' => $custom === [] ? null : collect($custom)->mapWithKeys(fn ($v, $k) => [(string) $k => $v])->all()]);
     }

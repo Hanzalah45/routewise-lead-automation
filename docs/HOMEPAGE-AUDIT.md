@@ -7,8 +7,8 @@ Method: every section was compared with the same slot on 33 CRM home pages (see 
 | 1 | Hero | One outcome headline and a real product view; the product shown winning | **Changed.** The animated demo used to end in a missed deadline. It now ends with the owner replying in time (2 min 48 s). The miss and the escalation moved to section 4. |
 | 1b | Where enquiries come from (new) | Logo or channel strip under the hero; with no logos to show, channels do the same job | **Added.** Website forms, Meta lead ads, Google lead ads, WhatsApp, any tool that can send a signed request. |
 | 2 | The problem | A short, concrete cost of the problem right below the hero | **Kept.** The clocks in the inbox are now fixed times ("2 h 15 min no reply") so only the hero moves. |
-| 3 | An owner for every enquiry | Assignment shown as a rule with a visible reason | **Changed.** Each card now says why in plain words ("Because Nadia covers this area and has room today"). |
-| 4 | The response clock | Multi-step workflow as connected steps, not one giant graphic | **Changed.** The ring is smaller; the three steps (0:00 Nadia, 5:00 time up, 5:00 Imran) are the centre of the section. |
+| 3 | An owner for every enquiry | Assignment shown as a rule with a visible reason | **Changed.** Each card now says why in plain words ("Because Olivia covers this area and has room today"). |
+| 4 | The response clock | Multi-step workflow as connected steps, not one giant graphic | **Changed.** The ring is smaller; the three steps (0:00 Olivia, 5:00 time up, 5:00 Ryan) are the centre of the section. |
 | 5 | One complete history | A large, readable record | **Changed.** Full-width window, three floating details (score, reason, owner and deadline). |
 | 6 | The owner's view | A dark manager-visibility section | **Kept.** Headline speaks to the owner's concern; grey half now readable on green. |
 | 7 | The pipeline | A large board at a readable size, tied to the earlier story | **Changed.** Full-width board; copy says each enquiry lands as a deal that already has its owner. |

@@ -34,8 +34,8 @@ class SavedRepliesTest extends TestCase
 
     private function makeLead(array $override = []): Lead
     {
-        return Lead::create($override + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example',
-            'email_normalized' => 'priya@bright.example', 'phone' => '+14155550123', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(),
+        return Lead::create($override + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example',
+            'email_normalized' => 'emma@bright.example', 'phone' => '+14155550123', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(),
             'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
@@ -138,7 +138,7 @@ class SavedRepliesTest extends TestCase
         $r = $this->reply();
         $this->useIt($r, 'email')->assertRedirect()->assertSessionHas('draft', fn ($d) => $d['channel'] === 'email'
             && $d['subject'] === 'Thanks for contacting Bright Dental'
-            && $d['body'] === 'Hi Priya, this is Mona from Bright Dental. When suits you for a quick call?'
+            && $d['body'] === 'Hi Emma, this is Mona from Bright Dental. When suits you for a quick call?'
             && $d['is_ai'] === false && str_contains($d['label'], 'Thanks, can we call?'));
 
         Mail::assertNothingSent();
@@ -205,9 +205,9 @@ class SavedRepliesTest extends TestCase
     {
         $r = $this->reply();
         $this->useIt($r, 'email');
-        $page = $this->actingAs($this->member)->withSession(['draft' => ['channel' => 'email', 'subject' => 'Thanks for contacting Bright Dental', 'body' => 'Hi Priya, hello', 'label' => 'saved reply "x"', 'is_ai' => false, 'note' => null]])
+        $page = $this->actingAs($this->member)->withSession(['draft' => ['channel' => 'email', 'subject' => 'Thanks for contacting Bright Dental', 'body' => 'Hi Emma, hello', 'label' => 'saved reply "x"', 'is_ai' => false, 'note' => null]])
             ->get("/leads/{$this->lead->uuid}")->assertOk();
-        $page->assertSee('value="Thanks for contacting Bright Dental"', false)->assertSee('Hi Priya, hello')->assertSee('Nothing has been sent');
+        $page->assertSee('value="Thanks for contacting Bright Dental"', false)->assertSee('Hi Emma, hello')->assertSee('Nothing has been sent');
     }
 
     // ---- workspaces

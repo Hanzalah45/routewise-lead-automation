@@ -103,9 +103,9 @@ class ScoringAndRoutingTest extends TestCase
 
     public function test_routing_prefers_the_owner_covering_the_country_and_segment(): void
     {
-        $de = $this->owner('Lucas Meyer', 'DE,NL', 'enterprise');
-        $this->owner('Daniel Reyes', 'US');
-        $this->owner('Sam Ortega');
+        $de = $this->owner('Lucas Myers', 'DE,NL', 'enterprise');
+        $this->owner('Daniel Reed', 'US');
+        $this->owner('Sam Turner');
 
         $lead = $this->lead(['country' => 'DE', 'job_title' => 'CTO', 'tier' => 'hot']);
         $choice = app(LeadRouter::class)->choose($lead);
@@ -117,8 +117,8 @@ class ScoringAndRoutingTest extends TestCase
 
     public function test_routing_falls_back_to_owners_covering_any_region(): void
     {
-        $this->owner('Daniel Reyes', 'US');
-        $anywhere = $this->owner('Sam Ortega');
+        $this->owner('Daniel Reed', 'US');
+        $anywhere = $this->owner('Sam Turner');
 
         $choice = app(LeadRouter::class)->choose($this->lead(['country' => 'BR', 'tier' => 'cold']));
 
@@ -156,7 +156,7 @@ class ScoringAndRoutingTest extends TestCase
 
     public function test_when_no_owner_covers_the_country_and_nobody_is_global_the_lead_is_unassigned(): void
     {
-        $this->owner('Daniel Reyes', 'US');
+        $this->owner('Daniel Reed', 'US');
 
         $choice = app(LeadRouter::class)->choose($this->lead(['country' => 'JP', 'tier' => 'cold']));
 
@@ -166,7 +166,7 @@ class ScoringAndRoutingTest extends TestCase
 
     public function test_segment_mismatch_keeps_the_region_match_instead_of_dropping_the_lead(): void
     {
-        $smbOnly = $this->owner('Daniel Reyes', 'US', 'smb');
+        $smbOnly = $this->owner('Daniel Reed', 'US', 'smb');
 
         $choice = app(LeadRouter::class)->choose($this->lead(['country' => 'US', 'job_title' => 'CEO', 'tier' => 'hot']));
 

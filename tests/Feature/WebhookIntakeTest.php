@@ -21,11 +21,11 @@ class WebhookIntakeTest extends TestCase
     public function test_a_signed_lead_is_accepted_scored_routed_and_saved_to_the_crm(): void
     {
         $source = $this->source();
-        $owner = $this->owner('Priya Nair', 'DE,GB');
+        $owner = $this->owner('Emma Anderson', 'DE,GB');
 
         $response = $this->webhook($source, $this->goodLead())->assertCreated();
 
-        $response->assertJsonPath('status', 'synced')->assertJsonPath('tier', 'hot')->assertJsonPath('owner.name', 'Priya Nair');
+        $response->assertJsonPath('status', 'synced')->assertJsonPath('tier', 'hot')->assertJsonPath('owner.name', 'Emma Anderson');
         $lead = Lead::firstOrFail();
         $this->assertSame($owner->id, $lead->owner_id);
         $this->assertNotNull($lead->crm_contact_id);
@@ -33,9 +33,9 @@ class WebhookIntakeTest extends TestCase
         $this->assertSame('+493055501187', $lead->phone_e164);
         $this->assertSame(['received', 'scored', 'routed', 'qualified', 'sla_started', 'autoreply', 'synced'], $lead->events->pluck('type')->all());
         $this->assertDatabaseHas('webhook_deliveries', ['outcome' => 'accepted', 'http_status' => 201, 'lead_id' => $lead->id]);
-        $this->assertDatabaseHas('mock_crm_contacts', ['email' => 'elena@northbeam-logistics.example', 'owner_id' => 'own_pri']);
+        $this->assertDatabaseHas('mock_crm_contacts', ['email' => 'ellen@northbeam-logistics.example', 'owner_id' => 'own_emm']);
         $this->assertDatabaseHas('outbox_messages', ['channel' => 'slack', 'lead_id' => $lead->id]);
-        $this->assertDatabaseHas('outbox_messages', ['channel' => 'email', 'recipient' => 'priya.nair@routewise.test']);
+        $this->assertDatabaseHas('outbox_messages', ['channel' => 'email', 'recipient' => 'emma.anderson@routewise.test']);
     }
 
     public function test_a_wrong_signature_is_rejected_and_nothing_is_stored(): void
@@ -121,7 +121,7 @@ class WebhookIntakeTest extends TestCase
     public function test_the_same_external_id_is_idempotent(): void
     {
         $source = $this->source();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
 
         $first = $this->webhook($source, $this->goodLead(['external_id' => 'form-991']))->assertCreated();
         $second = $this->webhook($source, $this->goodLead(['external_id' => 'form-991']))->assertOk();
@@ -146,10 +146,10 @@ class WebhookIntakeTest extends TestCase
     public function test_a_second_submission_from_the_same_person_is_marked_duplicate_and_not_sent_again(): void
     {
         $source = $this->source();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
 
         $this->webhook($source, $this->goodLead())->assertCreated();
-        $dup = $this->webhook($source, $this->goodLead(['email' => 'Elena+promo@Northbeam-Logistics.example', 'phone' => '']))->assertCreated();
+        $dup = $this->webhook($source, $this->goodLead(['email' => 'Ellen+promo@Northbeam-Logistics.example', 'phone' => '']))->assertCreated();
 
         $dup->assertJsonPath('status', 'duplicate');
         $original = Lead::orderBy('id')->first();
@@ -163,7 +163,7 @@ class WebhookIntakeTest extends TestCase
     public function test_the_same_phone_number_also_counts_as_a_duplicate(): void
     {
         $source = $this->source();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
 
         $this->webhook($source, $this->goodLead())->assertCreated();
         $this->webhook($source, $this->goodLead(['email' => 'other@elsewhere.example', 'phone' => '0049 30 5550 1187']))->assertJsonPath('status', 'duplicate');
@@ -183,7 +183,7 @@ class WebhookIntakeTest extends TestCase
     public function test_a_lead_without_consent_is_held_not_routed_or_sent(): void
     {
         $source = $this->source();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
 
         $this->webhook($source, $this->goodLead(['consent' => false]))->assertCreated()->assertJsonPath('status', 'held');
 

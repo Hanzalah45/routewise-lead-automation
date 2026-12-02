@@ -10,7 +10,7 @@
 </head>
 <body style="margin:0;background:#fff">
 <header style="display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:0.8rem 1.25rem;background:#123f31;color:#fff;font:600 15px system-ui">
-    <span>{{ config('app.name') }} · API reference</span>
+    <span style="display:flex;align-items:center;gap:.6rem"><img src="{{ asset('favicon.svg') }}" alt="" width="26" height="26" style="border-radius:6px;outline:1px solid #ffffff40">{{ config('app.name') }} · API reference</span>
     <span style="font-weight:400">
         <a href="{{ route('site.home') }}" style="color:#cfe3d8">Website</a>
         &nbsp;·&nbsp;

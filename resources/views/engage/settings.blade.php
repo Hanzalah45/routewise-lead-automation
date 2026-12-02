@@ -62,7 +62,7 @@
                     <p class="mt-1 text-[12.5px] text-ink-3">Sent within seconds to leads who gave consent and a valid phone number. @unless (\App\Services\Messaging\WhatsAppConnection::isConnected())WhatsApp is not connected, so for now this reply is only recorded on the lead, not sent. Connect WhatsApp under Integrations.@endunless</p>
                     <label class="{{ $box }} mt-4"><input type="checkbox" id="auto_reply" name="auto_reply" value="1" class="{{ $chk }}" @checked(session()->hasOldInput() ? old('auto_reply') : $autoReply)>Send an automatic first reply</label>
                     <div class="mt-4 max-w-md grid gap-5">
-                        <x-ui.f-input name="brand" label="{{ __('Name used in the message') }}" required maxlength="60" :value="$brand" :hint="'Preview: “Hi Elena, thanks for contacting '.$brand.'! …” The automatic reply never counts as first contact. Only a person does.'"/>
+                        <x-ui.f-input name="brand" label="{{ __('Name used in the message') }}" required maxlength="60" :value="$brand" :hint="'Preview: “Hi Ellen, thanks for contacting '.$brand.'! …” The automatic reply never counts as first contact. Only a person does.'"/>
                     </div>
                 </section>
 

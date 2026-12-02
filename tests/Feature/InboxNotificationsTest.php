@@ -37,13 +37,13 @@ class InboxNotificationsTest extends TestCase
     {
         parent::setUp();
         $this->key = InboundEmailConnection::save(self::SECRET);
-        $this->lead = $this->lead('Priya', 'Nair', 'priya@bright.example');
+        $this->lead = $this->lead('Emma', 'Anderson', 'emma@bright.example');
     }
 
     private function lead(string $first, string $last, ?string $email, string $status = 'synced', $owner = null): Lead
     {
         return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => $last, 'email' => $email, 'email_normalized' => $email, 'consent' => true,
-            'score' => 50, 'tier' => 'warm', 'status' => $status, 'owner_id' => ($owner ?? ($this->sam ??= $this->owner('Sam Ortega')))->id, 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
+            'score' => 50, 'tier' => 'warm', 'status' => $status, 'owner_id' => ($owner ?? ($this->sam ??= $this->owner('Sam Turner')))->id, 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
     private function inbound(array $body, ?string $secret = null, ?string $key = null, bool $sign = true)
@@ -59,7 +59,7 @@ class InboxNotificationsTest extends TestCase
 
     private function mail(array $over = []): array
     {
-        return $over + ['from' => 'Priya Nair <Priya@Bright.example>', 'subject' => 'Re: your demo', 'text' => 'Thursday works for us.', 'message_id' => '<'.Str::random(12).'@bright.example>'];
+        return $over + ['from' => 'Emma Anderson <Emma@Bright.example>', 'subject' => 'Re: your demo', 'text' => 'Thursday works for us.', 'message_id' => '<'.Str::random(12).'@bright.example>'];
     }
 
     // ------------------------------------------------------------------ inbound email
@@ -174,7 +174,7 @@ class InboxNotificationsTest extends TestCase
         $this->inbound($this->mail());
         $member = User::factory()->agent()->create();
 
-        $this->actingAs($member)->get('/inbox/conversations')->assertOk()->assertSee('Priya Nair')->assertSee('Waiting for your reply');
+        $this->actingAs($member)->get('/inbox/conversations')->assertOk()->assertSee('Emma Anderson')->assertSee('Waiting for your reply');
         Message::create(['lead_id' => $this->lead->id, 'direction' => 'out', 'channel' => 'email', 'kind' => 'manual', 'subject' => 'Re', 'body' => 'Thursday it is.', 'status' => 'sent', 'sender' => 'Mona']);
 
         $this->actingAs($member)->get('/inbox/conversations')->assertDontSee('Waiting for your reply')->assertSee('Nobody is waiting for a reply');
@@ -228,9 +228,9 @@ class InboxNotificationsTest extends TestCase
 
     // ------------------------------------------------------------------ delivery
 
-    private function alert(string $channel = 'email', string $recipient = 'sam@acme.example', string $subject = "Hot lead: Priya\nBcc: evil@x.example"): OutboxMessage
+    private function alert(string $channel = 'email', string $recipient = 'sam@acme.example', string $subject = "Hot lead: Emma\nBcc: evil@x.example"): OutboxMessage
     {
-        return OutboxMessage::create(['lead_id' => $this->lead->id, 'channel' => $channel, 'recipient' => $recipient, 'subject' => $subject, 'body' => 'Priya asked for a demo.']);
+        return OutboxMessage::create(['lead_id' => $this->lead->id, 'channel' => $channel, 'recipient' => $recipient, 'subject' => $subject, 'body' => 'Emma asked for a demo.']);
     }
 
     public function test_an_email_alert_is_sent_when_the_mail_service_delivers_and_the_subject_cannot_inject_headers(): void
@@ -266,9 +266,9 @@ class InboxNotificationsTest extends TestCase
 
         SlackConnection::save(self::SLACK);
         Http::fake(['hooks.slack.com/*' => Http::response('ok')]);
-        $second = $this->alert('slack', '#sales', 'Hot lead: Priya');
+        $second = $this->alert('slack', '#sales', 'Hot lead: Emma');
         $this->assertSame(1, app(OutboxDelivery::class)->run()['sent']);
-        Http::assertSent(fn ($r) => $r->url() === self::SLACK && str_contains($r['text'], 'Hot lead: Priya') && str_contains($r['text'], 'asked for a demo'));
+        Http::assertSent(fn ($r) => $r->url() === self::SLACK && str_contains($r['text'], 'Hot lead: Emma') && str_contains($r['text'], 'asked for a demo'));
         $this->assertSame('sent', $second->refresh()->status);
     }
 

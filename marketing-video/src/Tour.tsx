@@ -74,7 +74,7 @@ const ShotScene: React.FC<{ shot: Shot; index: number; dur: number }> = ({ shot,
           <i style={{ width: 12, height: 12, borderRadius: 6, background: "#d8d3c6" }} />
           <i style={{ width: 12, height: 12, borderRadius: 6, background: "#d8d3c6" }} />
           <i style={{ width: 12, height: 12, borderRadius: 6, background: "#d8d3c6" }} />
-          <span style={{ marginLeft: 12 }}>Routewise</span>
+          <span style={{ marginLeft: 12 }}>HizFlow</span>
         </div>
         <div style={{ height: 690, overflow: "hidden" }}>
           <Img src={staticFile(`shots/${shot.img}`)} style={{ width: 1000, display: "block", transformOrigin: shot.origin, scale: zoom }} />
@@ -89,7 +89,7 @@ const TeamScene: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const outP = 1 - prog(f, dur - 12, dur);
   const roles = ["Owner", "Admin", "Manager", "Member", "Viewer"];
-  const logs = ["10:11 · Nadia changed Imran’s role to Manager", "10:14 · Imran exported 12 contacts", "10:20 · Consent withdrawn, reminders stopped"];
+  const logs = ["10:11 · Olivia changed Ryan’s role to Manager", "10:14 · Ryan exported 12 contacts", "10:20 · Consent withdrawn, reminders stopped"];
   return (
     <AbsoluteFill style={{ backgroundColor: C.paper, opacity: outP }}>
       <div style={{ position: "absolute", width: 1100, height: 1100, borderRadius: "50%", background: "#dde8df", right: -420, top: -380, opacity: 0.7 }} />

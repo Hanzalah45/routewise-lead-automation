@@ -41,9 +41,9 @@ class ConnectorsTest extends TestCase
         parent::tearDown();
     }
 
-    private function lead(string $first = 'Priya', array $o = []): Lead
+    private function lead(string $first = 'Emma', array $o = []): Lead
     {
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => Str::lower($first).Str::random(4).'@bright.example',
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => Str::lower($first).Str::random(4).'@bright.example',
             'email_normalized' => Str::lower($first).Str::random(4).'@bright.example', 'phone' => '+14155550123', 'phone_e164' => '+14155550123', 'company' => 'Bright Dental', 'job_title' => 'Owner', 'country' => 'US',
             'message' => 'I need a quote for two rooms.', 'consent' => true, 'score' => 72, 'tier' => 'hot', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending']);
     }
@@ -228,14 +228,14 @@ class ConnectorsTest extends TestCase
             'api.hubapi.com/crm/v3/objects/notes' => Http::response(['id' => '9'], 201),
         ]);
         $this->connector();
-        $lead = $this->lead('Priya', ['message' => '<b>Hi</b> & thanks']);
+        $lead = $this->lead('Emma', ['message' => '<b>Hi</b> & thanks']);
         $this->assertSame(1, app(ConnectorPush::class)->enqueue($lead));
         $this->assertSame(1, $this->push());
 
         $d = ConnectorDelivery::sole();
         $this->assertSame(['sent', '501', 1], [$d->status, $d->external_id, $d->attempts]);
         Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.hubapi.com/crm/v3/objects/contacts' && $r->hasHeader('Authorization', 'Bearer '.self::TOKEN)
-            && array_keys($r['properties']) === ['email', 'firstname', 'lastname', 'phone', 'company', 'jobtitle'] && $r['properties']['firstname'] === 'Priya');
+            && array_keys($r['properties']) === ['email', 'firstname', 'lastname', 'phone', 'company', 'jobtitle'] && $r['properties']['firstname'] === 'Emma');
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/notes') && $r['associations'][0]['to']['id'] === '501' && $r['associations'][0]['types'][0]['associationTypeId'] === 202
             && str_contains($r['properties']['hs_note_body'], '&lt;b&gt;Hi&lt;/b&gt; &amp; thanks') && ! str_contains($r['properties']['hs_note_body'], '<b>'));
         $this->assertTrue($lead->fresh()->events->contains('type', 'connector_sent'));
@@ -321,13 +321,13 @@ class ConnectorsTest extends TestCase
             'api.pipedrive.com/v1/notes' => Http::response(['data' => ['id' => 1]], 201),
         ]);
         $this->connector('pipedrive');
-        app(ConnectorPush::class)->enqueue($this->lead('Priya'));
+        app(ConnectorPush::class)->enqueue($this->lead('Emma'));
         app(ConnectorPush::class)->enqueue($this->lead('Sam'));
         $this->assertSame(2, $this->push());
 
         $this->assertSame(['abc-123', 'abc-123'], ConnectorDelivery::orderBy('id')->pluck('external_id')->all());
-        Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.pipedrive.com/v1/persons' && $r->hasHeader('x-api-token', self::TOKEN) && $r['email'][0]['value'] !== null && str_starts_with($r['name'], 'Priya'));
-        Http::assertSentCount(9);   // Priya: search, person, existing-lead check, lead, note. Sam: search (found), existing-lead check, lead, note
+        Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.pipedrive.com/v1/persons' && $r->hasHeader('x-api-token', self::TOKEN) && $r['email'][0]['value'] !== null && str_starts_with($r['name'], 'Emma'));
+        Http::assertSentCount(9);   // Emma: search, person, existing-lead check, lead, note. Sam: search (found), existing-lead check, lead, note
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/leads') && $r['person_id'] === 41 && str_contains($r['title'], 'Bright Dental'));
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/leads') && $r['person_id'] === 42);
     }
@@ -353,7 +353,7 @@ class ConnectorsTest extends TestCase
     {
         Http::fake(['hooks.example.com/*' => Http::response('ok', 200)]);
         $this->connector('webhook');
-        $lead = $this->lead('Priya');
+        $lead = $this->lead('Emma');
         $lead->tags()->attach(\App\Models\Tag::create(['name' => 'VIP', 'slug' => 'vip'])->id);
         $field = \App\Models\CustomField::create(['name' => 'Postcode', 'kind' => 'text', 'position' => 1]);
         $lead->forceFill(['custom' => [(string) $field->id => 'SW1A 1AA']])->save();
@@ -371,7 +371,7 @@ class ConnectorsTest extends TestCase
             $this->assertSame($lead->uuid, $j['lead']['id']);
             $this->assertSame(['VIP'], $j['lead']['tags']);
             $this->assertSame(['Postcode' => 'SW1A 1AA'], $j['lead']['custom']);
-            $this->assertSame('Priya Nair', $j['lead']['name']);
+            $this->assertSame('Emma Anderson', $j['lead']['name']);
             foreach (['workspace_id', 'raw_payload', 'ip', 'crm_contact_id', 'attribution', 'score_breakdown'] as $internal) {
                 $this->assertArrayNotHasKey($internal, $j['lead']);
             }
@@ -552,7 +552,7 @@ class ConnectorsTest extends TestCase
         $bad = $this->lead('Broken');
         ConnectorDelivery::create(['connector_id' => $c->id, 'lead_id' => $ok->id, 'status' => 'sent', 'attempts' => 1, 'delivered_at' => now()]);
         ConnectorDelivery::create(['connector_id' => $c->id, 'lead_id' => $bad->id, 'status' => 'dead', 'attempts' => 5, 'error' => 'HubSpot rejected the credentials (401).']);
-        $this->actingAs($this->admin)->get("/settings/connectors/{$c->uuid}/deliveries")->assertOk()->assertSee('Okay Nair')->assertSee('Broken Nair')->assertSee('Sent')->assertSee('Needs attention')
+        $this->actingAs($this->admin)->get("/settings/connectors/{$c->uuid}/deliveries")->assertOk()->assertSee('Okay Anderson')->assertSee('Broken Anderson')->assertSee('Sent')->assertSee('Needs attention')
             ->assertSee('rejected the credentials')->assertSee('Send again');
     }
 

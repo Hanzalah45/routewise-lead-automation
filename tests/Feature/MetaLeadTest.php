@@ -42,7 +42,7 @@ class MetaLeadTest extends TestCase
     {
         Http::fake(['graph.test/*' => $status === 200
             ? Http::response(['field_data' => $fields ?? [
-                ['name' => 'full_name', 'values' => ['Sara Ahmed']], ['name' => 'email', 'values' => ['sara@example.test']], ['name' => 'phone_number', 'values' => ['+44 7700 900123']],
+                ['name' => 'full_name', 'values' => ['Sara Johnson']], ['name' => 'email', 'values' => ['sara@example.test']], ['name' => 'phone_number', 'values' => ['+44 7700 900123']],
                 ['name' => 'what_service_do_you_need', 'values' => ['Boiler repair']],
             ], 'ad_id' => 'ad-5', 'form_id' => '777', 'campaign_id' => 'camp-3'])
             : Http::response(['error' => $error], $status)]);

@@ -27,7 +27,7 @@ class PhaseTwoReviewTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 10:00:00');
         $this->seedScoring();
-        $this->sam = $this->owner('Sam Ortega');
+        $this->sam = $this->owner('Sam Turner');
         $this->dan = $this->owner('Dan Cole');
         $this->admin = User::factory()->admin()->create();
     }
@@ -81,7 +81,7 @@ class PhaseTwoReviewTest extends TestCase
         $note = $this->lead()->events->firstWhere('type', 'routed')->message;
 
         $this->assertStringContainsString('No owner covers', $note);
-        $this->assertStringContainsString('went to the backup owner, Sam Ortega', $note);
+        $this->assertStringContainsString('went to the backup owner, Sam Turner', $note);
         $this->assertStringNotContainsString('is unassigned', $note);
     }
 

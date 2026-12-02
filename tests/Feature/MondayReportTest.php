@@ -213,10 +213,10 @@ class MondayReportTest extends TestCase
 
     public function test_a_viewer_can_read_it_and_it_links_each_waiting_lead(): void
     {
-        $lead = $this->lead(['first_name' => 'Zainab', 'last_name' => 'Malik', 'sla_status' => 'breached', 'first_response_due_at' => now()->subHour(), 'received_at' => now()->subHours(30)]);
+        $lead = $this->lead(['first_name' => 'Holly', 'last_name' => 'Davis', 'sla_status' => 'breached', 'first_response_due_at' => now()->subHour(), 'received_at' => now()->subHours(30)]);
         $viewer = User::factory()->viewer()->create();
 
-        $this->actingAs($viewer)->get('/reports/missed-leads')->assertOk()->assertSee('Zainab Malik')->assertSee("/leads/{$lead->uuid}/focus", false)->assertSee('waiting 1 d');
+        $this->actingAs($viewer)->get('/reports/missed-leads')->assertOk()->assertSee('Holly Davis')->assertSee("/leads/{$lead->uuid}/focus", false)->assertSee('waiting 1 d');
     }
 
     public function test_the_monday_email_goes_to_admins_once_a_week_only_on_monday_morning_and_only_when_there_is_something_to_say(): void

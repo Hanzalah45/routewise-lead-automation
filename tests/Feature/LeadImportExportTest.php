@@ -31,7 +31,7 @@ class LeadImportExportTest extends TestCase
         config(['routewise.crm.driver' => 'native']);
         $this->seedScoring();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
     }
 
     private const HEADER = 'Full Name,Email,Phone,Company,Country,Notes,Temperature,Owner Email';
@@ -70,17 +70,17 @@ class LeadImportExportTest extends TestCase
     {
         $f = [\App\Services\Leads\Import\LeadImportAnalyzer::class, 'firstNameFirst'];
 
-        $this->assertSame('Ahmed Raza', $f('Raza, Ahmed'));
-        $this->assertSame('Ahmed Raza', $f('  Raza ,Ahmed '));
+        $this->assertSame('David Collins', $f('Collins, David'));
+        $this->assertSame('David Collins', $f('  Collins ,David '));
         $this->assertSame('Acme, Inc.', $f('Acme, Inc.'));
-        $this->assertSame('Ahmed Raza', $f('Ahmed Raza'));
+        $this->assertSame('David Collins', $f('David Collins'));
         $this->assertSame('Smith, Jones, Lee', $f('Smith, Jones, Lee'));
         $this->assertSame('', $f(''));
     }
 
     public function test_the_upload_keeps_the_file_and_guesses_the_columns(): void
     {
-        $import = $this->upload(['Priya Nair,priya@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo,hot,']);
+        $import = $this->upload(['Emma Anderson,emma@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo,hot,']);
 
         $this->assertSame('uploaded', $import->status);
         $this->assertSame(1, $import->total_rows);
@@ -88,7 +88,7 @@ class LeadImportExportTest extends TestCase
         $this->assertSame(['name' => 'Full Name', 'email' => 'Email', 'phone' => 'Phone', 'company' => 'Company', 'country' => 'Country', 'message' => 'Notes', 'temperature' => 'Temperature', 'owner_email' => 'Owner Email'], $import->mapping);
         Storage::disk('local')->assertExists($import->path);
         $this->assertSame(0, Lead::count(), 'nothing becomes a lead at upload');
-        $this->actingAs($this->member)->get("/leads/import/{$import->uuid}/map")->assertOk()->assertSee('Priya Nair')->assertSee('Choose the columns');
+        $this->actingAs($this->member)->get("/leads/import/{$import->uuid}/map")->assertOk()->assertSee('Emma Anderson')->assertSee('Choose the columns');
     }
 
     public function test_an_empty_oversized_or_wrong_file_is_refused_and_nothing_is_kept(): void
@@ -109,7 +109,7 @@ class LeadImportExportTest extends TestCase
 
     public function test_the_mapping_must_name_a_person_and_a_way_to_reach_them_and_use_real_columns(): void
     {
-        $import = $this->upload(['Priya,priya@bright.example,,,,,,']);
+        $import = $this->upload(['Emma,emma@bright.example,,,,,,']);
         $this->actingAs($this->member)->post("/leads/import/{$import->uuid}/map", ['mapping' => ['email' => 'Email'], 'duplicates' => 'skip'])->assertSessionHasErrors('mapping');
         $this->actingAs($this->member)->post("/leads/import/{$import->uuid}/map", ['mapping' => ['name' => 'Full Name'], 'duplicates' => 'skip'])->assertSessionHasErrors('mapping');
         $this->actingAs($this->member)->post("/leads/import/{$import->uuid}/map", ['mapping' => ['name' => 'Nope', 'email' => 'Email'], 'duplicates' => 'skip'])->assertSessionHasErrors('mapping');
@@ -158,25 +158,25 @@ class LeadImportExportTest extends TestCase
     public function test_a_confirmed_import_creates_leads_through_the_normal_pipeline_and_accounts_for_every_row(): void
     {
         $import = $this->runImport([
-            'Priya Nair,priya@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo and pricing this week,hot,',
+            'Emma Anderson,emma@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo and pricing this week,hot,',
             'Bad Email,nope,,,,,,',
             '=cmd|calc,formula@x.example,,,,,,',
-            'Priya Again,priya@bright.example,,,,,,',
+            'Emma Again,emma@bright.example,,,,,,',
         ], ['temperature' => 'cold']);
 
         $this->assertSame('done', $import->status);
         $this->assertSame([2, 0, 1, 1], [$import->created_count, $import->updated_count, $import->skipped_count, $import->failed_count]);
         $this->assertSame($import->total_rows, $import->created_count + $import->updated_count + $import->skipped_count + $import->failed_count, 'every row is accounted for');
 
-        $priya = Lead::where('email', 'priya@bright.example')->firstOrFail();
-        $this->assertTrue($priya->source->kind === 'import' && ! $priya->source->active);
-        $this->assertSame($this->member->id, $priya->created_by);
-        $this->assertGreaterThan(0, $priya->score);
-        $this->assertNotNull($priya->owner_id);
-        $this->assertSame('hot', $priya->temperature, 'a temperature in the file wins over the default');
+        $emma = Lead::where('email', 'emma@bright.example')->firstOrFail();
+        $this->assertTrue($emma->source->kind === 'import' && ! $emma->source->active);
+        $this->assertSame($this->member->id, $emma->created_by);
+        $this->assertGreaterThan(0, $emma->score);
+        $this->assertNotNull($emma->owner_id);
+        $this->assertSame('hot', $emma->temperature, 'a temperature in the file wins over the default');
         $this->assertSame('cold', Lead::where('email', 'formula@x.example')->value('temperature'), 'the default applies when the file gives none');
-        $this->assertSame(['imported'], array_values(array_intersect(['imported'], $priya->events->pluck('type')->all())));
-        $this->assertNotNull($priya->crm_contact_id, 'saved to the CRM like any lead');
+        $this->assertSame(['imported'], array_values(array_intersect(['imported'], $emma->events->pluck('type')->all())));
+        $this->assertNotNull($emma->crm_contact_id, 'saved to the CRM like any lead');
         $this->assertSame(0, Message::count(), 'no automatic message goes to an imported lead');
         $this->assertSame(1, AuditLog::where('action', 'leads.imported')->count());
         Storage::disk('local')->assertMissing($import->path);   // the uploaded file holds personal data and is removed once done
@@ -209,7 +209,7 @@ class LeadImportExportTest extends TestCase
 
     public function test_the_mapping_page_offers_the_choice_in_plain_words(): void
     {
-        $import = $this->upload(['Priya Nair,priya@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo,hot,']);
+        $import = $this->upload(['Emma Anderson,emma@bright.example,+971 4 555 0188,Bright Freight,AE,Wants a demo,hot,']);
 
         $this->actingAs($this->member)->get("/leads/import/{$import->uuid}/map")->assertOk()->assertSee('Start the reply timer and tell the owners')->assertSee('past customers');
     }
@@ -217,9 +217,9 @@ class LeadImportExportTest extends TestCase
     public function test_the_problems_file_lists_every_row_that_was_not_created_with_its_reason_and_neutralises_formulas(): void
     {
         $import = $this->runImport([
-            'Priya Nair,priya@bright.example,,,,,,',
+            'Emma Anderson,emma@bright.example,,,,,,',
             '=HYPERLINK("http://evil"),bad,,,,,,',
-            'Priya Again,priya@bright.example,,,,,,',
+            'Emma Again,emma@bright.example,,,,,,',
         ]);
 
         $this->assertNotNull($import->errors_path);
@@ -256,11 +256,11 @@ class LeadImportExportTest extends TestCase
 
     public function test_running_an_import_again_does_not_create_anything_twice(): void
     {
-        $import = $this->runImport(['Priya Nair,priya@bright.example,,Bright,AE,Hello,,', 'Lena Park,lena@park.example,,Park,DE,Hello,,']);
+        $import = $this->runImport(['Emma Anderson,emma@bright.example,,Bright,AE,Hello,,', 'Leah Park,leah@park.example,,Park,DE,Hello,,']);
         $this->assertSame(2, Lead::count());
 
         // as if the first run had been interrupted: same import, same file contents, run again
-        Storage::disk('local')->put($import->path, self::HEADER."\nPriya Nair,priya@bright.example,,Bright,AE,Hello,,\nLena Park,lena@park.example,,Park,DE,Hello,,\n");
+        Storage::disk('local')->put($import->path, self::HEADER."\nEmma Anderson,emma@bright.example,,Bright,AE,Hello,,\nLeah Park,leah@park.example,,Park,DE,Hello,,\n");
         $import->forceFill(['status' => 'mapped'])->save();
         app(LeadImportRunner::class)->run($import);
 
@@ -281,11 +281,11 @@ class LeadImportExportTest extends TestCase
 
     public function test_a_chosen_owner_or_an_owner_email_decides_who_gets_the_lead(): void
     {
-        $lena = $this->owner('Lena Park');
-        $this->runImport(['A One,a@one.example,,,,,,', 'B Two,b@two.example,,,,,,lena.park@routewise.test'], ['owner_id' => $this->owner('Omar Haddad')->id]);
+        $leah = $this->owner('Leah Park');
+        $this->runImport(['A One,a@one.example,,,,,,', 'B Two,b@two.example,,,,,,leah.park@routewise.test'], ['owner_id' => $this->owner('Jack Taylor')->id]);
 
-        $this->assertSame('Omar Haddad', Lead::where('email', 'a@one.example')->firstOrFail()->owner->name);
-        $this->assertSame($lena->id, Lead::where('email', 'b@two.example')->value('owner_id'), 'the owner email in the file wins over the default');
+        $this->assertSame('Jack Taylor', Lead::where('email', 'a@one.example')->firstOrFail()->owner->name);
+        $this->assertSame($leah->id, Lead::where('email', 'b@two.example')->value('owner_id'), 'the owner email in the file wins over the default');
     }
 
     public function test_a_large_file_runs_in_the_background_and_is_finished_by_the_job(): void
@@ -364,22 +364,22 @@ class LeadImportExportTest extends TestCase
 
     public function test_export_follows_the_filters_leaves_out_the_message_and_is_audited(): void
     {
-        $this->runImport(['Priya Nair,priya@bright.example,,Bright,AE,Private note about pricing,hot,', 'Lena Park,lena@park.example,,Park,DE,Hello,cold,', '=EVIL(),evil@x.example,,,,,,']);
+        $this->runImport(['Emma Anderson,emma@bright.example,,Bright,AE,Private note about pricing,hot,', 'Leah Park,leah@park.example,,Park,DE,Hello,cold,', '=EVIL(),evil@x.example,,,,,,']);
         $manager = User::factory()->manager()->create();
 
         $all = $this->actingAs($manager)->get('/leads/export')->streamedContent();
-        $this->assertStringContainsString('priya@bright.example', $all);
-        $this->assertStringContainsString('lena@park.example', $all);
+        $this->assertStringContainsString('emma@bright.example', $all);
+        $this->assertStringContainsString('leah@park.example', $all);
         $this->assertStringNotContainsString('Private note about pricing', $all, "the customer's message is not exported");
         $this->assertStringContainsString("'=Evil()", $all, 'names are title-cased on intake; the formula prefix is neutralised');
         $this->assertStringStartsWith('lead_id,name,email', $all);
 
         $hot = $this->actingAs($manager)->get('/leads/export?temperature=hot')->streamedContent();
-        $this->assertStringContainsString('priya@bright.example', $hot);
-        $this->assertStringNotContainsString('lena@park.example', $hot);
+        $this->assertStringContainsString('emma@bright.example', $hot);
+        $this->assertStringNotContainsString('leah@park.example', $hot);
 
         $future = $this->actingAs($manager)->get('/leads/export?from='.now()->addDay()->toDateString())->streamedContent();
-        $this->assertStringNotContainsString('priya@bright.example', $future);
+        $this->assertStringNotContainsString('emma@bright.example', $future);
 
         $entry = AuditLog::where('action', 'leads.exported')->latest('id')->firstOrFail();
         $this->assertSame(['rows' => 0, 'filters' => ['from' => now()->addDay()->toDateString()]], $entry->meta);
@@ -387,11 +387,11 @@ class LeadImportExportTest extends TestCase
 
     public function test_export_never_crosses_into_another_workspace(): void
     {
-        $this->runImport(['Priya Nair,priya@bright.example,,,,,,']);
+        $this->runImport(['Emma Anderson,emma@bright.example,,,,,,']);
         $other = $this->makeWorkspace('Other customer');
         $outsider = $this->inWorkspace($other, fn () => User::factory()->manager()->create());
         $csv = $this->actingAs($outsider)->get('/leads/export')->streamedContent();
 
-        $this->assertStringNotContainsString('priya@bright.example', $csv);
+        $this->assertStringNotContainsString('emma@bright.example', $csv);
     }
 }

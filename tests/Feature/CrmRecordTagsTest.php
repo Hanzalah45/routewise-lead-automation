@@ -39,7 +39,7 @@ class CrmRecordTagsTest extends TestCase
 
     private function contact(): Contact
     {
-        return Contact::create(['first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@brightco.example', 'owner_id' => $this->owner->id]);
+        return Contact::create(['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@brightco.example', 'owner_id' => $this->owner->id]);
     }
 
     private function deal(): Deal
@@ -132,14 +132,14 @@ class CrmRecordTagsTest extends TestCase
     public function test_the_contacts_and_companies_lists_can_be_filtered_by_tag(): void
     {
         $tagged = $this->contact();
-        $other = Contact::create(['first_name' => 'Omar', 'last_name' => 'Other', 'email' => 'omar@other.example', 'owner_id' => $this->owner->id]);
+        $other = Contact::create(['first_name' => 'Jack', 'last_name' => 'Other', 'email' => 'jack@other.example', 'owner_id' => $this->owner->id]);
         $co = $this->company();
         Company::create(['name' => 'Plainco', 'domain' => 'plainco.example', 'owner_id' => $this->owner->id]);
         $this->actingAs($this->manager)->post("/contacts/{$tagged->uuid}/tags", ['name' => 'VIP']);
         $this->actingAs($this->manager)->post("/companies/{$co->uuid}/tags", ['name' => 'VIP']);
 
-        $this->actingAs($this->manager)->get('/contacts?tag=vip')->assertOk()->assertSee('Priya Nair')->assertDontSee('Omar Other');
-        $this->actingAs($this->manager)->get('/contacts')->assertSee('Priya Nair')->assertSee('Omar Other');
+        $this->actingAs($this->manager)->get('/contacts?tag=vip')->assertOk()->assertSee('Emma Anderson')->assertDontSee('Jack Other');
+        $this->actingAs($this->manager)->get('/contacts')->assertSee('Emma Anderson')->assertSee('Jack Other');
         $this->actingAs($this->manager)->get('/companies?tag=VIP')->assertOk()->assertSee('Brightco')->assertDontSee('Plainco');
         $this->actingAs($this->manager)->get('/contacts?tag[]=x')->assertOk();
     }

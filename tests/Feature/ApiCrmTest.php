@@ -45,7 +45,7 @@ class ApiCrmTest extends TestCase
 
     private function contact(array $body = []): array
     {
-        return $this->api('POST', 'contacts', $body + ['first_name' => 'Alma', 'last_name' => 'Reyes', 'email' => 'alma@acme.example', 'company' => 'Acme Ltd'])->assertCreated()->json('data');
+        return $this->api('POST', 'contacts', $body + ['first_name' => 'Alma', 'last_name' => 'Reed', 'email' => 'alma@acme.example', 'company' => 'Acme Ltd'])->assertCreated()->json('data');
     }
 
     private function deal(array $body = []): array
@@ -60,12 +60,12 @@ class ApiCrmTest extends TestCase
         $this->assertArrayNotHasKey('workspace_id', $made);
         $this->assertArrayNotHasKey('properties', $made);
 
-        $this->api('GET', 'contacts?q=reyes&per_page=5')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $made['id']);
+        $this->api('GET', 'contacts?q=reed&per_page=5')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $made['id']);
         $this->api('GET', 'contacts?page=9')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('meta.page', 9)->assertJsonCount(0, 'data');
 
         // Only what is sent changes: the company, phone and name stay.
         $this->api('PATCH', "contacts/{$made['id']}", ['job_title' => 'Buyer'])->assertOk()->assertJsonPath('data.job_title', 'Buyer')
-            ->assertJsonPath('data.company.id', $made['company']['id'])->assertJsonPath('data.phone', '+44 20 7946 0000')->assertJsonPath('data.name', 'Alma Reyes');
+            ->assertJsonPath('data.company.id', $made['company']['id'])->assertJsonPath('data.phone', '+44 20 7946 0000')->assertJsonPath('data.name', 'Alma Reed');
         $this->api('POST', 'contacts', ['email' => 'ALMA@acme.example'])->assertStatus(422)->assertJsonStructure(['error' => ['fields' => ['email']]]);
 
         $this->api('POST', "contacts/{$made['id']}/activities", ['kind' => 'note', 'body' => 'Met at the fair'])->assertCreated();

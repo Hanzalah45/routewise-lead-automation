@@ -19,7 +19,7 @@ class CrmSyncTest extends TestCase
     {
         parent::setUp();
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
     }
 
     protected function tearDown(): void
@@ -124,7 +124,7 @@ class CrmSyncTest extends TestCase
         $lead = $this->send();
         $this->assertSame(Lead::STATUS_DEAD, $lead->status);
 
-        $lead = app(CrmSyncService::class)->retryNow($lead, 'Amara Okafor');
+        $lead = app(CrmSyncService::class)->retryNow($lead, 'John Doe');
 
         $this->assertSame(Lead::STATUS_SYNCED, $lead->status);
         $this->assertSame(1, $lead->sync_attempts, 'Counter restarted at the manual retry');
@@ -181,8 +181,8 @@ class CrmSyncTest extends TestCase
         $lead = $this->send();
 
         $contact = MockCrmContact::firstOrFail();
-        $this->assertSame('elena@northbeam-logistics.example', $contact->email);
-        $this->assertSame('Elena', $contact->first_name);
+        $this->assertSame('ellen@northbeam-logistics.example', $contact->email);
+        $this->assertSame('Ellen', $contact->first_name);
         $this->assertSame('+493055501187', $contact->phone);
         $this->assertSame($lead->uuid, $contact->properties['routewise_lead_id']);
         $this->assertSame('hot', $contact->properties['lead_tier']);

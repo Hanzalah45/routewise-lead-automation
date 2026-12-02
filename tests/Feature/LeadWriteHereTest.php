@@ -16,7 +16,7 @@ class LeadWriteHereTest extends TestCase
 
     private function lead(array $o = []): Lead
     {
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'email' => 'p@x.example', 'email_normalized' => 'p@x.example',
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'email' => 'p@x.example', 'email_normalized' => 'p@x.example',
             'phone' => '+14155550123', 'phone_e164' => '+14155550123', 'consent' => true, 'score' => 1, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending']);
     }
 
@@ -28,7 +28,7 @@ class LeadWriteHereTest extends TestCase
     public function test_a_lead_that_can_be_emailed_and_messaged_shows_both_links_to_the_right_places(): void
     {
         $lead = $this->lead();
-        $this->page($lead)->assertSee('Write to Priya from here')->assertSee('Write an email')->assertSee('Open the WhatsApp conversation')
+        $this->page($lead)->assertSee('Write to Emma from here')->assertSee('Write an email')->assertSee('Open the WhatsApp conversation')
             ->assertSee(route('leads.show', $lead->uuid).'#email', false)->assertSee(route('leads.show', $lead->uuid).'#conversation', false);
     }
 
@@ -36,9 +36,9 @@ class LeadWriteHereTest extends TestCase
     {
         $this->page($this->lead(['phone' => null, 'phone_e164' => null, 'email' => 'a@x.example', 'email_normalized' => 'a@x.example']))->assertSee('Write an email')->assertDontSee('Open the WhatsApp conversation');
         $this->page($this->lead(['email' => null, 'email_normalized' => null]))->assertDontSee('Write an email')->assertSee('Open the WhatsApp conversation');
-        $this->page($this->lead(['email' => 'b@x.example', 'email_normalized' => 'b@x.example', 'consent' => false]))->assertDontSee('Write to Priya from here');
+        $this->page($this->lead(['email' => 'b@x.example', 'email_normalized' => 'b@x.example', 'consent' => false]))->assertDontSee('Write to Emma from here');
         $this->page($this->lead(['email' => 'c@x.example', 'email_normalized' => 'c@x.example', 'erased_at' => now()]))->assertDontSee('Write to');
-        $this->page($this->lead(['email' => 'd@x.example', 'email_normalized' => 'd@x.example', 'status' => 'spam']))->assertDontSee('Write to Priya from here');
+        $this->page($this->lead(['email' => 'd@x.example', 'email_normalized' => 'd@x.example', 'status' => 'spam']))->assertDontSee('Write to Emma from here');
     }
 
     public function test_viewers_do_not_see_it_and_a_missing_first_name_reads_naturally(): void

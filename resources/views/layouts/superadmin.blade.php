@@ -13,7 +13,7 @@
 <header class="border-b border-line bg-surface">
     <div class="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
         <a href="{{ route('superadmin.overview') }}" class="flex items-center gap-2 font-semibold tracking-tight">
-            <span class="grid size-8 place-items-center rounded-lg bg-ink text-canvas"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/></svg></span>
+            <x-brand-mark class="size-8"/>
             Super admin
         </a>
         <nav class="flex flex-wrap gap-1 text-[14px]" aria-label="Super admin">

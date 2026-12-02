@@ -35,8 +35,8 @@ class ReviewRequestsTest extends TestCase
 
     private function makeLead(array $o = []): Lead
     {
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example',
-            'email_normalized' => 'priya@bright.example', 'phone' => '+14155550123', 'phone_e164' => '+14155550123', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced',
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example',
+            'email_normalized' => 'emma@bright.example', 'phone' => '+14155550123', 'phone_e164' => '+14155550123', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced',
             'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30), 'closed_at' => now(), 'closed_reason' => 'customer']);
     }
 
@@ -111,8 +111,8 @@ class ReviewRequestsTest extends TestCase
     public function test_a_draft_has_the_name_business_link_and_sender_filled_in_and_sends_nothing(): void
     {
         $this->draft('email')->assertRedirect()->assertSessionHas('draft', fn ($d) => $d['channel'] === 'email' && $d['kind'] === 'review' && $d['is_ai'] === false
-            && $d['subject'] === 'How did we do, Priya?'
-            && str_contains($d['body'], 'Hi Priya,') && str_contains($d['body'], 'Bright Dental') && str_contains($d['body'], 'https://g.page/r/bright-dental/review') && str_contains($d['body'], 'Mona')
+            && $d['subject'] === 'How did we do, Emma?'
+            && str_contains($d['body'], 'Hi Emma,') && str_contains($d['body'], 'Bright Dental') && str_contains($d['body'], 'https://g.page/r/bright-dental/review') && str_contains($d['body'], 'Mona')
             && ! str_contains($d['body'], '{'));
         Mail::assertNothingSent();
         $this->assertNull($this->lead->fresh()->review_requested_at, 'only sending counts');
@@ -137,7 +137,7 @@ class ReviewRequestsTest extends TestCase
     {
         $html = $this->actingAs($this->member)->followingRedirects()->post('/leads/'.$this->lead->uuid.'/review-draft', ['channel' => 'email'])->getContent();
         $this->assertStringContainsString('name="review_request"', $html);
-        $this->assertStringContainsString('How did we do, Priya?', $html);
+        $this->assertStringContainsString('How did we do, Emma?', $html);
         $this->assertStringContainsString('written for you', $html);
     }
 
@@ -162,7 +162,7 @@ class ReviewRequestsTest extends TestCase
 
     public function test_a_review_email_that_really_goes_out_marks_the_customer_as_asked(): void
     {
-        $this->actingAs($this->member)->post('/leads/'.$this->lead->uuid.'/email', ['subject' => 'How did we do, Priya?', 'body' => 'Please review us https://g.page/r/bright-dental/review', 'review_request' => '1'])->assertSessionHas('status');
+        $this->actingAs($this->member)->post('/leads/'.$this->lead->uuid.'/email', ['subject' => 'How did we do, Emma?', 'body' => 'Please review us https://g.page/r/bright-dental/review', 'review_request' => '1'])->assertSessionHas('status');
         $fresh = $this->lead->fresh();
         $this->assertNotNull($fresh->review_requested_at);
         $this->assertTrue($fresh->events->contains('type', 'review_requested'));

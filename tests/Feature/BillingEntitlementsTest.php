@@ -114,7 +114,7 @@ class BillingEntitlementsTest extends TestCase
 
         // Intake: the lead is stored but ends up "dead" with a clear reason instead of silently missing from the CRM.
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->webhook($this->source(), $this->goodLead(['email' => 'fresh@elsewhere.example', 'phone' => '+49 30 5550 4444']))->assertCreated();
         $lead = Lead::latest('id')->first();
         $this->assertSame('dead', $lead->status);
@@ -126,7 +126,7 @@ class BillingEntitlementsTest extends TestCase
     {
         $this->limits(['leads_per_month' => 1]);
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $source = $this->source();
 
         $this->webhook($source, $this->goodLead())->assertCreated();

@@ -3,7 +3,7 @@
  * instead of a browser error. It deliberately stores NO customer data: pages, lead lists and API answers are never cached, so a shared or lost
  * phone cannot show an old lead list, and signing out leaves nothing behind. Only the offline page and its icon are kept.
  */
-const VERSION = 'rw-offline-v1';
+const VERSION = 'hz-offline-v2';
 const KEEP = ['/offline.html', '/pwa/icon-192.png', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {

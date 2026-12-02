@@ -36,7 +36,7 @@ class BookingPageTest extends TestCase
         $this->admin = User::factory()->admin()->create(['name' => 'Ada Admin']);
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         $this->slug = $this->workspace->slug;
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         Setting::put('messaging.brand', 'Bright Dental');
         config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
         Mail::fake();
@@ -58,7 +58,7 @@ class BookingPageTest extends TestCase
 
     private function book(string $slot = '2026-11-17T09:00:00Z', array $o = []): \Illuminate\Testing\TestResponse
     {
-        return $this->post('/book/'.$this->slug, $o + ['slot' => $slot, 'name' => 'Priya Nair', 'email' => 'priya@bright.example', 'phone' => '+14155550123', 'note' => 'Back gate is blue', 'agree' => '1']);
+        return $this->post('/book/'.$this->slug, $o + ['slot' => $slot, 'name' => 'Emma Anderson', 'email' => 'emma@bright.example', 'phone' => '+14155550123', 'note' => 'Back gate is blue', 'agree' => '1']);
     }
 
     private function settingsPayload(array $o = []): array
@@ -174,7 +174,7 @@ class BookingPageTest extends TestCase
         $this->assertNotNull($m->owner_id, 'the lead was routed, so the visit belongs to its owner');
         $this->assertTrue($lead->events->contains('type', 'meeting_booked'));
 
-        Mail::assertSent(BookingEmail::class, fn ($mail) => $mail->hasTo('priya@bright.example') && str_contains($mail->text, 'confirmed') && str_contains($mail->text, '/book/manage/'));
+        Mail::assertSent(BookingEmail::class, fn ($mail) => $mail->hasTo('emma@bright.example') && str_contains($mail->text, 'confirmed') && str_contains($mail->text, '/book/manage/'));
         $msg = Message::where('kind', 'booking')->sole();
         $this->assertSame('sent', $msg->status);
         $this->assertNull($lead->fresh()->first_response_at, 'an automatic booking email is not a person replying');
@@ -283,7 +283,7 @@ class BookingPageTest extends TestCase
         $lead = Lead::firstOrFail();
         Meeting::query()->delete();
         $lead->forceFill(['consent' => false])->save();
-        $this->book('2026-11-17T10:00:00Z', ['email' => 'priya@bright.example'])->assertSessionHasErrors('slot');
+        $this->book('2026-11-17T10:00:00Z', ['email' => 'emma@bright.example'])->assertSessionHasErrors('slot');
         $this->assertSame(0, Meeting::count());
     }
 
@@ -376,7 +376,7 @@ class BookingPageTest extends TestCase
         });
         $this->book()->assertRedirect();
         $this->assertSame(1, Meeting::count(), 'only this workspace is counted here');
-        $this->get('/book/'.$other->slug)->assertOk()->assertDontSee('Priya');
+        $this->get('/book/'.$other->slug)->assertOk()->assertDontSee('Emma');
     }
 
     // ---- reminders
@@ -390,7 +390,7 @@ class BookingPageTest extends TestCase
         Carbon::setTestNow('2026-11-16 12:00:00');   // 21 hours before
         $this->artisan('bookings:remind')->assertSuccessful();
         Mail::assertSent(BookingEmail::class, 1);
-        Mail::assertSent(BookingEmail::class, fn ($mail) => str_contains($mail->text, 'reminder') && $mail->hasTo('priya@bright.example'));
+        Mail::assertSent(BookingEmail::class, fn ($mail) => str_contains($mail->text, 'reminder') && $mail->hasTo('emma@bright.example'));
         $this->assertNotNull(Meeting::sole()->customer_reminded_at);
 
         $this->artisan('bookings:remind')->assertSuccessful();
@@ -464,7 +464,7 @@ class BookingPageTest extends TestCase
 
         Mail::fake();
         $this->actingAs($this->member)->post('/leads/'.$lead->uuid.'/rebook-draft')->assertRedirect()->assertSessionHas('draft', fn ($d) => $d['channel'] === 'email' && $d['kind'] === 'rebook'
-            && str_contains($d['body'], 'Hi Priya,') && str_contains($d['body'], '/book/'.$this->slug) && str_contains($d['body'], 'Free quote visit') && $d['is_ai'] === false);
+            && str_contains($d['body'], 'Hi Emma,') && str_contains($d['body'], '/book/'.$this->slug) && str_contains($d['body'], 'Free quote visit') && $d['is_ai'] === false);
         Mail::assertNothingSent();
         $this->actingAs($this->member)->get('/leads/'.$lead->uuid.'/focus')->assertOk()->assertSee('Missed meeting')->assertSee('Write an email offering a new time');
     }

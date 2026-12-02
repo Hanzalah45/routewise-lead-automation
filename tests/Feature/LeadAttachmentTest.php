@@ -29,12 +29,12 @@ class LeadAttachmentTest extends TestCase
         Storage::fake('local');
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         $this->viewer = User::factory()->viewer()->create();
-        $this->lead = $this->lead('Priya', 'priya@bright.example');
+        $this->lead = $this->lead('Emma', 'emma@bright.example');
     }
 
     private function lead(string $first, string $email, array $o = []): Lead
     {
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending']);
     }
 
@@ -140,7 +140,7 @@ class LeadAttachmentTest extends TestCase
 
     public function test_files_follow_a_merge_and_come_back_on_undo(): void
     {
-        $other = $this->lead('Priyanka', 'priyanka@other.example');
+        $other = $this->lead('Emily', 'emily@other.example');
         $this->upload(UploadedFile::fake()->create('contract.pdf', 5, 'application/pdf'), null, $other);
         $file = LeadAttachment::firstOrFail();
 
@@ -161,7 +161,7 @@ class LeadAttachmentTest extends TestCase
         $this->upload(UploadedFile::fake()->create('keep.pdf', 5, 'application/pdf'), null, $keep);
 
         $admin = User::factory()->admin()->create();
-        $this->actingAs($admin)->post('/settings/privacy/erase', ['q' => 'priya@bright.example', 'confirm' => 'ERASE'])->assertRedirect();
+        $this->actingAs($admin)->post('/settings/privacy/erase', ['q' => 'emma@bright.example', 'confirm' => 'ERASE'])->assertRedirect();
 
         Storage::disk('local')->assertMissing($path);
         $this->assertSame([$keep->id], LeadAttachment::pluck('lead_id')->all(), "someone else's file is untouched");

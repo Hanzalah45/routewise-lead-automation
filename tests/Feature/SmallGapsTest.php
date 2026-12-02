@@ -38,7 +38,7 @@ class SmallGapsTest extends TestCase
         $zip->addFromString('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>');
         $zip->addFromString('xl/workbook.xml', $parts['workbook'] ?? '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheets><sheet name="Leads" sheetId="1" r:id="rId1" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/></sheets></workbook>');
         $zip->addFromString('xl/sharedStrings.xml', $parts['strings'] ?? '<?xml version="1.0"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="6">'
-            .'<si><t>name</t></si><si><t>email</t></si><si><t>phone</t></si><si><t>Priya Nair</t></si><si><t>priya@bright.example</t></si><si><r><t>Tom </t></r><r><t>Becker, Jr.</t></r></si></sst>');
+            .'<si><t>name</t></si><si><t>email</t></si><si><t>phone</t></si><si><t>Emma Anderson</t></si><si><t>emma@bright.example</t></si><si><r><t>Tom </t></r><r><t>Becker, Jr.</t></r></si></sst>');
         $zip->addFromString('xl/worksheets/sheet1.xml', $parts['sheet'] ?? '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
             .'<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row>'
             .'<row r="2"><c r="A2" t="s"><v>3</v></c><c r="B2" t="s"><v>4</v></c><c r="C2"><v>4155550142</v></c></row>'
@@ -59,7 +59,7 @@ class SmallGapsTest extends TestCase
         $this->assertSame(3, $rows);
         $parsed = array_map('str_getcsv', file($csv, FILE_IGNORE_NEW_LINES));
         $this->assertSame(['name', 'email', 'phone'], $parsed[0]);
-        $this->assertSame(['Priya Nair', 'priya@bright.example', '4155550142'], $parsed[1]);
+        $this->assertSame(['Emma Anderson', 'emma@bright.example', '4155550142'], $parsed[1]);
         $this->assertSame(['Tom Becker, Jr.', '', '+44 20 7123 4567'], $parsed[2], 'a gap stays a gap, rich-text runs join, commas are quoted');
     }
 
@@ -136,8 +136,8 @@ class SmallGapsTest extends TestCase
 
     public function test_removing_a_member_pauses_their_owner_profile_and_leaves_their_leads_for_a_manager_to_hand_over(): void
     {
-        $leaver = User::factory()->agent()->create(['name' => 'Lena Leaver']);
-        $profile = $this->owner('Lena Leaver');
+        $leaver = User::factory()->agent()->create(['name' => 'Leah Leaver']);
+        $profile = $this->owner('Leah Leaver');
         $profile->update(['user_id' => $leaver->id]);
         $this->lead('One', $profile);
         $this->lead('Two', $profile);
@@ -156,9 +156,9 @@ class SmallGapsTest extends TestCase
 
     public function test_a_manager_hands_a_paused_owner_s_leads_over_with_history_and_the_rules_hold(): void
     {
-        $from = $this->owner('Lena Leaver');
+        $from = $this->owner('Leah Leaver');
         $from->update(['active' => false]);
-        $to = $this->owner('Sam Ortega');
+        $to = $this->owner('Sam Turner');
         $lead = $this->lead('One', $from);
         $meeting = Meeting::create(['lead_id' => $lead->id, 'owner_id' => $from->id, 'title' => 'Demo', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()]);
         $manager = User::factory()->manager()->create(['name' => 'Mia Manager']);
@@ -173,7 +173,7 @@ class SmallGapsTest extends TestCase
         $this->actingAs($manager)->post("/owners/{$from->id}/handover", ['to' => $to->id])->assertSessionHas('status');
         $this->assertSame($to->id, $lead->refresh()->owner_id);
         $this->assertSame($to->id, $meeting->refresh()->owner_id);
-        $this->assertStringContainsString('Handover from Lena Leaver', $lead->events()->where('type', 'reassigned')->latest('id')->firstOrFail()->message);
+        $this->assertStringContainsString('Handover from Leah Leaver', $lead->events()->where('type', 'reassigned')->latest('id')->firstOrFail()->message);
         $this->assertSame(1, AuditLog::where('action', 'owner.handed_over')->count());
 
         $this->actingAs($manager)->get('/owners')->assertDontSee('is paused and still has');
@@ -181,7 +181,7 @@ class SmallGapsTest extends TestCase
 
     public function test_handing_over_to_unassigned_is_allowed_and_to_the_same_owner_is_not(): void
     {
-        $from = $this->owner('Lena Leaver');
+        $from = $this->owner('Leah Leaver');
         $lead = $this->lead('One', $from);
         $manager = User::factory()->manager()->create();
 

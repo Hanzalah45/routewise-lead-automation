@@ -33,7 +33,7 @@ class ZeroBasedQaFixesTest extends TestCase
     {
         $sourceId = $o['lead_source_id'] ?? $this->source()->id;
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $sourceId, 'first_name' => 'Priya', 'email' => 'p'.Str::random(5).'@x.example', 'email_normalized' => null,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $sourceId, 'first_name' => 'Emma', 'email' => 'p'.Str::random(5).'@x.example', 'email_normalized' => null,
             'phone' => '+14155550123', 'phone_e164' => '+14155550123', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending']);
     }
 
@@ -42,13 +42,13 @@ class ZeroBasedQaFixesTest extends TestCase
     public function test_a_person_who_writes_again_after_their_lead_was_closed_is_a_new_routed_enquiry_not_a_hidden_duplicate(): void
     {
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $source = $this->source('form');
         $pipeline = app(LeadPipeline::class);
-        $first = $pipeline->ingest($source, ['name' => 'Priya Nair', 'email' => 'priya@bright.example', 'consent' => true])->refresh();
+        $first = $pipeline->ingest($source, ['name' => 'Emma Anderson', 'email' => 'emma@bright.example', 'consent' => true])->refresh();
         $first->forceFill(['closed_at' => now(), 'closed_reason' => 'customer'])->save();
 
-        $again = $pipeline->ingest($source, ['name' => 'Priya Nair', 'email' => 'priya@bright.example', 'message' => 'Hello again, I need another visit', 'consent' => true])->refresh();
+        $again = $pipeline->ingest($source, ['name' => 'Emma Anderson', 'email' => 'emma@bright.example', 'message' => 'Hello again, I need another visit', 'consent' => true])->refresh();
 
         $this->assertNotSame('duplicate', $again->status);
         $this->assertSame('routed', $again->status);
@@ -59,13 +59,13 @@ class ZeroBasedQaFixesTest extends TestCase
     public function test_a_person_who_writes_again_while_their_lead_is_open_is_a_duplicate_and_the_owner_is_told(): void
     {
         $this->seedScoring();
-        $owner = $this->owner('Sam Ortega');
+        $owner = $this->owner('Sam Turner');
         $source = $this->source('form');
         $pipeline = app(LeadPipeline::class);
-        $first = $pipeline->ingest($source, ['name' => 'Priya Nair', 'email' => 'priya@bright.example', 'consent' => true])->refresh();
+        $first = $pipeline->ingest($source, ['name' => 'Emma Anderson', 'email' => 'emma@bright.example', 'consent' => true])->refresh();
         $this->assertSame($owner->id, $first->owner_id);
 
-        $again = $pipeline->ingest($source, ['name' => 'Priya Nair', 'email' => 'priya@bright.example', 'message' => 'Nobody called me back', 'consent' => true])->refresh();
+        $again = $pipeline->ingest($source, ['name' => 'Emma Anderson', 'email' => 'emma@bright.example', 'message' => 'Nobody called me back', 'consent' => true])->refresh();
 
         $this->assertSame('duplicate', $again->status);
         $this->assertTrue(OutboxMessage::where('subject', 'like', '%wrote again')->where('recipient', $owner->email)->exists());

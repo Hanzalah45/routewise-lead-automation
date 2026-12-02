@@ -38,7 +38,7 @@ class MentionsInboxTest extends TestCase
     {
         $email = 'p'.Str::random(5).'@bright.example';
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
@@ -49,13 +49,13 @@ class MentionsInboxTest extends TestCase
 
     public function test_an_at_name_in_the_text_tells_that_person_by_email_and_in_the_app(): void
     {
-        $this->note('@Mia can you call Priya today? cc @ben')->assertSessionHas('status', 'Note saved. Mia Manager and Ben Baker will all be told.');
+        $this->note('@Mia can you call Emma today? cc @ben')->assertSessionHas('status', 'Note saved. Mia Manager and Ben Baker will all be told.');
 
         $this->assertEqualsCanonicalizing([$this->mia->id, $this->ben->id], Mention::pluck('user_id')->all());
         $this->assertEqualsCanonicalizing(['mia@team.example', 'ben@team.example'], OutboxMessage::where('kind', 'mention')->pluck('recipient')->all());
         $m = Mention::where('user_id', $this->mia->id)->firstOrFail();
         $this->assertSame(['Mona Member', $this->lead->id, null], [$m->by_name, $m->lead_id, $m->read_at]);
-        $this->assertStringContainsString('can you call Priya today', $m->excerpt);
+        $this->assertStringContainsString('can you call Emma today', $m->excerpt);
         $this->assertSame('Mia Manager, Ben Baker', $this->lead->events()->where('type', 'note')->firstOrFail()->meta['mention']);
     }
 
@@ -104,7 +104,7 @@ class MentionsInboxTest extends TestCase
         $miaItem = Mention::where('user_id', $this->mia->id)->firstOrFail();
 
         $page = $this->actingAs($this->mia)->get('/mentions')->assertOk();
-        $page->assertSee('Mona Member mentioned you on Priya Nair')->assertSee('look at this one')->assertSee('Mark all 1 as read')->assertDontSee('this too');
+        $page->assertSee('Mona Member mentioned you on Emma Anderson')->assertSee('look at this one')->assertSee('Mark all 1 as read')->assertDontSee('this too');
         $this->actingAs($this->mia)->get('/today')->assertSee('Teammates who asked you to look at a lead', false);
 
         $this->actingAs($this->ben)->get("/mentions/{$miaItem->id}/open")->assertNotFound();   // not someone else's

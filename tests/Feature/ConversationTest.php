@@ -26,7 +26,7 @@ class ConversationTest extends TestCase
     {
         parent::setUp();
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->connectWhatsApp();   // this workspace's own number; incoming webhooks are matched on its phone number id
     }
 
@@ -50,7 +50,7 @@ class ConversationTest extends TestCase
 
         $m = $lead->messages->sole();
         $this->assertSame(['out', 'auto', 'recorded', 'HizFlow assistant'], [$m->direction, $m->kind, $m->status, $m->sender]);
-        $this->assertStringContainsString('Hi Elena, thanks for contacting our sales team!', $m->body);
+        $this->assertStringContainsString('Hi Ellen, thanks for contacting our sales team!', $m->body);
         $this->assertStringContainsString('Sam will reach out to you shortly.', $m->body);
         $this->assertStringContainsString('how many people would use it', $m->body, 'A buying lead is asked about team size and timing');
         $this->assertStringStartsWith('sim_', $m->external_id);
@@ -102,10 +102,10 @@ class ConversationTest extends TestCase
         $lead = $this->lead();
         $this->assertSame('pending', $lead->sla_status, 'The assistant reply did not stop the clock');
 
-        $this->conversation()->sendManual($lead, 'Hi Elena, Sam here. Free for a call at 3?', 'Sam Ortega');
+        $this->conversation()->sendManual($lead, 'Hi Ellen, Sam here. Free for a call at 3?', 'Sam Turner');
 
         $lead->refresh();
-        $this->assertSame(['met', 'Sam Ortega', 'whatsapp'], [$lead->sla_status, $lead->first_response_by, $lead->first_response_channel]);
+        $this->assertSame(['met', 'Sam Turner', 'whatsapp'], [$lead->sla_status, $lead->first_response_by, $lead->first_response_channel]);
         $this->assertSame(['auto', 'manual'], $lead->messages->pluck('kind')->all());
     }
 
@@ -113,7 +113,7 @@ class ConversationTest extends TestCase
     {
         $lead = $this->lead();   // the default channel is simulated: nothing leaves the system
 
-        $m = $this->conversation()->sendManual($lead, 'Hello', 'Sam Ortega');
+        $m = $this->conversation()->sendManual($lead, 'Hello', 'Sam Turner');
 
         $this->assertSame('recorded', $m->status);
         $lead->refresh();
@@ -164,7 +164,7 @@ class ConversationTest extends TestCase
         });
         $lead = $this->lead();
 
-        $m = $this->conversation()->sendManual($lead, 'Hello', 'Sam Ortega');
+        $m = $this->conversation()->sendManual($lead, 'Hello', 'Sam Turner');
 
         $this->assertSame('failed', $m->status);
         $this->assertNull($lead->refresh()->first_response_at);
@@ -207,7 +207,7 @@ class ConversationTest extends TestCase
         $this->assertSame('sent', $manual['status']);
         Http::assertSent(fn (Request $r) => $r['type'] === 'template' && $r->url() === 'https://graph.test/v21.0/1234567890/messages' && $r->hasHeader('Authorization', 'Bearer tok')
             && $r['to'] === '493055501187' && $r['template']['name'] === 'lead_welcome' && $r['template']['language']['code'] === 'en'
-            && $r['template']['components'][0]['parameters'][0]['text'] === 'Elena' && $r['messaging_product'] === 'whatsapp');
+            && $r['template']['components'][0]['parameters'][0]['text'] === 'Ellen' && $r['messaging_product'] === 'whatsapp');
         Http::assertSent(fn (Request $r) => $r['type'] === 'text' && $r['text']['body'] === 'Free for a call at 3?');
     }
 

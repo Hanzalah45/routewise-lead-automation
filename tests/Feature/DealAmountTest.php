@@ -166,8 +166,8 @@ class DealAmountTest extends TestCase
     {
         config(['routewise.crm.driver' => 'native']);
         $this->seedScoring();
-        $this->owner('Sam Ortega');
-        $this->actingAs($this->member)->post('/leads', ['name' => 'Priya Nair', 'email' => 'priya@brightfreight.example', 'phone' => '+971 4 555 0199', 'company' => 'Bright Freight', 'message' => 'Budget is $50,000, pricing please.', 'consent' => '1'])->assertRedirect();
+        $this->owner('Sam Turner');
+        $this->actingAs($this->member)->post('/leads', ['name' => 'Emma Anderson', 'email' => 'emma@brightfreight.example', 'phone' => '+971 4 555 0199', 'company' => 'Bright Freight', 'message' => 'Budget is $50,000, pricing please.', 'consent' => '1'])->assertRedirect();
 
         $deal = Deal::firstOrFail();
         $this->assertNull($deal->amount_cents, 'a figure mentioned in a message is never copied into the pipeline');

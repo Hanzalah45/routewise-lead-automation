@@ -42,13 +42,13 @@ class CallIntelligenceTest extends TestCase
         ZoomConnection::save(self::SECRET, 'ACC123');
         ZoomConnection::saveApi('ACC123', 'CLIENTID123', 'client-secret-value-ZZZ-9876543210');
         Cache::flush();
-        $this->owner = $this->owner('Sam Ortega');
+        $this->owner = $this->owner('Sam Turner');
         $this->lead = $this->lead();
     }
 
-    private function lead(string $first = 'Priya', ?string $phone = self::PHONE): Lead
+    private function lead(string $first = 'Emma', ?string $phone = self::PHONE): Lead
     {
-        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'phone' => $phone, 'phone_e164' => $phone,
+        return Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'phone' => $phone, 'phone_e164' => $phone,
             'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'owner_id' => $this->owner->id, 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
@@ -72,7 +72,7 @@ class CallIntelligenceTest extends TestCase
 
     private function vtt(): string
     {
-        return "WEBVTT\n\n1\n00:00:01.000 --> 00:00:04.000\nAgent: This call is recorded. How can I help?\n\n2\n00:01:05.500 --> 00:01:09.000\nPriya: We want the Pro plan, about 2,000 USD, and a refund policy.\n";
+        return "WEBVTT\n\n1\n00:00:01.000 --> 00:00:04.000\nAgent: This call is recorded. How can I help?\n\n2\n00:01:05.500 --> 00:01:09.000\nEmma: We want the Pro plan, about 2,000 USD, and a refund policy.\n";
     }
 
     // ------------------------------------------------------------------ outcome and callback
@@ -176,7 +176,7 @@ class CallIntelligenceTest extends TestCase
     public function test_the_parser_turns_webvtt_into_readable_lines_and_keeps_plain_text(): void
     {
         $plain = TranscriptParser::plain($this->vtt());
-        $this->assertSame("[00:01] Agent: This call is recorded. How can I help?\n[01:05] Priya: We want the Pro plan, about 2,000 USD, and a refund policy.", $plain);
+        $this->assertSame("[00:01] Agent: This call is recorded. How can I help?\n[01:05] Emma: We want the Pro plan, about 2,000 USD, and a refund policy.", $plain);
         $this->assertSame('Just words here', TranscriptParser::plain('Just words <b>here</b>'), 'text without timestamps is kept, markup is stripped');
         $this->assertStringNotContainsString('<i>', TranscriptParser::plain("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<i>hello</i>"));
     }
@@ -204,7 +204,7 @@ class CallIntelligenceTest extends TestCase
         $this->actingAs(User::factory()->manager()->create())->post("/calls/{$call->uuid}/transcript")->assertSessionHas('status');
         $call->refresh();
         $this->assertSame('fetched', $call->transcript_state);
-        $this->assertStringContainsString('[01:05] Priya: We want the Pro plan', $call->transcript);
+        $this->assertStringContainsString('[01:05] Emma: We want the Pro plan', $call->transcript);
         $this->assertTrue($call->flags['recording_mentioned']);
         $this->assertSame(1, AuditLog::where('action', 'call.transcript_fetched')->count());
         Http::assertSent(fn ($r) => str_contains($r->url(), 'recording_transcript/download/rec-1') && $r->hasHeader('Authorization', 'Bearer tok'));
@@ -492,7 +492,7 @@ class CallIntelligenceTest extends TestCase
         $this->actingAs($manager)->post("/calls/{$call->uuid}/score", ['ratings' => $this->ratings(5)]);
 
         $rows = app(\App\Queries\CallReport::class)->forDays(7);
-        $sam = $rows['rows']->firstWhere('owner', 'Sam Ortega');
+        $sam = $rows['rows']->firstWhere('owner', 'Sam Turner');
         $this->assertSame(6, $sam['calls']);
         $this->assertSame([3, 3], [$sam['inbound'], $sam['outbound']]);
         $this->assertSame(2, $sam['missed']);
@@ -503,7 +503,7 @@ class CallIntelligenceTest extends TestCase
         $this->assertSame([1, 100], [$sam['scored'], $sam['avg_score']]);
         $this->assertSame(1, $rows['totals']['waiting']);
 
-        $this->actingAs($manager)->get('/reports/calls?days=7')->assertOk()->assertSee('Sam Ortega')->assertSee('Missed, not called back');
+        $this->actingAs($manager)->get('/reports/calls?days=7')->assertOk()->assertSee('Sam Turner')->assertSee('Missed, not called back');
         $this->actingAs(User::factory()->agent()->create())->get('/reports/calls')->assertForbidden();
     }
 

@@ -56,7 +56,7 @@ class HomePageTest extends TestCase
             ['quote' => 'Approved quote text', 'name' => 'Real Person', 'role' => 'Owner', 'business' => 'Real Clinic', 'approved' => true],
             ['quote' => 'Draft quote not approved', 'name' => 'Someone', 'role' => 'Owner', 'business' => 'Other', 'approved' => false],
         ]]);
-        config(['site.customer_logos' => [['name' => 'Real Clinic', 'logo' => 'brand/routewise-logo-clear.png']]]);
+        config(['site.customer_logos' => [['name' => 'Real Clinic', 'logo' => 'pwa/icon-192.png']]]);
 
         $this->get('/')->assertOk()->assertSee('In their words')->assertSee('Approved quote text')->assertDontSee('Draft quote not approved')->assertSee('Used by');
     }

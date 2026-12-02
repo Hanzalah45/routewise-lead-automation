@@ -24,7 +24,7 @@ class MarketingSiteTest extends TestCase
     private function contact(array $override = [], ?int $renderedAgo = 30)
     {
         return $this->post('/contact', $override + [
-            'interest' => 'demo', 'name' => 'Priya Shah', 'email' => 'Priya@Brightline.example', 'company' => 'Brightline', 'team_size' => '6-20',
+            'interest' => 'demo', 'name' => 'Emma Hughes', 'email' => 'Emma@Brightline.example', 'company' => 'Brightline', 'team_size' => '6-20',
             'message' => 'We receive about 200 enquiries a month and would like to see routing.', 'consent' => '1', 'hp_website' => '',
             'rendered_at' => time() - $renderedAgo,
         ]);
@@ -210,7 +210,7 @@ class MarketingSiteTest extends TestCase
             foreach ($imgs[0] as $tag) {
                 if (str_contains($tag, "/brand/")) {   // the logo: a named brand mark, checked for dimensions and a real file below
                     $this->assertStringContainsString("alt=\"HizFlow\"", $tag);
-                    $this->assertFileExists(public_path("brand/routewise-logo-clear.png"));
+                    $this->assertFileExists(public_path("pwa/icon-192.png"));
                     continue;
                 }
                 $this->assertMatchesRegularExpression('/\swidth="\d+"/', $tag);
@@ -261,7 +261,7 @@ class MarketingSiteTest extends TestCase
         $this->contact()->assertRedirect(route('site.contact'))->assertSessionHas('sent');
 
         $row = ContactRequest::sole();
-        $this->assertSame('priya@brightline.example', $row->email);
+        $this->assertSame('emma@brightline.example', $row->email);
         $this->assertSame('demo', $row->interest);
         $this->assertNotNull($row->consented_at);
         $this->assertSame(64, strlen($row->ip_hash), 'Only a keyed hash of the address is kept');

@@ -128,14 +128,14 @@ class PipelineReportTest extends TestCase
 
     public function test_deals_by_owner_with_an_unassigned_group(): void
     {
-        $sam = Owner::create(['name' => 'Sam Ortega', 'email' => 's@x.example', 'capacity_per_day' => 5, 'active' => true]);
+        $sam = Owner::create(['name' => 'Sam Turner', 'email' => 's@x.example', 'capacity_per_day' => 5, 'active' => true]);
         $this->deal('Proposal', 10000, ['owner_id' => $sam->id]);
         $this->deal('Won', 20000, ['owner_id' => $sam->id]);
         $this->deal('Proposal', 5000);
 
         $owners = collect(app(PipelineReport::class)->build(90)['byOwner'])->keyBy('owner');
 
-        $this->assertSame([1, 1, ['USD' => 20000]], [$owners['Sam Ortega']['open'], $owners['Sam Ortega']['won'], $owners['Sam Ortega']['wonTotals']]);
+        $this->assertSame([1, 1, ['USD' => 20000]], [$owners['Sam Turner']['open'], $owners['Sam Turner']['won'], $owners['Sam Turner']['wonTotals']]);
         $this->assertSame(1, $owners['Unassigned']['open']);
     }
 

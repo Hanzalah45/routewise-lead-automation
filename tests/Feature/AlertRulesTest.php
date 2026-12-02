@@ -25,10 +25,10 @@ class AlertRulesTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 10:00:00');
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->owner('Dan Cole');
         $this->admin = User::factory()->admin()->create();
-        $this->agent = User::factory()->agent()->create(['name' => 'Jonas Weber']);
+        $this->agent = User::factory()->agent()->create(['name' => 'James Webster']);
     }
 
     protected function tearDown(): void
@@ -174,7 +174,7 @@ class AlertRulesTest extends TestCase
         $this->save(['arrived' => ['assignee' => 1, 'manager' => 1, 'users' => [$this->agent->id], 'slack' => 'hot']]);
 
         $this->actingAs($this->admin)->get('/alerts')->assertOk()
-            ->assertSee('An email goes to the assigned owner, the manager address and Jonas Weber.', false)
+            ->assertSee('An email goes to the assigned owner, the manager address and James Webster.', false)
             ->assertSee('Hot leads are also posted to Slack.');
     }
 
@@ -204,17 +204,17 @@ class AlertRulesTest extends TestCase
 
     public function test_an_owner_who_is_also_a_login_is_listed_once(): void
     {
-        $this->owner('Jonas Weber')->update(['user_id' => $this->agent->id]);
+        $this->owner('James Webster')->update(['user_id' => $this->agent->id]);
 
         $html = $this->actingAs($this->admin)->get('/alerts')->assertOk()->getContent();
 
         $this->assertSame(2, substr_count($html, 'name="arrived[users][]"'), 'the two logins');
-        $this->assertSame(2, substr_count($html, 'name="arrived[owners][]"'), 'Sam and Dan only: Jonas already appears as a login');
+        $this->assertSame(2, substr_count($html, 'name="arrived[owners][]"'), 'Sam and Dan only: James already appears as a login');
     }
 
     public function test_the_owners_list_flags_a_person_with_no_login(): void
     {
-        $this->owner('Linked Lena')->update(['user_id' => $this->agent->id]);
+        $this->owner('Linked Leah')->update(['user_id' => $this->agent->id]);
 
         $html = $this->actingAs($this->admin)->get('/owners')->assertOk()->assertSee('No login linked')->getContent();
 
@@ -270,7 +270,7 @@ class AlertRulesTest extends TestCase
         $this->miss();
 
         $note = $lead->refresh()->events->firstWhere('type', 'alerts_queued')->message;
-        $this->assertStringContainsString('Jonas Weber', $note);
+        $this->assertStringContainsString('James Webster', $note);
         $this->assertStringNotContainsString('manager', $note);
         $this->assertSame(0, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
     }

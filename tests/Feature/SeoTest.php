@@ -207,7 +207,7 @@ class SeoTest extends TestCase
         $this->assertStringNotContainsString('review', strtolower(json_encode($blocks)));
         $graph = collect($blocks)->firstWhere('@graph')['@graph'];
         $this->assertSame('https://www.routewise.example/', $graph[0]['url']);
-        $this->assertSame('https://www.routewise.example/brand/routewise-logo.png', $graph[0]['logo']);
+        $this->assertSame('https://www.routewise.example/pwa/icon-512.png', $graph[0]['logo']);
     }
 
     public function test_inner_pages_have_a_matching_visible_trail_and_breadcrumb_data(): void

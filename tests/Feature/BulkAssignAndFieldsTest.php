@@ -33,7 +33,7 @@ class BulkAssignAndFieldsTest extends TestCase
         $this->admin = User::factory()->admin()->create(['name' => 'Ada Admin']);
         $this->manager = User::factory()->manager()->create(['name' => 'Mia Manager']);
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
-        $this->sam = $this->owner('Sam Ortega');
+        $this->sam = $this->owner('Sam Turner');
         $this->dan = $this->owner('Dan Cole');
     }
 
@@ -41,7 +41,7 @@ class BulkAssignAndFieldsTest extends TestCase
     {
         $email = Str::slug($first.'-'.Str::random(4)).'@bright.example';
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'owner_id' => $owner?->id, 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
@@ -61,7 +61,7 @@ class BulkAssignAndFieldsTest extends TestCase
         $closed = $this->lead('Closed', $this->sam, ['closed_at' => now(), 'closed_reason' => 'not_interested']);
 
         $page = $this->actingAs($this->manager)->get('/leads/bulk-assign?'.http_build_query(['ids' => [$a->uuid, $b->uuid, $c->uuid, $mine->uuid, $closed->uuid]]))->assertOk();
-        $page->assertSee('Give 5 leads to someone')->assertSee('Alma Nair')->assertSee('Now: Sam Ortega')->assertSee('Now: Unassigned')->assertSee('1 of these is closed and will be left alone');
+        $page->assertSee('Give 5 leads to someone')->assertSee('Alma Anderson')->assertSee('Now: Sam Turner')->assertSee('Now: Unassigned')->assertSee('1 of these is closed and will be left alone');
         $this->assertSame($this->sam->id, $a->fresh()->owner_id, 'looking at the page changes nothing');
 
         $r = $this->give([$a, $b, $c, $mine, $closed], $this->dan->id, null, ['reason' => 'Sam is on leave']);
@@ -209,7 +209,7 @@ class BulkAssignAndFieldsTest extends TestCase
         $this->addField('Has pets', 'yes_no');
         $this->addField('Service needed', 'choice', "AC repair\nHeating");
         [$pc, $budget, $date, $pets, $service] = CustomField::orderBy('id')->get()->all();
-        $lead = $this->lead('Priya', $this->sam);
+        $lead = $this->lead('Emma', $this->sam);
         $save = fn (array $v, ?User $as = null) => $this->actingAs($as ?? $this->member)->post("/leads/{$lead->uuid}/details", ['custom' => $v]);
 
         $save([$pc->id => '  SW1A   1AA ', $budget->id => '1,250.5', $date->id => '2026-12-31', $pets->id => 'yes', $service->id => 'Heating'])->assertSessionHas('status', 'Details saved.');
@@ -237,7 +237,7 @@ class BulkAssignAndFieldsTest extends TestCase
 
         $this->addField('Service needed', 'choice', "AC repair\nHeating");
         $f = CustomField::firstOrFail();
-        $lead = $this->lead('Priya', $this->sam, ['custom' => [(string) $f->id => 'Heating']]);
+        $lead = $this->lead('Emma', $this->sam, ['custom' => [(string) $f->id => 'Heating']]);
         $page = $this->actingAs($this->member)->get("/leads/{$lead->uuid}/focus")->assertOk();
         $page->assertSee('Service needed')->assertSee('Save details')->assertSee('<option value="Heating" selected>', false);
 
@@ -273,7 +273,7 @@ class BulkAssignAndFieldsTest extends TestCase
         $this->addField('Budget', 'number');
         $this->addField('=HYPERLINK("x")', 'text');
         [$budget, $evil] = CustomField::orderBy('id')->get()->all();
-        $this->lead('Priya', $this->sam, ['custom' => [(string) $budget->id => '99.5', (string) $evil->id => '=cmd|calc']]);
+        $this->lead('Emma', $this->sam, ['custom' => [(string) $budget->id => '99.5', (string) $evil->id => '=cmd|calc']]);
 
         $csv = $this->actingAs($this->manager)->get('/leads/export')->assertOk()->streamedContent();
         $rows = array_map('str_getcsv', array_filter(explode("\n", trim($csv))));
@@ -287,7 +287,7 @@ class BulkAssignAndFieldsTest extends TestCase
     {
         $this->addField('Postcode', 'text');
         $f = CustomField::firstOrFail();
-        $lead = $this->lead('Priya', $this->sam, ['custom' => [(string) $f->id => 'SW1A 1AA']]);
+        $lead = $this->lead('Emma', $this->sam, ['custom' => [(string) $f->id => 'SW1A 1AA']]);
 
         $p = app(PersonData::class);
         $id = $p->parse($lead->email);

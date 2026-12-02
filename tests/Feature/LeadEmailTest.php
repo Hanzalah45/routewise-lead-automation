@@ -26,7 +26,7 @@ class LeadEmailTest extends TestCase
     {
         parent::setUp();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member', 'email' => 'mona@acme.example']);
-        $owner = $this->owner('Sam Ortega');
+        $owner = $this->owner('Sam Turner');
         $this->lead = $this->makeLead($owner);
         config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);   // a service that delivers, so "sent" is possible
         Mail::fake();
@@ -34,14 +34,14 @@ class LeadEmailTest extends TestCase
 
     private function makeLead($owner = null, array $override = []): Lead
     {
-        return Lead::create($override + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@bright.example',
-            'email_normalized' => 'priya@bright.example', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'owner_id' => $owner?->id, 'received_at' => now(),
+        return Lead::create($override + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example',
+            'email_normalized' => 'emma@bright.example', 'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'owner_id' => $owner?->id, 'received_at' => now(),
             'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
     private function send(array $data = [], ?Lead $lead = null, ?User $as = null): \Illuminate\Testing\TestResponse
     {
-        return $this->actingAs($as ?? $this->member)->post('/leads/'.($lead ?? $this->lead)->uuid.'/email', $data + ['subject' => 'About your enquiry', 'body' => "Hi Priya,\nHere is the pricing you asked for."]);
+        return $this->actingAs($as ?? $this->member)->post('/leads/'.($lead ?? $this->lead)->uuid.'/email', $data + ['subject' => 'About your enquiry', 'body' => "Hi Emma,\nHere is the pricing you asked for."]);
     }
 
     public function test_an_email_is_handed_to_the_mail_service_from_the_platform_address_with_replies_to_the_sender(): void
@@ -49,7 +49,7 @@ class LeadEmailTest extends TestCase
         $this->send()->assertRedirect()->assertSessionHas('status', 'Email handed to the mail service.');
 
         Mail::assertSent(LeadEmail::class, function (LeadEmail $mail) {
-            $this->assertTrue($mail->hasTo('priya@bright.example'));
+            $this->assertTrue($mail->hasTo('emma@bright.example'));
             $this->assertTrue($mail->hasReplyTo('mona@acme.example'));
             $this->assertTrue($mail->hasFrom('noreply@routewise.example'), 'sent from the platform address, never from the sender\'s own domain');
             $this->assertSame('About your enquiry', $mail->envelope()->subject);

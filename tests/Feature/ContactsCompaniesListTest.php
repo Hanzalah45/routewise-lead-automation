@@ -27,7 +27,7 @@ class ContactsCompaniesListTest extends TestCase
     private function seedCrm(): void
     {
         $company = Company::create(['name' => 'Northbeam Logistics', 'domain' => 'northbeam.example']);
-        Contact::create(['first_name' => 'Elena', 'last_name' => 'Fischer', 'email' => 'elena@northbeam.example', 'company_id' => $company->id]);
+        Contact::create(['first_name' => 'Ellen', 'last_name' => 'Fisher', 'email' => 'ellen@northbeam.example', 'company_id' => $company->id]);
     }
 
     public function test_contacts_list_shows_people_and_searches(): void
@@ -35,7 +35,7 @@ class ContactsCompaniesListTest extends TestCase
         $this->seedCrm();
         $user = $this->member($this->workspace);
 
-        $this->actingAs($user)->get('/contacts')->assertOk()->assertSee('Elena Fischer')->assertSee('Northbeam Logistics')->assertSee('Add contact');
+        $this->actingAs($user)->get('/contacts')->assertOk()->assertSee('Ellen Fisher')->assertSee('Northbeam Logistics')->assertSee('Add contact');
         $this->get('/contacts?q=zzznomatch')->assertOk()->assertSee('No contact matches.');
     }
 
@@ -62,7 +62,7 @@ class ContactsCompaniesListTest extends TestCase
         $this->seedCrm();
         $other = $this->makeWorkspace('Customer B');
 
-        $this->actingAs($this->member($other))->get('/contacts')->assertOk()->assertDontSee('Elena Fischer');
+        $this->actingAs($this->member($other))->get('/contacts')->assertOk()->assertDontSee('Ellen Fisher');
         $this->get('/companies')->assertOk()->assertDontSee('Northbeam Logistics');
     }
 }

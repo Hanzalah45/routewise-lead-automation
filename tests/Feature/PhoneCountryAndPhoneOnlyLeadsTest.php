@@ -84,7 +84,7 @@ class PhoneCountryAndPhoneOnlyLeadsTest extends TestCase
 
         $lead = app(CurrentWorkspace::class)->runAs($w, function () {
             $source = $this->source('karachi-form');
-            $lead = app(LeadPipeline::class)->ingest($source, ['name' => 'Bilal Ahmed', 'phone' => '0321 7654321', 'message' => 'Teeth whitening price?', 'consent' => true]);
+            $lead = app(LeadPipeline::class)->ingest($source, ['name' => 'Liam Johnson', 'phone' => '0321 7654321', 'message' => 'Teeth whitening price?', 'consent' => true]);
 
             return app(CrmSyncService::class)->sync($lead->refresh());
         });
@@ -106,9 +106,9 @@ class PhoneCountryAndPhoneOnlyLeadsTest extends TestCase
             $source = $this->source('karachi-form');
             $pipeline = app(LeadPipeline::class);
             $sync = app(CrmSyncService::class);
-            $first = $sync->sync($pipeline->ingest($source, ['name' => 'Bilal Ahmed', 'phone' => '0321 7654321', 'consent' => true])->refresh());
+            $first = $sync->sync($pipeline->ingest($source, ['name' => 'Liam Johnson', 'phone' => '0321 7654321', 'consent' => true])->refresh());
             $this->assertSame('synced', $first->status, (string) $first->last_error);
-            $again = $pipeline->ingest($source, ['name' => 'Bilal Ahmed', 'phone' => '+92 321 7654321', 'message' => 'Again', 'consent' => true])->refresh();
+            $again = $pipeline->ingest($source, ['name' => 'Liam Johnson', 'phone' => '+92 321 7654321', 'message' => 'Again', 'consent' => true])->refresh();
             $this->assertSame('duplicate', $again->status, 'the same number written two ways is the same person');
             $sync->sync($again);
             $this->assertSame(1, Contact::where('phone', '+923217654321')->count());

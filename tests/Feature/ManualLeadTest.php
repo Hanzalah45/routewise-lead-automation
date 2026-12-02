@@ -23,12 +23,12 @@ class ManualLeadTest extends TestCase
         parent::setUp();
         $this->seedScoring();
         $this->member = User::factory()->agent()->create();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
     }
 
     private function form(array $override = []): array
     {
-        return $override + ['name' => 'Priya Nair', 'email' => 'priya@brightfreight.example', 'phone' => '+971 4 555 0188', 'country' => 'ae',
+        return $override + ['name' => 'Emma Anderson', 'email' => 'emma@brightfreight.example', 'phone' => '+971 4 555 0188', 'country' => 'ae',
             'company' => 'Bright Freight', 'job_title' => 'Operations Director', 'message' => 'We want a demo and pricing for about 30 users this week.', 'consent' => '1'];
     }
 
@@ -37,7 +37,7 @@ class ManualLeadTest extends TestCase
         $this->actingAs($this->member)->get('/leads/new')->assertOk()->assertSee('New lead')->assertSee('Temperature');
 
         $response = $this->actingAs($this->member)->post('/leads', $this->form());
-        $lead = Lead::where('email', 'priya@brightfreight.example')->firstOrFail();
+        $lead = Lead::where('email', 'emma@brightfreight.example')->firstOrFail();
         $response->assertRedirect(route('leads.show', $lead));
 
         $this->assertSame('Manual', $lead->source->name);
@@ -58,7 +58,7 @@ class ManualLeadTest extends TestCase
         config(['routewise.messaging.driver' => 'cloud']);
         $this->actingAs($this->member)->post('/leads', $this->form());
 
-        $lead = Lead::where('email', 'priya@brightfreight.example')->firstOrFail();
+        $lead = Lead::where('email', 'emma@brightfreight.example')->firstOrFail();
         $this->assertSame(0, Message::where('lead_id', $lead->id)->count());
         $this->assertNotContains('autoreply', $lead->events->pluck('type')->all());
     }
@@ -66,7 +66,7 @@ class ManualLeadTest extends TestCase
     public function test_a_hand_set_temperature_is_separate_from_the_calculated_tier(): void
     {
         $this->actingAs($this->member)->post('/leads', $this->form(['temperature' => 'cold', 'temperature_reason' => 'Wants to wait until Q3']));
-        $lead = Lead::where('email', 'priya@brightfreight.example')->firstOrFail();
+        $lead = Lead::where('email', 'emma@brightfreight.example')->firstOrFail();
 
         $this->assertSame('cold', $lead->temperature);
         $this->assertNotSame('cold', $lead->tier, 'the strong message scored higher; the calculated tier is untouched');
@@ -82,7 +82,7 @@ class ManualLeadTest extends TestCase
     public function test_the_lead_page_shows_who_set_the_temperature_and_why(): void
     {
         $this->actingAs($this->member)->post('/leads', $this->form(['temperature' => 'warm', 'temperature_reason' => 'Met at the trade show']));
-        $lead = Lead::where('email', 'priya@brightfreight.example')->firstOrFail();
+        $lead = Lead::where('email', 'emma@brightfreight.example')->firstOrFail();
 
         $page = $this->actingAs($this->member)->get("/leads/{$lead->uuid}")->assertOk();
         $page->assertSee('Set by '.$this->member->name)->assertSee('Met at the trade show')->assertDontSee('since been removed');
@@ -91,7 +91,7 @@ class ManualLeadTest extends TestCase
     public function test_a_rescore_never_overwrites_the_hand_set_temperature(): void
     {
         $this->actingAs($this->member)->post('/leads', $this->form(['temperature' => 'cold']));
-        $lead = Lead::where('email', 'priya@brightfreight.example')->firstOrFail();
+        $lead = Lead::where('email', 'emma@brightfreight.example')->firstOrFail();
 
         $this->actingAs($this->member)->post("/leads/{$lead->uuid}/rescore")->assertRedirect();
         $this->assertSame('cold', $lead->refresh()->temperature);
@@ -101,7 +101,7 @@ class ManualLeadTest extends TestCase
     public function test_the_temperature_can_be_changed_and_cleared_with_history(): void
     {
         $this->actingAs($this->member)->post('/leads', $this->form());
-        $lead = Lead::where('email', 'priya@brightfreight.example')->firstOrFail();
+        $lead = Lead::where('email', 'emma@brightfreight.example')->firstOrFail();
         $this->assertNull($lead->temperature);
         $this->assertSame($lead->tier, $lead->temperatureForDisplay());
 
@@ -138,14 +138,14 @@ class ManualLeadTest extends TestCase
 
         $this->assertSame(2, Lead::count());
         $this->assertSame(1, Lead::where('status', Lead::STATUS_DUPLICATE)->count());
-        $this->assertSame(1, \App\Models\Contact::where('email', 'priya@brightfreight.example')->count());
+        $this->assertSame(1, \App\Models\Contact::where('email', 'emma@brightfreight.example')->count());
     }
 
     public function test_a_chosen_owner_is_used_and_another_workspaces_owner_is_refused(): void
     {
-        $chosen = $this->owner('Lena Park');
+        $chosen = $this->owner('Leah Park');
         $this->actingAs($this->member)->post('/leads', $this->form(['owner_id' => $chosen->id]))->assertRedirect();
-        $this->assertSame($chosen->id, Lead::where('email', 'priya@brightfreight.example')->firstOrFail()->owner_id);
+        $this->assertSame($chosen->id, Lead::where('email', 'emma@brightfreight.example')->firstOrFail()->owner_id);
 
         $foreign = $this->inWorkspace($this->makeWorkspace(), fn () => $this->owner('Foreign Owner'));
         $this->actingAs($this->member)->post('/leads', $this->form(['email' => 'someone@else.example', 'phone' => '+1 415 555 0101', 'owner_id' => $foreign->id]))->assertSessionHasErrors('owner_id');

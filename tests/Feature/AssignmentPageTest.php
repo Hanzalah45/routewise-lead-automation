@@ -27,7 +27,7 @@ class AssignmentPageTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 10:00:00');
         $this->seedScoring();
-        $this->sam = $this->owner('Sam Ortega', 'FR');
+        $this->sam = $this->owner('Sam Turner', 'FR');
         $this->dan = $this->owner('Dan Cole', 'DE');
         $this->admin = User::factory()->admin()->create();
         $this->agent = User::factory()->agent()->create();
@@ -87,7 +87,7 @@ class AssignmentPageTest extends TestCase
 
         $this->sam->update(['away_until' => null]);   // back at work: Sam covers France only, so Germany falls to the backup
         $this->dan->update(['active' => false]);
-        $this->actingAs($this->admin)->get('/assignment?country=DE')->assertOk()->assertSee('backup owner, Sam Ortega');
+        $this->actingAs($this->admin)->get('/assignment?country=DE')->assertOk()->assertSee('backup owner, Sam Turner');
     }
 
     public function test_a_made_up_country_or_kind_is_ignored(): void

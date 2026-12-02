@@ -60,7 +60,7 @@ class HealthTest extends TestCase
     public function test_a_healthy_system_says_ok_with_no_customer_data_in_the_answer(): void
     {
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->webhook($this->source(), $this->goodLead(['first_name' => 'Marlene', 'last_name' => 'Hartwig', 'email' => 'marlene.hartwig@example.test']))->assertCreated();
         HealthCheck::beat();
 
@@ -72,7 +72,7 @@ class HealthTest extends TestCase
         $this->assertSame(0, $response->json('checks.migrations.pending'));
         $this->assertNotNull($response->json('checks.last_seen.lead_webhook'));
         $body = $response->getContent();
-        foreach (['Marlene', 'Hartwig', 'marlene.hartwig', 'Sam Ortega'] as $private) {
+        foreach (['Marlene', 'Hartwig', 'marlene.hartwig', 'Sam Turner'] as $private) {
             $this->assertStringNotContainsString($private, $body);
         }
         $response->assertHeader('Cache-Control');

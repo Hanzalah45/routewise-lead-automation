@@ -47,7 +47,7 @@ class CrmTransferAndPipelineTest extends TestCase
     public function test_a_lead_page_links_to_its_contact_and_deal_in_the_crm(): void
     {
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->webhook($this->source(), $this->goodLead())->assertCreated();
         $lead = Lead::firstOrFail();
 
@@ -90,12 +90,12 @@ class CrmTransferAndPipelineTest extends TestCase
     {
         Contact::create(['first_name' => 'Old', 'last_name' => 'Name', 'email' => 'ana@x.example', 'phone' => '111', 'job_title' => 'Keep me']);
 
-        $this->import("email,first_name,last_name,phone,job_title,company,country\nana@x.example,Ana,Silva,,,Silva Foods,pt\nBen@Y.example,Ben,Ng,+65 5550 1234,CTO,Ng Labs,sg\n")
+        $this->import("email,first_name,last_name,phone,job_title,company,country\nana@x.example,Ana,Sullivan,,,Sullivan Foods,pt\nBen@Y.example,Ben,Ng,+65 5550 1234,CTO,Ng Labs,sg\n")
             ->assertRedirect(route('contacts.import'))->assertSessionHas('import_result', fn ($r) => $r['created'] === 1 && $r['updated'] === 1 && $r['skipped'] === 0 && $r['fatal'] === null);
 
         $ana = Contact::where('email', 'ana@x.example')->first();
-        $this->assertSame(['Ana', 'Silva', '111', 'Keep me', 'PT'], [$ana->first_name, $ana->last_name, $ana->phone, $ana->job_title, $ana->country], 'Blank cells leave existing values alone');
-        $this->assertSame('Silva Foods', $ana->company->name);
+        $this->assertSame(['Ana', 'Sullivan', '111', 'Keep me', 'PT'], [$ana->first_name, $ana->last_name, $ana->phone, $ana->job_title, $ana->country], 'Blank cells leave existing values alone');
+        $this->assertSame('Sullivan Foods', $ana->company->name);
         $ben = Contact::where('email', 'ben@y.example')->first();
         $this->assertSame(['import', 'Ng Labs'], [$ben->source, $ben->company->name]);
         $this->assertSame(2, Company::count());

@@ -53,7 +53,7 @@ class ApiExtrasTest extends TestCase
     {
         $over['lead_source_id'] ??= $this->source()->id;
 
-        return Lead::create($over + ['uuid' => (string) Str::uuid(), 'first_name' => 'Priya', 'last_name' => 'Nair', 'email' => 'priya@acme.example',
+        return Lead::create($over + ['uuid' => (string) Str::uuid(), 'first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@acme.example',
             'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now()]);
     }
 
@@ -122,7 +122,7 @@ class ApiExtrasTest extends TestCase
 
     public function test_teams_are_managed_and_owners_assigned(): void
     {
-        $owner = $this->owner('Sam Ortega');
+        $owner = $this->owner('Sam Turner');
         $team = $this->api('POST', 'teams', ['name' => 'North'])->assertCreated()->json('data.id');
         $this->api('POST', 'teams', ['name' => 'North'])->assertStatus(422);
         $this->api('PUT', "owners/{$owner->id}/team", ['team' => $team])->assertOk();
@@ -196,7 +196,7 @@ class ApiExtrasTest extends TestCase
     public function test_inbox_search_and_mentions(): void
     {
         $waiting = $this->lead();
-        $answered = $this->lead(['first_name' => 'Omar', 'email' => 'omar@acme.example']);
+        $answered = $this->lead(['first_name' => 'Jack', 'email' => 'jack@acme.example']);
         Message::create(['lead_id' => $waiting->id, 'kind' => 'manual', 'channel' => 'email', 'direction' => 'in', 'status' => 'received', 'body' => 'Any news?']);
         Message::create(['lead_id' => $answered->id, 'kind' => 'manual', 'channel' => 'email', 'direction' => 'in', 'status' => 'received', 'body' => 'Hello']);
         Message::create(['lead_id' => $answered->id, 'kind' => 'manual', 'channel' => 'email', 'direction' => 'out', 'status' => 'sent', 'body' => 'Hi']);
@@ -205,7 +205,7 @@ class ApiExtrasTest extends TestCase
         $this->api('GET', 'inbox/conversations?tab=all')->assertJsonPath('meta.total', 2);
         $this->api('GET', 'inbox/conversations?page=9')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('meta.page', 9)->assertJsonCount(0, 'data');
 
-        $this->api('GET', 'search?q=priya')->assertOk()->assertJsonPath('data.totals.leads', 1)->assertJsonPath('data.leads.0.id', $waiting->uuid)->assertJsonPath('data.totals.contacts', 0);
+        $this->api('GET', 'search?q=emma')->assertOk()->assertJsonPath('data.totals.leads', 1)->assertJsonPath('data.leads.0.id', $waiting->uuid)->assertJsonPath('data.totals.contacts', 0);
         $this->api('GET', 'search?q=p')->assertStatus(422);
         $this->inWorkspace($this->makeWorkspace(), fn () => $this->lead(['lead_source_id' => $this->source('theirs')->id, 'first_name' => 'Zelda']));
         $this->api('GET', 'search?q=zelda')->assertJsonPath('data.totals.leads', 0);

@@ -75,8 +75,8 @@ class CalibrateScoringTest extends TestCase
     public function test_emails_are_matched_canonically_and_unknown_outcomes_are_ignored(): void
     {
         $this->seedScoring();
-        $this->webhook($this->source(), $this->goodLead(['email' => 'Elena@Northbeam-Logistics.example']))->assertCreated();
-        $path = $this->csv([['elena+promo@northbeam-logistics.example', 'Closed Won'], ['nobody@nowhere.example', 'lost'], ['x@y.example', 'maybe']]);
+        $this->webhook($this->source(), $this->goodLead(['email' => 'Ellen@Northbeam-Logistics.example']))->assertCreated();
+        $path = $this->csv([['ellen+promo@northbeam-logistics.example', 'Closed Won'], ['nobody@nowhere.example', 'lost'], ['x@y.example', 'maybe']]);
 
         $this->artisan('routewise:calibrate', ['csv' => $path])->expectsOutputToContain('1 leads matched (1 won')->assertSuccessful();
         @unlink($path);

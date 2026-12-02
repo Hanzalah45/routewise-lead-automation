@@ -28,21 +28,21 @@ class MergeAnotherLeadTest extends TestCase
         parent::setUp();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         $this->viewer = User::factory()->viewer()->create();
-        $this->stays = $this->lead('Priya', 'priya@bright.example', ['message' => 'AC repair', 'company' => 'Bright Dental', 'owner_id' => $this->owner('Sam Ortega')->id, 'score' => 70, 'tier' => 'hot']);
-        $this->other = $this->lead('Priyanka', 'priyanka@other.example', ['message' => 'Heating too', 'phone' => '+44 7000 000001', 'phone_e164' => '+447000000001',
+        $this->stays = $this->lead('Emma', 'emma@bright.example', ['message' => 'AC repair', 'company' => 'Bright Dental', 'owner_id' => $this->owner('Sam Turner')->id, 'score' => 70, 'tier' => 'hot']);
+        $this->other = $this->lead('Emily', 'emily@other.example', ['message' => 'Heating too', 'phone' => '+44 7000 000001', 'phone_e164' => '+447000000001',
             'company' => 'Other name', 'job_title' => 'Owner', 'country' => 'GB', 'custom' => ['2' => 'Mine'], 'owner_id' => $this->owner('Ana Agent')->id, 'received_at' => now()->subHours(5)]);
     }
 
     private function lead(string $first, string $email, array $o = []): Lead
     {
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 40, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now()->subDay(), 'sla_status' => 'pending']);
     }
 
     private function fill(Lead $l): void
     {
         $l->record('note', 'Called, no answer', ['by' => 'Sam']);
-        DB::table('messages')->insert(['lead_id' => $l->id, 'workspace_id' => $this->workspace->id, 'direction' => 'in', 'channel' => 'whatsapp', 'kind' => 'text', 'body' => 'Hello again', 'status' => 'received', 'sender' => 'Priya', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('messages')->insert(['lead_id' => $l->id, 'workspace_id' => $this->workspace->id, 'direction' => 'in', 'channel' => 'whatsapp', 'kind' => 'text', 'body' => 'Hello again', 'status' => 'received', 'sender' => 'Emma', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('follow_ups')->insert(['workspace_id' => $this->workspace->id, 'uuid' => (string) Str::uuid(), 'lead_id' => $l->id, 'kind' => 'call', 'due_at' => now()->addDay(), 'note' => 'Call back', 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('crm_sync_attempts')->insert(['lead_id' => $l->id, 'attempt' => 1, 'outcome' => 'retry', 'error' => 'timeout', 'created_at' => now()]);
         DB::table('webhook_deliveries')->insert(['source_slug' => 'form', 'outcome' => 'accepted', 'http_status' => 202, 'lead_id' => $l->id, 'created_at' => now(), 'workspace_id' => $this->workspace->id]);
@@ -72,7 +72,7 @@ class MergeAnotherLeadTest extends TestCase
         $this->other->tags()->attach([$tagA->id, $tagB->id]);
         $events = $this->stays->events()->count() + $this->other->events()->count();
 
-        $this->mergeOther()->assertRedirect("/leads/{$this->stays->uuid}/focus")->assertSessionHas('status', fn ($m) => str_contains($m, 'Priyanka Nair') && str_contains($m, 'undo'));
+        $this->mergeOther()->assertRedirect("/leads/{$this->stays->uuid}/focus")->assertSessionHas('status', fn ($m) => str_contains($m, 'Emily Anderson') && str_contains($m, 'undo'));
 
         $this->assertNull(Lead::find($this->other->id), 'the other lead is gone');
         $s = $this->stays->fresh();
@@ -83,8 +83,8 @@ class MergeAnotherLeadTest extends TestCase
         $this->assertSame(['+44 7000 000001', 'GB', 'Owner', 'Bright Dental'], [$s->phone, $s->country, $s->job_title, $s->company], 'blanks filled, nothing overwritten');
         $this->assertSame([70, 'hot', $this->stays->owner_id], [$s->score, $s->tier, $s->owner_id], 'score, tier and owner stay');
         $this->assertSame('AC repair', $s->message);
-        $this->assertTrue($s->events()->where('type', 'note')->where('message', 'like', 'From the merged lead Priyanka Nair%Heating too')->exists());
-        $this->assertTrue($s->events()->where('type', 'merged')->where('message', 'like', 'Mona Member merged the lead Priyanka Nair%')->exists());
+        $this->assertTrue($s->events()->where('type', 'note')->where('message', 'like', 'From the merged lead Emily Anderson%Heating too')->exists());
+        $this->assertTrue($s->events()->where('type', 'merged')->where('message', 'like', 'Mona Member merged the lead Emily Anderson%')->exists());
         $m = LeadMerge::firstOrFail();
         $this->assertSame(['manual', $s->id, $this->other->id, 'Mona Member'], [$m->how, $m->survivor_id, $m->merged_lead_id, $m->merged_by]);
         $this->assertSame($this->other->id, AuditLog::where('action', 'lead.merged')->firstOrFail()->meta['merged_lead_id']);
@@ -128,7 +128,7 @@ class MergeAnotherLeadTest extends TestCase
     {
         $this->actingAs($this->member)->get("/leads/{$this->stays->uuid}/focus")->assertOk()->assertSee('Merge another lead into this one')->assertDontSee('Undo merge');
         $this->mergeOther();
-        $this->actingAs($this->member)->get("/leads/{$this->stays->uuid}/focus")->assertOk()->assertSee('Priyanka Nair')->assertSee('Undo merge');
+        $this->actingAs($this->member)->get("/leads/{$this->stays->uuid}/focus")->assertOk()->assertSee('Emily Anderson')->assertSee('Undo merge');
         $this->actingAs($this->viewer)->get("/leads/{$this->stays->uuid}/focus")->assertOk()->assertDontSee('Merge another lead into this one')->assertDontSee('Undo merge');
     }
 
@@ -139,7 +139,7 @@ class MergeAnotherLeadTest extends TestCase
         $tagB = Tag::create(['name' => 'Callback', 'slug' => 'callback']);
         $this->stays->tags()->attach($tagA->id);
         $this->other->tags()->attach([$tagA->id, $tagB->id]);
-        $dupOfOther = $this->lead('Priyanka', 'priyanka@other.example', ['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $this->other->id]);
+        $dupOfOther = $this->lead('Emily', 'emily@other.example', ['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $this->other->id]);
         $before = (array) DB::table('leads')->where('id', $this->other->id)->first();
         $staysBefore = (array) DB::table('leads')->where('id', $this->stays->id)->first();
         $otherEvents = $this->other->events()->pluck('id')->all();
@@ -191,7 +191,7 @@ class MergeAnotherLeadTest extends TestCase
 
     public function test_a_merged_duplicate_can_be_undone_too(): void
     {
-        $dup = $this->lead('Priya', 'priya@bright.example', ['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $this->stays->id, 'message' => 'Second enquiry']);
+        $dup = $this->lead('Emma', 'emma@bright.example', ['status' => Lead::STATUS_DUPLICATE, 'duplicate_of_id' => $this->stays->id, 'message' => 'Second enquiry']);
         $this->actingAs($this->member)->post("/leads/{$dup->uuid}/merge")->assertRedirect();
         $m = LeadMerge::firstOrFail();
         $this->assertSame('duplicate', $m->how);
@@ -234,7 +234,7 @@ class MergeAnotherLeadTest extends TestCase
         $this->mergeOther();
         $this->assertSame(1, LeadMerge::count());
         $admin = User::factory()->admin()->create();
-        $this->actingAs($admin)->post('/settings/privacy/erase', ['q' => 'priyanka@other.example', 'confirm' => 'ERASE']);
+        $this->actingAs($admin)->post('/settings/privacy/erase', ['q' => 'emily@other.example', 'confirm' => 'ERASE']);
         $this->assertSame(0, LeadMerge::count(), 'the saved copy of the removed lead holds their data, so it goes too');
 
         $this->mergeOther(null, $this->lead('Old', 'old@x.example'), $this->lead('Older', 'older@x.example'));

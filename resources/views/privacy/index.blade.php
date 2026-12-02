@@ -20,7 +20,7 @@
         <form method="get" action="{{ route('privacy.index') }}" class="flex max-w-xl flex-wrap items-end gap-3" novalidate>
             <div class="min-w-0 flex-1 basis-64">
                 <label for="q" class="mb-1.5 block text-[13px] font-medium text-ink-2">{{ __('Their email address or phone number') }}<span class="text-late" aria-hidden="true"> *</span><span class="sr-only"> {{ __('(required)') }}</span></label>
-                <input id="q" name="q" value="{{ $q }}" maxlength="254" required autocomplete="off" placeholder="priya@example.com or +1 415 555 0123" @if ($error) aria-invalid="true" aria-describedby="q-err" @endif
+                <input id="q" name="q" value="{{ $q }}" maxlength="254" required autocomplete="off" placeholder="emma@example.com or +1 415 555 0123" @if ($error) aria-invalid="true" aria-describedby="q-err" @endif
                        class="h-11 w-full rounded-xl border bg-surface px-3.5 text-[14.5px] outline-none transition placeholder:text-ink-3 focus:border-accent {{ $error ? 'border-late' : 'border-line' }}">
                 @if ($error)<p id="q-err" class="mt-1.5 text-[12.5px] text-late">{{ $error }}</p>@endif
             </div>

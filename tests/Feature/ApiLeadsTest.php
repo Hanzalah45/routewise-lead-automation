@@ -42,7 +42,7 @@ class ApiLeadsTest extends TestCase
     {
         $email = Str::slug($first).'-'.Str::lower(Str::random(4)).'@bright.example';
 
-        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Nair', 'email' => $email, 'email_normalized' => $email,
+        return Lead::create($o + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => $first, 'last_name' => 'Anderson', 'email' => $email, 'email_normalized' => $email,
             'consent' => true, 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'received_at' => now(), 'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
 
@@ -88,13 +88,13 @@ class ApiLeadsTest extends TestCase
 
     public function test_a_lead_can_be_added_listed_and_worked(): void
     {
-        $this->owner('Omar Ali', 'GB');
+        $this->owner('Jack Adams', 'GB');
         $made = $this->api('POST', 'leads', $this->goodLead(['country' => 'GB']))->assertCreated()->json('data');
-        $this->assertSame('Elena Fischer', $made['name']);
-        $this->assertSame('Omar Ali', $made['owner']['name']);
+        $this->assertSame('Ellen Fisher', $made['name']);
+        $this->assertSame('Jack Adams', $made['owner']['name']);
         $this->assertArrayNotHasKey('raw_payload', $made);
 
-        $this->api('GET', 'leads?q=Elena&per_page=5')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $made['id']);
+        $this->api('GET', 'leads?q=Ellen&per_page=5')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $made['id']);
         $this->api('POST', "leads/{$made['id']}/notes", ['body' => 'Called twice'])->assertCreated()->assertJsonPath('data.message', 'Called twice');
         $this->api('POST', "leads/{$made['id']}/temperature", ['temperature' => 'hot'])->assertOk()->assertJsonPath('data.temperature', 'hot');
         $this->api('POST', "leads/{$made['id']}/contacted", ['channel' => 'call'])->assertOk()->assertJsonPath('data.first_response_at', fn ($v) => $v !== null);

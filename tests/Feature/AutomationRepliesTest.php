@@ -27,7 +27,7 @@ class AutomationRepliesTest extends TestCase
         parent::setUp();
         config(['routewise.crm.driver' => 'native']);
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->admin = User::factory()->admin()->create();
     }
 
@@ -64,7 +64,7 @@ class AutomationRepliesTest extends TestCase
         $this->assertSame(1, AutomationRun::count());
         $this->assertSame(1, Activity::where('kind', 'note')->where('body', 'Automation ran')->count());
 
-        $conversations->recordInboundEmail($lead->refresh(), 'priya@bright.example', 'Re: your enquiry', 'Thanks, see you then');
+        $conversations->recordInboundEmail($lead->refresh(), 'emma@bright.example', 'Re: your enquiry', 'Thanks, see you then');
         $this->assertSame(2, AutomationRun::count(), 'each reply is its own event');
     }
 

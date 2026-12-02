@@ -15,8 +15,8 @@ class SampleData
 
     private const LEADS = [
         ['sample-1', ['name' => 'Alex Morgan', 'email' => 'alex@northwind.sample.example', 'phone' => '+1 415 555 0101', 'company' => 'Sample: Northwind Ltd', 'job_title' => 'Head of Sales', 'country' => 'US', 'message' => 'We need pricing and a demo this week for 20 seats.', 'consent' => true]],
-        ['sample-2', ['name' => 'Priya Shah', 'email' => 'priya@brightline.sample.example', 'phone' => '+44 20 7946 0100', 'company' => 'Sample: Brightline', 'job_title' => 'Director', 'country' => 'GB', 'message' => 'Looking for a quote. Budget approved for next quarter.', 'consent' => true]],
-        ['sample-3', ['name' => 'Sam Weber', 'email' => 'sam@gmail.sample.example', 'country' => 'DE', 'message' => 'info', 'consent' => true]],
+        ['sample-2', ['name' => 'Emma Hughes', 'email' => 'emma@brightline.sample.example', 'phone' => '+44 20 7946 0100', 'company' => 'Sample: Brightline', 'job_title' => 'Director', 'country' => 'GB', 'message' => 'Looking for a quote. Budget approved for next quarter.', 'consent' => true]],
+        ['sample-3', ['name' => 'Sam Webster', 'email' => 'sam@gmail.sample.example', 'country' => 'DE', 'message' => 'info', 'consent' => true]],
         ['sample-4', ['name' => 'Dana Cole', 'email' => 'dana@harbor.sample.example', 'phone' => '+1 206 555 0188', 'company' => 'Sample: Harbor Co', 'job_title' => 'Owner', 'country' => 'US', 'message' => 'How does it work and what does it cost for a small team?', 'consent' => true]],
         ['sample-5', ['name' => 'Spam Bot', 'email' => 'bot@mailinator.com', 'company' => 'x', 'message' => 'We offer SEO services and cheap backlinks. Click here', 'consent' => true]],
         ['sample-6', ['name' => 'Lee Park', 'email' => 'lee@optout.sample.example', 'company' => 'Sample: Opt-out Inc', 'country' => 'US', 'message' => 'Quote please', 'consent' => false]],

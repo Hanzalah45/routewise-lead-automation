@@ -196,7 +196,7 @@ class PlansAnnualAndFeaturesTest extends TestCase
         $this->connectWhatsApp();
         WhatsAppConnection::saveAlertTemplate('routewise_alert', 'en');
 
-        return $this->owner('Sam Ortega');
+        return $this->owner('Sam Turner');
     }
 
     public function test_starter_gets_no_whatsapp_team_alerts_even_when_everything_is_connected(): void

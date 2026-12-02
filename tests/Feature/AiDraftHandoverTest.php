@@ -34,13 +34,13 @@ class AiDraftHandoverTest extends TestCase
         config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
         Mail::fake();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member', 'email' => 'mona@acme.example']);
-        $this->lead = $this->makeLead($this->owner('Sam Ortega'));
+        $this->lead = $this->makeLead($this->owner('Sam Turner'));
     }
 
     private function makeLead($owner = null, array $override = []): Lead
     {
-        return Lead::create($override + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Priya', 'last_name' => 'Nair', 'company' => 'Bright Co',
-            'email' => 'priya@bright.example', 'email_normalized' => 'priya@bright.example', 'phone' => '+14155550142', 'phone_e164' => '+14155550142', 'consent' => true,
+        return Lead::create($override + ['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source()->id, 'first_name' => 'Emma', 'last_name' => 'Anderson', 'company' => 'Bright Co',
+            'email' => 'emma@bright.example', 'email_normalized' => 'emma@bright.example', 'phone' => '+14155550142', 'phone_e164' => '+14155550142', 'consent' => true,
             'message' => 'We want a demo for our team.', 'score' => 50, 'tier' => 'warm', 'status' => 'synced', 'owner_id' => $owner?->id, 'received_at' => now(),
             'sla_status' => 'pending', 'first_response_due_at' => now()->addMinutes(30)]);
     }
@@ -59,7 +59,7 @@ class AiDraftHandoverTest extends TestCase
         $draft = session('draft');
 
         $this->assertSame(['email', 'Template (not AI)', false], [$draft['channel'], $draft['label'], $draft['is_ai']]);
-        $this->assertStringContainsString('Hi Priya', $draft['body']);
+        $this->assertStringContainsString('Hi Emma', $draft['body']);
         $this->assertStringContainsString('Mona', $draft['body']);
         $this->assertStringNotContainsString('$', $draft['body']);
         Mail::assertNothingSent();
@@ -72,10 +72,10 @@ class AiDraftHandoverTest extends TestCase
     public function test_the_page_puts_the_draft_into_the_form_and_says_nothing_was_sent(): void
     {
         $this->actingAs($this->member)->post("/leads/{$this->lead->uuid}/draft", ['channel' => 'email']);
-        $page = $this->actingAs($this->member)->withSession(['draft' => ['channel' => 'email', 'subject' => 'Thanks for contacting Acme', 'body' => 'Hi Priya, a draft.', 'label' => 'Template (not AI)', 'is_ai' => false, 'note' => null]])
+        $page = $this->actingAs($this->member)->withSession(['draft' => ['channel' => 'email', 'subject' => 'Thanks for contacting Acme', 'body' => 'Hi Emma, a draft.', 'label' => 'Template (not AI)', 'is_ai' => false, 'note' => null]])
             ->get("/leads/{$this->lead->uuid}")->assertOk();
 
-        $page->assertSee('Draft by')->assertSee('Template (not AI)')->assertSee('Nothing has been sent')->assertSee('Hi Priya, a draft.')->assertSee('Thanks for contacting Acme');
+        $page->assertSee('Draft by')->assertSee('Template (not AI)')->assertSee('Nothing has been sent')->assertSee('Hi Emma, a draft.')->assertSee('Thanks for contacting Acme');
     }
 
     public function test_a_whatsapp_draft_has_no_subject_and_is_short(): void
@@ -101,7 +101,7 @@ class AiDraftHandoverTest extends TestCase
 
     public function test_an_ai_draft_is_shown_with_its_provider_and_the_lead_text_is_sent_as_quoted_data(): void
     {
-        $this->useAnthropic(json_encode(['subject' => 'Your demo request', 'body' => "Hi Priya,\n\nHappy to set up a demo. How many people would join?\n\nMona"]));
+        $this->useAnthropic(json_encode(['subject' => 'Your demo request', 'body' => "Hi Emma,\n\nHappy to set up a demo. How many people would join?\n\nMona"]));
         $this->actingAs($this->member)->post("/leads/{$this->lead->uuid}/draft", ['channel' => 'email']);
         $draft = session('draft');
 
@@ -154,7 +154,7 @@ class AiDraftHandoverTest extends TestCase
 
     public function test_a_draft_is_plain_text_only(): void
     {
-        $this->useAnthropic(json_encode(['subject' => '<b>Hello</b>', 'body' => '<script>alert(1)</script>Hi Priya, how many people would use it?']));
+        $this->useAnthropic(json_encode(['subject' => '<b>Hello</b>', 'body' => '<script>alert(1)</script>Hi Emma, how many people would use it?']));
         $this->actingAs($this->member)->post("/leads/{$this->lead->uuid}/draft", ['channel' => 'email']);
 
         $this->assertStringNotContainsString('<', session('draft.body').session('draft.subject'));

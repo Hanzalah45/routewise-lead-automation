@@ -28,9 +28,9 @@ class GoogleAdsLeadTest extends TestCase
         $body = $override + [
             'lead_id' => 'gl-1001', 'api_version' => '1.0', 'form_id' => 4455, 'campaign_id' => 998877, 'gcl_id' => 'Cj0KCQiA', 'google_key' => $this->src->googleKey(),
             'user_column_data' => [
-                ['column_id' => 'FULL_NAME', 'string_value' => 'Imran Qureshi'], ['column_id' => 'EMAIL', 'string_value' => 'imran@example.test'],
+                ['column_id' => 'FULL_NAME', 'string_value' => 'Ryan Moore'], ['column_id' => 'EMAIL', 'string_value' => 'ryan@example.test'],
                 ['column_id' => 'PHONE_NUMBER', 'string_value' => '+971 50 555 0102'], ['column_id' => 'CITY', 'string_value' => 'Dubai'],
-                ['column_id' => 'COMPANY_NAME', 'string_value' => 'Qureshi Trading'], ['column_id' => 'CUSTOM_Q1', 'column_name' => 'Which service?', 'string_value' => 'AC repair'],
+                ['column_id' => 'COMPANY_NAME', 'string_value' => 'Moore Trading'], ['column_id' => 'CUSTOM_Q1', 'column_name' => 'Which service?', 'string_value' => 'AC repair'],
             ],
         ];
 
@@ -42,10 +42,10 @@ class GoogleAdsLeadTest extends TestCase
         $this->google()->assertOk()->assertJsonPath('ok', true);
 
         $lead = Lead::firstOrFail();
-        $this->assertSame('Imran', $lead->first_name);
-        $this->assertSame('imran@example.test', $lead->email);
+        $this->assertSame('Ryan', $lead->first_name);
+        $this->assertSame('ryan@example.test', $lead->email);
         $this->assertSame('+971 50 555 0102', $lead->phone);
-        $this->assertSame('Qureshi Trading', $lead->company);
+        $this->assertSame('Moore Trading', $lead->company);
         $this->assertStringContainsString('Which service?: AC repair', (string) $lead->message);
         $this->assertStringContainsString('City: Dubai', (string) $lead->message);
         $this->assertSame('gl-1001', $lead->external_id);

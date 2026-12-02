@@ -14,13 +14,13 @@ class LeadNormalizerTest extends TestCase
 
     public function test_names_are_split_and_shouting_is_fixed_but_mixed_case_is_kept(): void
     {
-        $a = $this->n(['name' => 'tariq mahmood khan']);
-        $this->assertSame(['Tariq', 'Mahmood Khan'], [$a['first_name'], $a['last_name']]);
+        $a = $this->n(['name' => 'ethan michael hall']);
+        $this->assertSame(['Ethan', 'Michael Hall'], [$a['first_name'], $a['last_name']]);
 
         $b = $this->n(['first_name' => 'ANNA', 'last_name' => 'McDonald']);
         $this->assertSame(['Anna', 'McDonald'], [$b['first_name'], $b['last_name']]);
 
-        $this->assertSame('Tariq', $this->n(['full_name' => 'tariq x'])['first_name']);
+        $this->assertSame('Ethan', $this->n(['full_name' => 'ethan x'])['first_name']);
     }
 
     public function test_email_is_lowercased_and_validated(): void

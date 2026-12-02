@@ -26,7 +26,7 @@ class BackupTest extends TestCase
 
         // Two customers with data of their own.
         $this->seedScoring();
-        $this->owner('Sam Ortega');
+        $this->owner('Sam Turner');
         $this->webhook($this->source(), $this->goodLead())->assertCreated();
         $other = $this->makeWorkspace('Customer B');
         $user = User::factory()->create(['name' => 'Bee Admin']);
@@ -52,7 +52,7 @@ class BackupTest extends TestCase
         [$path] = app(BackupArchive::class)->create($this->dir);
 
         $raw = file_get_contents($path);
-        $this->assertStringNotContainsString('Sam Ortega', $raw);
+        $this->assertStringNotContainsString('Sam Turner', $raw);
         $this->assertStringNotContainsString('Bee Admin', $raw);
         $this->assertStringNotContainsString('SQLite', $raw);
 

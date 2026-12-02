@@ -123,19 +123,19 @@ const Story: React.FC = () => {
   const clockOn = prog(f, 165, 190);
   const urgent = (f >= 180 && f < 380 && left < 90) || missed && !moved;
   const ringColour = replied ? C.ok : urgent ? C.terra : C.ok;
-  const stateText = replied ? "Answered on time" : moved ? "Imran has it" : missed ? "Deadline passed" : f >= 180 ? "Clock running" : "Waiting";
+  const stateText = replied ? "Answered on time" : moved ? "Ryan has it" : missed ? "Deadline passed" : f >= 180 ? "Clock running" : "Waiting";
 
   const pulse = missed && !moved ? 1 + 0.04 * Math.sin((f - 330) / 3) : 1;
 
   const logs: { at: number; text: string; colour?: string }[] = [
     { at: 110, text: "10:02 · Received and scored 82" },
-    { at: 170, text: "10:03 · Given to Nadia, 5 min to reply" },
+    { at: 170, text: "10:03 · Given to Olivia, 5 min to reply" },
     { at: 330, text: "10:08 · Deadline passed", colour: C.terra },
-    { at: 385, text: "10:08 · Moved to Imran, fresh 5 min" },
-    { at: 435, text: "10:09 · Imran replied in 48 s", colour: C.ok },
+    { at: 385, text: "10:08 · Moved to Ryan, fresh 5 min" },
+    { at: 435, text: "10:09 · Ryan replied in 48 s", colour: C.ok },
   ];
 
-  const ownerName = moved ? "Imran, practice manager" : "Nadia, reception";
+  const ownerName = moved ? "Ryan, practice manager" : "Olivia, reception";
   const ownerLetter = moved ? "I" : "N";
   const ownerColour = moved ? C.terra : C.brand;
   const reason = moved ? "Next best owner with room to answer" : "Covers this area and has room today";
@@ -159,14 +159,14 @@ const Story: React.FC = () => {
           <i style={{ width: 14, height: 14, borderRadius: 7, background: "#d8d3c6" }} />
           <i style={{ width: 14, height: 14, borderRadius: 7, background: "#d8d3c6" }} />
           <i style={{ width: 14, height: 14, borderRadius: 7, background: "#d8d3c6" }} />
-          <span style={{ marginLeft: 14 }}>Routewise · Enquiries</span>
+          <span style={{ marginLeft: 14 }}>HizFlow · Enquiries</span>
         </div>
         <div style={{ display: "flex", gap: 36, padding: 32, background: "#fcfbf8" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             {/* the enquiry */}
             <div style={{ border: "1px solid #e3ddcd", borderRadius: 18, padding: "26px 30px", background: "#fff", boxShadow: "0 14px 30px -20px rgba(20,23,21,0.5)", opacity: leadIn, translate: `0px ${(1 - leadIn) * 40}px` }}>
               <div style={{ fontFamily: sans, fontSize: 22, fontWeight: 600, color: "#62655f" }}>Website form · 10:02</div>
-              <div style={{ fontFamily: display, fontWeight: 700, fontSize: 40, margin: "6px 0", color: C.ink }}>Sarah Ahmed</div>
+              <div style={{ fontFamily: display, fontWeight: 700, fontSize: 40, margin: "6px 0", color: C.ink }}>Sarah Johnson</div>
               <div style={{ fontFamily: sans, fontSize: 28, lineHeight: 1.4, color: "#4d514b" }}>“Hi, I’d like a dental cleaning this week. Is Thursday free?”</div>
               <div style={{ marginTop: 22, minHeight: 56 }}>
                 <Chip f={f} at={60} hot>Hot · 82</Chip>
@@ -216,7 +216,7 @@ const Story: React.FC = () => {
       {/* the alert the next person gets */}
       <div style={{ position: "absolute", left: 1400, top: 720, width: 400, background: "#fff", border: "1px solid rgba(20,23,21,0.08)", borderRadius: 22, padding: "22px 26px", boxShadow: "0 4px 8px rgba(20,23,21,0.08), 0 40px 70px -24px rgba(20,23,21,0.5)", opacity: phoneIn, translate: `0px ${(1 - phoneIn) * 30}px` }}>
         <div style={{ fontFamily: sans, fontWeight: 700, fontSize: 22, color: C.terra }}>Escalated to you</div>
-        <div style={{ fontFamily: sans, fontSize: 25, color: "#4d514b", marginTop: 6, lineHeight: 1.3 }}>Sarah Ahmed, dental cleaning. Nobody has replied in 5 minutes.</div>
+        <div style={{ fontFamily: sans, fontSize: 25, color: "#4d514b", marginTop: 6, lineHeight: 1.3 }}>Sarah Johnson, dental cleaning. Nobody has replied in 5 minutes.</div>
       </div>
     </AbsoluteFill>
   );
