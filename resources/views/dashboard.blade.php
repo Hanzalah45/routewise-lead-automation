@@ -20,6 +20,8 @@
         <div class="flex flex-wrap gap-2"><a href="{{ route('leads.list', ['status' => 'attention']) }}" class="{{ $link }}">Needs attention</a><a href="{{ route('reports.sources') }}" class="{{ $link }}">{{ __('Source report') }}</a><a href="{{ route('sources.index') }}" class="{{ $link }}">{{ __('Lead sources') }}</a></div>
     </header>
 
+    @include('partials.dashboard-tabs', ['on' => 'overview'])
+
     <div class="grid shrink-0 gap-3 border-t border-line px-5 py-5 sm:grid-cols-2 xl:grid-cols-4 md:px-8">
         <x-ui.stat label="{{ __('Leads received, 14 days') }}" :note="number_format($kpis['received_today']).' today'">{{ number_format($kpis['received']) }}</x-ui.stat>
         <x-ui.stat label="{{ __('Hot leads, 14 days') }}" :note="$kpis['hot_rate'].'% of qualified leads'">{{ number_format($kpis['hot']) }}</x-ui.stat>
@@ -79,6 +81,10 @@
             <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[13px]">@foreach ($tiers as $name => $count)<div class="flex justify-between"><dt class="text-ink-3">{{ ucfirst($name) }}</dt><dd class="clock font-medium">{{ number_format($count) }}</dd></div>@endforeach</dl>
         </section>
     </div>
+
+    @if ($team)
+        @include('partials.dashboard-team')
+    @endif
 
     <div class="grid shrink-0 border-t border-line xl:grid-cols-3">
         <section class="min-w-0 xl:border-e xl:border-line" aria-label="{{ __('Needs attention') }}">

@@ -24,6 +24,10 @@
     --late: #b02f27;
     --late-ink: #ffffff;   /* text on a solid late (red) button: white on the dark red, dark on the light red of dark mode */
     --late-soft: #fbe9e7;
+    /* Chart series, in a fixed order. Checked for colour-blind separation and contrast on the panel, light and dark. */
+    --chart-1: #4b3fd8;
+    --chart-2: #d97706;
+    --chart-3: #0d9488;
     --shadow-pop: 0 1px 2px rgb(29 28 26 / .06), 0 8px 24px -8px rgb(29 28 26 / .12);
 }
 
@@ -48,6 +52,9 @@
     --late: #ff7b72;
     --late-ink: #2b0f0d;
     --late-soft: #321a19;
+    --chart-1: #8578f0;
+    --chart-2: #c2740a;
+    --chart-3: #12a594;
     --shadow-pop: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -8px rgb(0 0 0 / .6);
 }
 
@@ -74,6 +81,9 @@
     --color-late: var(--late);
     --color-late-ink: var(--late-ink);
     --color-late-soft: var(--late-soft);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
     --shadow-pop: var(--shadow-pop);
 }
 

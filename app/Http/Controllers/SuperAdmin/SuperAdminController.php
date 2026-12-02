@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ApiToken;
 use App\Models\AuditLog;
 use App\Models\Workspace;
+use App\Services\Platform\PlatformCharts;
 use App\Services\Platform\PlatformReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +20,9 @@ class SuperAdminController extends Controller
 {
     public function __construct(private readonly PlatformReport $report) {}
 
-    public function overview(): View
+    public function overview(PlatformCharts $charts): View
     {
-        return view('superadmin.overview', ['stats' => $this->report->overview(), 'latest' => $this->report->workspaces([], 8)]);
+        return view('superadmin.overview', ['stats' => $this->report->overview(), 'latest' => $this->report->workspaces([], 8), 'charts' => $charts->build()]);
     }
 
     public function workspaces(Request $request): View

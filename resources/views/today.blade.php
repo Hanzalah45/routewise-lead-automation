@@ -72,6 +72,8 @@
                     <div class="clock text-[15px] font-medium" x-text="text"></div>
                     <div class="text-[12px] text-ink-3">Workspace time · {{ $zoneLabel }}</div>
                 </div>
+                {{-- A phone's bottom bar keeps the working places, so the dashboard is linked from here. --}}
+                <a href="{{ route('dashboard') }}" class="inline-flex h-10 items-center rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium text-ink transition hover:bg-surface-3 md:hidden">{{ __('Dashboard') }}</a>
                 <a href="{{ route('leads.create') }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 text-[13.5px] font-medium text-ink transition hover:bg-surface-3 active:scale-[.98]">
                     <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                     Add lead

@@ -75,6 +75,9 @@ class DatabaseSeeder extends Seeder
             Owner::updateOrCreate(['email' => $email], ['name' => $name, 'regions' => $regions, 'segments' => $segments, 'capacity_per_day' => $cap, 'active' => true, 'crm_owner_id' => $crm]);
         }
 
+        // The demo agent is also one of the lead owners, so signing in as them shows their own dashboard.
+        Owner::where('email', 'sam.turner@routewise.test')->update(['user_id' => User::where('email', 'agent@routewise.test')->value('id')]);
+
         $sources = [];
         foreach ([['website', 'Website contact form'], ['meta-ads', 'Meta lead ads'], ['typeform', 'Typeform via n8n']] as [$slug, $name]) {
             $source = LeadSource::firstOrNew(['slug' => $slug]);
