@@ -98,7 +98,7 @@
 
     <section class="border-t border-line px-5 py-6 md:px-8" aria-label="{{ __('Facebook and Instagram') }}">
         <h2 class="{{ $h }}">{{ __('Facebook and Instagram lead ads') }}</h2>
-        @if (blank(config('routewise.meta.app_secret')) || blank(config('routewise.meta.verify_token')))
+        @if (! \App\Services\Integrations\MetaApp::availableForLeads())
             <p class="mt-2 max-w-2xl text-[14px] text-ink-2">{{ __('Not available on this server yet. The person who runs HizFlow has to connect it to a Meta app first.') }}</p>
         @else
             <p class="mt-2 max-w-2xl text-[14px] text-ink-2">{{ __('When someone fills in a lead form on your Facebook or Instagram ad, they arrive here within seconds, with the ad and campaign they came from.') }}</p>

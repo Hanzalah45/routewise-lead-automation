@@ -55,7 +55,13 @@ class IntegrationStatus
                 'steps' => ["Open a WhatsApp Business account with Meta if you do not have one. Opening it is free. Meta charges you for conversations; HizFlow adds nothing.", "On Meta's WhatsApp setup page, copy two things: the Phone number ID and a permanent access token. If this is new to you, ask the person who set up your WhatsApp Business account.", 'In Meta, write a first-message template (the message a new lead gets) and wait for Meta to approve it. That usually takes a few hours.', 'An admin pastes the number ID, the token and the template name into the form on this card and saves it.'],
                 'skip' => 'Not using WhatsApp with your leads? You can skip this card.', 'link' => null,
             ],
-            'mail' => [
+            // A company that saved its own email account is no longer waiting for the server's.
+            'mail' => WorkspaceMail::configured() ? [
+                'title' => 'Email from HizFlow', 'status' => ['ok', 'Your own account'],
+                'gives' => 'Emails to your customers, booking emails and team alerts leave from your own address.',
+                'now' => 'Your own email account is saved. Press "Send me a test email" below to check that a message reaches you.'.($mailOff ? ' Sign-in links and invitations still need an email service on the HizFlow server.' : ''),
+                'steps' => [], 'skip' => null, 'link' => null,
+            ] : [
                 'title' => 'Email from HizFlow', 'status' => $mailOff ? ['warn', 'Not working yet'] : ['ok', 'Connected, not tested'],
                 'gives' => 'Sign-in and confirmation links, invitations to your team, and alerts by email. Without it, new people cannot confirm their email address and nobody gets email alerts.',
                 'now' => $mailOff ? 'No email service is connected on this HizFlow server yet, so no email goes out. HizFlow shows you invitation links to send yourself.'

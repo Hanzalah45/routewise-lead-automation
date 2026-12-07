@@ -31,6 +31,12 @@ Route::post('/v1/google-ads/{slug}', \App\Http\Controllers\Api\GoogleAdsLeadCont
 Route::get('/v1/meta/leads', [\App\Http\Controllers\Api\MetaLeadController::class, 'verify'])->name('meta.verify');
 Route::post('/v1/meta/leads', [\App\Http\Controllers\Api\MetaLeadController::class, 'receive'])->middleware('throttle:webhooks')->name('meta.leads');
 
+// The same two for a company that uses its own Meta app: the key in the address picks the workspace, and its app secret signs the request.
+Route::get('/v1/meta/app/{key}/leads', [\App\Http\Controllers\Api\MetaLeadController::class, 'verify'])->where('key', '[a-z0-9]{32}')->middleware('throttle:60,1')->name('meta.own.leads.verify');
+Route::post('/v1/meta/app/{key}/leads', [\App\Http\Controllers\Api\MetaLeadController::class, 'receive'])->where('key', '[a-z0-9]{32}')->middleware('throttle:webhooks')->name('meta.own.leads');
+Route::get('/v1/meta/app/{key}/whatsapp', [WhatsAppWebhookController::class, 'verify'])->where('key', '[a-z0-9]{32}')->middleware('throttle:60,1')->name('meta.own.whatsapp.verify');
+Route::post('/v1/meta/app/{key}/whatsapp', [WhatsAppWebhookController::class, 'receive'])->where('key', '[a-z0-9]{32}')->middleware('throttle:webhooks')->name('meta.own.whatsapp');
+
 // Zoom Phone call events for one workspace; the key in the address picks the workspace, that workspace's Secret Token signs the request.
 Route::post('/v1/zoom/webhook/{key}', ZoomWebhookController::class)->middleware('throttle:webhooks')->name('zoom.webhook');
 Route::post('/v1/billing/stripe/webhook', \App\Http\Controllers\Api\StripeWebhookController::class)->middleware('throttle:webhooks')->name('billing.stripe.webhook');

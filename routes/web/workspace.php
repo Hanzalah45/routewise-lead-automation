@@ -267,6 +267,17 @@ Route::middleware(['auth', 'verified', 'workspace.required'])->group(function ()
         Route::put('/response-sla', [EngageSettingsController::class, 'update'])->name('engage.update');
         Route::put('/alerts', [\App\Http\Controllers\AlertSettingsController::class, 'update'])->name('alerts.update');
 
+        // A company's own accounts with outside services.
+        Route::controller(\App\Http\Controllers\OwnAccountsController::class)->prefix('settings/integrations')->name('integrations.')->group(function () {
+            Route::post('meta-app', 'saveMetaApp')->middleware('throttle:10,1')->name('metaapp.save');
+            Route::delete('meta-app', 'removeMetaApp')->name('metaapp.remove');
+            Route::post('mail', 'saveMail')->middleware('throttle:10,1')->name('mail.save');
+            Route::delete('mail', 'removeMail')->name('mail.remove');
+            Route::post('ai', 'saveAi')->middleware('throttle:10,1')->name('ai.save');
+            Route::post('ai/check', 'checkAi')->middleware('throttle:6,1')->name('ai.check');
+            Route::delete('ai', 'removeAi')->name('ai.remove');
+            Route::post('whatsapp/check', 'checkWhatsApp')->middleware('throttle:6,1')->name('whatsapp.check');
+        });
         Route::post('/settings/integrations/inbound-email', [IntegrationController::class, 'connectInboundEmail'])->middleware('throttle:10,1')->name('integrations.inbound.connect');
         Route::delete('/settings/integrations/inbound-email', [IntegrationController::class, 'disconnectInboundEmail'])->name('integrations.inbound.disconnect');
         Route::post('/settings/integrations/slack', [IntegrationController::class, 'connectSlack'])->middleware('throttle:20,1')->name('integrations.slack.connect');

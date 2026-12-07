@@ -11,7 +11,6 @@ use App\Models\Message;
 use App\Services\Engage\EngageSettings;
 use App\Support\CurrentWorkspace;
 use App\Support\WorkspaceTime;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -92,7 +91,7 @@ class CustomerMail
         $error = null;
         $replyTo = $meeting->owner?->email;
         try {
-            Mail::to($lead->email)->send(new BookingEmail($subject, $body, $this->engage->brand(), $replyTo));
+            \App\Services\Integrations\WorkspaceMail::to($lead->email)->send(new BookingEmail($subject, $body, $this->engage->brand(), $replyTo));
         } catch (\Throwable $e) {
             report($e);
             $status = 'failed';

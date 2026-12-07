@@ -21,12 +21,11 @@ class LeadQualifier
         if ($this->provider) {
             return $this->provider;
         }
-        $cfg = config('routewise.ai');
-        $driver = config('routewise.public_demo') ? 'demo' : $cfg['driver'];
+        $ai = \App\Services\Integrations\AiConnection::resolve();
 
-        return match (true) {
-            $driver === 'openai' && filled($cfg['openai']['key']) => new OpenAiQualification($cfg['openai']['key'], $cfg['openai']['model'], $cfg['openai']['url']),
-            $driver === 'anthropic' && filled($cfg['anthropic']['key']) => new AnthropicQualification($cfg['anthropic']['key'], $cfg['anthropic']['model'], $cfg['anthropic']['url']),
+        return match ($ai['driver'] ?? null) {
+            'openai' => new OpenAiQualification($ai['key'], $ai['model'], $ai['url']),
+            'anthropic' => new AnthropicQualification($ai['key'], $ai['model'], $ai['url']),
             default => new RuleQualification(),
         };
     }

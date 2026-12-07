@@ -17,7 +17,7 @@ class IntegrationController extends Controller
 {
     public function index(IntegrationStatus $status): View
     {
-        return view('integrations.index', ['items' => $status->all(), 'labels' => IntegrationStatus::LABELS, 'webhookUrl' => route('whatsapp.receive'), 'inboundUrl' => \App\Services\Email\InboundEmailConnection::key() ? route('email.inbound', \App\Services\Email\InboundEmailConnection::key()) : null, 'zoomUrl' => ZoomConnection::key() ? route('zoom.webhook', ZoomConnection::key()) : null]);
+        return view('integrations.index', ['mail' => \App\Services\Integrations\WorkspaceMail::settings(), 'items' => $status->all(), 'labels' => IntegrationStatus::LABELS, 'webhookUrl' => route('whatsapp.receive'), 'inboundUrl' => \App\Services\Email\InboundEmailConnection::key() ? route('email.inbound', \App\Services\Email\InboundEmailConnection::key()) : null, 'zoomUrl' => ZoomConnection::key() ? route('zoom.webhook', ZoomConnection::key()) : null]);
     }
 
     public function connectWhatsApp(ConnectWhatsAppRequest $request): RedirectResponse
@@ -62,7 +62,7 @@ class IntegrationController extends Controller
             return back()->with('error', __('Email is not connected on this server yet, so nothing was sent. Ask whoever looks after your HizFlow server to connect an email service, then try again.'));
         }
         try {
-            \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\NotificationEmail('HizFlow test email', "This is a test from HizFlow.\n\nIf you can read this, email from HizFlow reaches you. Nothing else is needed."));
+            \App\Services\Integrations\WorkspaceMail::to($user->email)->send(new \App\Mail\NotificationEmail('HizFlow test email', "This is a test from HizFlow.\n\nIf you can read this, email from HizFlow reaches you. Nothing else is needed."));
         } catch (\Throwable $e) {
             AuditLog::record('integration.email_tested', $user, null, ['ok' => false, 'reason' => class_basename($e)]);
 

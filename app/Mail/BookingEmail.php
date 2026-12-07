@@ -15,7 +15,7 @@ class BookingEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address((string) config('mail.from.address'), $this->workspaceName),
+            from: new Address(\App\Services\Integrations\WorkspaceMail::fromAddress(), $this->workspaceName),
             replyTo: $this->replyAddress ? [new Address($this->replyAddress, $this->workspaceName)] : [],
             subject: $this->subjectLine,
         );

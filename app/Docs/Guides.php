@@ -27,6 +27,7 @@ final class Guides
             'conventions' => ['Ids, times and formats', 'The rules every request and answer follows.'],
         ],
         'Guides' => [
+            'connect-your-tools' => ['Connect your own tools', 'Email, WhatsApp, Facebook, Slack, calls and AI, with your own accounts.'],
             'send-enquiries' => ['Send enquiries in', 'Signed webhooks for your server, n8n or Zapier.'],
             'work-with-leads' => ['Work a lead', 'From arrival to closed, through the API.'],
             'crm-records' => ['Contacts, companies and deals', 'Keep the built-in CRM in step with your systems.'],

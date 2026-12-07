@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\UsesMetaApp;
 use App\Http\Controllers\Controller;
 use App\Jobs\FetchMetaLead;
 use App\Models\LeadSource;
@@ -23,9 +24,11 @@ use Illuminate\Http\Response;
  */
 class MetaLeadController extends Controller
 {
-    public function verify(Request $request): Response
+    use UsesMetaApp;
+
+    public function verify(Request $request, ?string $key = null): Response
     {
-        $token = (string) config('routewise.meta.verify_token');
+        $token = $this->metaApp($key, (string) config('routewise.meta.app_secret'), (string) config('routewise.meta.verify_token'))['verify'];
         abort_if($token === '', 404);
 
         if ($request->query('hub_mode') === 'subscribe' && hash_equals($token, (string) $request->query('hub_verify_token'))) {
@@ -35,9 +38,9 @@ class MetaLeadController extends Controller
         abort(403);
     }
 
-    public function receive(Request $request, MetaLeadProcessor $processor): JsonResponse
+    public function receive(Request $request, MetaLeadProcessor $processor, ?string $key = null): JsonResponse
     {
-        $secret = (string) config('routewise.meta.app_secret');
+        ['secret' => $secret, 'only' => $only] = $this->metaApp($key, (string) config('routewise.meta.app_secret'), (string) config('routewise.meta.verify_token'));
         abort_if($secret === '', 404);
 
         $body = $request->getContent();
@@ -54,7 +57,7 @@ class MetaLeadController extends Controller
                 $event = $change['value'] + ['page_id' => $entry['id'] ?? null];
                 $pageId = (string) ($event['page_id'] ?? '');
                 $src = $pageId === '' ? null : LeadSource::withoutGlobalScope('workspace')->with('workspace')->where('meta_page_id', $pageId)->first();
-                if (! $src || ! $src->workspace) {
+                if (! $src || ! $src->workspace || ($only !== null && $src->workspace_id !== $only)) {
                     continue;
                 }
 

@@ -22,13 +22,9 @@ class ReplyDrafter
         if ($this->provider) {
             return $this->provider;
         }
-        $cfg = config('routewise.ai');
-        $driver = config('routewise.public_demo') ? 'demo' : $cfg['driver'];
+        $ai = \App\Services\Integrations\AiConnection::resolve();
 
-        return match (true) {
-            in_array($driver, ['openai', 'anthropic'], true) && filled($cfg[$driver]['key']) => new LlmReplyDraft($driver, $cfg[$driver]['key'], $cfg[$driver]['model'], $cfg[$driver]['url']),
-            default => new TemplateReplyDraft(),
-        };
+        return $ai ? new LlmReplyDraft($ai['driver'], $ai['key'], $ai['model'], $ai['url']) : new TemplateReplyDraft();
     }
 
     /** @return array{subject:?string, body:string, label:string, is_ai:bool, note:?string} */

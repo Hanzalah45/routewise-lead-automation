@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\UsesMetaApp;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\Message;
@@ -23,24 +24,28 @@ use Illuminate\Http\Response;
  */
 class WhatsAppWebhookController extends Controller
 {
-    public function verify(Request $request): Response
+    use UsesMetaApp;
+
+    public function verify(Request $request, ?string $key = null): Response
     {
         $cfg = config('routewise.messaging.whatsapp');
-        if (blank($cfg['verify_token'])) {
+        $token = $this->metaApp($key, (string) $cfg['app_secret'], (string) $cfg['verify_token'])['verify'];
+        if ($token === '') {
             abort(404);
         }
 
-        if ($request->query('hub_mode') === 'subscribe' && hash_equals((string) $cfg['verify_token'], (string) $request->query('hub_verify_token'))) {
+        if ($request->query('hub_mode') === 'subscribe' && hash_equals($token, (string) $request->query('hub_verify_token'))) {
             return response((string) $request->query('hub_challenge'), 200)->header('Content-Type', 'text/plain');
         }
 
         abort(403);
     }
 
-    public function receive(Request $request, ConversationService $conversations): JsonResponse
+    public function receive(Request $request, ConversationService $conversations, ?string $key = null): JsonResponse
     {
-        $secret = config('routewise.messaging.whatsapp.app_secret');
-        if (blank($secret)) {
+        $cfg = config('routewise.messaging.whatsapp');
+        ['secret' => $secret, 'only' => $only] = $this->metaApp($key, (string) $cfg['app_secret'], (string) $cfg['verify_token']);
+        if ($secret === '') {
             abort(404);
         }
 
@@ -58,7 +63,7 @@ class WhatsAppWebhookController extends Controller
                 // One Meta app serves every customer: the phone number id in the event says whose message it is. An event for a
                 // number no workspace has connected is dropped, never guessed at.
                 $workspace = $this->workspaceFor((string) ($value['metadata']['phone_number_id'] ?? ''));
-                if (! $workspace) {
+                if (! $workspace || ($only !== null && $workspace->id !== $only)) {
                     continue;
                 }
 

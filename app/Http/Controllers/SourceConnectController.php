@@ -57,7 +57,7 @@ class SourceConnectController extends Controller
     public function saveMeta(Request $request, LeadSource $source, \App\Services\Leads\Meta\MetaGraph $graph): RedirectResponse
     {
         abort_unless($source->isWebhook(), 404);
-        abort_if(blank(config('routewise.meta.app_secret')) || blank(config('routewise.meta.verify_token')), 404);
+        abort_unless(\App\Services\Integrations\MetaApp::availableForLeads(), 404);
         $data = $request->validate([
             'meta_page_id' => ['required', 'string', 'regex:/^[0-9]{5,30}$/'],
             'meta_token' => ['required', 'string', 'min:20', 'max:1000'],

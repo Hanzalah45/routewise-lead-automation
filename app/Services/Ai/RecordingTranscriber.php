@@ -66,11 +66,11 @@ class RecordingTranscriber
     /** @return array{0:string,1:string,2:string,3:int}|null */
     private function settings(): ?array
     {
-        $cfg = config('routewise.ai');
-        if (config('routewise.public_demo') || ($cfg['driver'] ?? null) !== 'openai' || blank($cfg['openai']['key'] ?? null)) {
-            return null;
+        $ai = \App\Services\Integrations\AiConnection::resolve();
+        if (($ai['driver'] ?? null) !== 'openai') {
+            return null;   // Anthropic has no speech-to-text
         }
 
-        return [$cfg['openai']['key'], $cfg['openai']['transcribe_model'], $cfg['openai']['url'], (int) ($cfg['openai']['transcribe_timeout_seconds'] ?? 90)];
+        return [$ai['key'], $ai['transcribe_model'], $ai['url'], (int) config('routewise.ai.openai.transcribe_timeout_seconds', 90)];
     }
 }

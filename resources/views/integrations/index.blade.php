@@ -16,6 +16,7 @@
     <header class="shrink-0 px-5 pt-6 pb-4 md:px-8">
         <h1 class="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">{{ __('Integrations') }}</h1>
         <p class="mt-1 max-w-2xl text-[14px] text-ink-2">{{ __('Connect HizFlow to the tools you already use. You do not need all of them: your website form is enough to start. Each card says what you get, how it stands right now, and the steps to connect it. Where a step needs someone technical, you can send them this page.') }}</p>
+        <p class="mt-2 text-[14px]"><a href="{{ route('docs.page', 'connect-your-tools') }}" target="_blank" rel="noopener" class="font-medium text-accent underline">{{ __('Step-by-step guide to connecting your tools') }}</a></p>
     </header>
 
     <div class="shrink-0 border-t border-line">
@@ -142,6 +143,7 @@
                                 <x-ui.f-input name="language" id="wa-lang" label="{{ __('Template language') }}" maxlength="5" placeholder="{{ __('en_US') }}" hint="{{ __('The code Meta shows for the template, like en or en_US.') }}"/>
                                 <div class="sm:col-span-2"><button type="submit" class="{{ $main }}">{{ $i['state'] === 'connected' ? 'Replace credentials' : 'Save credentials' }}</button></div>
                             </form>
+                            @if ($i['state'] === 'connected')<form method="post" action="{{ route('integrations.whatsapp.check') }}" class="mt-3">@csrf<button type="submit" class="{{ $btn }}">{{ __('Check with Meta') }}</button></form>@endif
                             @if ($i['state'] === 'connected')<div class="mt-3"><x-ui.confirm-delete :action="route('integrations.whatsapp.disconnect')" message="{{ __('Messages will only be recorded, not sent.') }}" label="{{ __('Disconnect') }}" confirm="{{ __('Yes, disconnect') }}"/></div>@endif
 
                             @php($alertTemplate = \App\Services\Messaging\WhatsAppConnection::alertTemplate())
@@ -165,6 +167,8 @@
                 @endif
             </section>
         @endforeach
+
+        @include('integrations.own-accounts')
     </div>
 </div>
 @endsection

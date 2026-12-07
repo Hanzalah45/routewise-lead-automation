@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Services\Engage\SlaService;
 use App\Support\CurrentWorkspace;
 use App\Support\Say;
-use Illuminate\Support\Facades\Mail;
 
 /**
  * A person writes an email to a lead from the lead page. What the record says is exactly what happened:
@@ -35,7 +34,7 @@ class SendLeadEmail
 
     public static function delivers(): bool
     {
-        return ! in_array((string) config('mail.default'), ['log', 'array', 'null'], true);
+        return \App\Services\Integrations\WorkspaceMail::delivers();
     }
 
     public function handle(Lead $lead, string $subject, string $body, User $actor): Message
@@ -58,7 +57,7 @@ class SendLeadEmail
         $status = self::delivers() ? 'sent' : 'recorded';
         $error = null;
         try {
-            Mail::to($lead->email)->send(new LeadEmail($subject, $body, $actor->name, $actor->email, $this->workspace->require()->name));
+            \App\Services\Integrations\WorkspaceMail::to($lead->email)->send(new LeadEmail($subject, $body, $actor->name, $actor->email, $this->workspace->require()->name));
         } catch (\Throwable $e) {
             report($e);
             $status = 'failed';

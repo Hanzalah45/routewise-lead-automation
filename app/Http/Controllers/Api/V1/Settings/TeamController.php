@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1\Settings;
 
-use App\Actions\Leads\SendLeadEmail;
 use App\Actions\Team\ChangeMemberRole;
 use App\Actions\Team\InviteMember;
 use App\Actions\Team\RemoveMember;
@@ -37,7 +36,7 @@ class TeamController extends ApiController
         $invitation = $invite->handle($this->current->require(), $request->user(), $request->validated('email'), $request->validated('role'));
         session()->forget('invite_link');
 
-        return $this->created(PresentSettings::invitation($invitation->refresh()) + ['email_sent' => SendLeadEmail::delivers()]);
+        return $this->created(PresentSettings::invitation($invitation->refresh()) + ['email_sent' => \App\Services\Integrations\WorkspaceMail::platformDelivers()]);
     }
 
     public function revoke(Request $request, int $invitation, RevokeInvitation $revoke): JsonResponse

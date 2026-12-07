@@ -24,7 +24,7 @@ class LeadEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address((string) config('mail.from.address'), "{$this->senderName} ({$this->workspaceName})"),
+            from: new Address(\App\Services\Integrations\WorkspaceMail::fromAddress(), "{$this->senderName} ({$this->workspaceName})"),
             replyTo: [new Address($this->senderEmail, $this->senderName)],
             subject: $this->subjectLine,
         );

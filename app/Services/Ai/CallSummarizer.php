@@ -71,10 +71,8 @@ TXT;
     /** @return array{0:string,1:string,2:string,3:string}|null */
     private function settings(): ?array
     {
-        $cfg = config('routewise.ai');
-        $driver = config('routewise.public_demo') ? 'demo' : ($cfg['driver'] ?? 'rules');
+        $ai = \App\Services\Integrations\AiConnection::resolve();
 
-        return in_array($driver, ['openai', 'anthropic'], true) && filled($cfg[$driver]['key'] ?? null)
-            ? [$driver, $cfg[$driver]['key'], $cfg[$driver]['model'], $cfg[$driver]['url']] : null;
+        return $ai ? [$ai['driver'], $ai['key'], $ai['model'], $ai['url']] : null;
     }
 }
