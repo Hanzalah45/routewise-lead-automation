@@ -2,25 +2,11 @@
 
 ![HizFlow](public/brand/routewise-logo.png)
 
+Leads from forms and ads need to be trusted, de-duplicated, given to the right owner, and saved to a CRM even when that CRM is down.
+
 HizFlow receives leads from forms, ad platforms and automation tools through **signed webhooks**, cleans and de-duplicates them, **scores** them with explainable rules, **routes** each one to the right owner, and **saves it to a CRM** with retries when the CRM is down. Every step is logged and visible in an operations dashboard.
 
 A CoreHives portfolio project. All people, companies and leads in the demo data are invented. The CRM is a bundled mock and notifications are only recorded: **nothing leaves the application.**
-
-## What it does
-
-| Step | Behaviour |
-|---|---|
-| **Receive** | `POST /api/v1/webhooks/{source}`. Each source has its own endpoint and secret. HMAC-SHA256 signature over `"<timestamp>.<raw body>"`, 5 minute replay window, 64 KB limit, rate limit. Every request, including refused ones, is logged (payload content is not). |
-| **Clean** | Names split and tidied, email validated, plus-tags and Gmail dots collapsed for matching, phone to E.164 only when it can be trusted, country from code or name, consent, honeypot field. |
-| **De-duplicate** | Same email or same phone is marked duplicate and linked to the original. Same `external_id` / `Idempotency-Key` returns the original lead (safe retries). |
-| **Score** | 11 editable rules (points and on/off in the UI). Every point is listed on the lead. Hot from 70, warm from 35. Spam signals override the tier. Rules, not machine learning. |
-| **Route** | Active owner with capacity left, covering the lead's country, handling the segment (enterprise or smb), lightest load today. Falls back step by step and says why. |
-| **Sync** | Contact upsert then deal, each with an idempotency key. Progress is saved between the two calls. Transient failures (429, 5xx, timeout) retry after 30 s, 2 min, 10 min, 30 min (honouring `Retry-After`); rejected data or bad credentials go straight to *Needs attention*; so does a lead that used all 5 attempts. A person can press **Retry CRM sync**. |
-| **Notify** | Slack and email messages are written to an outbox, not sent. |
-
-Other screens: dashboard (14-day flow, funnel, sources, CRM health), lead detail (score breakdown, timeline, CRM attempts, original payload, reassign, re-score, mark spam), owners, scoring rules with a live **"try a lead"** simulator, sources & webhooks (secret shown once, rotate, pause, signing snippets, **Send test lead**), deliveries log, outbox, and a **Mock CRM** page with a failure simulator (answer 429 / 503 / 422 for the next N requests) so retries can be demonstrated on demand.
-
-Roles: **admin** (everything) and **agent** (view, retry, reassign, re-score, mark spam; no owner, rule or secret changes).
 
 ## Run it locally (Laragon / Windows)
 
@@ -47,6 +33,22 @@ curl -X POST http://127.0.0.1:8000/api/v1/webhooks/website -H "Content-Type: app
 ```
 
 Production sources get random secrets (`whsec_` + 40 characters) shown once in the UI. The `whsec_demo_*` secrets exist only in seeded demo data.
+
+## What it does
+
+| Step | Behaviour |
+|---|---|
+| **Receive** | `POST /api/v1/webhooks/{source}`. Each source has its own endpoint and secret. HMAC-SHA256 signature over `"<timestamp>.<raw body>"`, 5 minute replay window, 64 KB limit, rate limit. Every request, including refused ones, is logged (payload content is not). |
+| **Clean** | Names split and tidied, email validated, plus-tags and Gmail dots collapsed for matching, phone to E.164 only when it can be trusted, country from code or name, consent, honeypot field. |
+| **De-duplicate** | Same email or same phone is marked duplicate and linked to the original. Same `external_id` / `Idempotency-Key` returns the original lead (safe retries). |
+| **Score** | 11 editable rules (points and on/off in the UI). Every point is listed on the lead. Hot from 70, warm from 35. Spam signals override the tier. Rules, not machine learning. |
+| **Route** | Active owner with capacity left, covering the lead's country, handling the segment (enterprise or smb), lightest load today. Falls back step by step and says why. |
+| **Sync** | Contact upsert then deal, each with an idempotency key. Progress is saved between the two calls. Transient failures (429, 5xx, timeout) retry after 30 s, 2 min, 10 min, 30 min (honouring `Retry-After`); rejected data or bad credentials go straight to *Needs attention*; so does a lead that used all 5 attempts. A person can press **Retry CRM sync**. |
+| **Notify** | Slack and email messages are written to an outbox, not sent. |
+
+Other screens: dashboard (14-day flow, funnel, sources, CRM health), lead detail (score breakdown, timeline, CRM attempts, original payload, reassign, re-score, mark spam), owners, scoring rules with a live **"try a lead"** simulator, sources & webhooks (secret shown once, rotate, pause, signing snippets, **Send test lead**), deliveries log, outbox, and a **Mock CRM** page with a failure simulator (answer 429 / 503 / 422 for the next N requests) so retries can be demonstrated on demand.
+
+Roles: **admin** (everything) and **agent** (view, retry, reassign, re-score, mark spam; no owner, rule or secret changes).
 
 ## n8n
 
