@@ -95,3 +95,10 @@ Deep ink sidebar, cool paper content area, one saffron accent kept for hot leads
 
 All rights reserved. The code is available to view for evaluation; see [LICENSE](LICENSE).
 
+## About the author
+
+Built by Hanzalah Seikhai, Stripe certified Professional Payments Developer and Co-Founder and CTO of CoreHives. I fix and build Stripe, PayPal and custom payment gateway integrations in Laravel, Node.js, Next.js, Python and WordPress.
+
+- Hire a Stripe developer: https://hanzalah-seikhai.vercel.app/stripe-developer/
+- Portfolio: https://hanzalah-seikhai.vercel.app
+- Upwork: https://www.upwork.com/freelancers/them19
