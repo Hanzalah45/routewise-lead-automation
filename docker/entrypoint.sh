@@ -4,6 +4,10 @@ cd "$(dirname "$0")/.."
 
 PORT="${PORT:-10000}"
 
+if [ -z "$APP_KEY" ] && [ -n "$APP_KEY_SEED" ]; then
+    # Stable key derived from a secret kept in the host's settings, so sessions and encrypted data survive restarts.
+    export APP_KEY="$(php -r 'echo "base64:".base64_encode(hash("sha256", getenv("APP_KEY_SEED"), true));')"
+fi
 if [ -z "$APP_KEY" ]; then
     export APP_KEY="$(php artisan key:generate --show --no-ansi)"
 fi
