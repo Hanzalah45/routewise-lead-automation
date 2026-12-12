@@ -25,6 +25,9 @@ Route::middleware(CanonicalUrl::class)->group(function () {
     // The old address of the Platform page keeps working.
     Route::permanentRedirect('/features', '/platform');
 
+    // The data processing terms as a file a customer can keep or sign.
+    Route::get('/dpa/download', [PageController::class, 'downloadDpa'])->name('site.dpa.download');
+
     // /platform, /pricing, /security ... one route per catalogued page, named site.<slug>.
     foreach (array_keys(PageCatalog::all()) as $slug) {
         Route::get("/{$slug}", [PageController::class, 'show'])->defaults('page', $slug)->name("site.{$slug}");

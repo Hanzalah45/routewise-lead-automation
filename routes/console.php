@@ -39,6 +39,7 @@ Schedule::command('hizflow:prune')->dailyAt('03:30')->withoutOverlapping(10);
 // Paid periods that ran out make the workspace read-only.
 Schedule::command('billing:expire')->hourly()->withoutOverlapping(10);
 // Workspaces that ended 30 days ago are deleted (only when HIZFLOW_AUTO_DELETE=true); owners are warned a week before.
+Schedule::command('privacy:purge-stale-leads')->dailyAt('04:30')->withoutOverlapping(10);
 Schedule::command('workspaces:delete-ended')->dailyAt('04:10')->withoutOverlapping(10);
 
 // The scheduler proves it is alive: the health check reads this heartbeat. Then a health check every 5 minutes emails the operator when something is wrong.

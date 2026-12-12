@@ -12,6 +12,7 @@
 <section class="section-tight">
     <div class="wrap prose">
         <h1 class="fs-1">{{ __('Data processing terms (draft)') }}</h1>
+        <p><a href="{{ route('site.dpa.download') }}">{{ __('Download these terms') }}</a> · <a href="{{ route('site.subprocessors') }}">{{ __('Sub-processors') }}</a></p>
         <p>{!! __('These terms apply when :entity ("we", the processor) handles personal data for a business that uses :product ("you", the controller) and form part of our', ['entity' => $L('entity'), 'product' => $product]) !!} <a href="{{ route('site.terms') }}">{{ __('terms of service') }}</a>{{ __('. They cover the personal data of the people who contact you, book with you, or are otherwise in your workspace. Where the law you are under uses other words (for example "business" and "service provider"), they mean the same roles.') }}</p>
 
         <h2>{{ __('1. What we process, and for what') }}</h2>

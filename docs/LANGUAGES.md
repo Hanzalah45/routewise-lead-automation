@@ -1,6 +1,6 @@
 # Languages
 
-HizFlow can be shown in **English, Urdu (اردو), Arabic (العربية), Hindi (हिन्दी), Spanish, German and French**. Urdu and Arabic are written right to left and the page turns around by itself.
+HizFlow can be shown in **English, Urdu (اردو), Arabic (العربية), Hindi (हिन्दी), Spanish, German and French**, and **Estonian (Eesti)** in part. Urdu and Arabic are written right to left and the page turns around by itself.
 
 ## For a person using it
 - **Website:** the language button is in the top menu, next to the light/dark button.
@@ -12,6 +12,9 @@ HizFlow can be shown in **English, Urdu (اردو), Arabic (العربية), Hin
 About 570 pieces of text: the left menu, sign-in and sign-up, the Today screen, the Leads list, the lead page and its blocks (notes, tags, files, follow-ups, meetings, e-mail box), the Pipeline and Inbox screens, the dashboard, the first-run set-up, the error pages, the language-neutral buttons used everywhere, and on the website the menu, footer, home page, pricing and the closing banner.
 
 **Not translated yet:** most Settings pages, reports, the long website pages (Platform, Solutions, Security, About, legal pages, articles), the text of e-mails the product sends, messages shown after saving ("Note saved."), the reason lines written on a lead's history, and validation messages. These stay in English until their batch is done: nothing breaks, a page can simply be partly English.
+
+## Estonian (partial)
+`lang/et.json` covers about 300 of the most common words and phrases (menu, buttons, lists, sign-in, privacy requests). Everything else shows in English until its translation is added. It is generated from `tools/i18n/make_et.py` (edit the dictionary there, run `python3 tools/i18n/make_et.py`) and has not been reviewed by a native speaker. `LanguagesTest` checks that every Estonian entry belongs to a real string and keeps its placeholders; unlike the other languages it does not require full coverage. Remove `'partial' => true` from `config/locales.php` only when `et.json` covers every key.
 
 ## Honest limits
 - The translations were written by an AI translator following a fixed word list per language. They have **not** been read by a native speaker. Legal pages must not be translated until a lawyer has approved the English first.

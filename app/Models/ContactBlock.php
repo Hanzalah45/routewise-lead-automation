@@ -13,6 +13,17 @@ class ContactBlock extends Model
 
     protected $guarded = ['id', 'workspace_id'];
 
+    protected static function booted(): void
+    {
+        // Being put on the do-not-contact list is a withdrawal of consent, kept as proof.
+        static::created(function (self $block) {
+            $key = $block->kind === 'email' ? 'email:'.mb_strtolower((string) $block->value) : 'phone:'.preg_replace('/\D+/', '', (string) $block->value);
+            if ($key !== 'email:' && $key !== 'phone:') {
+                app(\App\Services\Privacy\ConsentLedger::class)->record($key, \App\Models\ConsentLog::WITHDRAWN, 'do_not_contact');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return ['created_at' => 'datetime'];

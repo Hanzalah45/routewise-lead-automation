@@ -71,6 +71,17 @@ class Lead extends Model
         self::STATUS_ROUTED, self::STATUS_SYNCED, self::STATUS_RETRYING, self::STATUS_DEAD,
     ];
 
+    protected static function booted(): void
+    {
+        // Proof of consent: a lead that arrives with a yes or no, or whose answer changes, is written to the consent log.
+        static::created(fn (self $lead) => app(\App\Services\Privacy\ConsentLedger::class)->fromLead($lead));
+        static::updated(function (self $lead) {
+            if ($lead->wasChanged('consent')) {
+                app(\App\Services\Privacy\ConsentLedger::class)->fromLead($lead, 'edited');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

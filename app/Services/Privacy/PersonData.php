@@ -119,6 +119,7 @@ class PersonData
             'contacts' => $found['contacts']->map(fn (Contact $c) => ['name' => $c->fullName(), 'email' => $c->email, 'phone' => $c->phone, 'job_title' => $c->job_title, 'country' => $c->country, 'details' => $fields->mapWithKeys(fn ($f) => [$f->name => $f->show(($c->custom ?? [])[(string) $f->id] ?? null)])->filter(fn ($v) => $v !== '')->all(), 'created_at' => optional($c->created_at)->toIso8601String()])->all(),
             'notes_on_contacts' => $rows('activities', 'contact_id', $found['contacts']->pluck('id')->all(), ['kind', 'body', 'due_at', 'completed_at', 'created_at']),
             'deals' => $rows('deals', 'id', $found['deal_ids'], ['name', 'amount_cents', 'currency', 'status', 'created_at']),
+            'consent_history' => app(ConsentLedger::class)->historyFor($id['key']),
             'unmatched_messages' => $found['unmatched']->map(fn ($u) => ['channel' => $u->channel, 'subject' => $u->subject, 'body' => $u->body, 'received_at' => $u->received_at])->all(),
         ];
     }
@@ -128,7 +129,7 @@ class PersonData
      *
      * @return array<string,int>  what was changed, by kind
      */
-    public function erase(array $id, array $found, User $actor, ?string $reference = null): array
+    public function erase(array $id, array $found, ?User $actor, ?string $reference = null): array
     {
         $leadIds = $found['leads']->pluck('id')->all();
         $contactIds = $found['contacts']->pluck('id')->all();
@@ -245,6 +246,19 @@ class PersonData
         AuditLog::record('privacy.erased', $actor, null, ['fingerprint' => $this->fingerprint($id), 'changed' => array_filter($done), 'reference' => $reference !== null ? mb_substr($reference, 0, 120) : null]);
 
         return array_filter($done);
+    }
+
+    /**
+     * Erases one lead only (not the person's other leads or contacts): used by the retention rule for old closed leads.
+     *
+     * @return array<string,int>
+     */
+    public function eraseLead(Lead $lead, string $reference): array
+    {
+        $id = ['email' => $lead->email_normalized, 'phones' => array_values(array_filter([$lead->phone_e164])), 'key' => 'lead:'.$lead->id, 'shown' => 'lead '.$lead->id];
+        $found = ['leads' => collect([$lead]), 'contacts' => collect(), 'mock_contacts' => collect(), 'unmatched' => collect(), 'trash' => collect(), 'merges' => collect(), 'deal_ids' => []];
+
+        return $this->erase($id, $found, null, $reference);
     }
 
     /** A short one-way fingerprint, so the audit trail can show that a request was handled without keeping the person's details. */

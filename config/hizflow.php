@@ -154,6 +154,9 @@ return [
         'auto_delete' => (bool) env('HIZFLOW_AUTO_DELETE', false),
         'delete_after_days' => 30,
         'warn_days_before' => 7,
+        // Closed leads: this many days after a lead was closed, its personal data is erased (the row stays, so reports keep their counts). null = keep.
+        // Off until HIZFLOW_LEAD_RETENTION_DAYS is set; `privacy:purge-stale-leads --dry-run` shows what would go.
+        'lead_days' => env('HIZFLOW_LEAD_RETENTION_DAYS') !== null && env('HIZFLOW_LEAD_RETENTION_DAYS') !== '' ? max(30, (int) env('HIZFLOW_LEAD_RETENTION_DAYS')) : null,
     ],
 
     /*

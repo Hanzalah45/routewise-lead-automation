@@ -27,6 +27,11 @@ return [
         'final' => (bool) env('SITE_LEGAL_FINAL', false),
     ],
 
+    // Companies that handle customer data on our behalf, shown on /subprocessors. Hosting and email come from the legal facts above; list the rest here.
+    // Only list a provider that is actually switched on for the live service (a payment provider once billing is open, for example).
+    // Each: name, purpose, data (what it sees), location (where it processes it).
+    'subprocessors' => [],
+
     // null: indexable only when APP_ENV is production. Set SITE_INDEXABLE=false to keep a production-like copy out of search engines.
     'indexable' => env('SITE_INDEXABLE'),
 

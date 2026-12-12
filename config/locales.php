@@ -19,5 +19,7 @@ return [
         'es' => ['name' => 'Español', 'dir' => 'ltr', 'carbon' => 'es'],
         'de' => ['name' => 'Deutsch', 'dir' => 'ltr', 'carbon' => 'de'],
         'fr' => ['name' => 'Français', 'dir' => 'ltr', 'carbon' => 'fr'],
+        // Partly translated (the core screens); anything missing from lang/et.json shows in English. Built by tools/i18n/make_et.py.
+        'et' => ['name' => 'Eesti', 'dir' => 'ltr', 'carbon' => 'et', 'partial' => true],
     ],
 ];

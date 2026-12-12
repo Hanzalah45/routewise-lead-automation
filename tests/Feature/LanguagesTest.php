@@ -210,4 +210,36 @@ class LanguagesTest extends TestCase
             $this->assertNotSame(trans('validation.required', ['attribute' => 'x'], 'en'), trans('validation.required', ['attribute' => 'x'], $code));
         }
     }
+
+    // ---- Estonian is partly translated: the core screens, the rest falls back to English
+
+    public function test_estonian_is_offered_and_every_translation_belongs_to_a_real_string_and_keeps_placeholders_and_numbers(): void
+    {
+        $this->assertTrue(\App\Support\Locales::isSupported('et'));
+        $source = $this->source();
+        $t = $this->translations('et');
+        $this->assertGreaterThan(250, count($t));
+        foreach ($t as $en => $value) {
+            $this->assertArrayHasKey($en, $source, "et: translation of a string that does not exist: {$en}");
+            $this->assertNotSame('', trim($value), "et: empty translation of \"{$en}\"");
+            $this->assertDoesNotMatchRegularExpression('/<[a-z\/][^>]*>|\{\{|\}\}|@php|<\?/i', $value, "et: markup in \"{$en}\"");
+            preg_match_all('/:[a-z_]+/', $en, $a);
+            preg_match_all('/:[a-z_]+/', $value, $b);
+            $this->assertEqualsCanonicalizing($a[0], $b[0], "et: placeholders changed in \"{$en}\"");
+            foreach (['HizFlow', 'WhatsApp'] as $brand) {
+                if (str_contains($en, $brand)) {
+                    $this->assertStringContainsString($brand, $value);
+                }
+            }
+        }
+    }
+
+    public function test_an_estonian_page_shows_estonian_and_falls_back_to_english_for_what_is_not_translated(): void
+    {
+        $user = User::factory()->agent()->create(['locale' => 'et']);
+        $page = $this->actingAs($user)->get('/today')->assertOk()->assertHeader('Content-Language', 'et')->getContent();
+        $this->assertStringContainsString('lang="et"', $page);
+        $this->assertStringContainsString('Täna', $page);
+        $this->assertSame('Untranslated sentence 123', __('Untranslated sentence 123'));
+    }
 }

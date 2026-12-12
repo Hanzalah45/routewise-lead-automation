@@ -36,3 +36,9 @@ A team member's own address is refused here (remove them on the People page). Ev
 
 ## Tests
 `tests/Feature/PrivacyRequestsTest.php` covers input handling (emails, phone formats, junk), who may use it, finding, the download, erasing in every table, other people and other workspaces untouched, a waiting lead stopping its clock, reopening refused, and the audit trail keeping no personal details.
+
+
+## Consent log, retention and the legal pages
+- **Consent log:** every lead that arrives with a yes or no to being contacted, every later change of that answer, and every do-not-contact entry is written to `consent_logs` (who: a one-way fingerprint of the email or phone, never the address; what: granted or withdrawn; where from; when). It survives an erasure on purpose, as proof, because it identifies nobody. A person's data export includes their consent history.
+- **Retention of closed leads:** set `HIZFLOW_LEAD_RETENTION_DAYS` (minimum 30) and `privacy:purge-stale-leads` (daily, 04:30) erases the personal data of leads closed longer ago than that. The lead row stays so reports keep their counts. Leave it empty to keep leads. `php artisan privacy:purge-stale-leads --dry-run` shows what would be erased. Each run is written to the audit log.
+- **Sub-processors and terms:** `/subprocessors` lists hosting and email (from the legal facts) plus anything in `config('site.subprocessors')`. `/dpa/download` serves the data processing terms as a file. Both stay marked as drafts until a lawyer has reviewed them.

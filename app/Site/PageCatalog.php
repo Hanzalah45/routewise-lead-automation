@@ -28,6 +28,7 @@ final class PageCatalog
             'terms' => ['view' => 'site.pages.terms', 'title' => 'Terms of service (draft)', 'description' => 'Draft terms of service for '.config('app.name').': what it does and does not do, your data, payment and liability. Not yet reviewed by a lawyer.', 'nav' => null, 'priority' => '0.2'],
             'privacy' => ['view' => 'site.pages.privacy', 'title' => 'Privacy policy (draft)', 'description' => 'Draft privacy policy: what '.config('app.name').' collects, why, and how to ask for your data. Not yet reviewed by a lawyer.', 'nav' => null, 'priority' => '0.2'],
             'dpa' => ['view' => 'site.pages.dpa', 'title' => 'Data processing terms (draft)', 'description' => 'Draft data processing terms for '.config('app.name').': what the service does with the personal data of a business\'s own customers, and what it promises. Not yet reviewed by a lawyer.', 'nav' => null, 'priority' => '0.2'],
+            'subprocessors' => ['view' => 'site.pages.subprocessors', 'title' => 'Sub-processors', 'description' => 'The companies '.config('app.name').' uses to run the service, what each does with customers\' data, and where. Changes are announced 30 days ahead.', 'nav' => null, 'priority' => '0.2'],
             'cookies' => ['view' => 'site.pages.cookies', 'title' => 'Cookies', 'description' => 'HizFlow sets only the cookies it needs to keep you signed in and safe. No advertising or tracking cookies.', 'nav' => null, 'priority' => '0.2'],
         ];
     }
