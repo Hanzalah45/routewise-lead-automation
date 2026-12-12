@@ -7,5 +7,7 @@ services:
     envVars:
       - key: HIZFLOW_PUBLIC_DEMO
         value: "true"
+      - key: APP_URL
+        value: https://hizflow.com
       - key: APP_NAME
         value: HizFlow
