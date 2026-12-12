@@ -36,7 +36,7 @@ return new class extends Migration
 
         Schema::create('leads', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->foreignId('lead_source_id')->constrained('lead_sources');
             $table->string('external_id')->nullable();
             $table->string('first_name')->nullable();

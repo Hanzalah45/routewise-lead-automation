@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('call_records', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->index()->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->foreignId('lead_id')->nullable()->constrained('leads')->nullOnDelete();
             $table->string('provider', 12)->default('zoom');
             $table->string('provider_call_id', 120);

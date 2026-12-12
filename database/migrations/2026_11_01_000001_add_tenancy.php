@@ -25,7 +25,7 @@ return new class extends Migration
     {
         Schema::create('workspaces', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->string('name', 120);
             $table->string('slug', 140)->unique();
             $table->string('country', 2)->nullable();

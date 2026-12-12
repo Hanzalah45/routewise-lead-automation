@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('unmatched_messages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->index()->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->string('channel', 12);                         // email, whatsapp
             $table->string('from_address', 190);
             $table->string('subject', 190)->nullable();

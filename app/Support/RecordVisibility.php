@@ -110,7 +110,7 @@ class RecordVisibility
             return null;
         }
 
-        return $this->ownerIds["{$workspaceId}:{$user->id}"] ??= Owner::where('user_id', $user->id)->value('id');
+        return $this->ownerIds["{$workspaceId}:{$user->id}"] ??= Owner::where('user_id', $user->id)->orderBy('id')->value('id');
     }
 
     /** Every owner profile in the same team as the signed-in person's own profile. Empty when they have no profile or no team (then "team" behaves like "own"). */

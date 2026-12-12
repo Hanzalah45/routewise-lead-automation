@@ -31,7 +31,7 @@ return new class extends Migration
         Schema::create('call_scores', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->index()->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->foreignId('call_record_id')->constrained('call_records')->cascadeOnDelete();
             $table->unsignedBigInteger('scorer_id');
             $table->unsignedBigInteger('coachee_owner_id')->nullable()->index();   // the owner of the lead when the call was scored

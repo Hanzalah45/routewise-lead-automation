@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('connectors', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->string('kind', 20);                       // hubspot, pipedrive, webhook
             $table->string('name', 80);
             $table->text('credentials');                      // encrypted JSON: token, or address and signing secret

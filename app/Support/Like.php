@@ -28,7 +28,7 @@ final class Like
                 $pattern = self::pattern($word);
                 $all->where(function ($w) use ($columns, $pattern) {
                     foreach ($columns as $column) {
-                        $w->orWhereRaw("{$column} like ? escape '!'", [$pattern]);
+                        $w->orWhereRaw("lower({$column}) like ? escape '!'", [mb_strtolower($pattern)]);   // PostgreSQL's LIKE is case-sensitive, so both sides are lowered
                     }
                 });
             }

@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
             $table->foreignId('lead_id')->constrained()->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->string('name', 150);                // what the person called it, cleaned
             $table->string('path');                     // attachments/{workspace}/{lead}/{uuid}.{ext}
             $table->string('mime', 100);

@@ -10,6 +10,15 @@ use Tests\TestCase;
 /** Not using RefreshDatabase: migrate:fresh cannot run inside its wrapping transaction. */
 class DemoResetTest extends TestCase
 {
+    /** On a real database (not the in-memory SQLite) the reset leaves seeded rows behind that would break every later test, so wipe them. */
+    protected function tearDown(): void
+    {
+        if (\Illuminate\Support\Facades\DB::connection()->getDriverName() !== 'sqlite') {
+            \Illuminate\Support\Facades\Artisan::call('migrate:fresh', ['--force' => true]);
+        }
+        parent::tearDown();
+    }
+
     public function test_reset_rebuilds_and_seeds_a_realistic_workspace(): void
     {
         config(['hizflow.public_demo' => true]);

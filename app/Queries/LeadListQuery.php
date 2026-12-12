@@ -54,8 +54,8 @@ class LeadListQuery
         }
         match ($field->kind) {
             'text' => $q->whereRaw("lower({$expr}) LIKE ? ESCAPE '!'", ['%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($value)).'%']),
-            'number' => is_numeric($value) ? $q->whereRaw("({$expr} + 0) = (? + 0)", [$value]) : $q->whereRaw('1 = 0'),
-            'yes_no' => in_array(strtolower($value), ['yes', '1', 'true'], true) ? $q->whereRaw("{$expr} IN (1, '1', 'true')") : $q->whereRaw("{$expr} IN (0, '0', 'false')"),
+            'number' => is_numeric($value) ? $q->whereRaw(\App\Support\SqlDialect::number($expr).' = '.\App\Support\SqlDialect::number('?'), [$value]) : $q->whereRaw('1 = 0'),
+            'yes_no' => in_array(strtolower($value), ['yes', '1', 'true'], true) ? $q->whereRaw("{$expr} IN (".(\App\Support\SqlDialect::isPgsql() ? '' : '1, ')."'1', 'true')") : $q->whereRaw("{$expr} IN (".(\App\Support\SqlDialect::isPgsql() ? '' : '0, ')."'0', 'false')"),
             default => $q->whereRaw("{$expr} = ?", [$value]),
         };
     }
@@ -100,10 +100,10 @@ class LeadListQuery
             $q->where('received_at', '<=', app(\App\Support\WorkspaceTime::class)->parse(\Illuminate\Support\Carbon::parse($to)->format('Y-m-d').'T23:59')->endOfMinute());
         }
         if ($source = $f['source'] ?? null) {
-            $q->where('lead_source_id', $source);
+            ctype_digit((string) $source) ? $q->where('lead_source_id', $source) : $q->whereRaw('1 = 0');   // text in an id filter matches nothing, on every database
         }
         if ($owner = $f['owner'] ?? null) {
-            $owner === 'none' ? $q->whereNull('owner_id') : $q->where('owner_id', $owner);
+            $owner === 'none' ? $q->whereNull('owner_id') : (ctype_digit((string) $owner) ? $q->where('owner_id', $owner) : $q->whereRaw('1 = 0'));
         }
         if ($sla = $f['sla'] ?? null) {
             match ($sla) {

@@ -90,10 +90,10 @@ class InboundMessages
             }
 
             try {
-                Message::create([
+                \Illuminate\Support\Facades\DB::transaction(fn () => Message::create([
                     'lead_id' => $lead->id, 'direction' => 'out', 'channel' => 'email', 'kind' => 'manual', 'subject' => $subject, 'reply_to' => $from,
                     'body' => Str::limit(trim($body), 5000, ''), 'status' => 'sent', 'sender' => $staff, 'external_id' => $messageId,
-                ]);
+                ]));
             } catch (UniqueConstraintViolationException) {
                 continue;
             }
@@ -125,7 +125,7 @@ class InboundMessages
     public function park(string $channel, string $from, ?string $subject, string $body, ?string $externalId, string $matchState): string
     {
         try {
-            UnmatchedMessage::create(['channel' => $channel, 'from_address' => mb_substr($from, 0, 190), 'subject' => $subject, 'body' => Str::limit($body, 5000, ''), 'external_id' => $externalId, 'match_state' => $matchState, 'received_at' => now()]);
+            \Illuminate\Support\Facades\DB::transaction(fn () => UnmatchedMessage::create(['channel' => $channel, 'from_address' => mb_substr($from, 0, 190), 'subject' => $subject, 'body' => Str::limit($body, 5000, ''), 'external_id' => $externalId, 'match_state' => $matchState, 'received_at' => now()]));
         } catch (UniqueConstraintViolationException) {
             return 'duplicate';
         }

@@ -55,7 +55,7 @@ class TodayController extends Controller
             ->when($when === 'later', fn ($w) => $w->where('first_response_due_at', '>=', $now->copy()->addMinutes(5)));
 
         // Never more than one page of rows is read: 25 a page by default. NULL deadlines (escalated twice) sort first, then the earliest deadline.
-        $page = \App\Support\Paging::guard((clone $matching)->with(['owner', 'source'])->orderBy('first_response_due_at')->orderBy('id')->paginate(\App\Support\Paging::size())->withQueryString());
+        $page = \App\Support\Paging::guard((clone $matching)->with(['owner', 'source'])->orderByRaw('first_response_due_at IS NOT NULL')->orderBy('first_response_due_at')->orderBy('id')->paginate(\App\Support\Paging::size())->withQueryString());
         $events = $this->recentEvents($page->getCollection()->pluck('id')->all());
 
         $queue = $page->getCollection()->map(fn (Lead $lead) => [

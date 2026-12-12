@@ -29,7 +29,7 @@ class DealBoard
         return $pipeline->stages->map(function (PipelineStage $stage) use ($ownerFilter, $limits) {
             $base = Deal::visible()->where('stage_id', $stage->id);
             if ($ownerFilter) {
-                $ownerFilter === 'none' ? $base->whereNull('owner_id') : $base->where('owner_id', $ownerFilter);
+                $ownerFilter === 'none' ? $base->whereNull('owner_id') : (ctype_digit((string) $ownerFilter) ? $base->where('owner_id', $ownerFilter) : $base->whereRaw('1 = 0'));
             }
 
             $count = (clone $base)->count();

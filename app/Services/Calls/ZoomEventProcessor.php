@@ -309,7 +309,7 @@ class ZoomEventProcessor
     private function claim(string $key): bool
     {
         try {
-            ProviderEvent::create(['provider' => 'zoom', 'event_key' => $key]);
+            \Illuminate\Support\Facades\DB::transaction(fn () => ProviderEvent::create(['provider' => 'zoom', 'event_key' => $key]));   // a savepoint: PostgreSQL aborts the whole transaction on a duplicate key
 
             return true;
         } catch (UniqueConstraintViolationException) {

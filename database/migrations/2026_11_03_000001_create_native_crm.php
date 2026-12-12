@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('companies', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->index()->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->string('name', 160);
             $table->string('domain', 190)->nullable();
             $table->string('industry', 80)->nullable();
@@ -31,7 +31,7 @@ return new class extends Migration
         Schema::create('contacts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->index()->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->foreignId('company_id')->nullable()->constrained('companies')->nullOnDelete();
             $table->string('first_name', 80)->nullable();
             $table->string('last_name', 80)->nullable();
@@ -69,7 +69,7 @@ return new class extends Migration
         Schema::create('deals', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->index()->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->foreignId('pipeline_id')->constrained('pipelines')->cascadeOnDelete();
             $table->foreignId('stage_id')->constrained('pipeline_stages');
             $table->foreignId('contact_id')->nullable()->constrained('contacts')->nullOnDelete();

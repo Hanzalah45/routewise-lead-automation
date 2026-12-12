@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('follow_ups', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->index()->constrained('workspaces')->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->string('uuid', 36)->unique();
             $table->foreignId('lead_id')->constrained('leads')->cascadeOnDelete();
             $table->foreignId('owner_id')->nullable()->constrained('owners')->nullOnDelete();   // who has to do it
             $table->unsignedBigInteger('created_by')->nullable();

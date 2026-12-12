@@ -110,7 +110,7 @@ class SlaService
         $now ??= now();
         $due = Lead::with(['owner', 'source'])->whereNull('closed_at')->whereNull('first_response_at')->whereIn('sla_status', ['pending', 'breached'])
             ->whereNotNull('first_response_due_at')->where('first_response_due_at', '<=', $now)
-            ->whereNotIn('status', self::NOT_COUNTED)->orderBy('first_response_due_at')->limit($limit)->get();
+            ->whereNotIn('status', self::NOT_COUNTED)->orderByRaw('first_response_due_at IS NOT NULL')->orderBy('first_response_due_at')->limit($limit)->get();
 
         $done = 0;
         foreach ($due as $candidate) {

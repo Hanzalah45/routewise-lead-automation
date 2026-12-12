@@ -33,7 +33,7 @@ class ReportController extends Controller
             'lead_source_id', 'COUNT(*) as received',
             SqlDialect::countIf("status NOT IN ({$in})").' as qualified',
             SqlDialect::countIf("tier = 'hot' AND status NOT IN ({$in})").' as hot',
-            SqlDialect::countIf('fast_track = 1').' as fast',
+            SqlDialect::countIf('fast_track = '.SqlDialect::true()).' as fast',
             SqlDialect::countIf(SqlDialect::jsonText('ai', 'intent')." = 'buying'").' as buying',
             SqlDialect::countIf("status = '".Lead::STATUS_SYNCED."'").' as synced',
             SqlDialect::countIf("status IN ({$junkIn})").' as junk',

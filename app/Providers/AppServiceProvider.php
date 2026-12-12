@@ -58,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        \Illuminate\Support\Facades\Validator::resolver(fn ($translator, $data, $rules, $messages, $attributes) => new \App\Support\Validation\SafeValidator($translator, $data, $rules, $messages, $attributes));
+
         // In production every link the app builds (password reset, invitation, verification, billing return) uses the configured address,
         // never whatever Host or X-Forwarded-Host header a request happened to carry.
         if (app()->environment('production') && filled(config('app.url'))) {

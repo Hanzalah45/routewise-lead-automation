@@ -128,7 +128,7 @@ class WhatsAppWebhookController extends Controller
         }
 
         try {
-            $conversations->recordInbound($lead, $text, $id);
+            \Illuminate\Support\Facades\DB::transaction(fn () => $conversations->recordInbound($lead, $text, $id));
         } catch (\Illuminate\Database\UniqueConstraintViolationException) {
             return false;   // the same delivery reached us twice at once and the other copy won: it is stored once
         }

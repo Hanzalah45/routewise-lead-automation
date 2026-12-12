@@ -25,7 +25,7 @@ class ContactList
             $query->whereHas('tags', fn ($t) => $t->where('tags.slug', \App\Models\Tag::slugOf($tag)));
         }
         if ($owner = $filters['owner'] ?? null) {
-            $owner === 'none' ? $query->whereNull('owner_id') : $query->where('owner_id', $owner);
+            $owner === 'none' ? $query->whereNull('owner_id') : (ctype_digit((string) $owner) ? $query->where('owner_id', $owner) : $query->whereRaw('1 = 0'));
         }
 
         return \App\Support\Paging::guard($query->paginate($perPage ?? \App\Support\Paging::size())->withQueryString());
