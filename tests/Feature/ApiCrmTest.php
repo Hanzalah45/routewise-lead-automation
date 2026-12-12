@@ -14,13 +14,13 @@ use App\Models\User;
 use App\Services\Crm\Native\PipelineProvisioner;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Contacts, companies, deals, pipelines and the trash through the API. */
 class ApiCrmTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
 

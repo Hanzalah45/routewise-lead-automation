@@ -67,6 +67,6 @@ class MetaApp
     /** Facebook lead ads can be connected: through the platform's app, or through the company's own. */
     public static function availableForLeads(): bool
     {
-        return (filled(config('routewise.meta.app_secret')) && filled(config('routewise.meta.verify_token'))) || self::isConnected();
+        return (filled(config('hizflow.meta.app_secret')) && filled(config('hizflow.meta.verify_token'))) || self::isConnected();
     }
 }

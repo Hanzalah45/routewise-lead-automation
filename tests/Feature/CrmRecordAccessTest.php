@@ -13,13 +13,13 @@ use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Contacts, companies, deals and the pipeline report follow the same "members see their own" rule as leads. */
 class CrmRecordAccessTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $ana;
     private User $ben;

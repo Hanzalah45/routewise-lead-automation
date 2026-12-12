@@ -1,7 +1,7 @@
 # Billing and entitlements
 
 Status: the **backend is built; nothing can be bought online.** No payment provider is connected, and no card data is ever handled
-by Routewise.
+by HizFlow.
 
 ## What exists
 
@@ -12,7 +12,7 @@ by Routewise.
 | Enforcement | actions and intake | Members (including pending invitations), lead sources, contacts and leads per month are enforced in the backend. |
 | Read-only state | `Workspace::isReadOnly()`, `RequireWorkspace` | An ended trial or an expired plan stays readable; nothing can be changed. |
 | Subscriptions | `subscriptions`, `billing_events` tables | A workspace's paid period and an event log. Platform-level, not tenant-scoped. |
-| Granting a plan | `php artisan routewise:grant-plan <slug> <starter\|growth> --days=30 --reference=INV-1` | An operator switches a plan on for a period, for example after an invoice is paid outside the app. |
+| Granting a plan | `php artisan hizflow:grant-plan <slug> <starter\|growth> --days=30 --reference=INV-1` | An operator switches a plan on for a period, for example after an invoice is paid outside the app. |
 | Expiry | `php artisan billing:expire` (hourly) | Ends paid periods that ran out: the workspace becomes read-only. Nothing is deleted. |
 | Provider seam | `App\Services\Billing\BillingProvider`, `BillingManager` | Add a payment provider by implementing the interface and listing it in `BillingManager`. The default is `none`; unknown names fall back to `none`. |
 | Billing page | `/billing` (admins and owners) | Plan, trial or period end, usage against limits, and an honest "payment not available yet". |
@@ -30,7 +30,7 @@ by Routewise.
 
 ## Choosing a payment provider (not done; needs a person)
 
-Routewise's entity location decides which providers can pay out to it, and that must be checked with each provider's own current
+HizFlow's entity location decides which providers can pay out to it, and that must be checked with each provider's own current
 "supported countries" page and sales or support team. **Nothing below is verified**; it is background knowledge to guide the
 questions, not a recommendation.
 
@@ -40,10 +40,10 @@ questions, not a recommendation.
    Squeezy, FastSpring), a card processor that supports the entity's country, and a local gateway if customers are local.
    Some well-known processors are not available in every country, so do not assume.
 3. Check: fees, payout currency and schedule, tax handling, subscription and trial support, refunds, webhook signing, and whether a
-   card is required for a trial (Routewise's trial needs none).
+   card is required for a trial (HizFlow's trial needs none).
 4. Pick one, implement `BillingProvider` for it (checkout redirect plus a signed webhook that records a `BillingEvent` with the
    provider's event id, so a retried webhook is applied once), and add its webhook route and tests. Until then plans are granted
-   with `routewise:grant-plan`.
+   with `hizflow:grant-plan`.
 
 ## Not built
 

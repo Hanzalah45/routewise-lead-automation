@@ -75,7 +75,7 @@ class MarketingSiteTest extends TestCase
 
     public function test_when_signup_is_off_the_site_offers_a_demo_instead_of_a_dead_signup_link(): void
     {
-        config(['routewise.signup_enabled' => false]);
+        config(['hizflow.signup_enabled' => false]);
 
         $this->get('/')->assertOk()->assertDontSee(route('register'), false)->assertSee('Book a demo');
         $this->get('/pricing')->assertOk()->assertDontSee(route('register'), false);
@@ -256,7 +256,7 @@ class MarketingSiteTest extends TestCase
     public function test_a_valid_contact_request_is_stored_and_emailed_to_the_team_only(): void
     {
         Notification::fake();
-        config(['site.contact_email' => 'team@routewise.example']);
+        config(['site.contact_email' => 'team@hizflow.example']);
 
         $this->contact()->assertRedirect(route('site.contact'))->assertSessionHas('sent');
 
@@ -282,7 +282,7 @@ class MarketingSiteTest extends TestCase
     public function test_bots_get_the_same_answer_but_nothing_is_stored(): void
     {
         Notification::fake();
-        config(['site.contact_email' => 'team@routewise.example']);
+        config(['site.contact_email' => 'team@hizflow.example']);
 
         $this->contact(['hp_website' => 'http://spam.example'])->assertRedirect(route('site.contact'))->assertSessionHas('sent');   // honeypot
         $this->contact([], 0)->assertRedirect(route('site.contact'))->assertSessionHas('sent');                                  // submitted instantly

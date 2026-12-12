@@ -34,7 +34,7 @@ class SuperAdminSeederTest extends TestCase
         (new SuperAdminSeeder)->run();
         $this->app->detectEnvironment(fn () => 'testing');
 
-        config(['routewise.public_demo' => true]);
+        config(['hizflow.public_demo' => true]);
         (new SuperAdminSeeder)->run();
 
         $this->assertDatabaseMissing('users', ['email' => SuperAdminSeeder::EMAIL]);

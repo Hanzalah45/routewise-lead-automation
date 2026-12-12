@@ -14,14 +14,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 use ZipArchive;
 
 /** .xlsx import, "export selected", and what happens to a leaver's leads. */
 class SmallGapsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function lead(string $first, ?Owner $owner = null, string $status = 'routed'): Lead
     {

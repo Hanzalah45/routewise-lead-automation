@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 class GrantPlanCommand extends Command
 {
-    protected $signature = 'routewise:grant-plan {workspace : workspace slug or uuid} {plan : starter or growth} {--days=30 : length of the paid period} {--reference=manual : an invoice or payment reference}';
+    protected $signature = 'hizflow:grant-plan {workspace : workspace slug or uuid} {plan : starter or growth} {--days=30 : length of the paid period} {--reference=manual : an invoice or payment reference}';
 
     protected $description = 'Give a workspace a plan for a period (used while no payment provider is connected).';
 

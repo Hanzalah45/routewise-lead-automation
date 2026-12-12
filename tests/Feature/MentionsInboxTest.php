@@ -11,13 +11,13 @@ use App\Services\Leads\Mentions;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** "@name" inside a note, and the in-app list of what teammates told you. */
 class MentionsInboxTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $mona;
     private User $mia;

@@ -113,7 +113,7 @@ class IntegrationStatus
     private function whatsapp(): array
     {
         $connected = WhatsAppConnection::isConnected();
-        $cfg = config('routewise.messaging.whatsapp');
+        $cfg = config('hizflow.messaging.whatsapp');
         $facts = ['Phone number ID' => $connected ? $this->mask((string) WhatsAppConnection::phoneNumberId()) : 'Not set', 'Access token' => $connected ? 'Stored encrypted, never shown again' : 'Not set',
             'First-message template' => WhatsAppConnection::template()['name'] ?? 'Not set', 'Proven against Meta' => 'No. This app has never sent a message through a live number.',
             'Automatic first reply' => app(EngageSettings::class)->autoReplyEnabled() ? 'On' : 'Off',

@@ -29,8 +29,8 @@ RUN composer dump-autoload --optimize --no-dev --no-scripts \
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
-    APP_NAME=Routewise \
-    ROUTEWISE_PUBLIC_DEMO=true \
+    APP_NAME=HizFlow \
+    HIZFLOW_PUBLIC_DEMO=true \
     DB_CONNECTION=sqlite \
     DB_DATABASE=/var/www/html/database/demo.sqlite \
     SESSION_DRIVER=file \

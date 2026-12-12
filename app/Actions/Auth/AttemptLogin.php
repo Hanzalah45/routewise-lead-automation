@@ -13,7 +13,7 @@ class AttemptLogin
     /** @return bool true when signed in; false when the password was right but a second-step code is still needed (nobody is signed in yet) */
     public function handle(Request $request, string $email, string $password, bool $remember): bool
     {
-        if (config('routewise.public_demo')) {
+        if (config('hizflow.public_demo')) {
             throw RuleViolation::onField('email', 'Password sign-in is disabled on the public demo. Use "Try the demo".');
         }
 

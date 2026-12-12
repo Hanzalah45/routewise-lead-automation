@@ -6,13 +6,13 @@ use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The admin side of the website form: switching it on, the website list, the code, the test, and what a lead shows afterwards. */
 class SourceConnectTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
 
@@ -21,7 +21,7 @@ class SourceConnectTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Ana Agent');
         $this->admin = User::factory()->owner()->create();
@@ -102,7 +102,7 @@ class SourceConnectTest extends TestCase
 
     public function test_facebook_is_explained_as_unavailable_until_the_server_has_a_meta_app(): void
     {
-        config(['routewise.meta.app_secret' => null, 'routewise.meta.verify_token' => null]);
+        config(['hizflow.meta.app_secret' => null, 'hizflow.meta.verify_token' => null]);
 
         $this->actingAs($this->admin)->get("/sources/{$this->src->id}/connect")->assertOk()->assertSee('Not available on this server yet')->assertDontSee('Page access token');
         $this->actingAs($this->admin)->put("/sources/{$this->src->id}/meta", ['meta_page_id' => '1122334455', 'meta_token' => str_repeat('t', 30)])->assertNotFound();
@@ -110,7 +110,7 @@ class SourceConnectTest extends TestCase
 
     public function test_connecting_a_facebook_page_checks_it_with_facebook_and_never_shows_the_token_again(): void
     {
-        config(['routewise.meta.app_secret' => 's', 'routewise.meta.verify_token' => 'v', 'routewise.meta.graph_url' => 'https://graph.test/v21.0']);
+        config(['hizflow.meta.app_secret' => 's', 'hizflow.meta.verify_token' => 'v', 'hizflow.meta.graph_url' => 'https://graph.test/v21.0']);
         \Illuminate\Support\Facades\Http::fake(['graph.test/v21.0/1122334455/subscribed_apps' => \Illuminate\Support\Facades\Http::response(['success' => true]), 'graph.test/v21.0/1122334455*' => \Illuminate\Support\Facades\Http::response(['name' => 'Acme AC Repair'])]);
         $token = 'EAAB'.str_repeat('x', 40);
 
@@ -129,7 +129,7 @@ class SourceConnectTest extends TestCase
 
     public function test_a_token_facebook_refuses_is_explained_and_nothing_is_saved(): void
     {
-        config(['routewise.meta.app_secret' => 's', 'routewise.meta.verify_token' => 'v', 'routewise.meta.graph_url' => 'https://graph.test/v21.0']);
+        config(['hizflow.meta.app_secret' => 's', 'hizflow.meta.verify_token' => 'v', 'hizflow.meta.graph_url' => 'https://graph.test/v21.0']);
         \Illuminate\Support\Facades\Http::fake(['graph.test/*' => \Illuminate\Support\Facades\Http::response(['error' => ['code' => 190, 'message' => 'Invalid OAuth access token.']], 400)]);
 
         $page = $this->actingAs($this->admin)->from("/sources/{$this->src->id}/connect")->followingRedirects()
@@ -141,7 +141,7 @@ class SourceConnectTest extends TestCase
 
     public function test_the_facebook_form_asks_for_plain_things_and_refuses_a_page_used_elsewhere(): void
     {
-        config(['routewise.meta.app_secret' => 's', 'routewise.meta.verify_token' => 'v']);
+        config(['hizflow.meta.app_secret' => 's', 'hizflow.meta.verify_token' => 'v']);
         $this->actingAs($this->admin)->put("/sources/{$this->src->id}/meta", ['meta_page_id' => 'abc', 'meta_token' => 'short'])->assertSessionHasErrors(['meta_page_id', 'meta_token']);
 
         $other = $this->makeWorkspace('Another business');

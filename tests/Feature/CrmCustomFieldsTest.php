@@ -13,13 +13,13 @@ use App\Models\User;
 use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The workspace's own fields on contacts and deals, next to leads. */
 class CrmCustomFieldsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $manager;
     private User $viewer;
@@ -98,7 +98,7 @@ class CrmCustomFieldsTest extends TestCase
 
     public function test_a_leads_answers_carry_over_to_its_contact_and_deal_without_overwriting(): void
     {
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $existing = Contact::create(['first_name' => 'Emma', 'last_name' => 'Anderson', 'email' => 'emma@bright.example', 'owner_id' => $this->owner->id, 'custom' => [(string) $this->service->id => 'Electric']]);
 

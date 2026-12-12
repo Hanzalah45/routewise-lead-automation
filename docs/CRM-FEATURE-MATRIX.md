@@ -1,7 +1,7 @@
-# CRM feature matrix: what 37 competing products offer, and where Routewise stands
+# CRM feature matrix: what 37 competing products offer, and where HizFlow stands
 
 Researched 13 Nov 2026 by five parallel research passes, each reading the vendors' OWN features and pricing pages (and a few official help pages).
-Routewise status comes from `docs/MODULE-CHECKLIST.md` and a check of the models and services in the code on the same day.
+HizFlow status comes from `docs/MODULE-CHECKLIST.md` and a check of the models and services in the code on the same day.
 This is a working document for the owner's decisions. Nothing here is a promise to customers.
 
 ## How to trust this document (read first)
@@ -65,13 +65,13 @@ This is a working document for the owner's decisions. Nothing here is a promise 
 5. Birdeye reports average and median response time per user; no product's pages showed a weekly "missed leads" owner report with honest states (queued, sent, delivered, read), but pages that did not load could hide one.
 6. The all-in-one products (GoHighLevel, Bitrix24, Odoo, Keap, Thryv, HubSpot) win by breadth. They are also the ones where a small business gets lost, which is the "bloated CRM" risk already recorded in the product verdict.
 
-## 3. Feature inventory with Routewise status
+## 3. Feature inventory with HizFlow status
 
 Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **LATER**, **NO** (deliberate: another kind of product), **MISSING** (not built, not yet planned), **CHECK** (verify before the first pilot).
 "Who" lists examples, not every product. "Floor" = nearly every product has it, so a buyer will expect it. "Edge" = few have it. "Skip" = outside our position.
 
 ### 3.1 Getting leads in
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Website form | HubSpot, Zoho, Freshsales, Nutshell, Keap, GoHighLevel, Bitrix24, Insightly, Close, Salesmate, Copper | **BUILT** | Floor |
 | Landing pages and funnels | HubSpot, GoHighLevel, Keap, Nutshell, Bitrix24, ActiveCampaign, Insightly | NO (marketing) | Skip |
@@ -89,7 +89,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Zapier or Make connector | most | LATER | Floor soon |
 
 ### 3.2 Contacts, companies, deals, pipelines
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Contacts, companies, deals | all | **BUILT** | Floor |
 | Visual pipeline (Kanban) | all | **BUILT** | Floor |
@@ -106,7 +106,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Territories | Zoho Ent, Freshsales Pro, Nutshell, Insightly | NO | Skip |
 
 ### 3.3 Tasks, activities, calendar, booking
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Tasks and follow-up reminders | all | **BUILT** | Floor |
 | Daily digest of what is due | Less Annoying CRM, Capsule, Close | **BUILT** (Today queue and next-step email) | Floor |
@@ -119,7 +119,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Time tracking, Gantt, project management | Bitrix24, Insightly, Capsule project boards, Copper | NO | Skip |
 
 ### 3.4 Email
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Two-way sync with the person's own mailbox | nearly all | PARTIAL (inbound address and team BCC); full sync LATER | **Floor** |
 | Email templates and snippets | nearly all | **MISSING** (planned inside #4, not built) | **Floor, build first** |
@@ -130,7 +130,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Deliverability tooling | Smartlead, Lemlist, Instantly | NO | Skip |
 
 ### 3.5 Phone, SMS, WhatsApp, chat inbox
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Click-to-call and call logging | Close, HubSpot, Zoho, Salesmate, Follow Up Boss, Bitrix24, Pipedrive | **BUILT** (Zoom dialer) | Floor |
 | Real phone line with recording | Close, HubSpot, Freshsales, Podium, Follow Up Boss, Salesmate, ServiceTitan, Kommo | **PLAN #6** | Floor in US and UK |
@@ -143,7 +143,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Response-time report by user | Birdeye, Follow Up Boss (claim), LeadSquared | **BUILT** | Edge |
 
 ### 3.6 Automation and routing
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Workflow builder | HubSpot, Zoho, Salesforce Flow, Pipedrive, Close, Freshsales, monday, Insightly | PARTIAL (3 triggers, 4 actions) | Floor; extend LATER |
 | Lead assignment, round robin | Salesforce, Nutshell Growth, Follow Up Boss, LeadSquared, Freshsales, Insightly | **BUILT** (with capacity limits) | Floor |
@@ -154,7 +154,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | AI agents that answer or book | Podium, Birdeye, Close, Kommo, GoHighLevel, Freshsales, Thryv | NO for now (honest-state rule) | Skip for now |
 
 ### 3.7 Reporting
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Standard dashboards and activity reports | all | **BUILT** | Floor |
 | Custom reports and dashboards | HubSpot Pro, Zoho, Salesmate Pro, Copper Business, monday | NO (fixed reports) | Floor on paid tiers |
@@ -165,7 +165,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Natural-language data questions (AI) | Attio, Close, Zoho, monday | NO | Fast-moving |
 
 ### 3.8 Quotes, invoices, payments, products
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Quotes and proposals | Zoho, HubSpot, Salesforce, Dynamics, Nutshell add-on, monday, Odoo, GoHighLevel, ServiceTitan, FieldPulse | NO (integrate later) | Floor for field service; skip for us |
 | Invoices and online payments | Keap, GoHighLevel, Thryv, Bitrix24, vCita, FieldPulse, ServiceTitan | NO (Stripe only for our own billing) | Skip |
@@ -174,7 +174,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Accounting integration (QuickBooks, Xero) | Insightly, Capsule, Close, Copper, Bigin | NO | Edge; LATER |
 
 ### 3.9 Marketing and service
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Email, SMS and social campaigns | HubSpot, Keap, ActiveCampaign, GoHighLevel, Bitrix24, Thryv, Podium | NO (decision) | Skip |
 | Listings, SEO, reputation pages | Thryv, Birdeye, GoHighLevel | NO | Skip |
@@ -183,7 +183,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Surveys and NPS | Kommo, Salesmate, Birdeye | NO | Skip |
 
 ### 3.10 Mobile, integrations, customization, team, data
-| Feature | Who | Routewise | Class |
+| Feature | Who | HizFlow | Class |
 |---|---|---|---|
 | Native iOS and Android app | nearly all | mobile web **BUILT**, installable app (PWA) LATER | **Floor** |
 | Offline mode | Salesforce, Freshsales, LeadSquared | NO | Skip |
@@ -204,7 +204,7 @@ Status words: **BUILT**, **PARTIAL**, **PLAN #n** (place in build order v3), **L
 | Languages and right-to-left | Zoho, Freshsales, Lemlist | RTL **BUILT**, translations LATER | Edge for UAE |
 | Free tier or no-card trial, month-to-month | Capsule, Bigin, Attio, HubSpot, Streak | **BUILT** (trial); policy to decide | Positioning |
 
-## 4. What this means for Routewise
+## 4. What this means for HizFlow
 
 ### 4.1 Where we are already ahead or different
 Reply timers per lead, escalation and automatic reassignment, the Today queue, honest "contacted" (a person must do it), connection watch, the Monday report, the forced next step with chase that stops on reply, and the reply-speed check from a file. Of the 37 products, only Follow Up Boss and LeadSquared documented anything close to the first two, and both are built for other kinds of teams (real estate and education or finance). That is a real gap in the market for small teams, but it rests on pages that loaded and on three assistants' views. The paid pilots are the test.

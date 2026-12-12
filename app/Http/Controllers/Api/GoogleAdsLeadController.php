@@ -38,7 +38,7 @@ class GoogleAdsLeadController extends Controller
     {
         $body = $request->getContent();
         $data = json_decode($body, true);
-        if (! is_array($data) || array_is_list($data) || strlen($body) > (int) config('routewise.max_body_bytes')) {
+        if (! is_array($data) || array_is_list($data) || strlen($body) > (int) config('hizflow.max_body_bytes')) {
             return response()->json(['error' => 'invalid_body'], 400);
         }
         if (! hash_equals($src->googleKey(), (string) ($data['google_key'] ?? ''))) {

@@ -25,7 +25,7 @@ class CrmClient implements CrmGateway
             'country' => $lead->country,
             'owner_id' => $lead->owner?->crm_owner_id,
             'properties' => [
-                'routewise_lead_id' => $lead->uuid,
+                'hizflow_lead_id' => $lead->uuid,
                 'lead_score' => $lead->score,
                 'lead_tier' => $lead->tier,
                 'lead_source' => $lead->source?->slug,

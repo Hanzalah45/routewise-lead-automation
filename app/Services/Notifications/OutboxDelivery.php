@@ -41,7 +41,7 @@ class OutboxDelivery
 
     private function deliver(OutboxMessage $row): string
     {
-        if (config('routewise.public_demo')) {
+        if (config('hizflow.public_demo')) {
             return $this->finish($row, 'skipped', 'Public demo: nothing is ever sent.');
         }
         // A person's own settings (quiet hours, switches) apply to courtesy emails only. A held-back row is left exactly as it is and goes out when the quiet hours end.
@@ -109,7 +109,7 @@ class OutboxDelivery
         if (! $owner->canGetWhatsAppAlerts()) {
             return $this->finish($row, 'skipped', "{$owner->name} has not allowed WhatsApp alerts, or wrote STOP. Email was used.");
         }
-        $limit = (int) config('routewise.whatsapp_alerts_per_person_per_day', 20);
+        $limit = (int) config('hizflow.whatsapp_alerts_per_person_per_day', 20);
         // Only real lead alerts count towards the limit: a "Send a test alert" press has no lead and must not use it up.
         $today = OutboxMessage::where('channel', 'whatsapp')->where('recipient', $row->recipient)->where('status', 'sent')->whereNotNull('lead_id')
             ->where('sent_at', '>=', app(\App\Support\WorkspaceTime::class)->startOfToday())->count();

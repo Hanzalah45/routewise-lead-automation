@@ -13,13 +13,13 @@ use App\Services\Calls\ZoomWebhookVerifier;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Zoom Phone call events: signed delivery, call records, matching to leads, the timeline, review, and what is never assumed. */
 class ZoomCallsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const SECRET = 'zoom-secret-token-abc123XYZ';
     private const LEAD_PHONE = '+14155550142';

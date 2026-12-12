@@ -14,13 +14,13 @@ use App\Support\WorkspaceTime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Planned next actions on leads: scheduling with exact times, completing, moving, reminders, overdue alerts and the lists that show the gaps. */
 class FollowUpTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private Lead $lead;
@@ -171,14 +171,14 @@ class FollowUpTest extends TestCase
         $this->assertNull($future->refresh()->reminded_at);
         $mail = OutboxMessage::where('subject', 'like', 'Follow-up due%')->get();
         $this->assertCount(1, $mail);
-        $this->assertSame('sam.turner@routewise.test', $mail->first()->recipient);
+        $this->assertSame('sam.turner@hizflow.test', $mail->first()->recipient);
         $this->assertSame(1, $this->lead->events()->where('type', 'followup_reminder')->count());
     }
 
     public function test_the_manager_is_told_once_when_a_follow_up_stays_open_past_the_grace_period(): void
     {
-        config(['routewise.followup_grace_minutes' => 60]);
-        Setting::put('sla.manager_email', 'manager@routewise.test');
+        config(['hizflow.followup_grace_minutes' => 60]);
+        Setting::put('sla.manager_email', 'manager@hizflow.test');
         $recent = $this->open(['due_at' => now()->subMinutes(30)]);
         $stale = $this->open(['due_at' => now()->subMinutes(90), 'kind' => 'email']);
 
@@ -190,7 +190,7 @@ class FollowUpTest extends TestCase
         $this->assertNotNull($stale->refresh()->escalated_at);
         $alert = OutboxMessage::where('subject', 'like', 'Follow-up overdue%')->get();
         $this->assertCount(1, $alert);
-        $this->assertSame('manager@routewise.test', $alert->first()->recipient);
+        $this->assertSame('manager@hizflow.test', $alert->first()->recipient);
         $this->assertStringContainsString('The manager was told (recorded in the outbox)', $this->lead->events()->where('type', 'followup_overdue')->firstOrFail()->message);
     }
 

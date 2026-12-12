@@ -19,7 +19,7 @@ use Illuminate\Console\Command;
  */
 class CalibrateScoring extends Command
 {
-    protected $signature = 'routewise:calibrate {csv : Path to a CSV with email and outcome columns} {--min-sample=30 : Minimum leads on each side before a suggestion is trusted} {--workspace= : Workspace slug or id (optional when there is only one)}';
+    protected $signature = 'hizflow:calibrate {csv : Path to a CSV with email and outcome columns} {--min-sample=30 : Minimum leads on each side before a suggestion is trusted} {--workspace= : Workspace slug or id (optional when there is only one)}';
 
     protected $description = 'Compare scoring tiers and rules with real won/lost outcomes and suggest point values (advisory only).';
 

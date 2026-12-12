@@ -10,13 +10,13 @@ use App\Services\Leads\LeadPipeline;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The do-not-contact list: a person who asked to be left alone is never messaged, and a new enquiry from them is held. */
 class DoNotContactTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private User $viewer;

@@ -90,7 +90,7 @@ class LeadRouter
     public function segment(Lead $lead): string
     {
         $title = strtolower((string) $lead->job_title);
-        $senior = collect(config('routewise.seniority_keywords'))->contains(fn ($k) => $title !== '' && str_contains($title, $k));
+        $senior = collect(config('hizflow.seniority_keywords'))->contains(fn ($k) => $title !== '' && str_contains($title, $k));
 
         return ($lead->tier === 'hot' || $senior) ? 'enterprise' : 'smb';
     }

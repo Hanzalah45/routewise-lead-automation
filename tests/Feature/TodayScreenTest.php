@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Today lists who still needs a first reply, most urgent first, for this workspace only. */
 class TodayScreenTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function member(\App\Models\Workspace $workspace): User
     {

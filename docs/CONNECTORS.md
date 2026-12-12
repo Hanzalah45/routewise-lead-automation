@@ -1,6 +1,6 @@
 # Your other tools (layer mode)
 
-Routewise stays the place where leads are answered. A business that already lives in HubSpot or Pipedrive, or keeps leads in a Google Sheet, can have
+HizFlow stays the place where leads are answered. A business that already lives in HubSpot or Pipedrive, or keeps leads in a Google Sheet, can have
 **a copy of every new lead sent there**. Settings > Your other tools (admins and owners only, because it moves customer data out).
 
 ## What is copied, and when
@@ -15,7 +15,7 @@ Routewise stays the place where leads are answered. A business that already live
   A new person is created with standard fields only (no custom property is needed in the client's account). The enquiry goes in as a note.
 - **Pipedrive** (personal API token): finds the person by email (reused, not changed), creates a **Lead** in the Leads Inbox and adds a note. No deal is created; the client decides that.
 - **Web address**: one signed JSON message per lead to any https address: Zapier, Make, n8n, or a Google Apps Script that adds a row to a Sheet.
-  Headers `X-Routewise-Event`, `X-Routewise-Delivery`, `X-Routewise-Signature: sha256=HMAC(body, signing key)`; the body also carries `key` for receivers that cannot read headers (Apps Script).
+  Headers `X-HizFlow-Event`, `X-HizFlow-Delivery`, `X-HizFlow-Signature: sha256=HMAC(body, signing key)`; the body also carries `key` for receivers that cannot read headers (Apps Script).
   The signing key is shown once and can be replaced.
 
 ### Google Sheet script
@@ -25,11 +25,11 @@ function doPost(e) {
   if (d.key !== 'PASTE_YOUR_SIGNING_KEY_HERE') return ContentService.createTextOutput('refused');
   if (d.event !== 'lead.created') return ContentService.createTextOutput('ok');
   var l = d.lead;
-  SpreadsheetApp.getActiveSheet().appendRow([l.received_at, l.name, l.email, l.phone, l.company, l.message, l.source, l.tier, l.score, l.routewise_url]);
+  SpreadsheetApp.getActiveSheet().appendRow([l.received_at, l.name, l.email, l.phone, l.company, l.message, l.source, l.tier, l.score, l.hizflow_url]);
   return ContentService.createTextOutput('ok');
 }
 ```
-Deploy as a Web app, access "Anyone". Apps Script answers a received message with a redirect; Routewise treats that redirect as success only for `script.google.com`.
+Deploy as a Web app, access "Anyone". Apps Script answers a received message with a redirect; HizFlow treats that redirect as success only for `script.google.com`.
 
 ## Safety
 - Details (token, address, signing key) are encrypted at rest and never shown again; the edit page shows only the address's host.

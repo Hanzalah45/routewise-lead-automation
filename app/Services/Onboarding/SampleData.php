@@ -36,7 +36,7 @@ class SampleData
         }
 
         foreach (self::OWNERS as [$name, $slug, $regions]) {
-            Owner::firstOrCreate(['email' => "{$slug}@sample.routewise.example"], ['name' => $name, 'regions' => $regions, 'capacity_per_day' => 20, 'active' => true]);
+            Owner::firstOrCreate(['email' => "{$slug}@sample.hizflow.example"], ['name' => $name, 'regions' => $regions, 'capacity_per_day' => 20, 'active' => true]);
         }
 
         foreach (self::LEADS as [$externalId, $payload]) {
@@ -49,7 +49,7 @@ class SampleData
     {
         $leads = Lead::where('external_id', 'like', 'sample-%')->get();
         $leads->each->delete();
-        Owner::where('email', 'like', '%@sample.routewise.example')->delete();
+        Owner::where('email', 'like', '%@sample.hizflow.example')->delete();
         LeadSource::where('slug', 'like', 'sample-%')->get()->each(fn (LeadSource $s) => $s->leads()->count() === 0 ? $s->delete() : null);
 
         return $leads->count();

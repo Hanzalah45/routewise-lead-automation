@@ -8,13 +8,13 @@ use App\Models\User;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The three dashboards: the team's (admin), a person's own (agent), and the platform's (super admin). */
 class DashboardsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function lead(string $first, array $o = []): Lead
     {

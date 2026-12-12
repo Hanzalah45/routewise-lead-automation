@@ -11,12 +11,12 @@ use App\Services\Engage\SlaMetrics;
 use App\Services\Engage\SlaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class SpeedToLeadTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     protected function setUp(): void
     {
@@ -112,7 +112,7 @@ class SpeedToLeadTest extends TestCase
         $lead->refresh();
         $this->assertNull($lead->owner_id, 'still nobody free');
         $this->assertSame(1, $lead->escalation_level);
-        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@hizflow.test')->where('subject', 'like', 'Deadline missed%')->count());
 
         Owner::query()->update(['active' => true]);   // someone is back
         $this->later(20);
@@ -186,7 +186,7 @@ class SpeedToLeadTest extends TestCase
         $newOwner = Owner::find($lead->owner_id);
         $this->assertSame(1, OutboxMessage::where('channel', 'slack')->where('recipient', '#sales-escalations')->where('lead_id', $lead->id)->count());
         $this->assertSame(1, OutboxMessage::where('channel', 'email')->where('recipient', $newOwner->email)->where('subject', 'like', 'Escalated lead%')->count());
-        $this->assertSame(1, OutboxMessage::where('channel', 'email')->where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+        $this->assertSame(1, OutboxMessage::where('channel', 'email')->where('recipient', 'manager@hizflow.test')->where('subject', 'like', 'Deadline missed%')->count());
     }
 
     public function test_the_second_missed_deadline_alerts_the_manager_once_and_stops(): void
@@ -217,7 +217,7 @@ class SpeedToLeadTest extends TestCase
         $lead->refresh();
         $this->assertSame([$owner, 'breached', 1], [$lead->owner_id, $lead->sla_status, $lead->escalation_level]);
         $this->assertStringContainsString('No other owner', $lead->events->firstWhere('type', 'escalated')->message);
-        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->count());
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@hizflow.test')->count());
         $this->assertSame(0, OutboxMessage::where('subject', 'like', 'Escalated lead%')->count());
     }
 

@@ -15,9 +15,9 @@ let failed = 0;
 const ok = (cond, msg) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); if (!cond) failed++; };
 
 const cases = [
-    { file: 'routewise-form-to-routewise.json', source: 'website', secret: 'whsec_demo_website_000000000000000000000000', mapNode: 'Build payload',
+    { file: 'hizflow-form-to-hizflow.json', source: 'website', secret: 'whsec_demo_website_000000000000000000000000', mapNode: 'Build payload',
       input: { body: { name: 'Olivia Voss', email: `olivia.voss+${Date.now()}@helix-labs.example`, phone: '+44 20 7946 0123', company: 'Helix Labs', job_title: 'Head of Growth', country: 'GB', message: 'Pricing and a demo please, we are choosing a tool this month.', consent: 'on', submission_id: `form-${Date.now()}` } } },
-    { file: 'routewise-typeform-to-routewise.json', source: 'typeform', secret: 'whsec_demo_typeform_000000000000000000000000', mapNode: 'Map Typeform answers',
+    { file: 'hizflow-typeform-to-hizflow.json', source: 'typeform', secret: 'whsec_demo_typeform_000000000000000000000000', mapNode: 'Map Typeform answers',
       input: { body: { form_response: { token: `tf-${Date.now()}`, answers: [
           { field: { ref: 'name' }, text: 'Owen Marsh' }, { field: { ref: 'email' }, email: `owen.marsh+${Date.now()}@brightline-energy.example` },
           { field: { ref: 'company' }, text: 'Brightline Energy' }, { field: { ref: 'job_title' }, text: 'Director of Sales' },
@@ -45,18 +45,18 @@ for (const c of cases) {
 
     const v1 = createHmac('sha256', c.secret).update(out.toSign).digest('hex');
     const res = await fetch(`${base}/api/v1/webhooks/${c.source}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=${out.t},v1=${v1}` }, body: out.body,
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-HizFlow-Signature': `t=${out.t},v1=${v1}` }, body: out.body,
     });
     const json = await res.json().catch(() => ({}));
     ok(res.status === 201 && json.id, `${c.file}: HizFlow accepted the lead (HTTP ${res.status}, status=${json.status}, tier=${json.tier})`);
 
     const again = await fetch(`${base}/api/v1/webhooks/${c.source}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=${out.t},v1=${v1}` }, body: out.body,
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-HizFlow-Signature': `t=${out.t},v1=${v1}` }, body: out.body,
     });
     ok(again.status === 200 && (await again.json()).replay === true, `${c.file}: a retry of the same submission is a replay, not a second lead`);
 
     const bad = await fetch(`${base}/api/v1/webhooks/${c.source}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=${out.t},v1=${'0'.repeat(64)}` }, body: out.body,
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-HizFlow-Signature': `t=${out.t},v1=${'0'.repeat(64)}` }, body: out.body,
     });
     ok(bad.status === 401, `${c.file}: a wrong signature is refused (HTTP ${bad.status})`);
 }

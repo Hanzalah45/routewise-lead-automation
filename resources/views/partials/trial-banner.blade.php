@@ -1,6 +1,6 @@
 @php($ws = app(\App\Support\CurrentWorkspace::class)->get())
 @php($tw = $tw ?? false)
-@if($ws && $ws->isTrialing() && ! config('routewise.public_demo'))
+@if($ws && $ws->isTrialing() && ! config('hizflow.public_demo'))
     @if($ws->trialExpired())
         @if($tw)
             <p class="shrink-0 border-b border-late/30 bg-late-soft px-5 py-2 text-[13px] text-late md:px-8" role="alert"><strong>{{ __('Your free trial has ended.') }}</strong> This workspace is read-only. Paid plans are not available yet; <a href="{{ route('site.contact', ['interest' => 'paid_plans']) }}" class="font-medium underline">contact us</a> {{ __('to continue.') }}</p>

@@ -7,13 +7,13 @@ use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The authenticator-app second step: enrolment, sign-in, recovery codes, replay and lock-out. */
 class TwoFactorTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $user;
 
@@ -215,7 +215,7 @@ class TwoFactorTest extends TestCase
 
     public function test_the_second_step_is_not_offered_on_the_public_demo(): void
     {
-        config(['routewise.public_demo' => true]);
+        config(['hizflow.public_demo' => true]);
 
         $this->post('/login', ['email' => $this->user->email, 'password' => 'a-long-password-1'])->assertSessionHasErrors('email');
         $this->assertGuest();

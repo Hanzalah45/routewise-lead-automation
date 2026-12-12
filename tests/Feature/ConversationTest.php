@@ -14,13 +14,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The WhatsApp adapter and webhook were built from Meta's public docs and tested with faked, signed payloads only. */
 class ConversationTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise, \Tests\Support\BindsSentWhatsApp;
+    use RefreshDatabase, SetsUpHizFlow, \Tests\Support\BindsSentWhatsApp;
 
     protected function setUp(): void
     {
@@ -240,13 +240,13 @@ class ConversationTest extends TestCase
 
     public function test_the_channel_is_chosen_from_configuration_and_never_live_in_the_public_demo(): void
     {
-        config(['routewise.messaging.driver' => 'cloud']);
+        config(['hizflow.messaging.driver' => 'cloud']);
         $this->assertInstanceOf(WhatsAppCloudChannel::class, app(MessageChannel::class));
 
-        config(['routewise.public_demo' => true]);
+        config(['hizflow.public_demo' => true]);
         $this->assertInstanceOf(SimulatedChannel::class, app(MessageChannel::class));
 
-        config(['routewise.public_demo' => false]);
+        config(['hizflow.public_demo' => false]);
         \App\Services\Messaging\WhatsAppConnection::disconnect();
         $this->assertInstanceOf(SimulatedChannel::class, app(MessageChannel::class), 'Cloud without credentials stays simulated');
     }
@@ -270,7 +270,7 @@ class ConversationTest extends TestCase
     {
         $this->get('/api/v1/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=vt&hub.challenge=abc123')->assertNotFound();   // not configured yet
 
-        config(['routewise.messaging.whatsapp.verify_token' => 'vt']);
+        config(['hizflow.messaging.whatsapp.verify_token' => 'vt']);
         $this->get('/api/v1/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=vt&hub.challenge=abc123')->assertOk()->assertSee('abc123');
         $this->get('/api/v1/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=abc123')->assertForbidden();
         $this->get('/api/v1/whatsapp/webhook?hub.mode=unsubscribe&hub.verify_token=vt&hub.challenge=abc123')->assertForbidden();
@@ -278,7 +278,7 @@ class ConversationTest extends TestCase
 
     public function test_an_incoming_message_is_stored_once_against_the_lead_with_that_phone_number(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $lead = $this->lead();
 
         $this->waPost($this->waPayload('493055501187', 'Yes please, we are 40 people.'))->assertOk()->assertJsonPath('stored', 1);
@@ -292,7 +292,7 @@ class ConversationTest extends TestCase
 
     public function test_a_message_from_an_unknown_number_or_without_text_is_ignored(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $this->lead();
 
         $this->waPost($this->waPayload('15550000000', 'hello'))->assertOk()->assertJsonPath('stored', 0);
@@ -305,7 +305,7 @@ class ConversationTest extends TestCase
     {
         $this->waPost($this->waPayload('493055501187', 'hi'))->assertNotFound();
 
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $this->lead();
         $this->waPost($this->waPayload('493055501187', 'hi'), 'other-secret')->assertUnauthorized();
         $this->waPost($this->waPayload('493055501187', 'hi'), 'appsecret', 'sha256=deadbeef')->assertUnauthorized();
@@ -314,7 +314,7 @@ class ConversationTest extends TestCase
 
     public function test_delivery_receipts_update_the_status_of_the_message_that_was_sent(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $lead = $this->lead();
         $lead->messages->sole()->update(['external_id' => 'wamid.OUT1', 'status' => 'sent']);
 
@@ -326,7 +326,7 @@ class ConversationTest extends TestCase
 
     public function test_receipts_that_arrive_late_or_twice_never_move_a_message_backwards(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $lead = $this->lead();
         $lead->messages->sole()->update(['external_id' => 'wamid.OUT2', 'status' => 'sent']);
         $receipt = fn (string $s) => ['entry' => [['changes' => [['value' => ['metadata' => ['phone_number_id' => '1'], 'statuses' => [['id' => 'wamid.OUT2', 'status' => $s]]]]]]]];
@@ -343,7 +343,7 @@ class ConversationTest extends TestCase
 
     public function test_a_failure_receipt_for_a_message_that_was_only_sent_is_applied_and_a_receipt_for_an_unknown_id_changes_nothing(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $lead = $this->lead();
         $lead->messages->sole()->update(['external_id' => 'wamid.OUT3', 'status' => 'sent']);
         $receipt = fn (string $id, string $s) => ['entry' => [['changes' => [['value' => ['metadata' => ['phone_number_id' => '1'], 'statuses' => [['id' => $id, 'status' => $s]]]]]]]];

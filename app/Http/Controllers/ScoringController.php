@@ -15,7 +15,7 @@ class ScoringController extends Controller
 {
     public function index(): View
     {
-        return view('scoring.index', ['rules' => ScoringRule::orderBy('sort')->get(), 'tiers' => config('routewise.tiers')]);
+        return view('scoring.index', ['rules' => ScoringRule::orderBy('sort')->get(), 'tiers' => config('hizflow.tiers')]);
     }
 
     public function update(Request $request): RedirectResponse

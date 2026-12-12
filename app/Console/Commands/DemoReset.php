@@ -7,19 +7,19 @@ use Illuminate\Support\Facades\Artisan;
 
 class DemoReset extends Command
 {
-    protected $signature = 'routewise:demo-reset {--force : Run even when ROUTEWISE_PUBLIC_DEMO is off (wipes the database)}';
+    protected $signature = 'hizflow:demo-reset {--force : Run even when HIZFLOW_PUBLIC_DEMO is off (wipes the database)}';
 
     protected $description = 'Wipe and re-seed the public demo workspace.';
 
     public function handle(): int
     {
-        if (app()->isProduction() && ! config('routewise.public_demo')) {
+        if (app()->isProduction() && ! config('hizflow.public_demo')) {
             $this->error('Refusing to reset: this is a production server and it is not the public demo. --force does not override that, because it would wipe real customer data.');
 
             return self::FAILURE;
         }
-        if (! config('routewise.public_demo') && ! $this->option('force')) {
-            $this->error('Refusing to reset: ROUTEWISE_PUBLIC_DEMO is off. Pass --force to wipe this database.');
+        if (! config('hizflow.public_demo') && ! $this->option('force')) {
+            $this->error('Refusing to reset: HIZFLOW_PUBLIC_DEMO is off. Pass --force to wipe this database.');
 
             return self::FAILURE;
         }

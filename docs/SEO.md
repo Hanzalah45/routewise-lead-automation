@@ -1,4 +1,4 @@
-# Routewise SEO: audit, keyword map, technical work and what is still manual
+# HizFlow SEO: audit, keyword map, technical work and what is still manual
 
 Written from the code and from measurements taken in this repository. **No search volumes, difficulty scores, rankings or competitor
 data appear here, because none were available**: web search tools were not used for this work. Anything about demand or competition
@@ -19,7 +19,7 @@ below is a qualitative judgement and is labelled as one.
 
 ## 2. Keyword research, validated against the real product
 
-What Routewise really does today: scores and routes inbound leads, runs a first-response deadline with escalation, saves leads into
+What HizFlow really does today: scores and routes inbound leads, runs a first-response deadline with escalation, saves leads into
 its own early CRM (contacts, companies, a deals board, tasks, CSV, a pipeline report), and runs simple rule-based automations.
 It does **not** offer a statistical forecast, "revenue intelligence", an AI sales assistant, or an AI-native CRM. The reading of
 messages is rule-based; an optional AI provider exists but has not been run live.
@@ -49,7 +49,7 @@ Terms that match what the product does, and are better bets for a small, honest 
 
 | URL | Main search purpose | Notes |
 |---|---|---|
-| `/` | What Routewise is: lead response and routing with a built-in CRM | Brand and product explainer |
+| `/` | What HizFlow is: lead response and routing with a built-in CRM | Brand and product explainer |
 | `/platform` | How lead scoring, routing, the response clock and the built-in CRM work | Sections are anchored so other pages link to the exact part |
 | `/solutions` | Who it is for: agencies, real estate and services, software sales, revenue leaders | Scenarios, not customer stories |
 | `/integrations` | What it connects to and how mature each connection is | Signed webhooks, n8n, the built-in CRM, WhatsApp, with honest status |
@@ -128,7 +128,7 @@ Never send form contents.
 
 ## 7. Content opportunities (not written yet)
 
-- A tutorial on sending form leads into Routewise with n8n (the example workflows exist).
+- A tutorial on sending form leads into HizFlow with n8n (the example workflows exist).
 - "How to set a first-response deadline your team can keep" (partly covered in the speed-to-lead guide).
 - Lead qualification questions to ask in a form.
 - Each needs real examples and, where numbers are quoted, a source. Benchmarks about response times were not written because no

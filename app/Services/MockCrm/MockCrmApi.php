@@ -45,7 +45,7 @@ class MockCrmApi
 
     private function route(string $method, string $path, array $body, array $headers): CrmResponse
     {
-        if (! hash_equals('Bearer '.config('routewise.crm.token'), (string) ($headers['authorization'] ?? ''))) {
+        if (! hash_equals('Bearer '.config('hizflow.crm.token'), (string) ($headers['authorization'] ?? ''))) {
             return new CrmResponse(401, ['error' => 'invalid_token']);
         }
 

@@ -16,7 +16,7 @@ use Throwable;
  */
 class HealthCheck
 {
-    public const HEARTBEAT_KEY = 'routewise.scheduler_heartbeat';
+    public const HEARTBEAT_KEY = 'hizflow.scheduler_heartbeat';
 
     /** @return array{status:string,checked_at:string,checks:array<string,array<string,mixed>>} */
     public function run(): array
@@ -103,13 +103,14 @@ class HealthCheck
     /** Only judged once an operator has set a backup passphrase: then the newest backup must be under 36 hours old. */
     private function backup(): array
     {
-        if (strlen((string) config('routewise.backup.passphrase')) < 16) {
+        if (strlen((string) config('hizflow.backup.passphrase')) < 16) {
             return ['ok' => true, 'configured' => false, 'detail' => 'No backup passphrase is set, so no backups are being taken.'];
         }
-        $newest = app(BackupArchive::class)->newest((string) config('routewise.backup.path'));
+        $newest = app(BackupArchive::class)->newest((string) config('hizflow.backup.path'));
         if (! $newest) {
             return ['ok' => false, 'configured' => true, 'detail' => 'A passphrase is set but no backup exists yet.'];
         }
+        clearstatcache(true, $newest);
         $hours = (int) floor((now()->timestamp - filemtime($newest)) / 3600);
 
         return ['ok' => $hours < 36, 'configured' => true, 'newest_age_hours' => $hours] + ($hours >= 36 ? ['detail' => 'The newest backup is over 36 hours old.'] : []);
@@ -123,7 +124,7 @@ class HealthCheck
             return ['ok' => true, 'detail' => 'Disk space could not be read.'];
         }
         $percent = (int) round($free / $total * 100);
-        $min = (int) config('routewise.health.min_free_disk_percent', 10);
+        $min = (int) config('hizflow.health.min_free_disk_percent', 10);
 
         return ['ok' => $percent >= $min, 'free_percent' => $percent] + ($percent < $min ? ['detail' => "Less than {$min}% of the disk is free."] : []);
     }

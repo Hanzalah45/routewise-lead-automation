@@ -14,13 +14,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Layer mode: a copy of every saved lead goes to the client's own HubSpot, Pipedrive or web address, safely, once, with a log. No real vendor is called in these tests. */
 class ConnectorsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $member;
@@ -32,7 +32,7 @@ class ConnectorsTest extends TestCase
         $this->admin = User::factory()->admin()->create(['name' => 'Ada Admin']);
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         SafeUrl::$resolver = fn (string $host) => ['93.184.216.34'];
-        config(['routewise.crm.backoff_seconds' => [30, 120, 600, 1800]]);
+        config(['hizflow.crm.backoff_seconds' => [30, 120, 600, 1800]]);
     }
 
     protected function tearDown(): void
@@ -363,11 +363,11 @@ class ConnectorsTest extends TestCase
         Http::assertSent(function (HttpRequest $r) use ($lead) {
             $body = $r->body();
             $j = json_decode($body, true);
-            $this->assertSame('sha256='.hash_hmac('sha256', $body, 'rws_test_secret'), $r->header('X-Routewise-Signature')[0]);
-            $this->assertSame('lead.created', $r->header('X-Routewise-Event')[0]);
-            $this->assertSame($lead->uuid, $r->header('X-Routewise-Delivery')[0]);
+            $this->assertSame('sha256='.hash_hmac('sha256', $body, 'rws_test_secret'), $r->header('X-HizFlow-Signature')[0]);
+            $this->assertSame('lead.created', $r->header('X-HizFlow-Event')[0]);
+            $this->assertSame($lead->uuid, $r->header('X-HizFlow-Delivery')[0]);
             $this->assertSame('rws_test_secret', $j['key']);
-            $this->assertSame(['id', 'received_at', 'first_name', 'last_name', 'name', 'email', 'phone', 'company', 'job_title', 'country', 'message', 'source', 'score', 'tier', 'owner', 'tags', 'custom', 'routewise_url'], array_keys($j['lead']));
+            $this->assertSame(['id', 'received_at', 'first_name', 'last_name', 'name', 'email', 'phone', 'company', 'job_title', 'country', 'message', 'source', 'score', 'tier', 'owner', 'tags', 'custom', 'hizflow_url'], array_keys($j['lead']));
             $this->assertSame($lead->uuid, $j['lead']['id']);
             $this->assertSame(['VIP'], $j['lead']['tags']);
             $this->assertSame(['Postcode' => 'SW1A 1AA'], $j['lead']['custom']);
@@ -405,7 +405,7 @@ class ConnectorsTest extends TestCase
         $c = $this->connector('webhook');
         $this->lead();
         $this->actingAs($this->admin)->post("/settings/connectors/{$c->uuid}/test")->assertRedirect()->assertSessionHas('status', fn ($s) => str_contains($s, 'no lead'));
-        Http::assertSent(fn (HttpRequest $r) => $r['event'] === 'routewise.test' && ! isset($r['lead']));
+        Http::assertSent(fn (HttpRequest $r) => $r['event'] === 'hizflow.test' && ! isset($r['lead']));
         $this->assertSame(0, ConnectorDelivery::count());
 
         $this->fake(['hooks.example.com/*' => Http::response('nope', 500)]);
@@ -504,7 +504,7 @@ class ConnectorsTest extends TestCase
 
     public function test_saving_a_lead_queues_its_copies_and_a_failure_there_never_breaks_saving(): void
     {
-        config(['routewise.crm.driver' => 'mock']);
+        config(['hizflow.crm.driver' => 'mock']);
         $this->connector('hubspot');
         $lead = $this->lead('Routed', ['status' => 'routed']);
         $saved = app(\App\Services\Crm\CrmSyncService::class)->sync($lead);

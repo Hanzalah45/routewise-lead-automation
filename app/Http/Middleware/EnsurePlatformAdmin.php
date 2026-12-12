@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The super admin area. Everyone else gets 404, so the area is not even announced. Where two-factor is required (every server except a local or
- * test one, unless ROUTEWISE_SUPERADMIN_2FA says otherwise), a super admin without it is sent to switch it on first.
+ * test one, unless HIZFLOW_SUPERADMIN_2FA says otherwise), a super admin without it is sent to switch it on first.
  */
 class EnsurePlatformAdmin
 {
@@ -17,7 +17,7 @@ class EnsurePlatformAdmin
         $user = $request->user();
         abort_unless($user && $user->is_platform_admin, 404);
 
-        if (config('routewise.superadmin_requires_2fa') && ! $user->hasTwoFactor()) {
+        if (config('hizflow.superadmin_requires_2fa') && ! $user->hasTwoFactor()) {
             return redirect()->route('security.show')->with('error', 'Super admin access needs two-factor sign-in. Switch it on here first.');
         }
 

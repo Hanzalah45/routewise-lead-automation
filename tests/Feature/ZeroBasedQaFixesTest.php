@@ -21,13 +21,13 @@ use App\Support\CurrentWorkspace;
 use App\Support\Tenancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Bugs found when the whole portal was tested again from zero (fresh database, new signup, every role) and by four independent code reviews. Each one stays fixed. */
 class ZeroBasedQaFixesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function lead(array $o = []): Lead
     {
@@ -286,9 +286,9 @@ class ZeroBasedQaFixesTest extends TestCase
 
     public function test_the_mock_crm_route_is_closed_on_a_real_server_with_the_published_default_token(): void
     {
-        config(['routewise.crm.token' => 'mock-crm-demo-token']);
+        config(['hizflow.crm.token' => 'mock-crm-demo-token']);
         $this->app['env'] = 'production';
-        $this->postJson('/api/mock-crm/v1/contacts', [], ['Authorization' => 'Bearer mock-crm-demo-token', 'X-Routewise-Workspace' => $this->workspace->uuid])->assertNotFound();
+        $this->postJson('/api/mock-crm/v1/contacts', [], ['Authorization' => 'Bearer mock-crm-demo-token', 'X-HizFlow-Workspace' => $this->workspace->uuid])->assertNotFound();
         $this->app['env'] = 'testing';
     }
 }

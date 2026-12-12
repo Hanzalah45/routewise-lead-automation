@@ -15,13 +15,13 @@ use App\Services\Notifications\OutboxDelivery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Phase 3: alerts on a team member's own WhatsApp, only with permission, from the workspace's own number, within a daily limit. */
 class WhatsAppStaffAlertsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $agent;
@@ -49,7 +49,7 @@ class WhatsAppStaffAlertsTest extends TestCase
     private function ready(): void
     {
         $this->connectWhatsApp();
-        WhatsAppConnection::saveAlertTemplate('routewise_alert', 'en');
+        WhatsAppConnection::saveAlertTemplate('hizflow_alert', 'en');
     }
 
     private function allow(Owner $o, string $number = '+971 4 555 0188'): Owner
@@ -174,8 +174,8 @@ class WhatsAppStaffAlertsTest extends TestCase
         $this->actingAs($this->admin)->get('/settings/integrations')->assertOk()->assertSee('WhatsApp alerts to your own team')->assertSee(WhatsAppConnection::ALERT_TEMPLATE_TEXT);
 
         $this->actingAs($this->admin)->post('/settings/integrations/whatsapp/alert-template', ['alert_template' => 'Bad Name'])->assertSessionHasErrors('alert_template');
-        $this->actingAs($this->admin)->post('/settings/integrations/whatsapp/alert-template', ['alert_template' => 'routewise_alert', 'alert_language' => 'en_US'])->assertRedirect('/settings/integrations');
-        $this->assertSame(['name' => 'routewise_alert', 'language' => 'en_US'], WhatsAppConnection::alertTemplate());
+        $this->actingAs($this->admin)->post('/settings/integrations/whatsapp/alert-template', ['alert_template' => 'hizflow_alert', 'alert_language' => 'en_US'])->assertRedirect('/settings/integrations');
+        $this->assertSame(['name' => 'hizflow_alert', 'language' => 'en_US'], WhatsAppConnection::alertTemplate());
         $this->assertSame(1, AuditLog::where('action', 'integration.whatsapp_alert_template')->count());
 
         $this->actingAs($this->admin)->post('/settings/integrations/whatsapp/alert-template', ['alert_template' => ''])->assertRedirect();
@@ -325,7 +325,7 @@ class WhatsAppStaffAlertsTest extends TestCase
             $d = $request->data();
 
             return str_contains($request->url(), '/1/messages') && $request->hasHeader('Authorization', 'Bearer t') && $d['to'] === '97145550188' && $d['type'] === 'template'
-                && $d['template']['name'] === 'routewise_alert' && $d['template']['language']['code'] === 'en'
+                && $d['template']['name'] === 'hizflow_alert' && $d['template']['language']['code'] === 'en'
                 && $d['template']['components'][0]['parameters'][0]['text'] === 'Sam'
                 && $d['template']['components'][0]['parameters'][1]['text'] === 'Ellen Fisher was assigned to you (score 82)';
         });
@@ -463,7 +463,7 @@ class WhatsAppStaffAlertsTest extends TestCase
 
     public function test_writing_stop_switches_that_persons_alerts_off_and_is_not_filed_as_a_lead_message(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $this->ready();
         $this->allow($this->sam);
 
@@ -478,7 +478,7 @@ class WhatsAppStaffAlertsTest extends TestCase
 
     public function test_stop_from_a_number_that_is_nobodys_alert_number_is_handled_as_before(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $this->ready();
         $this->allow($this->sam);
 
@@ -490,7 +490,7 @@ class WhatsAppStaffAlertsTest extends TestCase
 
     public function test_an_ordinary_message_from_a_team_member_does_not_opt_them_out(): void
     {
-        config(['routewise.messaging.whatsapp.app_secret' => 'appsecret']);
+        config(['hizflow.messaging.whatsapp.app_secret' => 'appsecret']);
         $this->ready();
         $this->allow($this->sam);
 

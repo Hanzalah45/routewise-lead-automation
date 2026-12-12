@@ -5,7 +5,7 @@ namespace App\Services\Crm;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-/** Talks to a CRM over real HTTP (point ROUTEWISE_CRM_URL at it). */
+/** Talks to a CRM over real HTTP (point HIZFLOW_CRM_URL at it). */
 class HttpTransport implements CrmTransport
 {
     public function __construct(private readonly string $baseUrl, private readonly string $token) {}
@@ -17,7 +17,7 @@ class HttpTransport implements CrmTransport
                 ->withToken($this->token)
                 ->withHeaders($headers)
                 ->acceptJson()
-                ->timeout((int) config('routewise.crm.timeout_seconds'))
+                ->timeout((int) config('hizflow.crm.timeout_seconds'))
                 ->send(strtoupper($method), $path, $method === 'GET' ? ['query' => $body] : ['json' => $body]);
         } catch (ConnectionException $e) {
             throw new CrmTransientException('Could not reach the CRM (connection failed or timed out).');

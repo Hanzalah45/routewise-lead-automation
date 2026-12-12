@@ -16,7 +16,7 @@ use Illuminate\Http\Response;
 
 /**
  * WhatsApp Business Cloud API webhook.
- *  GET  /api/v1/whatsapp/webhook   Meta's one-time verification (hub.challenge), checked against ROUTEWISE_WHATSAPP_VERIFY_TOKEN.
+ *  GET  /api/v1/whatsapp/webhook   Meta's one-time verification (hub.challenge), checked against HIZFLOW_WHATSAPP_VERIFY_TOKEN.
  *  POST /api/v1/whatsapp/webhook   Incoming messages and delivery receipts, verified with X-Hub-Signature-256 (HMAC-SHA256
  *                                  of the raw body with the app secret). Off (404) until the app secret is configured.
  *                                  Each event is filed under the workspace that connected the phone number id in its metadata.
@@ -28,7 +28,7 @@ class WhatsAppWebhookController extends Controller
 
     public function verify(Request $request, ?string $key = null): Response
     {
-        $cfg = config('routewise.messaging.whatsapp');
+        $cfg = config('hizflow.messaging.whatsapp');
         $token = $this->metaApp($key, (string) $cfg['app_secret'], (string) $cfg['verify_token'])['verify'];
         if ($token === '') {
             abort(404);
@@ -43,7 +43,7 @@ class WhatsAppWebhookController extends Controller
 
     public function receive(Request $request, ConversationService $conversations, ?string $key = null): JsonResponse
     {
-        $cfg = config('routewise.messaging.whatsapp');
+        $cfg = config('hizflow.messaging.whatsapp');
         ['secret' => $secret, 'only' => $only] = $this->metaApp($key, (string) $cfg['app_secret'], (string) $cfg['verify_token']);
         if ($secret === '') {
             abort(404);

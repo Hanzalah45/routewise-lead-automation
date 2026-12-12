@@ -2,11 +2,11 @@
 
 For a showcase link in a proposal or portfolio item. Not a production setup.
 
-## What `ROUTEWISE_PUBLIC_DEMO=true` does
+## What `HIZFLOW_PUBLIC_DEMO=true` does
 
 - The login page offers one **Enter the demo workspace** button that signs in the seeded *agent*, never an admin. Password login is disabled.
 - Agents cannot change owners, scoring rules or webhook secrets, so a visitor cannot lock out the demo or read a secret.
-- The data is synthetic. `php artisan routewise:demo-reset` wipes and re-seeds. It runs on every container start and daily at 03:00 (through `schedule:work`). It refuses to run unless the flag is on, or `--force` is passed.
+- The data is synthetic. `php artisan hizflow:demo-reset` wipes and re-seeds. It runs on every container start and daily at 03:00 (through `schedule:work`). It refuses to run unless the flag is on, or `--force` is passed.
 - The same scheduler also runs the CRM retries every minute.
 
 ## Deploy
@@ -27,4 +27,4 @@ For a showcase link in a proposal or portfolio item. Not a production setup.
 
 ## Alternative
 
-Run it locally and share it for a call with a free tunnel (Cloudflare Tunnel or ngrok). Keep `ROUTEWISE_PUBLIC_DEMO=true` while it is public.
+Run it locally and share it for a call with a free tunnel (Cloudflare Tunnel or ngrok). Keep `HIZFLOW_PUBLIC_DEMO=true` while it is public.

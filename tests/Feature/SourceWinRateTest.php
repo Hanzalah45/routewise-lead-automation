@@ -7,13 +7,13 @@ use App\Models\Deal;
 use App\Models\User;
 use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The Source report shows, next to speed and quality, how many deals each source won and its win rate. */
 class SourceWinRateTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private $stages;
     private $pipeline;

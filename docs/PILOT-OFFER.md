@@ -6,7 +6,7 @@ Claude never sends this to anyone. The owner edits, approves and sends it.
 
 ## 1. The offer in one paragraph (for a website, email or call)
 
-Routewise shows you every enquiry that came in, who answered it, how fast, and which ones nobody has answered yet. Every Monday you get one page: where enquiries went missing. If a person has not replied by your deadline, the right person is told, then the manager. Pilot: [CONFIRM: USD 49] per business per month for 60 days, up to 5 team members, we set it up with you, and we meet once a week to look at your numbers. Cancel any time during the pilot. Provider charges (for example WhatsApp or SMS messages) are separate and shown before you turn them on. We do not promise more sales or a particular response time; we promise you can see exactly which enquiries were missed.
+HizFlow shows you every enquiry that came in, who answered it, how fast, and which ones nobody has answered yet. Every Monday you get one page: where enquiries went missing. If a person has not replied by your deadline, the right person is told, then the manager. Pilot: [CONFIRM: USD 49] per business per month for 60 days, up to 5 team members, we set it up with you, and we meet once a week to look at your numbers. Cancel any time during the pilot. Provider charges (for example WhatsApp or SMS messages) are separate and shown before you turn them on. We do not promise more sales or a particular response time; we promise you can see exactly which enquiries were missed.
 
 ## 2. Who it is for (and who it is not)
 

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
  * What happens to a workspace after its trial or paid period is over: it stays readable and exportable for 30 days, the owners are
  * warned a week before the end of that time, and then every record of the workspace is deleted (the promise in the privacy policy).
  *
- * Deleting only happens when ROUTEWISE_AUTO_DELETE is on. With it off, `run()` still marks end dates and sends the warning, and reports what it would delete.
+ * Deleting only happens when HIZFLOW_AUTO_DELETE is on. With it off, `run()` still marks end dates and sends the warning, and reports what it would delete.
  * The demo workspace is never touched. Nothing here keeps personal data: the ledger row holds only the public id, the plan and counts.
  */
 class EndedWorkspaces
@@ -21,8 +21,8 @@ class EndedWorkspaces
     public function run(bool $delete): array
     {
         $out = ['marked' => 0, 'cleared' => 0, 'warned' => 0, 'deleted' => 0, 'would_delete' => 0];
-        $days = max(1, (int) config('routewise.retention.delete_after_days', 30));
-        $warnDays = max(1, min($days - 1, (int) config('routewise.retention.warn_days_before', 7)));
+        $days = max(1, (int) config('hizflow.retention.delete_after_days', 30));
+        $warnDays = max(1, min($days - 1, (int) config('hizflow.retention.warn_days_before', 7)));
 
         foreach (Workspace::where('is_demo', false)->cursor() as $workspace) {
             if (! $workspace->isReadOnly()) {

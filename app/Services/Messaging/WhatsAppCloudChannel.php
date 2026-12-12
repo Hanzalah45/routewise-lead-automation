@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * WhatsApp Business Cloud API (Graph API). The first message to a lead is business-initiated, so WhatsApp only allows an
- * approved TEMPLATE; set ROUTEWISE_WHATSAPP_TEMPLATE to its name (one body variable: the first name). Replies inside the
+ * approved TEMPLATE; set HIZFLOW_WHATSAPP_TEMPLATE to its name (one body variable: the first name). Replies inside the
  * 24 hours after the customer writes can be free text. Without a template the first message is sent as text and Meta may refuse it.
  *
  * Built from Meta's public documentation and covered by tests against faked responses.

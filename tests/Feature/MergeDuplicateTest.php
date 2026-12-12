@@ -14,13 +14,13 @@ use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Merging a later enquiry from the same person into the earlier lead: nothing is lost, the earlier lead keeps its owner and clock. */
 class MergeDuplicateTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private User $viewer;

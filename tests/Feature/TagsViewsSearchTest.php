@@ -15,13 +15,13 @@ use App\Services\Crm\Native\PipelineProvisioner;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Tags on leads, saved views of the Leads list, and the one search box. */
 class TagsViewsSearchTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private User $manager;

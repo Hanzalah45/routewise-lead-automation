@@ -9,20 +9,20 @@ use App\Models\WebhookDelivery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Facebook and Instagram Lead Ads: the handshake, the signature, fetching the lead with the Page token, and honest failure handling. Meta is faked. */
 class MetaLeadTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private LeadSource $src;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.meta.app_secret' => 'appsecret', 'routewise.meta.verify_token' => 'verifyme', 'routewise.meta.graph_url' => 'https://graph.test/v21.0']);
+        config(['hizflow.meta.app_secret' => 'appsecret', 'hizflow.meta.verify_token' => 'verifyme', 'hizflow.meta.graph_url' => 'https://graph.test/v21.0']);
         $this->seedScoring();
         $this->owner('Ana Agent');
         $this->src = $this->source('fb-leads');
@@ -53,7 +53,7 @@ class MetaLeadTest extends TestCase
         $this->get('/api/v1/meta/leads?hub_mode=subscribe&hub_verify_token=verifyme&hub_challenge=abc123')->assertOk()->assertSee('abc123');
         $this->get('/api/v1/meta/leads?hub_mode=subscribe&hub_verify_token=wrong&hub_challenge=abc123')->assertForbidden();
 
-        config(['routewise.meta.verify_token' => null, 'routewise.meta.app_secret' => null]);
+        config(['hizflow.meta.verify_token' => null, 'hizflow.meta.app_secret' => null]);
         $this->get('/api/v1/meta/leads?hub_mode=subscribe&hub_verify_token=&hub_challenge=x')->assertNotFound();
         $this->call('POST', '/api/v1/meta/leads', [], [], [], ['CONTENT_TYPE' => 'application/json'], '{}')->assertNotFound();
     }

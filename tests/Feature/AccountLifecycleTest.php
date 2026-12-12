@@ -57,11 +57,11 @@ class AccountLifecycleTest extends TestCase
 
     public function test_signup_can_be_switched_off_and_is_off_in_the_public_demo(): void
     {
-        config(['routewise.signup_enabled' => false]);
+        config(['hizflow.signup_enabled' => false]);
         $this->get('/register')->assertNotFound();
         $this->signup()->assertForbidden();
 
-        config(['routewise.signup_enabled' => true, 'routewise.public_demo' => true]);
+        config(['hizflow.signup_enabled' => true, 'hizflow.public_demo' => true]);
         $this->get('/register')->assertNotFound();
     }
 

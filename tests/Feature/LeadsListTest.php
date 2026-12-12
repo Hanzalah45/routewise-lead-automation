@@ -6,13 +6,13 @@ use App\Models\Lead;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The leads list: the same leads, filters and visibility as the classic page, on the new screen. */
 class LeadsListTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function member(Workspace $workspace): User
     {

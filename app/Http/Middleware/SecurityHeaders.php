@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
  *  - Styles may be inline: the pages use a few inline style attributes, so style-src allows 'unsafe-inline' (a known, accepted trade-off).
  *  - Forms may only post to this app, plus the payment provider's hosted pages when one is connected (a redirect after a form post is
  *    checked against form-action by browsers, so checkout would otherwise be blocked).
- * ROUTEWISE_CSP: enforce (default), report (the browser only reports violations in its console) or off.
+ * HIZFLOW_CSP: enforce (default), report (the browser only reports violations in its console) or off.
  */
 class SecurityHeaders
 {
@@ -36,7 +36,7 @@ class SecurityHeaders
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
-        $mode = (string) config('routewise.csp', 'enforce');
+        $mode = (string) config('hizflow.csp', 'enforce');
         if ($mode !== 'off') {
             $response->headers->set($mode === 'report' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', $this->policy($request, $nonce));
         }

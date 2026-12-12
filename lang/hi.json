@@ -3075,7 +3075,7 @@
  "Written to the provider's documentation and tested with faked responses. Not yet run on a live account.": "प्रदाता के दस्तावेज़ों के अनुसार लिखा गया और नकली प्रतिक्रियाओं से परखा गया। असली खाते पर अभी नहीं चलाया गया।",
  "Wrong number": "गलत नंबर",
  "Wrong number or not a real enquiry": "गलत नंबर या असली पूछताछ नहीं",
- "X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body": "X-Routewise-Signature: sha256=कच्ची बॉडी का HMAC-SHA256",
+ "X-HizFlow-Signature: sha256=HMAC-SHA256 of the raw body": "X-HizFlow-Signature: sha256=कच्ची बॉडी का HMAC-SHA256",
  "XSRF-TOKEN": "XSRF-TOKEN",
  "Yes": "हाँ",
  "Yes, allow contact": "हाँ, संपर्क की अनुमति दें",

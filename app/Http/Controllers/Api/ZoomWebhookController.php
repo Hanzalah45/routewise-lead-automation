@@ -37,7 +37,7 @@ class ZoomWebhookController extends Controller
         }
 
         $raw = $request->getContent();
-        if (strlen($raw) > (int) config('routewise.max_body_bytes')) {
+        if (strlen($raw) > (int) config('hizflow.max_body_bytes')) {
             return response()->json(['error' => 'payload_too_large'], 413);
         }
         $body = json_decode($raw, true);

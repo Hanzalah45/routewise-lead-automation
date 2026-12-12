@@ -10,13 +10,13 @@ use App\Models\Workspace;
 use App\Notifications\WorkspaceInvitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Roles, the last-owner rule, and the invitation flow (including every way a link can be misused). */
 class TeamAccessTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $owner;
 

@@ -75,7 +75,7 @@ function doPost(e) {
   if (d.key !== 'PASTE_YOUR_SIGNING_KEY_HERE') return ContentService.createTextOutput('refused');
   if (d.event !== 'lead.created') return ContentService.createTextOutput('ok');
   var l = d.lead;
-  SpreadsheetApp.getActiveSheet().appendRow([l.received_at, l.name, l.email, l.phone, l.company, l.message, l.source, l.tier, l.score, l.routewise_url]);
+  SpreadsheetApp.getActiveSheet().appendRow([l.received_at, l.name, l.email, l.phone, l.company, l.message, l.source, l.tier, l.score, l.hizflow_url]);
   return ContentService.createTextOutput('ok');
 }
 @endverbatim</pre>

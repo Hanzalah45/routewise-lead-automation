@@ -7,13 +7,13 @@ use App\Models\Contact;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Contacts and Companies lists in the new style: same data, search and workspace walls as before. */
 class ContactsCompaniesListTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function member(Workspace $workspace, string $role = 'admin'): User
     {

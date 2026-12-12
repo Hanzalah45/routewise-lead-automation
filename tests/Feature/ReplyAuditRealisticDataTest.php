@@ -9,13 +9,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\FakeLeadFile;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The reply-speed check against believable made-up businesses whose true answers are known in advance. */
 class ReplyAuditRealisticDataTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const COLS = ['received' => 'Created', 'replied' => 'First reply', 'name' => 'Name', 'value' => 'Value'];
 

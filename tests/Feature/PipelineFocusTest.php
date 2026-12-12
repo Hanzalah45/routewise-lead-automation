@@ -12,13 +12,13 @@ use App\Models\Workspace;
 use App\Services\Crm\Native\PipelineProvisioner;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The new pipeline board shows what the classic deals board shows, to the same people, with the same move action. */
 class PipelineFocusTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private $pipeline;
 

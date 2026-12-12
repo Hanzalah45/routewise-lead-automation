@@ -40,7 +40,7 @@ class WebhookAdapter implements Adapter
 
     public function test(array $secrets): string
     {
-        $this->send($secrets, ['event' => 'routewise.test', 'message' => 'This is a test from HizFlow. No lead was sent.']);
+        $this->send($secrets, ['event' => 'hizflow.test', 'message' => 'This is a test from HizFlow. No lead was sent.']);
 
         return 'The web address answered. A test message (no lead) was sent to it.';
     }
@@ -59,10 +59,10 @@ class WebhookAdapter implements Adapter
         $body = json_encode($message + ['key' => $secret], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         try {
             $response = $this->http()->withBody($body, 'application/json')->withHeaders([
-                'X-Routewise-Event' => $message['event'],
-                'X-Routewise-Delivery' => $deliveryId ?? 'test',
-                'X-Routewise-Signature' => 'sha256='.hash_hmac('sha256', $body, $secret),
-                'User-Agent' => 'Routewise-Connector/1.0',
+                'X-HizFlow-Event' => $message['event'],
+                'X-HizFlow-Delivery' => $deliveryId ?? 'test',
+                'X-HizFlow-Signature' => 'sha256='.hash_hmac('sha256', $body, $secret),
+                'User-Agent' => 'HizFlow-Connector/1.0',
             ])->send('POST', $url, $options);
         } catch (ConnectionException) {
             throw new CrmTransientException('Could not reach the web address (connection failed or timed out).');

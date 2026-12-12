@@ -46,7 +46,7 @@
         @if ($lead->status === 'dead')
             <p class="rounded-xl bg-late-soft px-4 py-3 text-[13.5px] text-late" role="alert"><b>{{ __('This lead is not in the CRM.') }}</b> {{ \App\Support\HumanEvent::crmError($lead->last_error) }} Fix the cause, then use <b>{{ __('Retry CRM sync') }}</b>.</p>
         @elseif ($lead->status === 'retrying')
-            <p class="rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="status"><b>{{ __('Waiting to retry.') }}</b> Attempt {{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }} failed: {{ \App\Support\HumanEvent::crmError($lead->last_error) }} Next attempt {{ $lead->next_retry_at?->diffForHumans() }}.</p>
+            <p class="rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn" role="status"><b>{{ __('Waiting to retry.') }}</b> Attempt {{ $lead->sync_attempts }} of {{ config('hizflow.crm.max_attempts') }} failed: {{ \App\Support\HumanEvent::crmError($lead->last_error) }} Next attempt {{ $lead->next_retry_at?->diffForHumans() }}.</p>
         @elseif ($lead->status === 'held')
             <p class="rounded-xl bg-surface-3 px-4 py-3 text-[13.5px] text-ink-2" role="note"><b>{{ __('Held.') }}</b> {{ __('This person did not consent to be contacted, so the lead is stored but never routed or sent to the CRM.') }}</p>
         @elseif ($lead->status === 'duplicate' && $lead->duplicateOf)
@@ -115,7 +115,7 @@
 
             <section class="border-t border-line px-5 py-6 md:px-8" aria-label="{{ __('Score') }}">
                 <h2 class="{{ $h }}">{{ __('Score') }} <span class="normal-case tracking-normal">{{ __('· rule based, every point is listed') }}</span></h2>
-                <div class="mt-3 flex flex-wrap items-center gap-3"><span class="clock text-[36px] font-medium leading-none">{{ $lead->score }}</span><span class="text-[13px] text-ink-3">{{ __('of 100') }}</span><x-ui.tier :tier="$lead->tier"/><span class="text-[12.5px] text-ink-3">Hot from {{ config('routewise.tiers.hot') }} points, warm from {{ config('routewise.tiers.warm') }}.</span></div>
+                <div class="mt-3 flex flex-wrap items-center gap-3"><span class="clock text-[36px] font-medium leading-none">{{ $lead->score }}</span><span class="text-[13px] text-ink-3">{{ __('of 100') }}</span><x-ui.tier :tier="$lead->tier"/><span class="text-[12.5px] text-ink-3">Hot from {{ config('hizflow.tiers.hot') }} points, warm from {{ config('hizflow.tiers.warm') }}.</span></div>
                 <ul role="list" class="mt-3 max-w-2xl">
                     @forelse ($lead->score_breakdown ?? [] as $line)
                         <li class="flex items-start justify-between gap-3 border-t border-line py-2.5"><span class="min-w-0"><span class="block text-[14px] font-medium">{{ $line['label'] }}</span><span class="block text-[12.5px] text-ink-3">{{ $line['detail'] }}</span></span><span class="clock text-[14px] font-semibold {{ $line['points'] >= 0 ? 'text-ok' : 'text-late' }}">{{ $line['points'] > 0 ? '+' : '' }}{{ $line['points'] }}</span></li>
@@ -195,7 +195,7 @@
                 <dl class="mt-4 grid gap-x-4 gap-y-2 text-[13.5px] sm:grid-cols-[90px_1fr]">
                     <dt class="text-ink-3">{{ __('Contact') }}</dt><dd class="min-w-0 break-words">@if ($crmContact)<a href="{{ route('contacts.show', $crmContact) }}" class="text-accent hover:underline">{{ $crmContact->fullName() }}</a> <span class="text-ink-3">{{ __('in your CRM') }}</span>@elseif ($lead->crm_contact_id)<span class="clock break-all">{{ $lead->crm_contact_id }}</span>@else<span class="text-ink-3">{{ __('Not created') }}</span>@endif</dd>
                     <dt class="text-ink-3">{{ __('Deal') }}</dt><dd class="min-w-0 break-words">@if ($crmDeal)<a href="{{ route('deals.show', $crmDeal) }}" class="text-accent hover:underline">{{ $crmDeal->name }}</a> <span class="text-ink-3">({{ $crmDeal->stage->name ?? '' }})</span>@elseif ($lead->crm_deal_id)<span class="clock break-all">{{ $lead->crm_deal_id }}</span>@else<span class="text-ink-3">{{ __('Not created') }}</span>@endif</dd>
-                    <dt class="text-ink-3">{{ __('Save attempts') }}</dt><dd>{{ $lead->sync_attempts }} of {{ config('routewise.crm.max_attempts') }}</dd>
+                    <dt class="text-ink-3">{{ __('Save attempts') }}</dt><dd>{{ $lead->sync_attempts }} of {{ config('hizflow.crm.max_attempts') }}</dd>
                     @if ($lead->synced_at)<dt class="text-ink-3">{{ __('Saved') }}</dt><dd>{{ app(\App\Support\WorkspaceTime::class)->show($lead->synced_at, 'j M, H:i:s') }}</dd>@endif
                 </dl>
             </section>
@@ -230,7 +230,7 @@
                             <form method="post" action="{{ route('leads.draft', $lead) }}" class="mt-2 flex flex-wrap items-center gap-2">@csrf<input type="hidden" name="channel" value="whatsapp"><button type="submit" class="{{ $btn }}">{{ __('Suggest a draft') }}</button><span class="text-[12.5px] text-ink-3">{{ __('Nothing is sent until you press Send.') }}</span></form>
                             @include('leads.partials.saved-reply-picker', ['channel' => 'whatsapp'])
                         @endif
-                        @if ($channel->isSimulated() && (config('routewise.public_demo') || app()->isLocal()))
+                        @if ($channel->isSimulated() && (config('hizflow.public_demo') || app()->isLocal()))
                             <form method="post" action="{{ route('leads.simulate-reply', $lead) }}" class="mt-3 flex gap-2">@csrf
                                 <label class="sr-only" for="wa-sim">{{ __('Simulated customer reply (required)') }}</label>
                                 <input id="wa-sim" name="body" class="{{ $in }}" maxlength="1000" required placeholder="{{ __('Demo: reply as the customer, e.g. We are 25 people and want to start next month') }}">

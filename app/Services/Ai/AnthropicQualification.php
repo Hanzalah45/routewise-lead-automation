@@ -14,7 +14,7 @@ class AnthropicQualification implements QualificationProvider
     public function qualify(array $input): array
     {
         $response = Http::withHeaders(['x-api-key' => $this->key, 'anthropic-version' => '2023-06-01'])->acceptJson()
-            ->timeout((int) config('routewise.ai.timeout_seconds'))
+            ->timeout((int) config('hizflow.ai.timeout_seconds'))
             ->post(rtrim($this->url, '/').'/messages', [
                 'model' => $this->model, 'max_tokens' => 400, 'temperature' => 0,
                 'system' => $this->systemPrompt(),

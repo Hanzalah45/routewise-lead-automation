@@ -2,7 +2,7 @@
 @section('title', __('Sign in'))
 
 @section('content')
-    @if (config('routewise.public_demo'))
+    @if (config('hizflow.public_demo'))
         <h1 class="text-[22px] font-semibold tracking-[-0.02em]">{{ __('Try the demo') }}</h1>
         <p class="mt-1 mb-6 text-[14px] text-ink-2">{{ __('Opens an agent session in a sample workspace. No sign-up, nothing to type.') }}</p>
         <form method="post" action="{{ route('demo.login') }}">
@@ -29,8 +29,8 @@
                 <div class="mt-3 border-t border-line pt-4">
                     <p class="text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-3">{{ __('Local demo accounts') }}</p>
                     <div class="mt-2 grid gap-1.5">
-                        <button type="button" data-fill="admin@routewise.test" @click="fill" class="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-start text-[13px] transition hover:bg-surface-2"><span><strong class="font-medium">{{ __('Admin') }}</strong> {{ __('· rules, owners, secrets') }}</span><span class="clock text-[12px] text-ink-3">admin@routewise.test</span></button>
-                        <button type="button" data-fill="agent@routewise.test" @click="fill" class="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-start text-[13px] transition hover:bg-surface-2"><span><strong class="font-medium">{{ __('Agent') }}</strong> {{ __('· retry, reassign') }}</span><span class="clock text-[12px] text-ink-3">agent@routewise.test</span></button>
+                        <button type="button" data-fill="admin@hizflow.test" @click="fill" class="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-start text-[13px] transition hover:bg-surface-2"><span><strong class="font-medium">{{ __('Admin') }}</strong> {{ __('· rules, owners, secrets') }}</span><span class="clock text-[12px] text-ink-3">admin@hizflow.test</span></button>
+                        <button type="button" data-fill="agent@hizflow.test" @click="fill" class="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-start text-[13px] transition hover:bg-surface-2"><span><strong class="font-medium">{{ __('Agent') }}</strong> {{ __('· retry, reassign') }}</span><span class="clock text-[12px] text-ink-3">agent@hizflow.test</span></button>
                     </div>
                     <p class="mt-2 text-[12px] text-ink-3">{{ __('Seeded for local development only.') }}</p>
                 </div>
@@ -38,7 +38,7 @@
         </form>
         <p class="mt-6 text-[13.5px] text-ink-2">
             <a href="{{ route('password.request') }}" class="font-medium text-accent hover:underline">{{ __('Forgot your password?') }}</a>
-            @if (config('routewise.signup_enabled'))<span class="mx-1.5 text-ink-3">·</span><a href="{{ route('register') }}" class="font-medium text-accent hover:underline">{{ __('Start a free trial') }}</a>@endif
+            @if (config('hizflow.signup_enabled'))<span class="mx-1.5 text-ink-3">·</span><a href="{{ route('register') }}" class="font-medium text-accent hover:underline">{{ __('Start a free trial') }}</a>@endif
         </p>
     @endif
 @endsection

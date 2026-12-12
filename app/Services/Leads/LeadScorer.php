@@ -33,7 +33,7 @@ class LeadScorer
             $fire('corporate_email', $lead['company_domain']);
         }
 
-        if ($hit = $this->firstMatch($title, config('routewise.seniority_keywords'))) {
+        if ($hit = $this->firstMatch($title, config('hizflow.seniority_keywords'))) {
             $fire('senior_title', "Title contains \"{$hit}\"");
         }
         if (! empty($lead['company'])) {
@@ -42,20 +42,20 @@ class LeadScorer
         if (! empty($lead['phone_e164'])) {
             $fire('phone_provided', $lead['phone_e164']);
         }
-        if ($hit = $this->firstMatch($message, config('routewise.intent_keywords'))) {
+        if ($hit = $this->firstMatch($message, config('hizflow.intent_keywords'))) {
             $fire('intent_keywords', "Message mentions \"{$hit}\"");
         }
         if (mb_strlen($message) >= 80) {
             $fire('long_message', mb_strlen($message).' characters');
         }
-        if (in_array($lead['country'] ?? null, config('routewise.priority_countries'), true)) {
+        if (in_array($lead['country'] ?? null, config('hizflow.priority_countries'), true)) {
             $fire('priority_country', $lead['country']);
         }
         if (empty($lead['first_name']) && empty($lead['last_name'])) {
             $fire('missing_name', 'No name given');
         }
 
-        $spamHit = $this->firstMatch($message.' '.$title, config('routewise.spam_keywords'));
+        $spamHit = $this->firstMatch($message.' '.$title, config('hizflow.spam_keywords'));
         $spam = ($lead['honeypot'] ?? false) || $spamHit !== null;
         if ($spam) {
             $fire('spam_signal', ($lead['honeypot'] ?? false) ? 'Hidden field was filled in' : "Contains \"{$spamHit}\"");
@@ -69,8 +69,8 @@ class LeadScorer
     public function tier(int $score): string
     {
         return match (true) {
-            $score >= config('routewise.tiers.hot') => 'hot',
-            $score >= config('routewise.tiers.warm') => 'warm',
+            $score >= config('hizflow.tiers.hot') => 'hot',
+            $score >= config('hizflow.tiers.warm') => 'warm',
             default => 'cold',
         };
     }

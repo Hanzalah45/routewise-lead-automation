@@ -4,7 +4,7 @@ use App\Http\Controllers\SuperAdmin\SuperAdminController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * The platform operator's area. Only accounts made super admin on the server (php artisan routewise:superadmin) get in; everyone else gets 404.
+ * The platform operator's area. Only accounts made super admin on the server (php artisan hizflow:superadmin) get in; everyone else gets 404.
  * It needs no workspace of its own.
  */
 Route::middleware(['auth', 'verified', 'superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {

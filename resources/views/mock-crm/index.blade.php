@@ -43,7 +43,7 @@
             </dl>
             <pre class="mt-4 overflow-x-auto rounded-xl bg-surface-2 p-4 text-[12.5px] leading-5 text-ink-2" tabindex="0">Base URL   {{ $endpoint }}
 Auth       Authorization: Bearer {{ $token ?? '(platform token, not shown for customer workspaces)' }}
-Workspace  X-Routewise-Workspace: {{ $workspaceId }}
+Workspace  X-HizFlow-Workspace: {{ $workspaceId }}
 
 POST /contacts   upsert by email           201 | 200 | 422
 GET  /contacts   ?email=                   200 | 404

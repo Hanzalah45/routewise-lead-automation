@@ -24,7 +24,7 @@ On any lead that is not a duplicate or spam, the right-hand column has **Same pe
 ## Undo (30 days)
 Every merge, automatic-duplicate or manual, saves a copy of the removed lead and a list of what moved (table `lead_merges`). Under **Same person twice?** the lead that stayed lists its recent merges with **Undo merge**. Undo brings the removed lead back under its old id with every field as it was, sends its history, messages, follow-ups, meetings, calls, alerts, CRM attempt log and delivery log home, takes back the tags and blank-fills the merge added, and removes the note and "merged" line the merge wrote. Things done on the lead that stayed after the merge (new notes, messages) stay there, and a field someone changed after the merge is not reverted.
 - Refused with a reason: already undone, older than 30 days, the lead that stayed is gone or erased, its source was deleted, or the same enquiry was received again since.
-- The saved copy holds personal data, so it is deleted after 30 days (`routewise:prune`) and by a privacy erase of the person (Settings > Privacy requests lists it as "Saved copies of merged leads").
+- The saved copy holds personal data, so it is deleted after 30 days (`hizflow:prune`) and by a privacy erase of the person (Settings > Privacy requests lists it as "Saved copies of merged leads").
 
 ## Not built
 Merging contacts or companies, near-matches (only exact email or phone, as intake already decides), a "possible duplicates" finder, choosing which lead's fields win.

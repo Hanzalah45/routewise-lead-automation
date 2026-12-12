@@ -11,8 +11,8 @@ Module #1 of the build order (13 Nov 2026). Every way a lead can arrive, what gu
 | Manual entry, CSV import | in the app | signed-in person | built earlier |
 
 **Not yet run against live accounts:** Google Ads and Meta. To go live: Google Ads needs the address and key pasted into the lead form's "Webhook integration"
-(Lead delivery). Meta needs one Meta app for the whole platform, with the webhook subscribed to the Page `leadgen` field, `ROUTEWISE_META_APP_SECRET` and
-`ROUTEWISE_META_VERIFY_TOKEN` set on the server (they fall back to the WhatsApp values when it is the same app), and each customer pasting a Page access token
+(Lead delivery). Meta needs one Meta app for the whole platform, with the webhook subscribed to the Page `leadgen` field, `HIZFLOW_META_APP_SECRET` and
+`HIZFLOW_META_VERIFY_TOKEN` set on the server (they fall back to the WhatsApp values when it is the same app), and each customer pasting a Page access token
 that may read leads. Meta app review for lead retrieval may be needed before real customers can connect; check Meta's current rules.
 Meta's first fetch happens while its notice is answered; if Meta is busy the retry job (`FetchMetaLead`) needs a queue worker.
 

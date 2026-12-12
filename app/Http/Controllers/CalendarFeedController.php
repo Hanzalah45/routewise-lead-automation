@@ -66,7 +66,7 @@ class CalendarFeedController extends Controller
             $meetings = $this->meetingsFor($user);
 
             return response(app(IcsBuilder::class)->feed($meetings, $request->getHost(), $workspace->name.' meetings'), 200, [
-                'Content-Type' => 'text/calendar; charset=utf-8', 'Content-Disposition' => 'inline; filename="routewise.ics"', 'X-Content-Type-Options' => 'nosniff',
+                'Content-Type' => 'text/calendar; charset=utf-8', 'Content-Disposition' => 'inline; filename="hizflow.ics"', 'X-Content-Type-Options' => 'nosniff',
                 'Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex',
             ]);
         });

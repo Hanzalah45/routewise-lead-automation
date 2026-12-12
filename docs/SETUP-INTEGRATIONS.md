@@ -7,10 +7,10 @@ Companies connect their own accounts in the app (public guide: `/docs/connect-yo
 | For | Variables | Needed? |
 |---|---|---|
 | Account emails (confirm, reset, invitations) and the default for everything else | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | **Yes** |
-| One shared Meta app (companies then need no Meta app of their own) | `ROUTEWISE_META_APP_SECRET`, `ROUTEWISE_META_VERIFY_TOKEN`, `ROUTEWISE_WHATSAPP_APP_SECRET`, `ROUTEWISE_WHATSAPP_VERIFY_TOKEN` | Optional |
-| Sending WhatsApp for real | `ROUTEWISE_MESSAGING_DRIVER=cloud` | For WhatsApp |
-| A shared AI key | `ROUTEWISE_AI_DRIVER`, `ROUTEWISE_OPENAI_KEY` or `ROUTEWISE_ANTHROPIC_KEY` | Optional |
-| Selling plans | `ROUTEWISE_BILLING_PROVIDER=stripe`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*` | To charge |
+| One shared Meta app (companies then need no Meta app of their own) | `HIZFLOW_META_APP_SECRET`, `HIZFLOW_META_VERIFY_TOKEN`, `HIZFLOW_WHATSAPP_APP_SECRET`, `HIZFLOW_WHATSAPP_VERIFY_TOKEN` | Optional |
+| Sending WhatsApp for real | `HIZFLOW_MESSAGING_DRIVER=cloud` | For WhatsApp |
+| A shared AI key | `HIZFLOW_AI_DRIVER`, `HIZFLOW_OPENAI_KEY` or `HIZFLOW_ANTHROPIC_KEY` | Optional |
+| Selling plans | `HIZFLOW_BILLING_PROVIDER=stripe`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*` | To charge |
 
 A queue worker and the scheduler must run (see `docs/OPERATIONS.md`).
 

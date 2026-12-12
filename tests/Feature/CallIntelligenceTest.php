@@ -19,13 +19,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** What is added to a call after the phone system reported it: outcome and callback, transcript, flags, AI summary, scorecards, coaching, settings and the call report. All against faked services. */
 class CallIntelligenceTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const PHONE = '+14155550142';
     private const SECRET = 'zoom-secret-token-abc123XYZ';
@@ -67,7 +67,7 @@ class CallIntelligenceTest extends TestCase
 
     private function useAi(): void
     {
-        config(['routewise.ai.driver' => 'anthropic', 'routewise.ai.anthropic.key' => self::AI_KEY, 'routewise.public_demo' => false]);
+        config(['hizflow.ai.driver' => 'anthropic', 'hizflow.ai.anthropic.key' => self::AI_KEY, 'hizflow.public_demo' => false]);
     }
 
     private function vtt(): string
@@ -240,7 +240,7 @@ class CallIntelligenceTest extends TestCase
 
     private function openAiSpeech(): void
     {
-        config(['routewise.ai.driver' => 'openai', 'routewise.ai.openai.key' => 'sk-test-secret-speech-key', 'routewise.public_demo' => false]);
+        config(['hizflow.ai.driver' => 'openai', 'hizflow.ai.openai.key' => 'sk-test-secret-speech-key', 'hizflow.public_demo' => false]);
     }
 
     public function test_when_zoom_has_no_transcript_and_openai_is_set_up_the_recording_is_transcribed_and_labelled(): void
@@ -264,9 +264,9 @@ class CallIntelligenceTest extends TestCase
         $this->actingAs(User::factory()->manager()->create())->get("/leads/{$this->lead->uuid}")->assertSee('Machine transcript (OpenAI gpt-4o-mini-transcribe')->assertDontSee('sk-test-secret-speech-key');
     }
 
-    public function test_without_a_speech_to_text_key_no_audio_leaves_routewise(): void
+    public function test_without_a_speech_to_text_key_no_audio_leaves_hizflow(): void
     {
-        config(['routewise.ai.driver' => 'anthropic', 'routewise.ai.anthropic.key' => 'sk-ant-x', 'routewise.ai.openai.key' => 'sk-test-unused', 'routewise.public_demo' => false]);
+        config(['hizflow.ai.driver' => 'anthropic', 'hizflow.ai.anthropic.key' => 'sk-ant-x', 'hizflow.ai.openai.key' => 'sk-test-unused', 'hizflow.public_demo' => false]);
         $call = $this->recorded(['provider_call_id' => 'pc-2', 'started_at' => '2026-10-30 09:00:00']);
         Http::fake(['zoom.us/oauth/token*' => Http::response(['access_token' => 'tok']), 'api.zoom.us/*' => Http::response(['code' => 12001], 400)]);
 
@@ -328,7 +328,7 @@ class CallIntelligenceTest extends TestCase
 
     public function test_without_an_ai_provider_there_is_no_summary_and_the_page_says_why(): void
     {
-        config(['routewise.ai.driver' => 'demo']);
+        config(['hizflow.ai.driver' => 'demo']);
         $call = $this->recorded(['transcript' => '[00:01] hello', 'transcript_state' => 'fetched']);
 
         $this->actingAs(User::factory()->manager()->create())->post("/calls/{$call->uuid}/summary")->assertSessionHas('error');

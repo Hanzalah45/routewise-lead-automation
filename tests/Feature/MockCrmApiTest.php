@@ -4,28 +4,28 @@ namespace Tests\Feature;
 
 use App\Models\MockCrmContact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class MockCrmApiTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function auth(): array
     {
-        return ['Authorization' => 'Bearer '.config('routewise.crm.token'), 'Accept' => 'application/json'] + $this->workspaceHeader();
+        return ['Authorization' => 'Bearer '.config('hizflow.crm.token'), 'Accept' => 'application/json'] + $this->workspaceHeader();
     }
 
     private function workspaceHeader(): array
     {
-        return ['X-Routewise-Workspace' => $this->workspace->uuid];
+        return ['X-HizFlow-Workspace' => $this->workspace->uuid];
     }
 
     public function test_requests_without_the_token_are_unauthorised(): void
     {
         $this->postJson('/api/mock-crm/v1/contacts', ['email' => 'a@b.example'], $this->workspaceHeader())->assertUnauthorized();
         $this->postJson('/api/mock-crm/v1/contacts', ['email' => 'a@b.example'], ['Authorization' => 'Bearer nope'] + $this->workspaceHeader())->assertUnauthorized();
-        $this->postJson('/api/mock-crm/v1/contacts', ['email' => 'a@b.example'], array_merge($this->auth(), ['X-Routewise-Workspace' => 'nope']))->assertStatus(400);
+        $this->postJson('/api/mock-crm/v1/contacts', ['email' => 'a@b.example'], array_merge($this->auth(), ['X-HizFlow-Workspace' => 'nope']))->assertStatus(400);
         $this->assertSame(0, MockCrmContact::count());
     }
 

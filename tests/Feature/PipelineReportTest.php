@@ -10,13 +10,13 @@ use App\Models\User;
 use App\Queries\PipelineReport;
 use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The pipeline report: open value, weighted forecast, win rate, sources that convert, owners and stalled deals. */
 class PipelineReportTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private $stages;
 

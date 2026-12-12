@@ -1,6 +1,6 @@
 # Scope of work, flow by flow, with examples
 
-Last updated: 27 Nov 2026. Product working name in the code: Routewise (new name chosen: HizFlow, rename still to do).
+Last updated: 27 Nov 2026. Product working name in the code: HizFlow (new name chosen: HizFlow, rename still to do).
 Companion file: `docs/PROJECT-SCOPE-AND-TODO.md` (what is done, what is left). This file explains **what the product does, step by step**.
 
 How to read it: each flow says what starts it, what the system does, what a person sees, and a short example. The example business is made up
@@ -24,7 +24,7 @@ a person types a lead in by hand, or a spreadsheet is imported.
 
 **What a person sees:** the lead appears on Today with a countdown. A refused request shows in Deliveries with the reason ("wrong secret", "old timestamp").
 
-**Example:** On Monday 10:00, Mrs Williams fills in the clinic's website form: "Tooth pain, can I come in today?" The form posts to Routewise. The lead is created
+**Example:** On Monday 10:00, Mrs Williams fills in the clinic's website form: "Tooth pain, can I come in today?" The form posts to HizFlow. The lead is created
 with source "Website form" and the page she came from.
 
 **Not proven yet:** Meta and Google Ads intake is built from their documents and tested with fake signed payloads, not on a live account.

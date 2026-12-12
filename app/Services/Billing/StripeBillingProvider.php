@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
  * Stripe Checkout (subscriptions) and the Stripe customer portal, called over Stripe's REST API with the operator's secret key.
  * Written from Stripe's public documentation and tested only against faked responses and locally signed webhooks: it has never talked
  * to a live Stripe account. Card details are typed on Stripe's pages and never reach HizFlow. The secret key is never logged or shown.
- * Enabled only when ROUTEWISE_BILLING_PROVIDER=stripe and the secret key, the webhook signing secret and at least one price id are set.
+ * Enabled only when HIZFLOW_BILLING_PROVIDER=stripe and the secret key, the webhook signing secret and at least one price id are set.
  */
 class StripeBillingProvider implements BillingProvider
 {

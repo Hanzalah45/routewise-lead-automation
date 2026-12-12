@@ -7,13 +7,13 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Support\ActionLine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The lead page: one sentence, one clock, one action, the history. Only for people in the lead's own workspace. */
 class LeadFocusTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function member(Workspace $workspace): User
     {

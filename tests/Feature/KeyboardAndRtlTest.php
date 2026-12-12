@@ -6,13 +6,13 @@ use App\Models\CustomRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\Finder\Finder;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Keyboard use and right-to-left layout of the signed-in app. */
 class KeyboardAndRtlTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     public function test_every_signed_in_page_starts_with_a_skip_link_that_lands_on_the_main_area(): void
     {

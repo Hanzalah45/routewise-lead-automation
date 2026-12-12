@@ -10,13 +10,13 @@ use App\Models\User;
 use App\Queries\PipelineReport;
 use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** More than one pipeline: a second sales path with its own stages, board and deals, next to the default one. */
 class MultiplePipelinesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $member;

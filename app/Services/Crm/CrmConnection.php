@@ -20,7 +20,7 @@ class CrmConnection
     /** @return array<string,mixed> the crm config block for this workspace */
     public static function config(): array
     {
-        $platform = config('routewise.crm');
+        $platform = config('hizflow.crm');
         $workspace = app(CurrentWorkspace::class)->get();
 
         if (! $workspace || $workspace->plan === 'internal') {

@@ -12,13 +12,13 @@ use App\Services\Crm\Native\ContactCsv;
 use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** CSV import and export of contacts, pipeline stage settings, and the links from a lead to its CRM records. */
 class CrmTransferAndPipelineTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
 
@@ -27,7 +27,7 @@ class CrmTransferAndPipelineTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->member = User::factory()->agent()->create();
         $this->admin = User::factory()->admin()->create();
     }

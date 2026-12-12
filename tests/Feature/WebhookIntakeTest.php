@@ -5,12 +5,12 @@ namespace Tests\Feature;
 use App\Models\Lead;
 use App\Models\WebhookDelivery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class WebhookIntakeTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     protected function setUp(): void
     {
@@ -35,7 +35,7 @@ class WebhookIntakeTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', ['outcome' => 'accepted', 'http_status' => 201, 'lead_id' => $lead->id]);
         $this->assertDatabaseHas('mock_crm_contacts', ['email' => 'ellen@northbeam-logistics.example', 'owner_id' => 'own_emm']);
         $this->assertDatabaseHas('outbox_messages', ['channel' => 'slack', 'lead_id' => $lead->id]);
-        $this->assertDatabaseHas('outbox_messages', ['channel' => 'email', 'recipient' => 'emma.anderson@routewise.test']);
+        $this->assertDatabaseHas('outbox_messages', ['channel' => 'email', 'recipient' => 'emma.anderson@hizflow.test']);
     }
 
     public function test_a_wrong_signature_is_rejected_and_nothing_is_stored(): void
@@ -76,7 +76,7 @@ class WebhookIntakeTest extends TestCase
 
         $signature = app(\App\Services\Webhooks\SignatureVerifier::class)->sign($this->secret, $signed);
         $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], $this->transformHeadersToServerVars([
-            'CONTENT_TYPE' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => $signature,
+            'CONTENT_TYPE' => 'application/json', 'HTTP_X_HIZFLOW_SIGNATURE' => $signature,
         ]), $tampered)->assertUnauthorized();
 
         $this->assertSame(0, Lead::count());

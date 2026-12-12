@@ -39,7 +39,7 @@ class WorkspaceFactory
         }
 
         return DB::transaction(function () use ($owner, $attributes, $withSampleData) {
-            $trialDays = (int) config('routewise.trial_days');
+            $trialDays = (int) config('hizflow.trial_days');
 
             $workspace = new Workspace($attributes);
             $workspace->forceFill(['plan' => 'trial', 'status' => 'active', 'trial_ends_at' => $this->trialEnd($owner, $trialDays)])->save();

@@ -52,10 +52,10 @@ class AiConnection
     /** @return array{driver:string,key:string,model:string,url:string,transcribe_model:?string,own:bool}|null */
     public static function resolve(): ?array
     {
-        if (config('routewise.public_demo')) {
+        if (config('hizflow.public_demo')) {
             return null;
         }
-        $cfg = config('routewise.ai');
+        $cfg = config('hizflow.ai');
         $own = self::ownProvider();
         $driver = $own ?? ($cfg['driver'] ?? null);
         if (! isset(self::PROVIDERS[$driver])) {

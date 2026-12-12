@@ -1,10 +1,10 @@
 # Product name shortlist (checked 13 Nov 2026)
 
-"Routewise" is a working title only: the USPTO register shows a live SaaS registration, ROUTEWISE AI (class 42), and an earlier web search found a registered ROUTEWISE word mark. Do not print it on invoices, sign-up or outreach.
+"HizFlow" is a working title only: the USPTO register shows a live SaaS registration, HIZFLOW AI (class 42), and an earlier web search found a registered HIZFLOW word mark. Do not print it on invoices, sign-up or outreach.
 
 ## How each name was checked
 - **.com availability:** Verisign RDAP (the registry itself). "Free" means no registration exists today.
-- **US trademark:** USPTO trademark search, wordmark contains the name. A control search for ROUTEWISE returned real results, so "No results found" is a real answer.
+- **US trademark:** USPTO trademark search, wordmark contains the name. A control search for HIZFLOW returned real results, so "No results found" is a real answer.
 - **Existing products:** web search for the name as a software product.
 - **Not checked** (a lawyer or you must do this): UK IPO and UAE registers (their sites block automated access, not bypassed), EU, social handles, app-store names, similar-sounding marks. Claude can only search; it cannot clear a trademark.
 
@@ -35,4 +35,4 @@ Honest weakness of all of them: "inquiry" is a descriptive word, so the name is 
 2. Search the name on Google, the App Store and Google Play, LinkedIn and Instagram; check the handles you want.
 3. Search UK IPO (search-trademark.service.gov.uk) and the UAE Ministry of Economy trademark search yourself, or ask a lawyer. Do not rely on this document for those two.
 4. Buy the .com yourself. Do not buy before step 1 to 3 are clear.
-5. Tell Claude the final name. The rename is one pass (about 184 occurrences of "Routewise" in screens, emails and config, plus `APP_NAME`), then the email sending domain is verified on the new domain.
+5. Tell Claude the final name. The rename is one pass (about 184 occurrences of "HizFlow" in screens, emails and config, plus `APP_NAME`), then the email sending domain is verified on the new domain.

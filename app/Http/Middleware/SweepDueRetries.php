@@ -25,7 +25,7 @@ class SweepDueRetries
 
     public function terminate(Request $request, Response $response): void
     {
-        if ($request->is('up') || ! Cache::add('routewise:sweep-lock', 1, 20)) {
+        if ($request->is('up') || ! Cache::add('hizflow:sweep-lock', 1, 20)) {
             return;
         }
 

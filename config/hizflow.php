@@ -9,7 +9,7 @@ return [
     | Hosted showcase switch. On: one-click reviewer-level login (password login off),
     | a daily reset is allowed, and the banner reminds visitors the data is synthetic.
     */
-    'public_demo' => (bool) env('ROUTEWISE_PUBLIC_DEMO', false),
+    'public_demo' => (bool) env('HIZFLOW_PUBLIC_DEMO', false),
 
     /*
     |--------------------------------------------------------------------------
@@ -18,54 +18,54 @@ return [
     | Anyone can create an account and a workspace with a free trial. Off on the public demo (no email is sent there).
     | trial_days is the length of the free trial; it is read when a workspace is created.
     */
-    'signup_enabled' => (bool) env('ROUTEWISE_SIGNUP_ENABLED', true),
+    'signup_enabled' => (bool) env('HIZFLOW_SIGNUP_ENABLED', true),
     // Minutes a follow-up may stay open after it falls due before the manager is told (recorded in the outbox).
-    'followup_grace_minutes' => (int) env('ROUTEWISE_FOLLOWUP_GRACE', 60),
+    'followup_grace_minutes' => (int) env('HIZFLOW_FOLLOWUP_GRACE', 60),
     // Content-Security-Policy: enforce (default), report (browser only reports violations) or off.
-    'csp' => env('ROUTEWISE_CSP', 'enforce'),
+    'csp' => env('HIZFLOW_CSP', 'enforce'),
 
     // Super admins must have two-factor sign-in. Off only on a local or test machine unless set explicitly.
-    'superadmin_requires_2fa' => (bool) env('ROUTEWISE_SUPERADMIN_2FA', ! in_array(env('APP_ENV'), ['local', 'testing'], true)),
-    'meeting_reminder_minutes' => (int) env('ROUTEWISE_MEETING_REMINDER', 60),
+    'superadmin_requires_2fa' => (bool) env('HIZFLOW_SUPERADMIN_2FA', ! in_array(env('APP_ENV'), ['local', 'testing'], true)),
+    'meeting_reminder_minutes' => (int) env('HIZFLOW_MEETING_REMINDER', 60),
 
     /*
     |--------------------------------------------------------------------------
     | Health
     |--------------------------------------------------------------------------
     | GET /api/v1/health answers an uptime monitor when sent `Authorization: Bearer <token>`; with no token (or under 24 characters) the
-    | endpoint does not exist. The alert address gets one email an hour at most while `routewise:health --alert` finds a problem.
+    | endpoint does not exist. The alert address gets one email an hour at most while `hizflow:health --alert` finds a problem.
     */
     'health' => [
-        'token' => env('ROUTEWISE_HEALTH_TOKEN'),
-        'alert_email' => env('ROUTEWISE_ALERT_EMAIL'),
-        'min_free_disk_percent' => (int) env('ROUTEWISE_MIN_FREE_DISK_PERCENT', 10),
+        'token' => env('HIZFLOW_HEALTH_TOKEN'),
+        'alert_email' => env('HIZFLOW_ALERT_EMAIL'),
+        'min_free_disk_percent' => (int) env('HIZFLOW_MIN_FREE_DISK_PERCENT', 10),
     ],
 
     /*
     |--------------------------------------------------------------------------
     | Backups
     |--------------------------------------------------------------------------
-    | `php artisan routewise:backup` writes an encrypted file here. The passphrase is separate from APP_KEY and must be kept elsewhere
+    | `php artisan hizflow:backup` writes an encrypted file here. The passphrase is separate from APP_KEY and must be kept elsewhere
     | (a password manager): without it the file cannot be opened. Nothing is copied off the machine automatically.
     */
     'backup' => [
-        'passphrase' => env('ROUTEWISE_BACKUP_PASSPHRASE'),
+        'passphrase' => env('HIZFLOW_BACKUP_PASSPHRASE'),
         'path' => storage_path('app/backups'),
-        'keep' => (int) env('ROUTEWISE_BACKUP_KEEP', 14),
+        'keep' => (int) env('HIZFLOW_BACKUP_KEEP', 14),
     ],
 
-    'trial_days' => (int) env('ROUTEWISE_TRIAL_DAYS', 14),
-    'demo_workspace_slug' => 'routewise-demo',
-    'demo_login_email' => 'agent@routewise.test',
+    'trial_days' => (int) env('HIZFLOW_TRIAL_DAYS', 14),
+    'demo_workspace_slug' => 'hizflow-demo',
+    'demo_login_email' => 'agent@hizflow.test',
 
     /*
     |--------------------------------------------------------------------------
     | Inbound webhooks
     |--------------------------------------------------------------------------
-    | Every request is signed: X-Routewise-Signature: t=<unix seconds>,v1=<hex hmac-sha256(secret, "<t>.<raw body>")>.
+    | Every request is signed: X-HizFlow-Signature: t=<unix seconds>,v1=<hex hmac-sha256(secret, "<t>.<raw body>")>.
     | Requests older (or newer) than the tolerance are rejected to stop replays.
     */
-    'webhook_tolerance_seconds' => (int) env('ROUTEWISE_WEBHOOK_TOLERANCE', 300),
+    'webhook_tolerance_seconds' => (int) env('HIZFLOW_WEBHOOK_TOLERANCE', 300),
     'webhook_rate_limit_per_minute' => 120,
     'max_body_bytes' => 65536,
 
@@ -78,9 +78,9 @@ return [
     */
     'crm' => [
         // native (HizFlow's own CRM, default) | mock (demo sandbox for demos and tests).
-        'driver' => env('ROUTEWISE_CRM_DRIVER', 'native'),
-        'base_url' => env('ROUTEWISE_CRM_URL'),   // mock driver only: empty = call the bundled Mock CRM in-process
-        'token' => env('ROUTEWISE_CRM_TOKEN', 'mock-crm-demo-token'),
+        'driver' => env('HIZFLOW_CRM_DRIVER', 'native'),
+        'base_url' => env('HIZFLOW_CRM_URL'),   // mock driver only: empty = call the bundled Mock CRM in-process
+        'token' => env('HIZFLOW_CRM_TOKEN', 'mock-crm-demo-token'),
         'timeout_seconds' => 8,
         'max_attempts' => 5,
         'backoff_seconds' => [30, 120, 600, 1800],   // wait before attempt 2, 3, 4, 5
@@ -98,7 +98,7 @@ return [
         'minutes' => ['hot' => 5, 'warm' => 30, 'cold' => 240],
         'fast_track_minutes' => 5,        // buying intent with high urgency, whatever the tier
         'second_level_minutes' => 15,     // window given to the new owner before the manager is alerted again
-        'manager_email' => env('ROUTEWISE_MANAGER_EMAIL') ?: 'manager@routewise.test',
+        'manager_email' => env('HIZFLOW_MANAGER_EMAIL') ?: 'manager@hizflow.test',
         'business_hours' => ['enabled' => false, 'start' => '09:00', 'end' => '18:00', 'days' => [1, 2, 3, 4, 5], 'timezone' => null],
     ],
 
@@ -111,11 +111,11 @@ return [
     | The public demo always uses demo.
     */
     'ai' => [
-        'driver' => env('ROUTEWISE_AI_DRIVER', 'demo'),
+        'driver' => env('HIZFLOW_AI_DRIVER', 'demo'),
         'timeout_seconds' => 8,
-        'openai' => ['key' => env('ROUTEWISE_OPENAI_KEY'), 'model' => env('ROUTEWISE_OPENAI_MODEL', 'gpt-4o-mini'), 'url' => env('ROUTEWISE_OPENAI_URL', 'https://api.openai.com/v1'),
-            'transcribe_model' => env('ROUTEWISE_OPENAI_TRANSCRIBE_MODEL', 'gpt-4o-mini-transcribe'), 'transcribe_timeout_seconds' => 90],
-        'anthropic' => ['key' => env('ROUTEWISE_ANTHROPIC_KEY'), 'model' => env('ROUTEWISE_ANTHROPIC_MODEL', 'claude-haiku-5-5'), 'url' => env('ROUTEWISE_ANTHROPIC_URL', 'https://api.anthropic.com/v1')],
+        'openai' => ['key' => env('HIZFLOW_OPENAI_KEY'), 'model' => env('HIZFLOW_OPENAI_MODEL', 'gpt-4o-mini'), 'url' => env('HIZFLOW_OPENAI_URL', 'https://api.openai.com/v1'),
+            'transcribe_model' => env('HIZFLOW_OPENAI_TRANSCRIBE_MODEL', 'gpt-4o-mini-transcribe'), 'transcribe_timeout_seconds' => 90],
+        'anthropic' => ['key' => env('HIZFLOW_ANTHROPIC_KEY'), 'model' => env('HIZFLOW_ANTHROPIC_MODEL', 'claude-haiku-5-5'), 'url' => env('HIZFLOW_ANTHROPIC_URL', 'https://api.anthropic.com/v1')],
     ],
 
     /*
@@ -128,18 +128,18 @@ return [
     */
     // Facebook and Instagram Lead Ads: one Meta app for every customer. Falls back to the WhatsApp app's values when it is the same app.
     'meta' => [
-        'graph_url' => env('ROUTEWISE_META_GRAPH_URL', 'https://graph.facebook.com/v21.0'),
-        'app_secret' => env('ROUTEWISE_META_APP_SECRET') ?: env('ROUTEWISE_WHATSAPP_APP_SECRET'),
-        'verify_token' => env('ROUTEWISE_META_VERIFY_TOKEN') ?: env('ROUTEWISE_WHATSAPP_VERIFY_TOKEN'),
+        'graph_url' => env('HIZFLOW_META_GRAPH_URL', 'https://graph.facebook.com/v21.0'),
+        'app_secret' => env('HIZFLOW_META_APP_SECRET') ?: env('HIZFLOW_WHATSAPP_APP_SECRET'),
+        'verify_token' => env('HIZFLOW_META_VERIFY_TOKEN') ?: env('HIZFLOW_WHATSAPP_VERIFY_TOKEN'),
     ],
 
     'messaging' => [
-        'driver' => env('ROUTEWISE_MESSAGING_DRIVER', 'simulated'),
+        'driver' => env('HIZFLOW_MESSAGING_DRIVER', 'simulated'),
         'auto_reply' => true,
         'brand' => 'our sales team',
         'whatsapp' => [
-            'api_url' => env('ROUTEWISE_WHATSAPP_API_URL', 'https://graph.facebook.com/v21.0'),
-            'app_secret' => env('ROUTEWISE_WHATSAPP_APP_SECRET'), 'verify_token' => env('ROUTEWISE_WHATSAPP_VERIFY_TOKEN'),
+            'api_url' => env('HIZFLOW_WHATSAPP_API_URL', 'https://graph.facebook.com/v21.0'),
+            'app_secret' => env('HIZFLOW_WHATSAPP_APP_SECRET'), 'verify_token' => env('HIZFLOW_WHATSAPP_VERIFY_TOKEN'),
         ],
     ],
 
@@ -148,10 +148,10 @@ return [
     | Retention
     |--------------------------------------------------------------------------
     | A workspace whose trial or paid period ended stays readable and exportable for `delete_after_days`, then all its data is deleted.
-    | The owners are warned `warn_days_before` days ahead. Deleting is OFF until ROUTEWISE_AUTO_DELETE=true (the command only reports what it would do).
+    | The owners are warned `warn_days_before` days ahead. Deleting is OFF until HIZFLOW_AUTO_DELETE=true (the command only reports what it would do).
     */
     'retention' => [
-        'auto_delete' => (bool) env('ROUTEWISE_AUTO_DELETE', false),
+        'auto_delete' => (bool) env('HIZFLOW_AUTO_DELETE', false),
         'delete_after_days' => 30,
         'warn_days_before' => 7,
     ],

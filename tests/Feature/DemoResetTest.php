@@ -12,12 +12,12 @@ class DemoResetTest extends TestCase
 {
     public function test_reset_rebuilds_and_seeds_a_realistic_workspace(): void
     {
-        config(['routewise.public_demo' => true]);
+        config(['hizflow.public_demo' => true]);
 
-        $this->artisan('routewise:demo-reset')->assertSuccessful();
+        $this->artisan('hizflow:demo-reset')->assertSuccessful();
 
-        $agent = User::where('email', 'agent@routewise.test')->firstOrFail();
-        $demo = \App\Models\Workspace::where('slug', 'routewise-demo')->firstOrFail();
+        $agent = User::where('email', 'agent@hizflow.test')->firstOrFail();
+        $demo = \App\Models\Workspace::where('slug', 'hizflow-demo')->firstOrFail();
         $this->assertTrue($demo->is_demo);
         $this->assertSame('member', $agent->roleIn($demo), 'The demo login is a plain member, never an admin');
         app(\App\Support\CurrentWorkspace::class)->set($demo);

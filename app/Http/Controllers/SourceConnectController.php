@@ -110,13 +110,13 @@ class SourceConnectController extends Controller
         }
         $response = app(\Illuminate\Contracts\Http\Kernel::class)->handle(\Illuminate\Http\Request::create(
             $source->formUrl(), 'POST', [], [], [], $headers,
-            json_encode(['name' => 'Test Visitor', 'email' => "test.visitor+{$stamp}@routewise-demo.example", 'phone' => '+1 415 555 0100', 'message' => 'Test message from the HizFlow form check. Please ignore.', 'consent' => true, 'utm_source' => 'form-test', 'page_url' => 'https://example.test/contact'])
+            json_encode(['name' => 'Test Visitor', 'email' => "test.visitor+{$stamp}@hizflow-demo.example", 'phone' => '+1 415 555 0100', 'message' => 'Test message from the HizFlow form check. Please ignore.', 'consent' => true, 'utm_source' => 'form-test', 'page_url' => 'https://example.test/contact'])
         ));
         app()->instance('request', $original);
 
         $json = json_decode($response->getContent(), true) ?? [];
         if (in_array($response->getStatusCode(), [200, 201], true)) {
-            $lead = Lead::where('email', "test.visitor+{$stamp}@routewise-demo.example")->latest('id')->first();
+            $lead = Lead::where('email', "test.visitor+{$stamp}@hizflow-demo.example")->latest('id')->first();
 
             return $lead
                 ? redirect()->route('leads.show', $lead)->with('status', __('The form works. This test message arrived as a lead.'))

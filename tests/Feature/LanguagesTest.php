@@ -7,13 +7,13 @@ use App\Support\Locales;
 use App\Support\WorkspaceTime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Seven languages: how a page picks one, that the choice sticks, that right-to-left pages get the right direction, and that the translation files are complete and safe. */
 class LanguagesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function source(): array
     {

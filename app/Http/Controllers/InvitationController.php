@@ -26,7 +26,7 @@ class InvitationController extends Controller
         if (! $user) {
             redirect()->setIntendedUrl(route('invitations.show', $token));   // come back here after signing in or signing up
 
-            return view('invitations.guest', ['invitation' => $invitation, 'canRegister' => config('routewise.signup_enabled') && ! config('routewise.public_demo')]);
+            return view('invitations.guest', ['invitation' => $invitation, 'canRegister' => config('hizflow.signup_enabled') && ! config('hizflow.public_demo')]);
         }
 
         redirect()->setIntendedUrl(route('invitations.show', $token));   // signing out, or verifying the email, brings the person back here

@@ -39,7 +39,7 @@
                         <p class="lede mt-3">{{ __('Each source has its own endpoint and secret. A request must carry a signature over its body and a fresh timestamp, so a leaked address cannot be used to plant or replay enquiries.') }}</p>
                         <pre class="spec mt-4"><span class="c">{{ __('# every request') }}</span>
 POST  /api/v1/webhooks/<span class="k">{source}</span>
-X-Routewise-Signature: t=<span class="k">&lt;unix seconds&gt;</span>,v1=<span class="k">&lt;hex&gt;</span>
+X-HizFlow-Signature: t=<span class="k">&lt;unix seconds&gt;</span>,v1=<span class="k">&lt;hex&gt;</span>
 
 v1 = HMAC-SHA256( <span class="k">{{ __('secret') }}</span>, "&lt;t&gt;.&lt;raw body&gt;" )
 <span class="c">{{ __('# rejected when the timestamp is more than 300 s from server time') }}</span></pre>

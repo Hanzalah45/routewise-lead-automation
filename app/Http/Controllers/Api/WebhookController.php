@@ -62,13 +62,13 @@ class WebhookController extends Controller
 
             return response()->json(['error' => 'source_disabled'], 403);
         }
-        if (strlen($body) > (int) config('routewise.max_body_bytes')) {
+        if (strlen($body) > (int) config('hizflow.max_body_bytes')) {
             $log('too_large', 413, $src);
 
             return response()->json(['error' => 'payload_too_large'], 413);
         }
 
-        $check = $signatures->verify($src->secret(), $body, $request->header('X-Routewise-Signature'));
+        $check = $signatures->verify($src->secret(), $body, $request->header('X-HizFlow-Signature'));
         if ($check !== SignatureVerifier::OK) {
             $outcome = $check === SignatureVerifier::EXPIRED ? 'expired' : 'invalid_signature';
             $log($outcome, 401, $src, null, $check);

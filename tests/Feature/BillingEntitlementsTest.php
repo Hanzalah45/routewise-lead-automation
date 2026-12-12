@@ -16,13 +16,13 @@ use App\Models\Workspace;
 use App\Services\Billing\Entitlements;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Plans, backend-enforced limits, read-only after a paid period ends, and the Billing page. No payment provider is connected. */
 class BillingEntitlementsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private Workspace $customer;
 
@@ -36,7 +36,7 @@ class BillingEntitlementsTest extends TestCase
         $this->customer->forceFill(['trial_ends_at' => now()->addDays(10)])->save();
         app(\App\Support\CurrentWorkspace::class)->set($this->customer);
         $this->owner = User::factory()->owner()->create();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
     }
 
     private function limits(array $override): void
@@ -176,11 +176,11 @@ class BillingEntitlementsTest extends TestCase
 
     public function test_the_artisan_command_grants_a_plan_by_slug_and_rejects_unknown_ones(): void
     {
-        $this->artisan('routewise:grant-plan', ['workspace' => $this->customer->slug, 'plan' => 'starter', '--days' => 14, '--reference' => 'INV-7'])->assertSuccessful();
+        $this->artisan('hizflow:grant-plan', ['workspace' => $this->customer->slug, 'plan' => 'starter', '--days' => 14, '--reference' => 'INV-7'])->assertSuccessful();
         $this->assertSame('starter', $this->customer->fresh()->plan);
 
-        $this->artisan('routewise:grant-plan', ['workspace' => 'no-such', 'plan' => 'starter'])->assertFailed();
-        $this->artisan('routewise:grant-plan', ['workspace' => $this->customer->slug, 'plan' => 'trial'])->assertFailed();
+        $this->artisan('hizflow:grant-plan', ['workspace' => 'no-such', 'plan' => 'starter'])->assertFailed();
+        $this->artisan('hizflow:grant-plan', ['workspace' => $this->customer->slug, 'plan' => 'trial'])->assertFailed();
     }
 
     public function test_an_ended_paid_period_moves_the_workspace_to_read_only_once(): void

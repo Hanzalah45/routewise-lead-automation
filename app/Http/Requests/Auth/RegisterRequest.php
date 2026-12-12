@@ -12,7 +12,7 @@ class RegisterRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return config('routewise.signup_enabled') && ! config('routewise.public_demo');
+        return config('hizflow.signup_enabled') && ! config('hizflow.public_demo');
     }
 
     public function rules(): array

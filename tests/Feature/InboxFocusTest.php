@@ -7,13 +7,13 @@ use App\Models\Message;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The conversation view of the inbox: who wrote last on the left, the whole thread on the right. */
 class InboxFocusTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     protected function setUp(): void
     {

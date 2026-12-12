@@ -15,13 +15,13 @@ use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Lists must stay honest and fast when a workspace has thousands of rows: bounded pages, true totals, no silent cut-offs. */
 class ListsAtScaleTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function member(Workspace $workspace, string $role = 'admin'): User
     {

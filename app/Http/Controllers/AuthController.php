@@ -27,9 +27,9 @@ class AuthController extends Controller
     /** One-click session for the hosted showcase. It is a seeded agent, never an admin. */
     public function demoLogin(Request $request): RedirectResponse
     {
-        abort_unless(config('routewise.public_demo'), 404);
+        abort_unless(config('hizflow.public_demo'), 404);
 
-        $user = User::where('email', config('routewise.demo_login_email'))->first();
+        $user = User::where('email', config('hizflow.demo_login_email'))->first();
         $workspace = $user?->currentWorkspace();
         abort_unless($user && $workspace && ! $user->isAdmin($workspace), 503, 'The demo is resetting. Try again in a moment.');
 

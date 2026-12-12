@@ -8,15 +8,15 @@ use Illuminate\Console\Command;
 
 class BackupVerifyCommand extends Command
 {
-    protected $signature = 'routewise:backup-verify {file? : A backup file (default: the newest one)}';
+    protected $signature = 'hizflow:backup-verify {file? : A backup file (default: the newest one)}';
 
     protected $description = 'Restore a backup into a throw-away database and check it. Never touches the live database.';
 
     public function handle(BackupArchive $archive, RestoreCheck $check): int
     {
-        $file = $this->argument('file') ?: $archive->newest((string) config('routewise.backup.path'));
+        $file = $this->argument('file') ?: $archive->newest((string) config('hizflow.backup.path'));
         if (! $file) {
-            $this->error('No backup found. Run `php artisan routewise:backup` first.');
+            $this->error('No backup found. Run `php artisan hizflow:backup` first.');
 
             return self::FAILURE;
         }

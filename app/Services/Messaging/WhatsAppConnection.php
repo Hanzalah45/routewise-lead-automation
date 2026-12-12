@@ -107,7 +107,7 @@ class WhatsAppConnection
             return;
         }
         try {
-            $r = Http::withToken($token)->timeout(8)->get(rtrim((string) config('routewise.whatsapp.api_url', 'https://graph.facebook.com/v21.0'), '/').'/'.rawurlencode($phoneNumberId), ['fields' => 'id']);
+            $r = Http::withToken($token)->timeout(8)->get(rtrim((string) config('hizflow.whatsapp.api_url', 'https://graph.facebook.com/v21.0'), '/').'/'.rawurlencode($phoneNumberId), ['fields' => 'id']);
         } catch (\Throwable) {
             throw new \DomainException('Meta could not be reached to check this phone number. Try again in a moment.');
         }

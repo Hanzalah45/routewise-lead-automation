@@ -10,7 +10,7 @@ use RuntimeException;
 
 /**
  * A full logical backup of the database in one encrypted file, written by plain queries so it works on any driver and inside a transaction.
- * The file is encrypted with a passphrase of its own (ROUTEWISE_BACKUP_PASSPHRASE), never with the application key, so losing one does not lose
+ * The file is encrypted with a passphrase of its own (HIZFLOW_BACKUP_PASSPHRASE), never with the application key, so losing one does not lose
  * the other. Encrypted columns inside the database stay encrypted with the application key: a restore needs the same APP_KEY as well.
  * Sessions, cache and the queue are left out on purpose (a restored queue could send things twice). Only meant for databases that fit in memory
  * (the limit below), which covers pilots; a larger database should also use its provider's own snapshots.
@@ -73,7 +73,7 @@ class BackupArchive
         if (! is_dir($dir) && ! mkdir($dir, 0700, true) && ! is_dir($dir)) {
             throw new RuntimeException("Cannot create the backup folder {$dir}.");
         }
-        $path = rtrim($dir, '/\\').DIRECTORY_SEPARATOR.'routewise-'.now()->format('Ymd-His').'.rwbak';
+        $path = rtrim($dir, '/\\').DIRECTORY_SEPARATOR.'hizflow-'.now()->format('Ymd-His').'.rwbak';
         $this->write($path, $manifest, $dataJson);
 
         return [$path, $manifest];
@@ -119,7 +119,7 @@ class BackupArchive
     /** Keeps the newest $keep backups in the folder and deletes the rest. @return int how many were deleted */
     public function prune(string $dir, int $keep): int
     {
-        $files = glob(rtrim($dir, '/\\').DIRECTORY_SEPARATOR.'routewise-*.rwbak') ?: [];
+        $files = glob(rtrim($dir, '/\\').DIRECTORY_SEPARATOR.'hizflow-*.rwbak') ?: [];
         rsort($files);
         $deleted = 0;
         foreach (array_slice($files, max(1, $keep)) as $old) {
@@ -133,7 +133,7 @@ class BackupArchive
 
     public function newest(string $dir): ?string
     {
-        $files = glob(rtrim($dir, '/\\').DIRECTORY_SEPARATOR.'routewise-*.rwbak') ?: [];
+        $files = glob(rtrim($dir, '/\\').DIRECTORY_SEPARATOR.'hizflow-*.rwbak') ?: [];
         rsort($files);
 
         return $files[0] ?? null;
@@ -151,11 +151,11 @@ class BackupArchive
 
     private function encrypter(): Encrypter
     {
-        $passphrase = (string) config('routewise.backup.passphrase');
+        $passphrase = (string) config('hizflow.backup.passphrase');
         if (strlen($passphrase) < 16) {
-            throw new RuntimeException('Set ROUTEWISE_BACKUP_PASSPHRASE to at least 16 characters before taking a backup.');
+            throw new RuntimeException('Set HIZFLOW_BACKUP_PASSPHRASE to at least 16 characters before taking a backup.');
         }
 
-        return new Encrypter(hash_pbkdf2('sha256', $passphrase, 'routewise-backup-v1', 100000, 32, true), 'AES-256-CBC');
+        return new Encrypter(hash_pbkdf2('sha256', $passphrase, 'hizflow-backup-v1', 100000, 32, true), 'AES-256-CBC');
     }
 }

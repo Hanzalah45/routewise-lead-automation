@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as LaravelRoute;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /**
@@ -21,7 +21,7 @@ use Tests\TestCase;
  */
 class RouteSweepTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     /** Pages that are meant to be open to anyone. */
     private const PUBLIC_PREFIXES = ['/', '/platform', '/solutions', '/integrations', '/pricing', '/security', '/availability', '/about', '/terms', '/privacy', '/dpa', '/cookies', '/contact', '/resources',

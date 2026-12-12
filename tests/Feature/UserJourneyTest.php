@@ -79,9 +79,9 @@ class UserJourneyTest extends TestCase
 
         // 8. A real enquiry arrives from her website. A wrong signature is refused; the right one is accepted.
         $body = json_encode(['name' => 'David Collins', 'email' => 'johnson@example.test', 'phone' => '+92 300 1234567', 'message' => 'I need a root canal this week, how much is it?', 'consent' => true, 'external_id' => 'form-1001']);
-        $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => 't='.time().',v1=wrong'], $body)->assertStatus(401);
+        $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_HIZFLOW_SIGNATURE' => 't='.time().',v1=wrong'], $body)->assertStatus(401);
         $signature = app(SignatureVerifier::class)->sign($secret, $body);
-        $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => $signature];
+        $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_HIZFLOW_SIGNATURE' => $signature];
         $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], $headers, $body)->assertCreated();
         $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], $headers, $body)->assertOk();   // the same form sent twice makes one lead
         $lead = $this->inWorkspace($workspace, fn () => Lead::where('email', 'johnson@example.test')->firstOrFail());

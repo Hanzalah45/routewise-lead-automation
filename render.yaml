@@ -5,7 +5,7 @@ services:
     plan: free
     healthCheckPath: /up
     envVars:
-      - key: ROUTEWISE_PUBLIC_DEMO
+      - key: HIZFLOW_PUBLIC_DEMO
         value: "true"
       - key: APP_NAME
-        value: Routewise
+        value: HizFlow

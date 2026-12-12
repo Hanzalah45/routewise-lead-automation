@@ -4,13 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The Content-Security-Policy: strict for scripts, every inline script carries the response's nonce, and nothing executable is left unmarked. */
 class ContentSecurityPolicyTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function csp($response): string
     {
@@ -90,12 +90,12 @@ class ContentSecurityPolicyTest extends TestCase
 
     public function test_report_mode_uses_the_report_only_header_and_off_sends_none(): void
     {
-        config(['routewise.csp' => 'report']);
+        config(['hizflow.csp' => 'report']);
         $r = $this->get('/');
         $this->assertNull($r->headers->get('Content-Security-Policy'));
         $this->assertStringContainsString("default-src 'self'", (string) $r->headers->get('Content-Security-Policy-Report-Only'));
 
-        config(['routewise.csp' => 'off']);
+        config(['hizflow.csp' => 'off']);
         $r = $this->get('/');
         $this->assertNull($r->headers->get('Content-Security-Policy'));
         $this->assertNull($r->headers->get('Content-Security-Policy-Report-Only'));

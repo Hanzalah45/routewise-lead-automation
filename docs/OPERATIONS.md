@@ -1,15 +1,15 @@
 # Operations
 
-What an operator must do to keep Routewise's customer data safe. Each item says exactly what was checked and what was not.
+What an operator must do to keep HizFlow's customer data safe. Each item says exactly what was checked and what was not.
 
 ## Backups and the restore drill
 
 | Command | What it does |
 |---|---|
-| `php artisan routewise:backup` | Writes one encrypted file of the whole database to `storage/app/backups` and keeps the newest 14 (`ROUTEWISE_BACKUP_KEEP`). |
-| `php artisan routewise:backup-verify [file]` | Restores the newest (or a named) backup into a throw-away SQLite database built from the current migrations and checks it. The live database is never written. |
+| `php artisan hizflow:backup` | Writes one encrypted file of the whole database to `storage/app/backups` and keeps the newest 14 (`HIZFLOW_BACKUP_KEEP`). |
+| `php artisan hizflow:backup-verify [file]` | Restores the newest (or a named) backup into a throw-away SQLite database built from the current migrations and checks it. The live database is never written. |
 
-Setup: put `ROUTEWISE_BACKUP_PASSPHRASE` (16 characters or more) in the server environment and keep a copy in a password manager. It is deliberately **not** the application key. Once it is set, the scheduler takes a backup at 02:30 every night and runs the restore drill every Sunday at 04:00 (the scheduler needs `php artisan schedule:work` or a cron entry).
+Setup: put `HIZFLOW_BACKUP_PASSPHRASE` (16 characters or more) in the server environment and keep a copy in a password manager. It is deliberately **not** the application key. Once it is set, the scheduler takes a backup at 02:30 every night and runs the restore drill every Sunday at 04:00 (the scheduler needs `php artisan schedule:work` or a cron entry).
 
 What the restore drill checks, with a clear pass or fail each time: the file opens and its checksum matches; an empty database builds from the migrations; every table loads; SQLite's integrity check; every table's row count equals the backup; no customer row points at a workspace that does not exist; and the app, running on the restored copy, sees each workspace's own leads and contacts in the same numbers the backup recorded.
 
@@ -33,11 +33,11 @@ What is **not** covered, plainly:
 | What | How |
 |---|---|
 | Is the app up | Laravel's own `GET /up` (public; only says the app boots). |
-| What is wrong | `GET /api/v1/health` with `Authorization: Bearer <ROUTEWISE_HEALTH_TOKEN>`. The endpoint does not exist (404) until a token of 24 characters or more is set, answers 401 for a wrong token and 503 when the database cannot be read. The answer holds counts, ages and yes/no only: no customer names, addresses or messages. |
-| From the server | `php artisan routewise:health` prints each check and exits with 1 when anything needs attention. |
-| Email alert | Set `ROUTEWISE_ALERT_EMAIL`; the scheduler runs `routewise:health --alert` every 5 minutes and sends **at most one email an hour** while something is wrong. |
+| What is wrong | `GET /api/v1/health` with `Authorization: Bearer <HIZFLOW_HEALTH_TOKEN>`. The endpoint does not exist (404) until a token of 24 characters or more is set, answers 401 for a wrong token and 503 when the database cannot be read. The answer holds counts, ages and yes/no only: no customer names, addresses or messages. |
+| From the server | `php artisan hizflow:health` prints each check and exits with 1 when anything needs attention. |
+| Email alert | Set `HIZFLOW_ALERT_EMAIL`; the scheduler runs `hizflow:health --alert` every 5 minutes and sends **at most one email an hour** while something is wrong. |
 
-Checks: database readable; scheduler heartbeat under 5 minutes old (the scheduler writes one every minute; without it SLA clocks, follow-up reminders and alerts stop without any error); queue backlog and failed jobs (only when the queue driver is `database`); no pending migrations; newest backup under 36 hours old (once a backup passphrase is set); disk free above `ROUTEWISE_MIN_FREE_DISK_PERCENT` (10 by default); whether the mail driver really delivers; and when a lead, a Zoom event and a payment event were last seen (information only).
+Checks: database readable; scheduler heartbeat under 5 minutes old (the scheduler writes one every minute; without it SLA clocks, follow-up reminders and alerts stop without any error); queue backlog and failed jobs (only when the queue driver is `database`); no pending migrations; newest backup under 36 hours old (once a backup passphrase is set); disk free above `HIZFLOW_MIN_FREE_DISK_PERCENT` (10 by default); whether the mail driver really delivers; and when a lead, a Zoom event and a payment event were last seen (information only).
 
 Honest limits:
 - The database check was tested on the working path only. A real outage of the database has not been simulated.

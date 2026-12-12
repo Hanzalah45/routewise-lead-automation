@@ -11,13 +11,13 @@ use App\Models\User;
 use App\Services\Billing\StripeWebhook;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Stripe checkout, portal and signed webhooks, against faked Stripe responses and locally signed events. Never run against live Stripe. */
 class StripeBillingTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const SECRET = 'whsec_test_secret_0123456789';
     private const KEY = 'sk_test_never_appears_anywhere_12345';

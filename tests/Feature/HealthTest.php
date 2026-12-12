@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The operator's health check: what is wrong, never whose data. */
 class HealthTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const TOKEN = 'a-health-token-of-at-least-24-chars';
 
@@ -25,9 +25,9 @@ class HealthTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.health.token' => self::TOKEN, 'routewise.health.min_free_disk_percent' => 0]);   // the machine running the tests may be short of disk
+        config(['hizflow.health.token' => self::TOKEN, 'hizflow.health.min_free_disk_percent' => 0]);   // the machine running the tests may be short of disk
         $this->dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'rwhealth-'.bin2hex(random_bytes(4));
-        config(['routewise.backup.path' => $this->dir]);
+        config(['hizflow.backup.path' => $this->dir]);
         Cache::flush();
     }
 
@@ -44,10 +44,10 @@ class HealthTest extends TestCase
 
     public function test_the_endpoint_does_not_exist_until_a_token_is_configured(): void
     {
-        config(['routewise.health.token' => null]);
+        config(['hizflow.health.token' => null]);
         $this->health(self::TOKEN)->assertNotFound();
 
-        config(['routewise.health.token' => 'too-short']);
+        config(['hizflow.health.token' => 'too-short']);
         $this->health('too-short')->assertNotFound();
     }
 
@@ -107,7 +107,7 @@ class HealthTest extends TestCase
 
     public function test_a_nearly_full_disk_is_degraded(): void
     {
-        config(['routewise.health.min_free_disk_percent' => 101]);
+        config(['hizflow.health.min_free_disk_percent' => 101]);
 
         $response = $this->health()->assertOk();
 
@@ -121,7 +121,7 @@ class HealthTest extends TestCase
         $this->assertTrue($off['ok']);
         $this->assertFalse($off['configured']);
 
-        config(['routewise.backup.passphrase' => 'a-long-test-passphrase-123']);
+        config(['hizflow.backup.passphrase' => 'a-long-test-passphrase-123']);
         $this->assertFalse($this->health()->json('checks.backup.ok'), 'a passphrase but no backup is a problem');
 
         [$path] = app(BackupArchive::class)->create($this->dir);
@@ -135,10 +135,10 @@ class HealthTest extends TestCase
 
     public function test_the_health_command_reports_each_problem_and_alerts_at_most_once(): void
     {
-        config(['mail.default' => 'array', 'routewise.health.alert_email' => 'ops@example.test']);
+        config(['mail.default' => 'array', 'hizflow.health.alert_email' => 'ops@example.test']);
 
-        $this->artisan('routewise:health --alert')->expectsOutputToContain('FAIL scheduler')->assertFailed();
-        $this->artisan('routewise:health --alert')->assertFailed();
+        $this->artisan('hizflow:health --alert')->expectsOutputToContain('FAIL scheduler')->assertFailed();
+        $this->artisan('hizflow:health --alert')->assertFailed();
 
         $this->assertSame(1, app('mailer')->getSymfonyTransport()->messages()->count(), 'one email, not one per run');
     }
@@ -147,7 +147,7 @@ class HealthTest extends TestCase
     {
         HealthCheck::beat();
 
-        $this->artisan('routewise:health')->expectsOutputToContain('Overall: ')->assertSuccessful();
+        $this->artisan('hizflow:health')->expectsOutputToContain('Overall: ')->assertSuccessful();
     }
 
     public function test_the_scheduler_runs_the_heartbeat_the_health_check_and_the_backups(): void
@@ -155,7 +155,7 @@ class HealthTest extends TestCase
         Artisan::call('schedule:list');
         $out = Artisan::output();
 
-        foreach (['routewise:health', 'routewise:backup', 'routewise:backup-verify'] as $command) {
+        foreach (['hizflow:health', 'hizflow:backup', 'hizflow:backup-verify'] as $command) {
             $this->assertStringContainsString($command, $out);
         }
         $this->assertSame(0, Lead::count());

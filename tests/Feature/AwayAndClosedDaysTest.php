@@ -10,13 +10,13 @@ use App\Services\Engage\SlaClock;
 use App\Services\Engage\SlaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Phase 2a: a person who is away gets no new leads, and closed days (holidays) do not count towards a deadline. */
 class AwayAndClosedDaysTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private Owner $sam;
@@ -149,7 +149,7 @@ class AwayAndClosedDaysTest extends TestCase
 
     public function test_closed_days_are_saved_cleaned_and_shown(): void
     {
-        $base = ['minutes_hot' => 5, 'minutes_warm' => 30, 'minutes_cold' => 240, 'fast_track_minutes' => 5, 'second_level_minutes' => 15, 'manager_email' => 'manager@routewise.test',
+        $base = ['minutes_hot' => 5, 'minutes_warm' => 30, 'minutes_cold' => 240, 'fast_track_minutes' => 5, 'second_level_minutes' => 15, 'manager_email' => 'manager@hizflow.test',
             'hours_start' => '09:00', 'hours_end' => '17:00', 'hours_days' => [1, 2, 3, 4, 5], 'hours_timezone' => 'UTC', 'brand' => 'Acme'];
 
         $this->actingAs($this->admin)->put('/response-sla', $base + ['closed_dates' => "2026-12-26, 2026-12-25\n2026-12-25"])->assertRedirect('/response-sla');
@@ -160,7 +160,7 @@ class AwayAndClosedDaysTest extends TestCase
 
     public function test_a_closed_day_that_is_not_a_date_is_refused(): void
     {
-        $base = ['minutes_hot' => 5, 'minutes_warm' => 30, 'minutes_cold' => 240, 'fast_track_minutes' => 5, 'second_level_minutes' => 15, 'manager_email' => 'manager@routewise.test',
+        $base = ['minutes_hot' => 5, 'minutes_warm' => 30, 'minutes_cold' => 240, 'fast_track_minutes' => 5, 'second_level_minutes' => 15, 'manager_email' => 'manager@hizflow.test',
             'hours_start' => '09:00', 'hours_end' => '17:00', 'hours_days' => [1], 'hours_timezone' => 'UTC', 'brand' => 'Acme'];
 
         $this->actingAs($this->admin)->put('/response-sla', $base + ['closed_dates' => '2026-02-30'])->assertSessionHasErrors('closed_dates');

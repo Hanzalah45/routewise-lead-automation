@@ -1,4 +1,4 @@
-# Project status: Routewise (lead-to-CRM automation)
+# Project status: HizFlow (lead-to-CRM automation)
 
 Last updated: 2026-10-28
 
@@ -26,7 +26,7 @@ Last updated: 2026-10-28
 
 ## Known limitations
 
-- Leads go to Routewise's own CRM, which is early (no email sync, custom fields or mobile app). The Mock CRM is a demo sandbox only.
+- Leads go to HizFlow's own CRM, which is early (no email sync, custom fields or mobile app). The Mock CRM is a demo sandbox only.
 - Scoring rules are examples, not tuned on real data. Duplicate detection is exact (email / phone only).
 - Retries need `php artisan schedule:work` or a cron entry.
 - The n8n failure/retry branch was not exercised inside n8n. The Dockerfile / Render config were built and run on Render (free plan); demo login and all main pages checked live.
@@ -40,7 +40,7 @@ php artisan migrate:fresh --seed   # reset demo data
 php artisan serve                  # http://127.0.0.1:8000
 php artisan schedule:work          # CRM retries each minute
 php artisan leads:sync-pending     # run due retries once
-php artisan routewise:demo-reset   # public demo only (or --force)
+php artisan hizflow:demo-reset   # public demo only (or --force)
 php artisan test
 node tools/verify-n8n-flow.mjs http://127.0.0.1:8000
 ```

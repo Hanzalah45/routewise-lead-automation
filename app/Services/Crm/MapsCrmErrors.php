@@ -13,7 +13,7 @@ trait MapsCrmErrors
 
     protected function http(): PendingRequest
     {
-        return \Illuminate\Support\Facades\Http::acceptJson()->asJson()->timeout((int) config('routewise.crm.timeout_seconds'));
+        return \Illuminate\Support\Facades\Http::acceptJson()->asJson()->timeout((int) config('hizflow.crm.timeout_seconds'));
     }
 
     /** Sends a request and returns the response, or throws for anything that is not a 2xx. */

@@ -8,13 +8,13 @@ use App\Models\Message;
 use App\Models\Owner;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Leads typed in by a person, and the Hot/Warm/Cold label a person can set, kept apart from the calculated score. */
 class ManualLeadTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
 
@@ -55,7 +55,7 @@ class ManualLeadTest extends TestCase
     public function test_no_automatic_first_message_goes_out_for_a_manual_lead(): void
     {
         $this->connectWhatsApp();
-        config(['routewise.messaging.driver' => 'cloud']);
+        config(['hizflow.messaging.driver' => 'cloud']);
         $this->actingAs($this->member)->post('/leads', $this->form());
 
         $lead = Lead::where('email', 'emma@brightfreight.example')->firstOrFail();
@@ -132,7 +132,7 @@ class ManualLeadTest extends TestCase
 
     public function test_the_same_person_entered_twice_is_linked_not_doubled(): void
     {
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->actingAs($this->member)->post('/leads', $this->form())->assertRedirect();
         $this->actingAs($this->member)->post('/leads', $this->form())->assertRedirect();
 

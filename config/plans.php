@@ -7,7 +7,7 @@
  */
 return [
     // none (default: online purchase unavailable). A real provider is added by implementing App\Services\Billing\BillingProvider.
-    'provider' => env('ROUTEWISE_BILLING_PROVIDER', 'none'),
+    'provider' => env('HIZFLOW_BILLING_PROVIDER', 'none'),
 
     // Stripe (only used when the provider above is "stripe"). The operator's keys and price ids come from the server environment, never the repository.
     'stripe' => [

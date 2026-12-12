@@ -10,20 +10,20 @@ use App\Models\WebhookDelivery;
 use App\Services\Leads\SourceHealth;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Connection watch: a source that broke or went quiet is shown and emailed to admins, once every 3 days, and never when all is well. */
 class ConnectionWatchTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private LeadSource $src;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Ana Agent');
         $this->src = $this->source('site-form');

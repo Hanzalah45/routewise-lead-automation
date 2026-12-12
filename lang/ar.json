@@ -3075,7 +3075,7 @@
  "Written to the provider's documentation and tested with faked responses. Not yet run on a live account.": "كُتب وفق وثائق المزوّد وجرى اختباره باستجابات وهمية. لم يُجرَّب بعد على حساب حقيقي.",
  "Wrong number": "رقم خاطئ",
  "Wrong number or not a real enquiry": "رقم خاطئ أو استفسار غير حقيقي",
- "X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body": "X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body",
+ "X-HizFlow-Signature: sha256=HMAC-SHA256 of the raw body": "X-HizFlow-Signature: sha256=HMAC-SHA256 of the raw body",
  "XSRF-TOKEN": "XSRF-TOKEN",
  "Yes": "نعم",
  "Yes, allow contact": "نعم، اسمح بالتواصل",

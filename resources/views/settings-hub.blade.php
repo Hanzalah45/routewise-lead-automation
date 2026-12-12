@@ -63,7 +63,7 @@
         ['Contacts', route('contacts.index'), true], ['Companies', route('companies.index'), true],
         ['Mentions', route('mentions.index'), true], ['Calendar', route('calendar.month'), true], ['Meetings', route('meetings.index'), true], ['Follow-ups', route('followups.index'), true], ['Coaching', route('coaching.index'), true],
         ['Monday report (missed leads)', route('reports.leakage'), true], ['Automations', route('automations.index'), true], ['Pipeline report', route('reports.pipeline'), true], ['Source report', route('reports.sources'), true],
-        ['Call report', route('reports.calls'), $review], ['Call settings and scorecards', route('calls.index'), true], ['Demo CRM sandbox', route('mock-crm.index'), config('routewise.crm.driver') === 'mock'],
+        ['Call report', route('reports.calls'), $review], ['Call settings and scorecards', route('calls.index'), true], ['Demo CRM sandbox', route('mock-crm.index'), config('hizflow.crm.driver') === 'mock'],
         ['Audit log', route('audit.index'), $manage], ['Dashboard (14-day summary)', route('dashboard'), true],
     ];
 @endphp

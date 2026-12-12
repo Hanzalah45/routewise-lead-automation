@@ -43,7 +43,7 @@ class SignatureVerifier
             return self::MALFORMED;
         }
 
-        $tolerance ??= (int) config('routewise.webhook_tolerance_seconds');
+        $tolerance ??= (int) config('hizflow.webhook_tolerance_seconds');
         if (abs(($now ?? time()) - $timestamp) > $tolerance) {
             return self::EXPIRED;
         }

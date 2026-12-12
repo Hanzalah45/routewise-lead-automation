@@ -33,7 +33,7 @@ Nothing here is sent, published or paid for by Claude. Drafts for the pilot offe
 
 Run again before every release: `composer audit`, `php artisan test`, `php artisan optimize` then `php artisan optimize:clear` (on a dev machine).
 
-Known local-only warnings from `php artisan routewise:health` (these disappear on a real server once Part 2 is done): no scheduler heartbeat, low disk space on the dev laptop, no backup passphrase, mail only written to the log.
+Known local-only warnings from `php artisan hizflow:health` (these disappear on a real server once Part 2 is done): no scheduler heartbeat, low disk space on the dev laptop, no backup passphrase, mail only written to the log.
 
 ## Part 2. Only the owner can do these
 
@@ -45,24 +45,24 @@ Order matters: items 1 to 6 are required before any pilot business signs in. Ite
    Any small Linux server or the existing Docker setup (`Dockerfile`, `render.yaml`). Point a domain at it, turn on HTTPS, set `APP_ENV=production`, `APP_DEBUG=false`, a fresh `APP_KEY`, and `APP_URL` to the real address. Use a real database (MySQL or Postgres), not the dev SQLite file.
    Why only you: it needs your payment method and your domain registrar.
 2. **A product name you are willing to keep.**
-   See docs/NAME-SHORTLIST.md (eight names checked on 13 Nov 2026, recommendation InquiryBell). "Routewise" is only a working title: the US trademark search found a conflict, so do not print it on invoices, the sign-up page or outreach. Choose the final name, check the USA, UK and UAE registers and the .com and social handles, and only then buy the domain. The code uses the name in screens and emails, so after the choice it is one rename pass, done before any customer sees it.
+   See docs/NAME-SHORTLIST.md (eight names checked on 13 Nov 2026, recommendation InquiryBell). "HizFlow" is only a working title: the US trademark search found a conflict, so do not print it on invoices, the sign-up page or outreach. Choose the final name, check the USA, UK and UAE registers and the .com and social handles, and only then buy the domain. The code uses the name in screens and emails, so after the choice it is one rename pass, done before any customer sees it.
 3. **An email sending service** (Resend, Postmark, Amazon SES or your own SMTP).
    Set `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`. Verify your sending domain (SPF and DKIM) with the provider. **Replace the test key:** the key that was used for testing sits in the developer's local `.env` and in a chat; delete it in the provider's dashboard and create a new one for production. The booking confirmations and reminders to customers also depend on this. Without it, new-lead alerts, the Monday report and next-step reminders are only written to a log and nobody receives them. This is the single most important item: the product's promise is that a person is told.
 4. **A real manager and operator email.**
-   `ROUTEWISE_MANAGER_EMAIL` (who is told when something escalates and no one owns it) and `ROUTEWISE_ALERT_EMAIL` (you, the operator: health alerts).
+   `HIZFLOW_MANAGER_EMAIL` (who is told when something escalates and no one owns it) and `HIZFLOW_ALERT_EMAIL` (you, the operator: health alerts).
 5. **The two background jobs running all the time.**
-   A cron entry `* * * * * php /path/artisan schedule:run` (or `php artisan schedule:work` under a process manager) and a queue worker (`php artisan queue:work`). Without the scheduler no deadline is checked, no Monday report is sent, no reminder goes out. After starting, `php artisan routewise:health` must say the scheduler is alive.
+   A cron entry `* * * * * php /path/artisan schedule:run` (or `php artisan schedule:work` under a process manager) and a queue worker (`php artisan queue:work`). Without the scheduler no deadline is checked, no Monday report is sent, no reminder goes out. After starting, `php artisan hizflow:health` must say the scheduler is alive.
 6. **Backups that leave the machine.**
-   Set `ROUTEWISE_BACKUP_PASSPHRASE` (16 or more characters, kept in a password manager, not in the repository) and `ROUTEWISE_BACKUP_KEEP`. Copy the encrypted files to a second place every night (another provider or storage bucket). Run one restore drill on the production machine (`docs/OPERATIONS.md`) and write down the date. Customer data is the product; losing it ends the pilot.
+   Set `HIZFLOW_BACKUP_PASSPHRASE` (16 or more characters, kept in a password manager, not in the repository) and `HIZFLOW_BACKUP_KEEP`. Copy the encrypted files to a second place every night (another provider or storage bucket). Run one restore drill on the production machine (`docs/OPERATIONS.md`) and write down the date. Customer data is the product; losing it ends the pilot.
 
 ### In the first week
 
-7. **Uptime monitor.** Set `ROUTEWISE_HEALTH_TOKEN`, then have a free monitor (UptimeRobot, Better Stack) call `/api/v1/health` with that Bearer token every 5 minutes and email you on failure.
+7. **Uptime monitor.** Set `HIZFLOW_HEALTH_TOKEN`, then have a free monitor (UptimeRobot, Better Stack) call `/api/v1/health` with that Bearer token every 5 minutes and email you on failure.
 8. **Prices, refund policy and what the pilot price covers.** Decide and write the final text in `docs/PILOT-OFFER.md` section 3 (draft figures only). Decide how you take payment (Stripe account in your US or PK entity, or invoice by hand for the first pilots).
 9. **Terms, privacy and data-processing pages** (drafted: `/terms`, `/privacy`, `/dpa`; follow `docs/LEGAL-REVIEW.md` for the facts to fill in and the questions for the lawyer) that name who runs the service, where data is stored, how long it is kept, how a customer asks for deletion, and who to contact. Have a lawyer check them for each country you sell in. The text in `docs/PILOT-OFFER.md` is a starting draft, not legal advice.
 10. **The details customers see about you**: operator name, address, contact email. These appear on the sign-up and invoice screens (open decision E).
-11. **Facebook / Meta app, only if a pilot business runs Facebook lead ads.** One app for every customer: set `ROUTEWISE_META_APP_SECRET` and `ROUTEWISE_META_VERIFY_TOKEN`, put the app through Meta's review and business verification (this takes days to weeks, start early). Until approved, pilots use the website form, which needs no approval.
-12. **WhatsApp Business account, only when a pilot needs real WhatsApp sending.** Needs a Meta business account, a phone number, and approved message templates (`ROUTEWISE_MESSAGING_DRIVER=cloud`). Until then conversations are recorded, and any sending stays labelled "Recorded only", never "Sent".
+11. **Facebook / Meta app, only if a pilot business runs Facebook lead ads.** One app for every customer: set `HIZFLOW_META_APP_SECRET` and `HIZFLOW_META_VERIFY_TOKEN`, put the app through Meta's review and business verification (this takes days to weeks, start early). Until approved, pilots use the website form, which needs no approval.
+12. **WhatsApp Business account, only when a pilot needs real WhatsApp sending.** Needs a Meta business account, a phone number, and approved message templates (`HIZFLOW_MESSAGING_DRIVER=cloud`). Until then conversations are recorded, and any sending stays labelled "Recorded only", never "Sent".
 
 ### Before the pilot, once the server exists (the software cannot do these for you)
 
@@ -72,7 +72,7 @@ Order matters: items 1 to 6 are required before any pilot business signs in. Ite
 16. **Each pilot business's setup (about 20 minutes with them):** opening hours for the booking page, Google review link (Settings > Reviews), business name in messaging settings (it appears on every customer email and the booking page; it shows a generic default until set), closed days for holidays, and who the owners are.
 17. **Two real people on the team sign in on their phones**, install the app to the home screen, and add their private calendar address (Settings > My calendar). This is the quickest way to find what confuses a non-technical user.
 18. **Decide SMS and missed-call text-back.** If the first pilots are home-service or clinic businesses that live on phone calls, missed-call text-back is the feature they will ask for first. It needs a phone provider account in your name, and USA numbers need carrier registration, which takes days to weeks. Starting that registration early costs nothing.
-19. **Switch on deletion after a workspace ends.** The job is built and tested but off. Set `ROUTEWISE_AUTO_DELETE=true` on the server once the lawyer agrees "30 days to export, then deletion", and run `php artisan workspaces:delete-ended --dry-run` once to see what it would delete. Owners are emailed 7 days before.
+19. **Switch on deletion after a workspace ends.** The job is built and tested but off. Set `HIZFLOW_AUTO_DELETE=true` on the server once the lawyer agrees "30 days to export, then deletion", and run `php artisan workspaces:delete-ended --dry-run` once to see what it would delete. Owners are emailed 7 days before.
 
 ### Who to talk to first
 You have no client companies yet. The route from the locked plan: your own past Corehives clients, then people you know who run a clinic, salon, home-service or property business, then the secret-shopper test in `docs/PILOT-OUTREACH.md`. Start with the free reply-speed check; it needs no server and no account. Only offer a paid pilot to someone who has seen their own number and said they want it every Monday.

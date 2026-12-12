@@ -13,13 +13,13 @@ use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Who may read which leads, enforced on the server for every read path, whatever the interface hides. */
 class RecordAccessTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $ana;     // member, linked to owner Ana
     private User $ben;     // member, linked to owner Ben
@@ -192,7 +192,7 @@ class RecordAccessTest extends TestCase
         $this->assertSame([$this->ownerAna->id, $this->ownerBen->id, $manager->id], [$event->meta['from_owner_id'], $event->meta['to_owner_id'], $event->meta['by']]);
         $this->assertGreaterThan($before, $this->leadAna->events()->count(), 'earlier history is kept');
         $this->assertSame(1, AuditLog::where('action', 'lead.reassigned')->count());
-        $this->assertSame('ben.agent@routewise.test', OutboxMessage::where('lead_id', $this->leadAna->id)->latest('id')->value('recipient'));
+        $this->assertSame('ben.agent@hizflow.test', OutboxMessage::where('lead_id', $this->leadAna->id)->latest('id')->value('recipient'));
 
         // the lead is now Ben's and no longer Ana's
         $this->actingAs($this->ana)->get("/leads/{$this->leadAna->uuid}")->assertNotFound();
@@ -206,13 +206,13 @@ class RecordAccessTest extends TestCase
         $admin = User::factory()->admin()->create();
         $stranger = $this->inWorkspace($this->makeWorkspace(), fn () => User::factory()->agent()->create());
         $newcomer = User::factory()->agent()->create();
-        $payload = ['name' => 'Dee Newcomer', 'email' => 'dee@routewise.test', 'capacity_per_day' => 10];
+        $payload = ['name' => 'Dee Newcomer', 'email' => 'dee@hizflow.test', 'capacity_per_day' => 10];
 
         $this->actingAs($this->ana)->post('/owners', $payload + ['user_id' => $newcomer->id])->assertForbidden();
         $this->actingAs($admin)->post('/owners', $payload + ['user_id' => $stranger->id])->assertSessionHasErrors('user_id');
-        $this->actingAs($admin)->post('/owners', ['email' => 'dup@routewise.test'] + $payload + ['user_id' => $this->ana->id])->assertSessionHasErrors('user_id');
+        $this->actingAs($admin)->post('/owners', ['email' => 'dup@hizflow.test'] + $payload + ['user_id' => $this->ana->id])->assertSessionHasErrors('user_id');
         $this->actingAs($admin)->post('/owners', $payload + ['user_id' => $newcomer->id])->assertRedirect();
-        $this->assertSame($newcomer->id, Owner::where('email', 'dee@routewise.test')->value('user_id'));
+        $this->assertSame($newcomer->id, Owner::where('email', 'dee@hizflow.test')->value('user_id'));
     }
 
     public function test_access_settings_are_admin_only_validated_and_audited(): void

@@ -7,20 +7,20 @@ use App\Models\Lead;
 use App\Models\PipelineStage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Things a person hits on an ordinary window (about 835 px wide) while really using the product. */
 class UiRealUseTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);   // a lead brings its contact, company and deal
+        config(['hizflow.crm.driver' => 'native']);   // a lead brings its contact, company and deal
         $this->seedScoring();
         $this->owner('Ana Agent');
         $this->admin = User::factory()->owner()->create();

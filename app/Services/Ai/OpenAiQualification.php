@@ -13,7 +13,7 @@ class OpenAiQualification implements QualificationProvider
 
     public function qualify(array $input): array
     {
-        $response = Http::withToken($this->key)->acceptJson()->timeout((int) config('routewise.ai.timeout_seconds'))
+        $response = Http::withToken($this->key)->acceptJson()->timeout((int) config('hizflow.ai.timeout_seconds'))
             ->post(rtrim($this->url, '/').'/chat/completions', [
                 'model' => $this->model, 'temperature' => 0, 'max_tokens' => 400,
                 'response_format' => ['type' => 'json_object'],

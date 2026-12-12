@@ -9,17 +9,17 @@ class EngageSettings
 {
     public function slaMinutes(string $tier): int
     {
-        return $this->int("sla.minutes.{$tier}", (int) config("routewise.sla.minutes.{$tier}", config('routewise.sla.minutes.cold')));
+        return $this->int("sla.minutes.{$tier}", (int) config("hizflow.sla.minutes.{$tier}", config('hizflow.sla.minutes.cold')));
     }
 
     public function fastTrackMinutes(): int
     {
-        return $this->int('sla.fast_track_minutes', (int) config('routewise.sla.fast_track_minutes'));
+        return $this->int('sla.fast_track_minutes', (int) config('hizflow.sla.fast_track_minutes'));
     }
 
     public function secondLevelMinutes(): int
     {
-        return $this->int('sla.second_level_minutes', (int) config('routewise.sla.second_level_minutes'));
+        return $this->int('sla.second_level_minutes', (int) config('hizflow.sla.second_level_minutes'));
     }
 
     /** At the first missed deadline, move the lead to the next best owner (the default), or leave it with its owner and only alert. */
@@ -30,13 +30,13 @@ class EngageSettings
 
     public function managerEmail(): string
     {
-        return (string) (Setting::get('sla.manager_email') ?: config('routewise.sla.manager_email'));
+        return (string) (Setting::get('sla.manager_email') ?: config('hizflow.sla.manager_email'));
     }
 
     /** @return array{enabled:bool,start:string,end:string,days:list<int>,timezone:string} */
     public function businessHours(): array
     {
-        $d = config('routewise.sla.business_hours');
+        $d = config('hizflow.sla.business_hours');
         $days = Setting::get('sla.hours.days');
 
         return [
@@ -56,12 +56,12 @@ class EngageSettings
 
     public function autoReplyEnabled(): bool
     {
-        return (bool) ((int) (Setting::get('messaging.auto_reply') ?? (int) config('routewise.messaging.auto_reply')));
+        return (bool) ((int) (Setting::get('messaging.auto_reply') ?? (int) config('hizflow.messaging.auto_reply')));
     }
 
     public function brand(): string
     {
-        return (string) (Setting::get('messaging.brand') ?: config('routewise.messaging.brand'));
+        return (string) (Setting::get('messaging.brand') ?: config('hizflow.messaging.brand'));
     }
 
     /** @param  array<string,string|int|null>  $values  keys as stored, e.g. "sla.minutes.hot" */

@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Google Ads lead forms: what Google sends, the key check, one lead per Google lead id, and answers that stop pointless retries. */
 class GoogleAdsLeadTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private LeadSource $src;
 

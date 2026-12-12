@@ -6,8 +6,8 @@
     $crumbs = \App\Site\Seo::breadcrumbs(request());
     $indexable = \App\Site\Seo::indexable();
     $ogType = request()->routeIs('site.article') ? 'article' : 'website';
-    $signup = config('routewise.signup_enabled') && ! config('routewise.public_demo');
-    $ogImage = asset('images/og-routewise.png');
+    $signup = config('hizflow.signup_enabled') && ! config('hizflow.public_demo');
+    $ogImage = asset('images/og-hizflow.png');
 @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $localeDir ?? 'ltr' }}">

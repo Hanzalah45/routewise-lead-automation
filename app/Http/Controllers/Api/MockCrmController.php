@@ -16,13 +16,13 @@ class MockCrmController extends Controller
     {
         // The bundled Mock CRM is a demo and test tool. On a real server it answers only when an operator set their own token: it must never be reachable
         // with the published default token, because anyone who knows a workspace id could then read and write that workspace's demo CRM.
-        $token = (string) config('routewise.crm.token');
+        $token = (string) config('hizflow.crm.token');
         abort_unless(app()->environment(['local', 'testing']) || ($token !== '' && $token !== 'mock-crm-demo-token'), 404);
 
-        // The bundled Mock CRM belongs to a workspace: the caller names it (its uuid) in X-Routewise-Workspace.
-        $workspace = Workspace::where('uuid', (string) $request->header('X-Routewise-Workspace'))->first();
+        // The bundled Mock CRM belongs to a workspace: the caller names it (its uuid) in X-HizFlow-Workspace.
+        $workspace = Workspace::where('uuid', (string) $request->header('X-HizFlow-Workspace'))->first();
         if (! $workspace) {
-            return response()->json(['error' => 'workspace_required', 'message' => 'Send the workspace id in the X-Routewise-Workspace header.'], 400);
+            return response()->json(['error' => 'workspace_required', 'message' => 'Send the workspace id in the X-HizFlow-Workspace header.'], 400);
         }
 
         return app(CurrentWorkspace::class)->runAs($workspace, fn () => $this->respond($request, $path, $api));

@@ -13,13 +13,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Each person's own alert settings: quiet hours and switches apply to courtesy emails only, never to deadline alerts. */
 class AlertPreferencesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $mia;
 
@@ -28,7 +28,7 @@ class AlertPreferencesTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-11-03 23:30:00');   // 23:30 in the test workspace (UTC)
         $this->mia = User::factory()->manager()->create(['name' => 'Mia Manager', 'email' => 'mia@team.example']);
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@hizflow.example']);
         Mail::fake();
     }
 

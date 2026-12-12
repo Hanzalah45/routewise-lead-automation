@@ -1,4 +1,4 @@
-@php($signup = config('routewise.signup_enabled') && ! config('routewise.public_demo'))
+@php($signup = config('hizflow.signup_enabled') && ! config('hizflow.public_demo'))
 <section class="closing">
     <div class="wrap">
         <p class="label">{{ __('Next step') }}</p>

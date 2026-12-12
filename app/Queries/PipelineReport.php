@@ -25,7 +25,7 @@ class PipelineReport
 
     private function max(): int
     {
-        return (int) config('routewise.report_max_deals', self::MAX_DEALS);
+        return (int) config('hizflow.report_max_deals', self::MAX_DEALS);
     }
 
     /** @return array<string,mixed> */

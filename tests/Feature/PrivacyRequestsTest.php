@@ -18,13 +18,13 @@ use App\Services\Privacy\PersonData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** A person asks to see or delete their data: found by email or phone, handed over, or erased without breaking the owner's numbers. */
 class PrivacyRequestsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private Lead $lead;

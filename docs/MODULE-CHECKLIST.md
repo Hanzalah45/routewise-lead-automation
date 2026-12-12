@@ -1,8 +1,8 @@
-# Module checklist: every module we know of, who has it, and what Routewise does about it
+# Module checklist: every module we know of, who has it, and what HizFlow does about it
 
 Made 13 Nov 2026 so that no module is silently missed. "Verified" means read on the vendor's own page on that date
 (Jobber, Housecall Pro, Workiz, ServiceM8, Pabau, Cliniko). "Claimed" means a third-party blog or an AI assistant said so and it is not confirmed.
-Routewise status was checked in the code, not in every browser screen.
+HizFlow status was checked in the code, not in every browser screen.
 
 Status words: **BUILT**, **PARTIAL**, **PLAN #n** (n = place in build order v3), **LATER**, **NO** (a different product), **CHECK** (verify before the first pilot).
 
@@ -10,7 +10,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 5 custom fields + bulk reassign, 6 two-way SMS + real phone line, 7 missed-call text-back, 8 review request, 9 booking + no-show, 10 duplicate merge.
 
 ## A. Getting leads in
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Website request form or widget | Jobber "Take Requests Online", Housecall Pro websites and online booking, ServiceM8 "Simple Online Enquiry" add-on, Pabau booking widget (all verified) | **BUILT** (13 Nov: public form, allowed websites, thank-you page, code snippet) |
 | Meta (Facebook and Instagram) Lead Ads | Claimed by all three assistants; not on the six vendor pages | **BUILT** (13 Nov), not yet run on a live Meta account |
@@ -25,7 +25,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Zapier, Google Sheets | Jobber, Workiz (Zapier, verified) | LATER |
 
 ## B. Speed and ownership (our core)
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Instant first reply | AI receptionists: Jobber "Receptionist" (calls and texts, $29 a month add-on), Housecall Pro "CSR AI", Workiz "AI Answering" (verified) | **BUILT** (template reply, WhatsApp and email); AI answering is NO for now |
 | Live reply clocks and deadlines per lead | not seen on any of the six | **BUILT** (our difference) |
@@ -36,7 +36,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Today queue | not seen | **BUILT** |
 
 ## C. Conversations
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | WhatsApp inbox and email inbox | Kommo (WhatsApp, Instagram, Telegram; claimed) | **BUILT** (email needs an inbound address) |
 | Two-way SMS | Jobber "Two-Way Text Messaging", ServiceM8 SMS in every plan, Cliniko, Pabau (verified) | **PLAN #6** (needed in US and UK) |
@@ -48,7 +48,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Staff alerts (email, WhatsApp) | Jobber push notifications (verified) | **BUILT**; push through a PWA LATER |
 
 ## D. Follow-up and automation
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Follow-up tasks and reminders | all | **BUILT** |
 | Forced next action on every open lead | not seen | **BUILT** (13 Nov, `docs/NEXT-STEPS.md`): close with a reason, gap warning, daily owner email |
@@ -59,7 +59,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Waitlist, no-show recovery | Pabau "Waitlist", "Cancellation & no-show policies" (verified) | **PLAN #9** |
 
 ## E. Booking and scheduling
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Online booking page | Jobber, Housecall Pro, ServiceM8, Pabau, Cliniko (verified) | **PLAN #9**, lightweight |
 | Meetings inside the product | | **BUILT** (calendar file download only) |
@@ -67,7 +67,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Job scheduling, dispatch, routing, GPS, on-my-way texts | Jobber, Housecall Pro, Workiz, ServiceM8 (verified) | **NO** (field-service software) |
 
 ## F. Money
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Deal value and pipeline | all | **BUILT** (one pipeline) |
 | Quotes and estimates with approval | Jobber, Housecall Pro, Workiz, ServiceM8, Pabau (verified) | **NO** (integrate later) |
@@ -76,14 +76,14 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Recurring service plans, memberships, packages, gift cards | Housecall Pro, Workiz, Pabau (verified) | **NO** |
 
 ## G. Reputation and marketing
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Review requests after a job | Jobber add-on, Housecall Pro, Pabau surveys (verified) | **PLAN #8** |
 | Email or SMS campaigns, referrals, postcards, website builder | Jobber (Marketing Suite $99 a month), Housecall Pro, Pabau (verified) | **NO** (we do not do mass marketing) |
 | Customer portal | Jobber client hub, Housecall Pro, Workiz, Pabau (verified) | **NO** for now |
 
 ## H. Reporting
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Owner leakage report with honest states | not seen | **BUILT** (13 Nov: "Monday report" page at Settings, and a weekly email on Monday morning in the workspace time) |
 | Calls report, sources report, pipeline report | Housecall Pro dashboards, Cliniko channel reports (verified) | **BUILT** |
@@ -92,7 +92,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Reply speed check from a file | not seen | **BUILT** |
 
 ## I. Data and customization
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Custom fields | Workiz "Custom Job & Client Fields" (verified) | **PLAN #5** |
 | Tags | common | LATER |
@@ -105,7 +105,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 | Multi-location | Workiz, Pabau, Cliniko (verified) | **CHECK**, LATER |
 
 ## J. Team, security, platform
-| Module | Who has it | Routewise |
+| Module | Who has it | HizFlow |
 |---|---|---|
 | Roles, custom roles, audit log, 2FA | Jobber permissions, Pabau permissions (verified) | **BUILT** |
 | Phone app | Jobber, Housecall Pro, Pabau GO, ServiceM8 (iOS and Android) | mobile web **BUILT**, PWA LATER |
@@ -119,7 +119,7 @@ Build order v3: 1 lead capture + integration health, 2 leakage report, 3 WhatsAp
 
 ## K. Small daily-use things (found by walking one lead from arrival to won, and by checking four independent CRM checklists)
 Checked against OnePageCRM (33 features), NetHunt (15), GCORS and Salesforce checklists on 13 Nov 2026.
-| Module | Why a client cares | Routewise |
+| Module | Why a client cares | HizFlow |
 |---|---|---|
 | Search across everything in one box | "Where is that person?" | **BUILT** (see L2) |
 | Saved filters or segments ("hot leads this week") | daily use | **BUILT** (see L2) |
@@ -180,7 +180,7 @@ Missed-call text-back is NOT listed on the official Workiz or Housecall Pro page
 ## L. Parity floor (added 13 Nov 2026 from `docs/CRM-FEATURE-MATRIX.md`)
 Features that nearly every one of 37 competing products has, so a buyer will expect them. None is a new product direction; all are small.
 Proposed order, after the pilot gate (owner decides). Status words as above.
-| # | Feature (client wording) | Who has it | Routewise now | Notes |
+| # | Feature (client wording) | Who has it | HizFlow now | Notes |
 |---|---|---|---|---|
 | L1 | **Saved replies** (text and email templates) | nearly all | **BUILT** (13 Nov 2026): Settings > Saved replies; a picker next to the email and WhatsApp boxes on a lead; fills {first_name}, {name}, {my_name}, {business}; only fills the form, never sends | tested incl. odd input, viewers, other workspaces; phone, dark and RTL checked |
 | L2 | **Tags, saved filters, one search box** | Close, Capsule, Follow Up Boss, Salesmate, LeadSquared | **BUILT** (13 Nov 2026): tags on leads (Settings > Tags), saved views of the Leads list with a Received filter, one Search box in the side menu and at the top on a phone. See docs/TAGS-VIEWS-SEARCH.md | tags on contacts, companies and deals not built |

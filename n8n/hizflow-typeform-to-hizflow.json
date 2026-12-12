@@ -1,6 +1,6 @@
 {
   "id": "RwTypeformIntk01",
-  "name": "Routewise: Typeform response to signed lead webhook",
+  "name": "HizFlow: Typeform response to signed lead webhook",
   "nodes": [
     {
       "parameters": {
@@ -14,7 +14,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [240, 300],
-      "webhookId": "routewise-typeform-lead"
+      "webhookId": "hizflow-typeform-lead"
     },
     {
       "parameters": {
@@ -32,7 +32,7 @@
         "type": "SHA256",
         "value": "={{ $json.toSign }}",
         "dataPropertyName": "v1",
-        "secret": "={{ $env.ROUTEWISE_TYPEFORM_SECRET || $env.ROUTEWISE_SECRET }}",
+        "secret": "={{ $env.HIZFLOW_TYPEFORM_SECRET || $env.HIZFLOW_SECRET }}",
         "encoding": "hex"
       },
       "id": "b2c3d4e5-0003-4b00-9000-000000000003",
@@ -44,11 +44,11 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ROUTEWISE_URL }}/api/v1/webhooks/{{ $env.ROUTEWISE_TYPEFORM_SOURCE || 'typeform' }}",
+        "url": "={{ $env.HIZFLOW_URL }}/api/v1/webhooks/{{ $env.HIZFLOW_TYPEFORM_SOURCE || 'typeform' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-Routewise-Signature", "value": "=t={{ $json.t }},v1={{ $json.v1 }}" }
+            { "name": "X-HizFlow-Signature", "value": "=t={{ $json.t }},v1={{ $json.v1 }}" }
           ]
         },
         "sendBody": true,
@@ -61,7 +61,7 @@
         }
       },
       "id": "b2c3d4e5-0004-4b00-9000-000000000004",
-      "name": "POST to Routewise",
+      "name": "POST to HizFlow",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [960, 300],
@@ -96,7 +96,7 @@
     },
     {
       "parameters": {
-        "content": "## Setup\nSame environment variables as the form workflow (`ROUTEWISE_URL`, `ROUTEWISE_TYPEFORM_SECRET` (falls back to `ROUTEWISE_SECRET`), optional `ROUTEWISE_TYPEFORM_SOURCE`, default `typeform`).\n\nIn Typeform: Connect > Webhooks > add this workflow's production URL. Give your questions the refs used in the mapping node (`name`, `email`, `phone`, `company`, `job_title`, `country`, `message`, `consent`) or edit them.\n\nIf delivery to Routewise fails, this workflow answers 502 so Typeform retries; the response token is used as `external_id`, so the retry cannot create a duplicate lead.",
+        "content": "## Setup\nSame environment variables as the form workflow (`HIZFLOW_URL`, `HIZFLOW_TYPEFORM_SECRET` (falls back to `HIZFLOW_SECRET`), optional `HIZFLOW_TYPEFORM_SOURCE`, default `typeform`).\n\nIn Typeform: Connect > Webhooks > add this workflow's production URL. Give your questions the refs used in the mapping node (`name`, `email`, `phone`, `company`, `job_title`, `country`, `message`, `consent`) or edit them.\n\nIf delivery to HizFlow fails, this workflow answers 502 so Typeform retries; the response token is used as `external_id`, so the retry cannot create a duplicate lead.",
         "height": 300,
         "width": 440
       },
@@ -110,8 +110,8 @@
   "connections": {
     "Typeform webhook": { "main": [[{ "node": "Map Typeform answers", "type": "main", "index": 0 }]] },
     "Map Typeform answers": { "main": [[{ "node": "Sign (HMAC-SHA256)", "type": "main", "index": 0 }]] },
-    "Sign (HMAC-SHA256)": { "main": [[{ "node": "POST to Routewise", "type": "main", "index": 0 }]] },
-    "POST to Routewise": {
+    "Sign (HMAC-SHA256)": { "main": [[{ "node": "POST to HizFlow", "type": "main", "index": 0 }]] },
+    "POST to HizFlow": {
       "main": [
         [{ "node": "Respond OK", "type": "main", "index": 0 }],
         [{ "node": "Respond failed (Typeform will redeliver)", "type": "main", "index": 0 }]

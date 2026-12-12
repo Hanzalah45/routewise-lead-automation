@@ -19,7 +19,7 @@ class OnboardingController extends Controller
             'countries' => Countries::all(),
             'timezones' => DateTimeZone::listIdentifiers(),
             'first' => ! $request->user()->memberships()->where('status', 'active')->exists(),
-            'trialDays' => (int) config('routewise.trial_days'),
+            'trialDays' => (int) config('hizflow.trial_days'),
         ]);
     }
 
@@ -27,6 +27,6 @@ class OnboardingController extends Controller
     {
         $workspace = $factory->create($request->user(), $request->workspaceAttributes(), $request->wantsSampleData());
 
-        return redirect()->route('today')->with('status', __(':name is ready. Your free trial runs for :days days.', ['name' => $workspace->name, 'days' => config('routewise.trial_days')]));
+        return redirect()->route('today')->with('status', __(':name is ready. Your free trial runs for :days days.', ['name' => $workspace->name, 'days' => config('hizflow.trial_days')]));
     }
 }

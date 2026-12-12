@@ -10,13 +10,13 @@ use App\Services\Engage\SlaClock;
 use App\Support\CurrentWorkspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Gaps the three-AI review of phase 2 pointed at: the workspace's own day, honest routing notes, the sentence with no deadline, long holidays. */
 class PhaseTwoReviewTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private Owner $sam;

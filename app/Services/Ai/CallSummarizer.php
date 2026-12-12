@@ -45,7 +45,7 @@ TXT;
             throw RuleViolation::because($e->getMessage());
         }
         $user = "<transcript>\n".mb_substr((string) $call->transcript, 0, 12000)."\n</transcript>";
-        $timeout = (int) config('routewise.ai.timeout_seconds');
+        $timeout = (int) config('hizflow.ai.timeout_seconds');
 
         if ($driver === 'anthropic') {
             $r = Http::withHeaders(['x-api-key' => $key, 'anthropic-version' => '2023-06-01'])->acceptJson()->timeout($timeout)

@@ -11,13 +11,13 @@ use App\Services\Email\InboundEmailConnection;
 use App\Support\MessageStates;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Automatic logging with honest labels: what each message on a timeline really is, and a team member's own email copied to HizFlow. */
 class MessageLoggingTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const SECRET = 'inbound-signing-secret-0123456789';
 
@@ -28,7 +28,7 @@ class MessageLoggingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Ana Agent');
         $this->admin = User::factory()->owner()->create(['name' => 'Sam Seller', 'email' => 'sam.seller@acme.example']);
@@ -48,7 +48,7 @@ class MessageLoggingTest extends TestCase
     {
         $raw = json_encode($payload + ['text' => 'Hello there, following up on your enquiry.', 'subject' => 'Your enquiry']);
 
-        return $this->call('POST', '/api/v1/email/inbound/'.$this->key, [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => 'sha256='.hash_hmac('sha256', $raw, self::SECRET)], $raw);
+        return $this->call('POST', '/api/v1/email/inbound/'.$this->key, [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_HIZFLOW_SIGNATURE' => 'sha256='.hash_hmac('sha256', $raw, self::SECRET)], $raw);
     }
 
     private function msg(Lead $lead, array $o): Message
@@ -187,7 +187,7 @@ class MessageLoggingTest extends TestCase
     public function test_a_team_email_to_a_non_customer_or_to_a_colleague_is_ignored_and_never_parked(): void
     {
         $this->inbound(['from' => 'sam.seller@acme.example', 'to' => 'supplier@elsewhere.example', 'message_id' => '<y@acme>'])->assertJsonPath('status', 'ignored');
-        $this->inbound(['from' => 'sam.seller@acme.example', 'to' => 'ana.agent@routewise.test', 'message_id' => '<z@acme>'])->assertJsonPath('status', 'ignored');
+        $this->inbound(['from' => 'sam.seller@acme.example', 'to' => 'ana.agent@hizflow.test', 'message_id' => '<z@acme>'])->assertJsonPath('status', 'ignored');
 
         $this->assertSame(0, UnmatchedMessage::count());
         $this->assertSame(0, Message::count());

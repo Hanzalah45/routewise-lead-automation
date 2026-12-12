@@ -8,12 +8,12 @@ use App\Services\Leads\LeadNormalizer;
 use App\Services\Leads\LeadRouter;
 use App\Services\Leads\LeadScorer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class ScoringAndRoutingTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     protected function setUp(): void
     {

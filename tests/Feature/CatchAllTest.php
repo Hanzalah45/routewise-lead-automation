@@ -10,13 +10,13 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Phase 2b: a lead nobody can take goes to the catch-all owner, or stays unassigned with the manager told. */
 class CatchAllTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $agent;
@@ -58,7 +58,7 @@ class CatchAllTest extends TestCase
         $lead = $this->lead();
 
         $this->assertNull($lead->owner_id);
-        $mail = OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'New lead waiting for an owner%')->first();
+        $mail = OutboxMessage::where('recipient', 'manager@hizflow.test')->where('subject', 'like', 'New lead waiting for an owner%')->first();
         $this->assertNotNull($mail);
         $this->assertStringContainsString('nobody was available', $mail->body);
     }

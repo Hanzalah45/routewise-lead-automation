@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 
 /**
  * POST /api/v1/email/inbound/{key}: a customer's email, forwarded as JSON by a mail service or an automation tool.
- *   header  X-Routewise-Signature: sha256=<hex HMAC-SHA256 of the raw body with the workspace's inbound secret>
+ *   header  X-HizFlow-Signature: sha256=<hex HMAC-SHA256 of the raw body with the workspace's inbound secret>
  *   body    {"from": "Name <a@b.example>", "subject": "...", "text": "...", "message_id": "<id@host>"}   ("html" is accepted when there is no "text")
  *           Add "to" and "cc" (a string or a list) when the mail was copied (BCC) from a team member's own mailbox: when "from" is a team
  *           member or lead owner of the workspace, the mail is logged as an email TO each recipient who is exactly one open lead.
@@ -36,7 +36,7 @@ class InboundEmailController extends Controller
 
         return app(CurrentWorkspace::class)->runAs($workspace, function () use ($request, $raw, $inbound) {
             $secret = InboundEmailConnection::secret();
-            $given = (string) $request->header('X-Routewise-Signature');
+            $given = (string) $request->header('X-HizFlow-Signature');
             if ($secret === null || ! hash_equals('sha256='.hash_hmac('sha256', $raw, $secret), $given)) {
                 return response()->json(['error' => 'invalid_signature'], 401);
             }

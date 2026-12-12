@@ -9,13 +9,13 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Asking for a review: a link and wording in settings, a draft in the normal message box, and "asked" recorded only when a message really went out. */
 class ReviewRequestsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $member;
@@ -28,7 +28,7 @@ class ReviewRequestsTest extends TestCase
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         Setting::put('messaging.brand', 'Bright Dental');
         Setting::put('reviews.link', 'https://g.page/r/bright-dental/review');
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@hizflow.example']);
         Mail::fake();
         $this->lead = $this->makeLead();
     }

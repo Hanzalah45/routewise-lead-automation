@@ -22,13 +22,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** A company connects its own Meta app, email account and AI key, and nothing of one company's reaches another. */
 class OwnAccountsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
 
@@ -127,7 +127,7 @@ class OwnAccountsTest extends TestCase
 
     public function test_a_companys_own_ai_key_is_used_checked_and_never_shown(): void
     {
-        config(['routewise.ai.driver' => 'rules']);
+        config(['hizflow.ai.driver' => 'rules']);
         $this->assertInstanceOf(RuleQualification::class, app(LeadQualifier::class)->provider());
 
         $this->actingAs($this->admin)->post('/settings/integrations/ai', ['provider' => 'openai', 'key' => 'sk-test-abcdefghijklmnopqrstuv'])->assertSessionHasErrors('agree');
@@ -141,7 +141,7 @@ class OwnAccountsTest extends TestCase
         $this->post('/settings/integrations/ai/check')->assertSessionHas('status');
         $this->post('/settings/integrations/ai/check')->assertSessionHas('error');
 
-        config(['routewise.public_demo' => true]);
+        config(['hizflow.public_demo' => true]);
         $this->assertNull(AiConnection::resolve());
     }
 

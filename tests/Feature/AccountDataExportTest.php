@@ -7,13 +7,13 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** "Download my data": a person's own profile, memberships and security events, behind their password, with no secrets. */
 class AccountDataExportTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $user;
 
@@ -33,7 +33,7 @@ class AccountDataExportTest extends TestCase
     {
         $response = $this->download();
 
-        $response->assertOk()->assertDownload('my-routewise-data-'.now()->format('Y-m-d').'.json');
+        $response->assertOk()->assertDownload('my-hizflow-data-'.now()->format('Y-m-d').'.json');
         $data = json_decode($response->streamedContent(), true);
         $this->assertSame($this->user->email, $data['profile']['email']);
         $this->assertSame($this->user->name, $data['profile']['name']);

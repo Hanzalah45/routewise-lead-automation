@@ -15,20 +15,20 @@ use App\Queries\DealBoard;
 use App\Services\Crm\Native\PipelineProvisioner;
 use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** HizFlow's own CRM: leads are saved into it, and people can manage contacts, companies, deals and activities. */
 class NativeCrmTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->member = User::factory()->agent()->create();
     }
@@ -326,7 +326,7 @@ class NativeCrmTest extends TestCase
         $this->assertNotNull($note->fresh(), 'the deal keeps its notes when the contact goes');
     }
 
-    public function test_the_sidebar_links_to_the_crm_and_says_the_crm_is_inside_routewise(): void
+    public function test_the_sidebar_links_to_the_crm_and_says_the_crm_is_inside_hizflow(): void
     {
         // The six-place menu has Pipeline; contacts and companies are one click away on Settings, and the old Deals address still works.
         $this->actingAs($this->member)->get('/settings')->assertOk()

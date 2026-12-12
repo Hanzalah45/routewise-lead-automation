@@ -71,6 +71,6 @@ class RecordingTranscriber
             return null;   // Anthropic has no speech-to-text
         }
 
-        return [$ai['key'], $ai['transcribe_model'], $ai['url'], (int) config('routewise.ai.openai.transcribe_timeout_seconds', 90)];
+        return [$ai['key'], $ai['transcribe_model'], $ai['url'], (int) config('hizflow.ai.openai.transcribe_timeout_seconds', 90)];
     }
 }

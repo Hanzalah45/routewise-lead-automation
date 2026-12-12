@@ -8,13 +8,13 @@ use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The platform operator's area: who may enter, what it shows (never customers' records), and what it can do. */
 class SuperAdminTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $boss;
     private User $customer;
@@ -42,7 +42,7 @@ class SuperAdminTest extends TestCase
 
     public function test_two_factor_can_be_required(): void
     {
-        config(['routewise.superadmin_requires_2fa' => true]);
+        config(['hizflow.superadmin_requires_2fa' => true]);
         $this->actingAs($this->boss)->get('/superadmin')->assertRedirect(route('security.show'));
     }
 
@@ -101,15 +101,15 @@ class SuperAdminTest extends TestCase
         $call('POST', 'workspaces/'.$this->workspace->uuid.'/activate', $token)->assertOk()->assertJsonPath('data.status', 'active');
 
         // Once the person stops being a super admin the token stops working.
-        $this->artisan('routewise:superadmin', ['email' => 'boss@corehives.test', '--revoke' => true])->assertExitCode(0);
+        $this->artisan('hizflow:superadmin', ['email' => 'boss@corehives.test', '--revoke' => true])->assertExitCode(0);
         $call('GET', 'overview', $token)->assertStatus(401);
     }
 
     public function test_the_command_is_how_a_super_admin_is_made(): void
     {
-        $this->artisan('routewise:superadmin', ['email' => 'OLIVE@acme.test'])->assertExitCode(0);
+        $this->artisan('hizflow:superadmin', ['email' => 'OLIVE@acme.test'])->assertExitCode(0);
         $this->assertTrue($this->customer->fresh()->is_platform_admin);
-        $this->artisan('routewise:superadmin', ['email' => 'nobody@x.test'])->assertExitCode(1);
+        $this->artisan('hizflow:superadmin', ['email' => 'nobody@x.test'])->assertExitCode(1);
     }
 
     public function test_workspace_admins_make_and_revoke_their_own_tokens(): void

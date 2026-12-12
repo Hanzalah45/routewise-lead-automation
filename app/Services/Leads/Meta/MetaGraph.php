@@ -18,7 +18,7 @@ class MetaGraph
 
     private function base(): string
     {
-        return rtrim((string) config('routewise.meta.graph_url'), '/');
+        return rtrim((string) config('hizflow.meta.graph_url'), '/');
     }
 
     /** @return array{field_data:list<array{name:string,values:list<string>}>,ad_id:?string,form_id:?string,campaign_id:?string,created_time:?string} */

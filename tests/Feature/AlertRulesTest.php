@@ -9,13 +9,13 @@ use App\Models\User;
 use App\Services\Engage\SlaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Who is alerted, and where, at each step: the defaults, the saved choices, and what they do to real leads. */
 class AlertRulesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $agent;
@@ -76,7 +76,7 @@ class AlertRulesTest extends TestCase
 
         $this->assertSame(1, OutboxMessage::where('channel', 'slack')->where('recipient', '#sales-hot-leads')->count());
         $this->assertSame(1, $this->mails($lead->owner->email));
-        $this->assertSame(0, $this->mails('manager@routewise.test'));
+        $this->assertSame(0, $this->mails('manager@hizflow.test'));
     }
 
     public function test_a_saved_plan_decides_who_is_told_when_a_lead_arrives(): void
@@ -85,7 +85,7 @@ class AlertRulesTest extends TestCase
         $lead = $this->lead();
 
         $this->assertSame(0, $this->mails($lead->owner->email), 'the owner was switched off');
-        $this->assertSame(1, $this->mails('manager@routewise.test'));
+        $this->assertSame(1, $this->mails('manager@hizflow.test'));
         $this->assertSame(1, $this->mails($this->agent->email));
         $this->assertSame(0, OutboxMessage::where('channel', 'slack')->count());
         $this->assertStringContainsString("was assigned to {$lead->owner->name}", OutboxMessage::where('recipient', $this->agent->email)->value('body'));
@@ -121,7 +121,7 @@ class AlertRulesTest extends TestCase
         $this->assertSame(1, OutboxMessage::where('subject', 'like', 'No first contact yet%')->count());
         $this->assertSame(0, OutboxMessage::where('subject', 'like', 'Escalated lead%')->count());
         $this->assertSame(0, OutboxMessage::where('subject', 'like', 'Lead moved away%')->count());
-        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@hizflow.test')->where('subject', 'like', 'Deadline missed%')->count());
     }
 
     public function test_the_previous_owner_can_be_told_when_the_lead_moves(): void
@@ -143,7 +143,7 @@ class AlertRulesTest extends TestCase
         $this->miss(120);
 
         $this->assertSame(1, OutboxMessage::where('recipient', $this->agent->email)->where('subject', 'like', 'Still unanswered%')->count());
-        $this->assertSame(0, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Still unanswered%')->count());
+        $this->assertSame(0, OutboxMessage::where('recipient', 'manager@hizflow.test')->where('subject', 'like', 'Still unanswered%')->count());
         $this->assertSame(0, OutboxMessage::where('channel', 'slack')->where('subject', 'like', 'Still unanswered%')->count());
     }
 
@@ -244,7 +244,7 @@ class AlertRulesTest extends TestCase
         $dan->update(['active' => false]);   // paused after being chosen
         $this->miss();
 
-        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+        $this->assertSame(1, OutboxMessage::where('recipient', 'manager@hizflow.test')->where('subject', 'like', 'Deadline missed%')->count());
         $note = $lead->refresh()->events->firstWhere('type', 'alerts_queued')->message;
         $this->assertStringContainsString('safety net', $note);
         $this->assertStringContainsString('queued', $note);
@@ -272,7 +272,7 @@ class AlertRulesTest extends TestCase
         $note = $lead->refresh()->events->firstWhere('type', 'alerts_queued')->message;
         $this->assertStringContainsString('James Webster', $note);
         $this->assertStringNotContainsString('manager', $note);
-        $this->assertSame(0, OutboxMessage::where('recipient', 'manager@routewise.test')->where('subject', 'like', 'Deadline missed%')->count());
+        $this->assertSame(0, OutboxMessage::where('recipient', 'manager@hizflow.test')->where('subject', 'like', 'Deadline missed%')->count());
     }
 
     public function test_the_same_alert_is_never_queued_twice_for_a_lead(): void
@@ -327,8 +327,8 @@ class AlertRulesTest extends TestCase
 
     public function test_viewers_do_not_see_the_manager_address_but_admins_do(): void
     {
-        $this->actingAs($this->agent)->get('/alerts')->assertOk()->assertDontSee('manager@routewise.test');
-        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('manager@routewise.test');
+        $this->actingAs($this->agent)->get('/alerts')->assertOk()->assertDontSee('manager@hizflow.test');
+        $this->actingAs($this->admin)->get('/alerts')->assertOk()->assertSee('manager@hizflow.test');
     }
 
     public function test_the_page_shows_what_happened_to_recent_alerts(): void

@@ -16,13 +16,13 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The public booking page: only free times are offered, a time is never given twice, the customer is told honestly, and a no-show is not lost. */
 class BookingPageTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $member;
@@ -38,7 +38,7 @@ class BookingPageTest extends TestCase
         $this->slug = $this->workspace->slug;
         $this->owner('Sam Turner');
         Setting::put('messaging.brand', 'Bright Dental');
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@hizflow.example']);
         Mail::fake();
         $this->open();
     }

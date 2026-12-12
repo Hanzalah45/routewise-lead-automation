@@ -34,21 +34,21 @@ class AppServiceProvider extends ServiceProvider
         // Messages are only recorded unless the WhatsApp Cloud API is configured (never in the public demo).
         $this->app->bind(MessageChannel::class, function () {
             // Messages are only recorded unless THIS workspace connected its own WhatsApp Business account (never in the public demo).
-            if (config('routewise.messaging.driver') !== 'cloud' || config('routewise.public_demo') || ! \App\Services\Messaging\WhatsAppConnection::isConnected()) {
+            if (config('hizflow.messaging.driver') !== 'cloud' || config('hizflow.public_demo') || ! \App\Services\Messaging\WhatsAppConnection::isConnected()) {
                 return new SimulatedChannel();
             }
             $template = \App\Services\Messaging\WhatsAppConnection::template();
 
             return new WhatsAppCloudChannel(
                 \App\Services\Messaging\WhatsAppConnection::token(), \App\Services\Messaging\WhatsAppConnection::phoneNumberId(),
-                config('routewise.messaging.whatsapp.api_url'), $template['name'] ?? null, $template['language'] ?? 'en',
+                config('hizflow.messaging.whatsapp.api_url'), $template['name'] ?? null, $template['language'] ?? 'en',
             );
         });
 
-        // Real HTTP when ROUTEWISE_CRM_URL is set; otherwise the bundled Mock CRM is called in-process.
+        // Real HTTP when HIZFLOW_CRM_URL is set; otherwise the bundled Mock CRM is called in-process.
         $this->app->bind(CrmTransport::class, function ($app) {
-            $url = config('routewise.crm.base_url');
-            $token = (string) config('routewise.crm.token');
+            $url = config('hizflow.crm.base_url');
+            $token = (string) config('hizflow.crm.token');
 
             return $url ? new HttpTransport($url, $token) : new InProcessMockTransport($app->make(MockCrmApi::class), $token);
         });
@@ -111,7 +111,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api-v1', fn (Request $request) => Limit::perMinute(120)->by('api|'.($request->attributes->get('api_token')?->id ?? $request->ip())));
 
         RateLimiter::for('webhooks', function (Request $request) {
-            $perMinute = (int) config('routewise.webhook_rate_limit_per_minute');
+            $perMinute = (int) config('hizflow.webhook_rate_limit_per_minute');
             $tenantKey = $request->route('source') ?? $request->route('slug') ?? $request->route('key');
             if ($tenantKey !== null) {
                 return Limit::perMinute($perMinute)->by($tenantKey.'|'.$request->ip());

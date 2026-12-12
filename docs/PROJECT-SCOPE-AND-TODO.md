@@ -1,6 +1,6 @@
 # Project scope, what is done, what is left
 
-Last updated: 27 Nov 2026. Product working name in the code: **Routewise**. New name chosen by the owner: **HizFlow** (hizflow.com; the rename in the code and site is still to do, see section 7).
+Last updated: 27 Nov 2026. Product working name in the code: **HizFlow**. New name chosen by the owner: **HizFlow** (hizflow.com; the rename in the code and site is still to do, see section 7).
 
 How to read this file: `[x]` = built and covered by tests, `[ ]` = not done. Statuses come from `docs/MODULE-CHECKLIST.md` (13 Nov 2026), `docs/CRM-FEATURE-MATRIX.md`, `docs/NEXT-STEPS.md` and the work done up to 17 Nov 2026. They were read from those documents, not re-tested screen by screen today. "Built" never means "run on a live vendor account" unless it says so.
 
@@ -155,9 +155,9 @@ None of these have been run against the real service:
 
 ## 7. To do: brand, website, legal, operations
 
-- [x] **Rename Routewise to HizFlow (done 1 Dec 2026 for everything people see).** Change only what people see (site, app screens, emails, manifest, offline page, legal pages, README). Keep internal names (`config('routewise')`, `ROUTEWISE_*` env keys, webhook header names) so integrations and tests do not break. About 1,000 mentions in about 300 files; most are internal.
+- [x] **Rename HizFlow to HizFlow (done 1 Dec 2026 for everything people see).** Change only what people see (site, app screens, emails, manifest, offline page, legal pages, README). Keep internal names (`config('hizflow')`, `HIZFLOW_*` env keys, webhook header names) so integrations and tests do not break. About 1,000 mentions in about 300 files; most are internal.
 - [ ] Domain hizflow.com (owner buys; not bought by the assistant). UK IPO and WIPO trademark checks for "HIZFLOW"; USPTO search showed no HIZFLOW or HIZFLO mark on 27 Nov 2026
-- [ ] Logo and brand images (`public/brand/routewise-*.png`), social image, favicon
+- [ ] Logo and brand images (`public/brand/hizflow-*.png`), social image, favicon
 - [ ] Legal facts only the owner can give: legal entity name, registered address, governing law and courts, hosting company and country, email provider, refund rule. Then a lawyer review before the "(draft)" banner is removed (`SITE_LEGAL_FINAL`)
 - [ ] USD 49 pilot price confirmed, and what happens on day 61 of the pilot
 - [x] Dashboard figures on the home page (76%, 17 min) labelled as an example - 1 Dec 2026

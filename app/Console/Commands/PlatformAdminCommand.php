@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 /** The only way to make or unmake a super admin: someone with access to the server runs this. No screen and no API can do it. */
 class PlatformAdminCommand extends Command
 {
-    protected $signature = 'routewise:superadmin {email? : the account to change} {--revoke : take super admin away} {--list : show the super admins}';
+    protected $signature = 'hizflow:superadmin {email? : the account to change} {--revoke : take super admin away} {--list : show the super admins}';
 
     protected $description = 'Give or take away super admin (platform operator) access.';
 

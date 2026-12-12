@@ -14,13 +14,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** After first contact: close a lead with a reason, plan a chase that stops when the customer replies, and the daily nudge for leads with no next step. */
 class NextStepAndChaseTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
 
@@ -29,7 +29,7 @@ class NextStepAndChaseTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->ana = $this->owner('Ana Agent');
         $this->admin = User::factory()->owner()->create(['name' => 'Sam Seller']);
@@ -256,7 +256,7 @@ class NextStepAndChaseTest extends TestCase
         Artisan::call('leads:next-steps', ['--force' => true]);
         Artisan::call('leads:next-steps', ['--force' => true]);
 
-        $a = OutboxMessage::where('recipient', 'ana.agent@routewise.test')->get();
+        $a = OutboxMessage::where('recipient', 'ana.agent@hizflow.test')->get();
         $this->assertCount(1, $a, 'once a day');
         $this->assertSame('Leads with no next step: 1', $a->first()->subject);
         $this->assertStringContainsString('Quiet', $a->first()->body);
@@ -264,11 +264,11 @@ class NextStepAndChaseTest extends TestCase
         $this->assertStringNotContainsString('IsClosed', $a->first()->body);
         $this->assertStringNotContainsString('BobsQuiet', $a->first()->body);
         $this->assertStringContainsString("/leads/{$mine->uuid}/focus", $a->first()->body);
-        $this->assertCount(1, OutboxMessage::where('recipient', 'bob.builder@routewise.test')->get());
+        $this->assertCount(1, OutboxMessage::where('recipient', 'bob.builder@hizflow.test')->get());
 
         $this->travel(1)->days();
         Artisan::call('leads:next-steps', ['--force' => true]);
-        $this->assertSame(2, OutboxMessage::where('recipient', 'ana.agent@routewise.test')->count(), 'again the next day while it is still true');
+        $this->assertSame(2, OutboxMessage::where('recipient', 'ana.agent@hizflow.test')->count(), 'again the next day while it is still true');
     }
 
     public function test_no_email_in_the_wrong_hour_for_an_owner_who_is_away_or_when_everything_has_a_next_step(): void
@@ -301,7 +301,7 @@ class NextStepAndChaseTest extends TestCase
 
         Artisan::call('leads:next-steps', ['--force' => true]);
 
-        $this->assertSame('Leads with no next step: '.$report, OutboxMessage::where('recipient', 'ana.agent@routewise.test')->value('subject'));
+        $this->assertSame('Leads with no next step: '.$report, OutboxMessage::where('recipient', 'ana.agent@hizflow.test')->value('subject'));
     }
 
     public function test_a_message_that_never_left_does_not_pretend_to_be_a_reply(): void

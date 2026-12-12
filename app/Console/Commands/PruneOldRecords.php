@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class PruneOldRecords extends Command
 {
-    protected $signature = 'routewise:prune';
+    protected $signature = 'hizflow:prune';
 
     protected $description = 'Delete old delivery logs, CRM attempt logs, mock CRM requests, sent alerts and abandoned import files.';
 

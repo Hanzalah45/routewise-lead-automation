@@ -31,11 +31,11 @@ TXT;
         $user = $this->userPrompt($input + ['name' => '', 'message' => null])."channel: {$input['channel']}\nsender: {$input['sender']}\nbrand: {$input['brand']}\nintent: ".($input['intent'] ?? 'unclear')."\n";
 
         if ($this->driver === 'anthropic') {
-            $r = Http::withHeaders(['x-api-key' => $this->key, 'anthropic-version' => '2023-06-01'])->acceptJson()->timeout((int) config('routewise.ai.timeout_seconds'))
+            $r = Http::withHeaders(['x-api-key' => $this->key, 'anthropic-version' => '2023-06-01'])->acceptJson()->timeout((int) config('hizflow.ai.timeout_seconds'))
                 ->post(rtrim($this->url, '/').'/messages', ['model' => $this->model, 'max_tokens' => 400, 'temperature' => 0.3, 'system' => $this->systemPrompt(), 'messages' => [['role' => 'user', 'content' => $user]]]);
             $text = (string) $r->json('content.0.text');
         } else {
-            $r = Http::withToken($this->key)->acceptJson()->timeout((int) config('routewise.ai.timeout_seconds'))
+            $r = Http::withToken($this->key)->acceptJson()->timeout((int) config('hizflow.ai.timeout_seconds'))
                 ->post(rtrim($this->url, '/').'/chat/completions', ['model' => $this->model, 'temperature' => 0.3, 'max_tokens' => 400, 'response_format' => ['type' => 'json_object'],
                     'messages' => [['role' => 'system', 'content' => $this->systemPrompt()], ['role' => 'user', 'content' => $user]]]);
             $text = (string) $r->json('choices.0.message.content');

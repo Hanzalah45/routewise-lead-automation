@@ -18,7 +18,7 @@ class SourceController extends Controller
             'sources' => LeadSource::where('kind', 'webhook')->withCount('leads')->orderBy('name')->get(),
             'health' => app(\App\Services\Leads\SourceHealth::class)->all()->keyBy(fn ($h) => $h['source']->id),
             'base' => url('/api/v1/webhooks'),
-            'tolerance' => config('routewise.webhook_tolerance_seconds'),
+            'tolerance' => config('hizflow.webhook_tolerance_seconds'),
         ]);
     }
 
@@ -73,7 +73,7 @@ class SourceController extends Controller
         abort_if(! $source->isWebhook(), 404);   // the Manual source has no endpoint to manage
         $stamp = Str::lower(Str::random(5));
         $payload = [
-            'name' => 'Test Lead', 'email' => "test.lead+{$stamp}@routewise-demo.example", 'phone' => '+1 415 555 0100',
+            'name' => 'Test Lead', 'email' => "test.lead+{$stamp}@hizflow-demo.example", 'phone' => '+1 415 555 0100',
             'company' => 'HizFlow Test Co', 'job_title' => 'Director of Sales', 'country' => 'US',
             'message' => 'Test lead sent from the HizFlow dashboard. Please ignore. We would like pricing and a demo.', 'consent' => true,
             'external_id' => "dashboard-test-{$stamp}",
@@ -84,7 +84,7 @@ class SourceController extends Controller
         $response = app(\Illuminate\Contracts\Http\Kernel::class)->handle(\Illuminate\Http\Request::create(
             url("/api/v1/webhooks/{$source->slug}"), 'POST', [], [], [], [
                 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
-                'HTTP_X_ROUTEWISE_SIGNATURE' => $signatures->sign($source->secret(), $body),
+                'HTTP_X_HIZFLOW_SIGNATURE' => $signatures->sign($source->secret(), $body),
             ], $body,
         ));
         app()->instance('request', $original);

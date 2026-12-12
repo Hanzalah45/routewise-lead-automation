@@ -29,8 +29,8 @@ class LeadNormalizer
         $country = $this->country($in['country'] ?? null);
         $domain = $email ? Str::after($email, '@') : null;
 
-        $isFree = $domain !== null && in_array($domain, config('routewise.free_email_domains'), true);
-        $isDisposable = $domain !== null && in_array($domain, config('routewise.disposable_email_domains'), true);
+        $isFree = $domain !== null && in_array($domain, config('hizflow.free_email_domains'), true);
+        $isDisposable = $domain !== null && in_array($domain, config('hizflow.disposable_email_domains'), true);
 
         return [
             'first_name' => $first,
@@ -81,7 +81,7 @@ class LeadNormalizer
             $number = substr($digits, 2);
         } else {
             // A number typed without a country code is read in the lead's own country, else the workspace's country (set at sign-up), else the platform default.
-            $code = \App\Support\CallingCodes::for($country ?? app(\App\Support\CurrentWorkspace::class)->get()?->country ?? config('routewise.default_country'));
+            $code = \App\Support\CallingCodes::for($country ?? app(\App\Support\CurrentWorkspace::class)->get()?->country ?? config('hizflow.default_country'));
             if ($code === null) {
                 return null;                                   // national number with an unknown country: do not guess
             }

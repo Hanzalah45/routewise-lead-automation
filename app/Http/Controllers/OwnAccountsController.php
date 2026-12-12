@@ -92,7 +92,7 @@ class OwnAccountsController extends Controller
         abort_unless(WhatsAppConnection::isConnected(), 404);
         try {
             $r = Http::withToken((string) WhatsAppConnection::token())->timeout(10)->acceptJson()
-                ->get(rtrim((string) config('routewise.messaging.whatsapp.api_url'), '/').'/'.rawurlencode((string) WhatsAppConnection::phoneNumberId()), ['fields' => 'display_phone_number,verified_name']);
+                ->get(rtrim((string) config('hizflow.messaging.whatsapp.api_url'), '/').'/'.rawurlencode((string) WhatsAppConnection::phoneNumberId()), ['fields' => 'display_phone_number,verified_name']);
             $ok = $r->successful() && filled($r->json('display_phone_number'));
             $message = $ok ? __('Meta confirmed the number :number (:name).', ['number' => (string) $r->json('display_phone_number'), 'name' => (string) ($r->json('verified_name') ?: '—')])
                 : __('Meta did not accept the saved details (answer :status). Check the Phone number ID and the access token.', ['status' => $r->status()]);

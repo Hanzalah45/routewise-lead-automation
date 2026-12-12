@@ -1,8 +1,8 @@
-# Routewise release report
+# HizFlow release report
 
 Written 30 October 2026 from the repository at the commit that contains this file. Everything below was run or read in this repository;
 nothing is assumed. Status words follow the build directive: **Implemented in code**, **Tested locally**, **Verified against live provider**,
-**Awaiting credentials**, **Unsupported**, **Not implemented**. **Verified against a live provider so far: Zoom accepts the Server-to-Server OAuth credentials and answers the event-URL validation (31 October 2026); and on 2 November 2026 a call placed from Routewise's dialer reached Zoom, was read back from Zoom's call history, matched to the lead and credited to the person who pressed "Call here". Zoom webhooks have been delivered live (19 signed events on 2 Nov 2026). A call recording was found, downloaded and played in Chrome through Routewise's code (an MP3, 2-3 Nov 2026), and the dialer's ringing, connected and ended messages reached Routewise's page; transcripts, payment, message and alert delivery have not been proven live.**
+**Awaiting credentials**, **Unsupported**, **Not implemented**. **Verified against a live provider so far: Zoom accepts the Server-to-Server OAuth credentials and answers the event-URL validation (31 October 2026); and on 2 November 2026 a call placed from HizFlow's dialer reached Zoom, was read back from Zoom's call history, matched to the lead and credited to the person who pressed "Call here". Zoom webhooks have been delivered live (19 signed events on 2 Nov 2026). A call recording was found, downloaded and played in Chrome through HizFlow's code (an MP3, 2-3 Nov 2026), and the dialer's ringing, connected and ended messages reached HizFlow's page; transcripts, payment, message and alert delivery have not been proven live.**
 
 ## Verdict: RESTRICTED
 
@@ -92,10 +92,10 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 - Zoom live monitoring is **Unsupported** (not in the event feed); WhatsApp group alerts are **Unsupported** (Cloud API).
 - Call transcripts, AI call summaries, scorecards, coaching notes, call outcomes, callback follow-ups and the call report (Stage 16) are tested
   locally only. The Zoom transcript endpoint and its scope are unconfirmed, and a summary needs an AI key set by the operator.
-- A Zoom Phone dialer inside Routewise (Stage 17, Zoom's Smart Embed) exists but is unproven: its message names come from Zoom's guide, it needs
+- A Zoom Phone dialer inside HizFlow (Stage 17, Zoom's Smart Embed) exists but is unproven: its message names come from Zoom's guide, it needs
   the Smart Embed app installed with this site's address approved in Zoom, and it was tested only against a stand-in for Zoom's frame.
-- Not implemented: Gmail or Outlook mailbox sync, calendar sync, invitations sent to leads, AI-made call scores, a full Zoom user to Routewise
-  user mapping (a press of "Call here" only credits the next call to that person), per-user notification preferences, SMS, invoices inside Routewise, tax handling, refunds, custom roles, `.xls` import,
+- Not implemented: Gmail or Outlook mailbox sync, calendar sync, invitations sent to leads, AI-made call scores, a full Zoom user to HizFlow
+  user mapping (a press of "Call here" only credits the next call to that person), per-user notification preferences, SMS, invoices inside HizFlow, tax handling, refunds, custom roles, `.xls` import,
   business-hours or holiday aware reminders, self-service data export and deletion. Two-factor sign-in now exists (Stage 19, below) but is not enforced for anyone and has no QR code.
 - The Stage 12 commit alone does not pass the suite (syntax slip); the next commit does. Do not deploy from that single commit.
 - Legal review (terms, privacy, recording consent, email rules) and an entity and payment account decision belong to the owner.
@@ -104,13 +104,13 @@ strings (found by test, fixed); a shared throttle key made the Slack test hit 42
 
 | Service | What exists | Needed from the owner to verify |
 |---|---|---|
-| Zoom Phone | signed events, history sync, recording playback (faked). **Live on 31 Oct 2026: Zoom accepted the Server-to-Server OAuth credentials (token issued), and Zoom's "Validate" of the event notification URL answered Validated through a temporary public tunnel (the endpoint challenge was answered correctly). Call history was refused with 403 "Zoom Phone has not been enabled for this account" until Zoom Phone was bought; on 2 Nov 2026 it answered with 8 calls, six of them placed from Routewise and matched to the lead. Recordings were not produced (automatic call recording is off in the owner's Zoom account); webhooks arrived live and a recording was downloaded; transcripts and summaries are still unproven.** | A Zoom Phone subscription on the Zoom account, a public https address for Event Subscriptions (Routewise runs locally), then "Read the last 7 days now" to confirm the call-history scope |
+| Zoom Phone | signed events, history sync, recording playback (faked). **Live on 31 Oct 2026: Zoom accepted the Server-to-Server OAuth credentials (token issued), and Zoom's "Validate" of the event notification URL answered Validated through a temporary public tunnel (the endpoint challenge was answered correctly). Call history was refused with 403 "Zoom Phone has not been enabled for this account" until Zoom Phone was bought; on 2 Nov 2026 it answered with 8 calls, six of them placed from HizFlow and matched to the lead. Recordings were not produced (automatic call recording is off in the owner's Zoom account); webhooks arrived live and a recording was downloaded; transcripts and summaries are still unproven.** | A Zoom Phone subscription on the Zoom account, a public https address for Event Subscriptions (HizFlow runs locally), then "Read the last 7 days now" to confirm the call-history scope |
 | WhatsApp Cloud API | send and webhook (faked) | Meta business account, phone number id, token, app secret and verify token |
-| Stripe | checkout, webhooks, portal (faked) | Stripe account, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, two price ids, `ROUTEWISE_BILLING_PROVIDER=stripe` |
+| Stripe | checkout, webhooks, portal (faked) | Stripe account, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, two price ids, `HIZFLOW_BILLING_PROVIDER=stripe` |
 | Outgoing mail | SMTP via Laravel mailer (fake mailer, local SMTP sink) | An SMTP account and a sender domain with SPF and DKIM |
 | Inbound email | signed JSON endpoint | A mail service with inbound parsing, or n8n, posting signed JSON |
 | Slack | incoming webhook | A Slack incoming webhook URL |
-| AI provider | draft replies and message reading (faked) | `ROUTEWISE_AI_DRIVER` and an Anthropic or OpenAI key set by the operator (revoke the old leaked OpenAI key first); also needed for call summaries |
+| AI provider | draft replies and message reading (faked) | `HIZFLOW_AI_DRIVER` and an Anthropic or OpenAI key set by the operator (revoke the old leaked OpenAI key first); also needed for call summaries |
 | Google or Microsoft calendar and mailbox | Not implemented | OAuth app registrations |
 | Search Console, production Core Web Vitals, screen reader pass | Not done | A deployed site and the owner's account |
 
@@ -135,9 +135,9 @@ against their real account. Each integration can be verified independently, in a
 
 ## Environment variables introduced across the stages
 
-`ROUTEWISE_CSP` (enforce, report or off), `ROUTEWISE_MEETING_REMINDER` (minutes, default 60), `ROUTEWISE_FOLLOWUP_GRACE` (minutes, default 60),
-`ROUTEWISE_BILLING_PROVIDER`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_GROWTH`, `STRIPE_API_URL`
-(testing only), `ROUTEWISE_AI_DRIVER`, `ROUTEWISE_ANTHROPIC_KEY`, `ROUTEWISE_OPENAI_KEY` (and the model, transcription model and URL variants). Per-workspace Zoom, WhatsApp,
+`HIZFLOW_CSP` (enforce, report or off), `HIZFLOW_MEETING_REMINDER` (minutes, default 60), `HIZFLOW_FOLLOWUP_GRACE` (minutes, default 60),
+`HIZFLOW_BILLING_PROVIDER`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_GROWTH`, `STRIPE_API_URL`
+(testing only), `HIZFLOW_AI_DRIVER`, `HIZFLOW_ANTHROPIC_KEY`, `HIZFLOW_OPENAI_KEY` (and the model, transcription model and URL variants). Per-workspace Zoom, WhatsApp,
 Slack and inbound-email secrets are entered on the Integrations page and stored encrypted, not in the environment.
 
 ## Run it

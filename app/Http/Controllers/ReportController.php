@@ -42,7 +42,7 @@ class ReportController extends Controller
 
         // Deals finished in this period, counted per source. A deal's source is the one recorded on its contact (the same rule as the pipeline report).
         $finished = \App\Models\Deal::visible()->with('contact:id,source')->whereIn('status', ['won', 'lost'])->where('closed_at', '>=', $since)
-            ->orderByDesc('id')->limit((int) config('routewise.report_max_deals', 5000))->get(['id', 'contact_id', 'status'])
+            ->orderByDesc('id')->limit((int) config('hizflow.report_max_deals', 5000))->get(['id', 'contact_id', 'status'])
             ->groupBy(fn ($d) => $d->contact?->source ?? 'unknown')->map(fn ($g) => ['won' => $g->where('status', 'won')->count(), 'lost' => $g->where('status', 'lost')->count()]);
 
         $rows = LeadSource::orderBy('name')->get()->map(function (LeadSource $source) use ($since, $totals, $metrics, $finished) {

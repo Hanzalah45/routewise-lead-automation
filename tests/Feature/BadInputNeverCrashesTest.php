@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use ReflectionMethod;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /**
@@ -21,7 +21,7 @@ use Tests\TestCase;
  */
 class BadInputNeverCrashesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     /** Routes that would end the session or call the outside world on purpose; they have their own tests. */
     private const SKIP = ['logout', 'billing.checkout', 'billing.portal', 'workspace.sample.remove', 'members.leave', 'account.destroy', 'account.data', 'verification.send', 'password.', 'login', 'register'];

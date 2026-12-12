@@ -1,4 +1,4 @@
-# Routewise: first-day walkthrough as a new, non-technical customer
+# HizFlow: first-day walkthrough as a new, non-technical customer
 
 Date: 12 November 2026. Method: a brand-new person (a dental clinic owner, "Emma Scott") used the product in a real browser from the
 public website to answering her first lead, with no knowledge of how it works. Every screen was read for words, layout, errors and
@@ -73,8 +73,8 @@ Severity: **High** blocks or misleads a new customer; **Medium** slows them down
 |---|------|-------|---------|----------------------------------------------|
 | A | High | Email | No email is sent anywhere until a real mail service is connected: verification, password reset and invitations all depend on it. A real new customer would be stuck at "Check your email". | Needs the owner's mail account (SendGrid, Mailgun, SES or SMTP). Nothing to change in code. |
 | C | High | Website (public pages) | Still no mention of WhatsApp alerts, custom roles or the alert chain, and heavy jargon (signed request, tier, escalation, intake). (The one false claim was corrected, see 14.) | The website redesign and its SEO text are the last item in the plan and need the owner's approval. |
-| E | Medium | Integrations | Operator details ("Mail service: log") are now only under "Technical details", but still shown to the customer. In a hosted product the customer should not see how the server is set up. | Decide who manages email: Routewise (hide this) or the customer (explain it). |
-| L | Low | Config | The default manager address in the server config is the made-up manager@routewise.test. New workspaces now save their owner's own address, so only a server with no workspace setting is affected. | Listed in `.env.example` as `ROUTEWISE_MANAGER_EMAIL`; set a real address in the server environment before launch. An empty value falls back to the made-up one, which the tests rely on. |
+| E | Medium | Integrations | Operator details ("Mail service: log") are now only under "Technical details", but still shown to the customer. In a hosted product the customer should not see how the server is set up. | Decide who manages email: HizFlow (hide this) or the customer (explain it). |
+| L | Low | Config | The default manager address in the server config is the made-up manager@hizflow.test. New workspaces now save their owner's own address, so only a server with no workspace setting is affected. | Listed in `.env.example` as `HIZFLOW_MANAGER_EMAIL`; set a real address in the server environment before launch. An empty value falls back to the made-up one, which the tests rely on. |
 | M | Low | Plans | Prices shown (49 and 129 USD a month) are drafts, and the refund rule is only an idea. | Owner decision. |
 
 ## Round two: a real window size and brute force

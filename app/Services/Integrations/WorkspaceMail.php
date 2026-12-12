@@ -25,7 +25,7 @@ class WorkspaceMail
 
     public static function configured(): bool
     {
-        return ! config('routewise.public_demo') && filled(Setting::get('mail.host')) && filled(Setting::get('mail.from_address')) && self::password() !== null;
+        return ! config('hizflow.public_demo') && filled(Setting::get('mail.host')) && filled(Setting::get('mail.from_address')) && self::password() !== null;
     }
 
     /** Whether the platform's own mail service really delivers (account emails depend on this alone). */

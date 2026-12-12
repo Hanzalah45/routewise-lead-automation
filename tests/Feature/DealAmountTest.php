@@ -11,13 +11,13 @@ use App\Services\Crm\Native\PipelineProvisioner;
 use App\Support\DealValue;
 use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** A deal's amount: Not set until a person enters it, Estimated or Confirmed, with who and when, and reports that keep the three apart. */
 class DealAmountTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private $pipeline;
 
@@ -164,7 +164,7 @@ class DealAmountTest extends TestCase
 
     public function test_leads_that_become_deals_get_no_amount(): void
     {
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Sam Turner');
         $this->actingAs($this->member)->post('/leads', ['name' => 'Emma Anderson', 'email' => 'emma@brightfreight.example', 'phone' => '+971 4 555 0199', 'company' => 'Bright Freight', 'message' => 'Budget is $50,000, pricing please.', 'consent' => '1'])->assertRedirect();

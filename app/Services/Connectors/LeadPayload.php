@@ -31,7 +31,7 @@ class LeadPayload
             'tags' => $lead->tags->pluck('name')->all(),
             'custom' => (object) \App\Models\CustomField::orderBy('position')->orderBy('id')->get()
                 ->mapWithKeys(fn ($f) => [$f->name => $f->show(($lead->custom ?? [])[(string) $f->id] ?? null)])->filter(fn ($v) => filled($v))->all(),
-            'routewise_url' => route('leads.show', $lead->uuid),
+            'hizflow_url' => route('leads.show', $lead->uuid),
         ];
     }
 
@@ -48,7 +48,7 @@ class LeadPayload
         if (filled($p['message'])) {
             $lines[] = 'Message: '.mb_substr((string) $p['message'], 0, 1500);
         }
-        $lines[] = 'Open in HizFlow: '.$p['routewise_url'];
+        $lines[] = 'Open in HizFlow: '.$p['hizflow_url'];
 
         return implode("\n", $lines);
     }

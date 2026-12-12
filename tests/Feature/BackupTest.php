@@ -8,13 +8,13 @@ use App\Services\Backup\BackupArchive;
 use App\Services\Backup\RestoreCheck;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** An encrypted backup that provably restores into a throw-away database, with every customer's rows still belonging to their own workspace. */
 class BackupTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private string $dir;
 
@@ -22,7 +22,7 @@ class BackupTest extends TestCase
     {
         parent::setUp();
         $this->dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'rwbackup-'.bin2hex(random_bytes(4));
-        config(['routewise.backup.passphrase' => 'a-long-test-passphrase-123', 'routewise.backup.path' => $this->dir]);
+        config(['hizflow.backup.passphrase' => 'a-long-test-passphrase-123', 'hizflow.backup.path' => $this->dir]);
 
         // Two customers with data of their own.
         $this->seedScoring();
@@ -41,9 +41,9 @@ class BackupTest extends TestCase
 
     public function test_it_refuses_to_run_without_a_real_passphrase(): void
     {
-        config(['routewise.backup.passphrase' => 'short']);
+        config(['hizflow.backup.passphrase' => 'short']);
 
-        $this->artisan('routewise:backup')->expectsOutputToContain('at least 16 characters')->assertFailed();
+        $this->artisan('hizflow:backup')->expectsOutputToContain('at least 16 characters')->assertFailed();
         $this->assertDirectoryDoesNotExist($this->dir);
     }
 
@@ -58,7 +58,7 @@ class BackupTest extends TestCase
 
         $this->assertArrayHasKey('leads', app(BackupArchive::class)->read($path)['data']);
 
-        config(['routewise.backup.passphrase' => 'a-different-passphrase-999']);
+        config(['hizflow.backup.passphrase' => 'a-different-passphrase-999']);
         $this->expectExceptionMessage('Wrong passphrase');
         app(BackupArchive::class)->read($path);
     }
@@ -142,19 +142,19 @@ class BackupTest extends TestCase
     {
         File::ensureDirectoryExists($this->dir);
         foreach (['20260101-000001', '20260102-000001', '20260103-000001', '20260104-000001'] as $stamp) {
-            file_put_contents($this->dir.DIRECTORY_SEPARATOR."routewise-{$stamp}.rwbak", 'x');
+            file_put_contents($this->dir.DIRECTORY_SEPARATOR."hizflow-{$stamp}.rwbak", 'x');
         }
 
         $deleted = app(BackupArchive::class)->prune($this->dir, 2);
 
         $this->assertSame(2, $deleted);
-        $this->assertFileExists($this->dir.DIRECTORY_SEPARATOR.'routewise-20260104-000001.rwbak');
-        $this->assertFileDoesNotExist($this->dir.DIRECTORY_SEPARATOR.'routewise-20260101-000001.rwbak');
+        $this->assertFileExists($this->dir.DIRECTORY_SEPARATOR.'hizflow-20260104-000001.rwbak');
+        $this->assertFileDoesNotExist($this->dir.DIRECTORY_SEPARATOR.'hizflow-20260101-000001.rwbak');
     }
 
     public function test_the_commands_write_and_verify_a_backup(): void
     {
-        $this->artisan('routewise:backup')->expectsOutputToContain('Backup written')->assertSuccessful();
-        $this->artisan('routewise:backup-verify')->expectsOutputToContain('RESTORE CHECK PASSED')->assertSuccessful();
+        $this->artisan('hizflow:backup')->expectsOutputToContain('Backup written')->assertSuccessful();
+        $this->artisan('hizflow:backup-verify')->expectsOutputToContain('RESTORE CHECK PASSED')->assertSuccessful();
     }
 }

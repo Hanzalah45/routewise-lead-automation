@@ -21,7 +21,7 @@ class FollowUpMonitor
 
     public static function graceMinutes(): int
     {
-        return max(1, (int) config('routewise.followup_grace_minutes', 60));
+        return max(1, (int) config('hizflow.followup_grace_minutes', 60));
     }
 
     /** @return array{reminded:int,escalated:int} */

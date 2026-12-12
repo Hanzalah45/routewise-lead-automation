@@ -11,13 +11,13 @@ use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Email from a person to a lead: honest delivery status, consent, safe headers and who may send. */
 class LeadEmailTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private Lead $lead;
@@ -28,7 +28,7 @@ class LeadEmailTest extends TestCase
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member', 'email' => 'mona@acme.example']);
         $owner = $this->owner('Sam Turner');
         $this->lead = $this->makeLead($owner);
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);   // a service that delivers, so "sent" is possible
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@hizflow.example']);   // a service that delivers, so "sent" is possible
         Mail::fake();
     }
 
@@ -51,7 +51,7 @@ class LeadEmailTest extends TestCase
         Mail::assertSent(LeadEmail::class, function (LeadEmail $mail) {
             $this->assertTrue($mail->hasTo('emma@bright.example'));
             $this->assertTrue($mail->hasReplyTo('mona@acme.example'));
-            $this->assertTrue($mail->hasFrom('noreply@routewise.example'), 'sent from the platform address, never from the sender\'s own domain');
+            $this->assertTrue($mail->hasFrom('noreply@hizflow.example'), 'sent from the platform address, never from the sender\'s own domain');
             $this->assertSame('About your enquiry', $mail->envelope()->subject);
             $this->assertStringContainsString('Mona Member', $mail->envelope()->from->name);
 

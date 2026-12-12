@@ -14,7 +14,7 @@ class RegisterController extends Controller
 {
     public function show(): View
     {
-        abort_unless(config('routewise.signup_enabled') && ! config('routewise.public_demo'), 404);
+        abort_unless(config('hizflow.signup_enabled') && ! config('hizflow.public_demo'), 404);
 
         return view('auth.register');
     }

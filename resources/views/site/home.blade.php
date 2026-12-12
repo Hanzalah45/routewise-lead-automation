@@ -6,7 +6,7 @@
 @endsection
 
 @section('content')
-@php($signup = config('routewise.signup_enabled') && ! config('routewise.public_demo'))
+@php($signup = config('hizflow.signup_enabled') && ! config('hizflow.public_demo'))
 
 {{-- 1. Hero: a live enquiry, from arrival to a reply --}}
 <section class="pv-hero">
@@ -19,7 +19,7 @@
                 <a class="btn {{ $signup ? 'btn-line' : 'btn-ink' }} btn-lg" href="{{ route('site.contact', ['interest' => 'demo']) }}">{{ __('Book a walkthrough') }}</a>
                 @if(file_exists(public_path('videos/portal-tour.mp4')))<button type="button" class="pv-watch" data-video-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg>{{ __('Watch the portal tour') }}</button>@endif
             </div>
-            <p class="fine pv-micro">{{ __('14 days free, no card needed') }} @if(config('routewise.public_demo'))· <a href="{{ route('login') }}">{{ __('Open the live demo') }}</a>@endif</p>
+            <p class="fine pv-micro">{{ __('14 days free, no card needed') }} @if(config('hizflow.public_demo'))· <a href="{{ route('login') }}">{{ __('Open the live demo') }}</a>@endif</p>
         </div>
 
         <div class="app" data-demo data-step="5" role="img" aria-label="{{ __('An animated example: a new dental enquiry arrives, is scored, given to the receptionist with a five-minute deadline, and is answered on time.') }}">

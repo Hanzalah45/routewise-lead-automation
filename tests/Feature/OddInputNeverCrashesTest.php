@@ -6,13 +6,13 @@ use App\Models\Lead;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Forms answer odd input with a message, never with a crash: emoji, Arabic, very long text, nulls, arrays, markup. */
 class OddInputNeverCrashesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     /** @return array<string, mixed> */
     private function junk(): array

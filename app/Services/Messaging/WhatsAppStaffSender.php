@@ -33,7 +33,7 @@ class WhatsAppStaffSender
         ];
 
         try {
-            $response = Http::withToken($token)->acceptJson()->timeout(8)->post(rtrim((string) config('routewise.whatsapp.api_url', 'https://graph.facebook.com/v21.0'), '/')."/{$phoneNumberId}/messages", $payload);
+            $response = Http::withToken($token)->acceptJson()->timeout(8)->post(rtrim((string) config('hizflow.whatsapp.api_url', 'https://graph.facebook.com/v21.0'), '/')."/{$phoneNumberId}/messages", $payload);
         } catch (ConnectionException) {
             return ['status' => 'failed', 'external_id' => null, 'error' => 'Could not reach WhatsApp (connection failed or timed out).'];
         }

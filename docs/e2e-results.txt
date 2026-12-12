@@ -1,4 +1,4 @@
-Routewise browser end-to-end run (2026-10-28T06:21:42.589Z)
+HizFlow browser end-to-end run (2026-10-28T06:21:42.589Z)
 Target: http://127.0.0.1:8010 on a freshly seeded database
 
 PASS  login page renders the product headline

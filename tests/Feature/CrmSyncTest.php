@@ -8,12 +8,12 @@ use App\Models\MockCrmDeal;
 use App\Services\Crm\CrmSyncService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class CrmSyncTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     protected function setUp(): void
     {
@@ -109,7 +109,7 @@ class CrmSyncTest extends TestCase
 
     public function test_bad_credentials_are_permanent(): void
     {
-        config(['routewise.crm.token' => 'the-real-token']);
+        config(['hizflow.crm.token' => 'the-real-token']);
         $this->app->bind(\App\Services\Crm\CrmTransport::class, fn ($app) => new \App\Services\Crm\InProcessMockTransport($app->make(\App\Services\MockCrm\MockCrmApi::class), 'wrong-token'));
 
         $lead = $this->send();
@@ -157,7 +157,7 @@ class CrmSyncTest extends TestCase
                     return new \App\Services\Crm\CrmResponse(503, ['error' => 'down']);
                 }
 
-                return $this->api->handle($method, $path, $body, ['authorization' => 'Bearer '.config('routewise.crm.token')] + array_change_key_case($headers));
+                return $this->api->handle($method, $path, $body, ['authorization' => 'Bearer '.config('hizflow.crm.token')] + array_change_key_case($headers));
             }
         };
         $sync = new CrmSyncService(new \App\Services\Crm\CrmClient($transport));
@@ -184,7 +184,7 @@ class CrmSyncTest extends TestCase
         $this->assertSame('ellen@northbeam-logistics.example', $contact->email);
         $this->assertSame('Ellen', $contact->first_name);
         $this->assertSame('+493055501187', $contact->phone);
-        $this->assertSame($lead->uuid, $contact->properties['routewise_lead_id']);
+        $this->assertSame($lead->uuid, $contact->properties['hizflow_lead_id']);
         $this->assertSame('hot', $contact->properties['lead_tier']);
         $this->assertDatabaseHas('mock_crm_requests', ['method' => 'POST', 'path' => '/contacts', 'status' => 201, 'idempotency_key' => $lead->uuid.':contact']);
         $this->assertSame($lead->uuid.':deal', MockCrmDeal::first()->idempotency_key);

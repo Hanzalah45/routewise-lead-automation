@@ -21,7 +21,7 @@ Until a fact is set, the page shows it highlighted as "to be confirmed", and the
 ## 2. Promises in the texts that you must make true before you publish
 - Nightly encrypted backups, 14 copies kept, restore drill done (pilot checklist item 6).
 - A mailbox that is read, and a reply within 30 days to privacy requests; a person who can act on a breach and tell customers within 72 hours.
-- 30 days to export after a workspace ends, then deletion. (The job exists: `workspaces:delete-ended`, daily. It deletes only when `ROUTEWISE_AUTO_DELETE=true`, so switch that on at launch once the lawyer agrees the 30 days. Owners are emailed 7 days before.)
+- 30 days to export after a workspace ends, then deletion. (The job exists: `workspaces:delete-ended`, daily. It deletes only when `HIZFLOW_AUTO_DELETE=true`, so switch that on at launch once the lawyer agrees the 30 days. Owners are emailed 7 days before.)
 - Two-factor sign-in recommended to owners; sub-processor change notices by email 30 days ahead.
 - The product name in the texts follows `APP_NAME`; the rest of the website is renamed in the one rename pass.
 

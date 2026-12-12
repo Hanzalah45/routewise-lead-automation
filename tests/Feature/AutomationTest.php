@@ -13,20 +13,20 @@ use App\Models\User;
 use App\Services\Automation\ConditionEvaluator;
 use App\Services\Crm\Native\PipelineProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Rule-based automations: they act only inside the workspace's own CRM, are recorded, idempotent, loop-safe and never break intake. */
 class AutomationTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Sam Turner');
         $this->admin = User::factory()->admin()->create();
@@ -122,7 +122,7 @@ class AutomationTest extends TestCase
 
     public function test_assigning_an_owner_updates_the_contact_and_the_deal(): void
     {
-        $other = Owner::create(['name' => 'Emma Anderson', 'email' => 'emma@routewise.test', 'capacity_per_day' => 5, 'active' => true]);
+        $other = Owner::create(['name' => 'Emma Anderson', 'email' => 'emma@hizflow.test', 'capacity_per_day' => 5, 'active' => true]);
         $this->automation(['conditions' => [], 'actions' => [['type' => 'assign_owner', 'owner_id' => $other->id]]]);
 
         $this->intake();

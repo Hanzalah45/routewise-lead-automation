@@ -14,13 +14,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Leads in from a file (upload, map, review, run) and leads out as CSV. */
 class LeadImportExportTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
 
@@ -28,7 +28,7 @@ class LeadImportExportTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member']);
         $this->owner('Sam Turner');
@@ -137,7 +137,7 @@ class LeadImportExportTest extends TestCase
             'Same Person,good@one.example,,,,,,',
             'Already Here,already@here.example,,,,,,',
             'Odd Temp,odd@temp.example,,,,,lukewarm,',
-            'Ghost Owner,ghost@owner.example,,,,,,nobody@routewise.test',
+            'Ghost Owner,ghost@owner.example,,,,,,nobody@hizflow.test',
         ]);
         $this->map($import)->assertRedirect(route('leads.import.review', $import));
         $a = $import->refresh()->analysis;
@@ -282,7 +282,7 @@ class LeadImportExportTest extends TestCase
     public function test_a_chosen_owner_or_an_owner_email_decides_who_gets_the_lead(): void
     {
         $leah = $this->owner('Leah Park');
-        $this->runImport(['A One,a@one.example,,,,,,', 'B Two,b@two.example,,,,,,leah.park@routewise.test'], ['owner_id' => $this->owner('Jack Taylor')->id]);
+        $this->runImport(['A One,a@one.example,,,,,,', 'B Two,b@two.example,,,,,,leah.park@hizflow.test'], ['owner_id' => $this->owner('Jack Taylor')->id]);
 
         $this->assertSame('Jack Taylor', Lead::where('email', 'a@one.example')->firstOrFail()->owner->name);
         $this->assertSame($leah->id, Lead::where('email', 'b@two.example')->value('owner_id'), 'the owner email in the file wins over the default');

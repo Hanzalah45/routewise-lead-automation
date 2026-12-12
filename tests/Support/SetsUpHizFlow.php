@@ -11,18 +11,18 @@ use App\Services\Webhooks\SignatureVerifier;
 use Database\Seeders\ScoringRuleSeeder;
 use Illuminate\Testing\TestResponse;
 
-trait SetsUpRoutewise
+trait SetsUpHizFlow
 {
     protected string $secret = 'whsec_test_secret';
 
     /** The workspace every test acts for unless it says otherwise. "internal" so platform CRM settings in config apply to it. */
     protected Workspace $workspace;
 
-    protected function setUpSetsUpRoutewise(): void
+    protected function setUpSetsUpHizFlow(): void
     {
         $this->workspace = $this->makeWorkspace('Test workspace', 'internal');
         app(CurrentWorkspace::class)->set($this->workspace);
-        config(['routewise.crm.driver' => 'mock']);   // the existing intake tests exercise the Mock CRM; the native CRM has its own tests
+        config(['hizflow.crm.driver' => 'mock']);   // the existing intake tests exercise the Mock CRM; the native CRM has its own tests
     }
 
     /** Creates another customer's workspace (does not switch to it). */
@@ -68,7 +68,7 @@ trait SetsUpRoutewise
     protected function owner(string $name, ?string $regions = null, ?string $segments = null, int $capacity = 20, bool $active = true): Owner
     {
         return Owner::create([
-            'name' => $name, 'email' => strtolower(str_replace(' ', '.', $name)).'@routewise.test', 'regions' => $regions,
+            'name' => $name, 'email' => strtolower(str_replace(' ', '.', $name)).'@hizflow.test', 'regions' => $regions,
             'segments' => $segments, 'capacity_per_day' => $capacity, 'active' => $active, 'crm_owner_id' => 'own_'.strtolower(substr($name, 0, 3)),
         ]);
     }
@@ -90,7 +90,7 @@ trait SetsUpRoutewise
         $signature = app(SignatureVerifier::class)->sign($secret ?? $this->secret, $body, $timestamp);
 
         return $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], $this->transformHeadersToServerVars($headers + [
-            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => $signature,
+            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_HIZFLOW_SIGNATURE' => $signature,
         ]), $body);
     }
 

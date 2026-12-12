@@ -16,13 +16,13 @@ use App\Services\Crm\Native\PipelineProvisioner;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The 30-day trash: a deleted contact, company or deal can be brought back exactly as it was, and the trash never leaks or lies. */
 class TrashTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $manager;
     private User $ana;
@@ -315,7 +315,7 @@ class TrashTest extends TestCase
         TrashItem::where('record_id', $old->id)->update(['expires_at' => now()->subMinute()]);
 
         $this->actingAs($this->manager)->get('/settings/trash')->assertOk()->assertSee('Fresh Anderson')->assertDontSee('Old Anderson');
-        $this->artisan('routewise:prune')->assertSuccessful();
+        $this->artisan('hizflow:prune')->assertSuccessful();
         $this->assertSame(1, TrashItem::count());
         $this->assertSame('Fresh Anderson', TrashItem::firstOrFail()->title);
     }

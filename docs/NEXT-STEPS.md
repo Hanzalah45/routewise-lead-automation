@@ -13,7 +13,7 @@ A closed lead cannot be given a follow-up until it is reopened.
 
 ## Chase them if they go quiet
 Plans a few follow-up REMINDERS in one go: tomorrow, in 3 and 7 days (or 1, 2, 4 days, or tomorrow only), each at 09:00 in the workspace time, for the chosen way
-(call, WhatsApp message or email). Routewise sends nothing; it reminds the owner. One chase at a time per lead. When the customer replies on WhatsApp or by
+(call, WhatsApp message or email). HizFlow sends nothing; it reminds the owner. One chase at a time per lead. When the customer replies on WhatsApp or by
 email, every still-open reminder of the chase is cancelled by itself and the timeline says "{name} replied on WhatsApp, so 3 planned chase reminders were
 cancelled. Answer them now." Reminders already done stay done; follow-ups a person planned by hand are never touched; a message that failed to send, or one
 from a team member, never stops a chase.

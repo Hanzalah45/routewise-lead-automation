@@ -25,7 +25,7 @@ The body is a JSON object of at most 64 KB. Send at least an `email` or a `phone
 Add the header:
 
 ```text
-X-Routewise-Signature: t=UNIX_TIME,v1=HEX
+X-HizFlow-Signature: t=UNIX_TIME,v1=HEX
 ```
 
 `HEX` is HMAC-SHA256 of `UNIX_TIME`, a full stop, and the exact body, using the source's secret. A signature older than 5 minutes is refused.
@@ -39,7 +39,7 @@ SIG=$(printf '%s.%s' "$T" "$BODY" | openssl dgst -sha256 -hmac "$SOURCE_SECRET" 
 
 curl -X POST "{{base}}/webhooks/your-source" \
   -H "Content-Type: application/json" \
-  -H "X-Routewise-Signature: t=$T,v1=$SIG" \
+  -H "X-HizFlow-Signature: t=$T,v1=$SIG" \
   -d "$BODY"
 ```
 
@@ -54,7 +54,7 @@ const v1 = crypto.createHmac('sha256', process.env.SOURCE_SECRET).update(`${t}.$
 
 await fetch('{{base}}/webhooks/your-source', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'X-Routewise-Signature': `t=${t},v1=${v1}` },
+  headers: { 'Content-Type': 'application/json', 'X-HizFlow-Signature': `t=${t},v1=${v1}` },
   body,
 });
 ```
@@ -66,7 +66,7 @@ $body = json_encode(['email' => 'amelia@example.com', 'external_id' => 'web-1001
 $t = time();
 $v1 = hash_hmac('sha256', "$t.$body", getenv('SOURCE_SECRET'));
 
-Http::withHeaders(['X-Routewise-Signature' => "t=$t,v1=$v1"])
+Http::withHeaders(['X-HizFlow-Signature' => "t=$t,v1=$v1"])
     ->withBody($body, 'application/json')
     ->post('{{base}}/webhooks/your-source');
 ```

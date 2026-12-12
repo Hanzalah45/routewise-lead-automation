@@ -40,7 +40,7 @@ class RuleQualification implements QualificationProvider
 
     private function intent(string $t, array $input): string
     {
-        $spam = ($input['tier'] ?? '') === 'spam' || collect(config('routewise.spam_keywords'))->contains(fn ($k) => $t !== '' && str_contains($t, $k));
+        $spam = ($input['tier'] ?? '') === 'spam' || collect(config('hizflow.spam_keywords'))->contains(fn ($k) => $t !== '' && str_contains($t, $k));
 
         return match (true) {
             $spam => 'spam',

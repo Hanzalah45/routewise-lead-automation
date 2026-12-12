@@ -47,7 +47,7 @@ Not measured: vCita (blocked the browser), Dynamics 365 (page did not render), O
 - **Typography is the clearest difference between a designed site and a generated one.** About four in five use their own or licensed typeface with a distinct headline face; the rest use a recognisable open font as a headline face (Bricolage Grotesque, Manrope, Poppins, Figtree). Only a handful use plain Inter or Geist for everything.
 - **Product UI is built in HTML or shown large and clean, not pasted as small screenshots.**
 
-## What applies to Routewise
+## What applies to HizFlow
 
 Logos, testimonials, prices and customer numbers are not available, so those sections are left out rather than invented.
 

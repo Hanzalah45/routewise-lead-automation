@@ -12,13 +12,13 @@ use App\Support\Permissions;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Teams (members see their team's leads) and the two permissions a workspace can tighten. */
 class TeamsPermissionsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $ana;
     private Owner $ownerAna;

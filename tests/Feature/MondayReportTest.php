@@ -14,13 +14,13 @@ use App\Services\Engage\LeakageReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The Monday report, scenario by scenario: every lead in exactly one state, honest about first contact, careful with money and visibility. */
 class MondayReportTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
 
@@ -31,7 +31,7 @@ class MondayReportTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->ana = $this->owner('Ana Agent');
         $this->admin = User::factory()->owner()->create();

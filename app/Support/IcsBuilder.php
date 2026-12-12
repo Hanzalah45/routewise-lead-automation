@@ -13,7 +13,7 @@ class IcsBuilder
     public function build(Meeting $m, string $host): string
     {
         $lines = [
-            'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Routewise//Meetings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+            'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HizFlow//Meetings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
             'BEGIN:VEVENT',
             'UID:'.$m->uuid.'@'.$this->clean($host),
             'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
@@ -43,7 +43,7 @@ class IcsBuilder
      */
     public function feed(iterable $meetings, string $host, string $calendarName): string
     {
-        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Routewise//Meetings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:'.$this->text($calendarName),
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HizFlow//Meetings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:'.$this->text($calendarName),
             'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
         foreach ($meetings as $m) {
             $who = $m->relationLoaded('lead') && $m->lead ? ' · '.$m->lead->fullName() : '';
@@ -77,7 +77,7 @@ class IcsBuilder
 
     private function clean(string $host): string
     {
-        return preg_replace('/[^A-Za-z0-9.\-]/', '', $host) ?: 'routewise';
+        return preg_replace('/[^A-Za-z0-9.\-]/', '', $host) ?: 'hizflow';
     }
 
     /** Lines longer than 75 octets are folded with CRLF and a space, without cutting a multi-byte character. */

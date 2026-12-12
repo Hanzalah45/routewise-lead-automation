@@ -32,17 +32,17 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // The demo accounts have a public password. They must never be created, or overwritten, on a real server.
-        if (app()->isProduction() && ! config('routewise.public_demo')) {
+        if (app()->isProduction() && ! config('hizflow.public_demo')) {
             $this->command?->error('Refusing to seed demo accounts on a production server that is not the public demo.');
 
             return;
         }
 
-        $admin = User::updateOrCreate(['email' => 'admin@routewise.test'], ['name' => 'John Doe', 'password' => 'password']);
-        $agent = User::updateOrCreate(['email' => 'agent@routewise.test'], ['name' => 'James Webster', 'password' => 'password']);
+        $admin = User::updateOrCreate(['email' => 'admin@hizflow.test'], ['name' => 'John Doe', 'password' => 'password']);
+        $agent = User::updateOrCreate(['email' => 'agent@hizflow.test'], ['name' => 'James Webster', 'password' => 'password']);
 
         // Everything below belongs to one clearly labelled demo workspace (never mixed with customer workspaces).
-        $workspace = Workspace::firstOrNew(['slug' => config('routewise.demo_workspace_slug')]);
+        $workspace = Workspace::firstOrNew(['slug' => config('hizflow.demo_workspace_slug')]);
         if (! $workspace->exists) {
             $workspace->forceFill(['name' => 'HizFlow demo', 'country' => 'US', 'timezone' => 'UTC', 'plan' => 'demo', 'is_demo' => true, 'status' => 'active'])->save();
         }
@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
         app(CurrentWorkspace::class)->runAs($workspace, fn () => $this->populate());
 
         // Only on a developer's machine: the seeder refuses anywhere else.
-        if (app()->environment('local', 'testing') && ! config('routewise.public_demo')) {
+        if (app()->environment('local', 'testing') && ! config('hizflow.public_demo')) {
             $this->call(SuperAdminSeeder::class);
         }
     }
@@ -64,19 +64,19 @@ class DatabaseSeeder extends Seeder
         $this->call(ScoringRuleSeeder::class);
 
         foreach ([
-            ['Maya Brooks', 'maya.brooks@routewise.test', 'US,CA', 'enterprise', 12, 'own_101'],
-            ['Daniel Reed', 'daniel.reed@routewise.test', 'US,CA', 'smb', 25, 'own_102'],
-            ['Emma Anderson', 'emma.anderson@routewise.test', 'GB,IE,DE,NL,SE,FR', 'enterprise,smb', 20, 'own_103'],
-            ['Lucas Myers', 'lucas.myers@routewise.test', 'DE,NL,SE,CH', 'smb', 20, 'own_104'],
-            ['Jack Taylor', 'jack.taylor@routewise.test', 'AE,SA,IE', null, 20, 'own_105'],
-            ['Chloe Wright', 'chloe.wright@routewise.test', 'AU,NZ,SG', null, 20, 'own_106'],
-            ['Sam Turner', 'sam.turner@routewise.test', null, 'smb', 15, 'own_107'],
+            ['Maya Brooks', 'maya.brooks@hizflow.test', 'US,CA', 'enterprise', 12, 'own_101'],
+            ['Daniel Reed', 'daniel.reed@hizflow.test', 'US,CA', 'smb', 25, 'own_102'],
+            ['Emma Anderson', 'emma.anderson@hizflow.test', 'GB,IE,DE,NL,SE,FR', 'enterprise,smb', 20, 'own_103'],
+            ['Lucas Myers', 'lucas.myers@hizflow.test', 'DE,NL,SE,CH', 'smb', 20, 'own_104'],
+            ['Jack Taylor', 'jack.taylor@hizflow.test', 'AE,SA,IE', null, 20, 'own_105'],
+            ['Chloe Wright', 'chloe.wright@hizflow.test', 'AU,NZ,SG', null, 20, 'own_106'],
+            ['Sam Turner', 'sam.turner@hizflow.test', null, 'smb', 15, 'own_107'],
         ] as [$name, $email, $regions, $segments, $cap, $crm]) {
             Owner::updateOrCreate(['email' => $email], ['name' => $name, 'regions' => $regions, 'segments' => $segments, 'capacity_per_day' => $cap, 'active' => true, 'crm_owner_id' => $crm]);
         }
 
         // The demo agent is also one of the lead owners, so signing in as them shows their own dashboard.
-        Owner::where('email', 'sam.turner@routewise.test')->update(['user_id' => User::where('email', 'agent@routewise.test')->value('id')]);
+        Owner::where('email', 'sam.turner@hizflow.test')->update(['user_id' => User::where('email', 'agent@hizflow.test')->value('id')]);
 
         $sources = [];
         foreach ([['website', 'Website contact form'], ['meta-ads', 'Meta lead ads'], ['typeform', 'Typeform via n8n']] as [$slug, $name]) {
@@ -99,7 +99,7 @@ class DatabaseSeeder extends Seeder
         $this->crmDemo();
 
         $total = Lead::count();
-        $this->command?->info("{$total} demo leads created. Sign in with admin@routewise.test / password.");
+        $this->command?->info("{$total} demo leads created. Sign in with admin@hizflow.test / password.");
     }
 
     /** @param  array<string,LeadSource>  $sources */

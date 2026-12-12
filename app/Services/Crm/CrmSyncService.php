@@ -101,7 +101,7 @@ class CrmSyncService
 
     private function scheduleRetry(Lead $lead, int $attempt, CrmException $e, int $ms): Lead
     {
-        $max = (int) config('routewise.crm.max_attempts');
+        $max = (int) config('hizflow.crm.max_attempts');
         if ($attempt >= $max) {
             $this->log($lead, $attempt, 'retry', $e->status, $ms, $e->getMessage());
             $lead->update(['status' => Lead::STATUS_DEAD, 'sync_attempts' => $attempt, 'next_retry_at' => null, 'last_error' => $e->getMessage()]);
@@ -110,7 +110,7 @@ class CrmSyncService
             return $lead->refresh();
         }
 
-        $backoff = config('routewise.crm.backoff_seconds');
+        $backoff = config('hizflow.crm.backoff_seconds');
         $wait = max($backoff[$attempt - 1] ?? end($backoff), $e->retryAfter ?? 0);
         $next = now()->addSeconds($wait);
 

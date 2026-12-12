@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Mail;
 /** Sends one plain test email so the operator can prove real delivery works before any pilot. */
 class MailTest extends Command
 {
-    protected $signature = 'routewise:mail-test {to : Address that should receive the test email}';
+    protected $signature = 'hizflow:mail-test {to : Address that should receive the test email}';
 
     protected $description = 'Send one test email with the current mail settings';
 

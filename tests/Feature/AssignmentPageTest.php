@@ -9,13 +9,13 @@ use App\Models\User;
 use App\Services\Engage\SlaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Phase 2d and 2e: who gets the next lead and why, and on a lead: why this person, and what happens next. */
 class AssignmentPageTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $agent;

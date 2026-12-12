@@ -10,12 +10,12 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\Webhooks\SignatureVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class AdminUiTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $admin;
     private User $agent;
@@ -69,11 +69,11 @@ class AdminUiTest extends TestCase
 
     public function test_login_and_logout(): void
     {
-        $user = User::factory()->create(['email' => 'me@routewise.test', 'password' => 'secret-pass']);
+        $user = User::factory()->create(['email' => 'me@hizflow.test', 'password' => 'secret-pass']);
 
-        $this->post('/login', ['email' => 'me@routewise.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
+        $this->post('/login', ['email' => 'me@hizflow.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->post('/login', ['email' => 'me@routewise.test', 'password' => 'secret-pass'])->assertRedirect('/today');
+        $this->post('/login', ['email' => 'me@hizflow.test', 'password' => 'secret-pass'])->assertRedirect('/today');
         $this->assertAuthenticatedAs($user);
         $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();
@@ -127,11 +127,11 @@ class AdminUiTest extends TestCase
     {
         $this->actingAs($this->admin);
 
-        $this->post('/owners', ['name' => 'Ada Wong', 'email' => 'ada@routewise.test', 'regions' => 'us, ca', 'segments' => 'Enterprise', 'capacity_per_day' => 10, 'crm_owner_id' => 'own_900'])->assertRedirect('/owners');
-        $owner = Owner::firstWhere('email', 'ada@routewise.test');
+        $this->post('/owners', ['name' => 'Ada Wong', 'email' => 'ada@hizflow.test', 'regions' => 'us, ca', 'segments' => 'Enterprise', 'capacity_per_day' => 10, 'crm_owner_id' => 'own_900'])->assertRedirect('/owners');
+        $owner = Owner::firstWhere('email', 'ada@hizflow.test');
         $this->assertSame(['US,CA', 'enterprise', true], [$owner->regions, $owner->segments, $owner->active]);
 
-        $this->put("/owners/{$owner->id}", ['name' => 'Ada W.', 'email' => 'ada@routewise.test', 'regions' => '', 'capacity_per_day' => 30])->assertRedirect('/owners');
+        $this->put("/owners/{$owner->id}", ['name' => 'Ada W.', 'email' => 'ada@hizflow.test', 'regions' => '', 'capacity_per_day' => 30])->assertRedirect('/owners');
         $owner->refresh();
         $this->assertSame(['Ada W.', null, 30, false], [$owner->name, $owner->regions, $owner->capacity_per_day, $owner->active], 'Unchecked "active" pauses the owner');
     }
@@ -140,15 +140,15 @@ class AdminUiTest extends TestCase
     {
         $this->actingAs($this->admin);
         foreach (range(1, 30) as $i) {
-            Owner::create(['name' => sprintf('Owner %02d', $i), 'email' => "o{$i}@routewise.test", 'capacity_per_day' => 5, 'active' => $i !== 30]);
+            Owner::create(['name' => sprintf('Owner %02d', $i), 'email' => "o{$i}@hizflow.test", 'capacity_per_day' => 5, 'active' => $i !== 30]);
         }
         $paused = Owner::firstWhere('name', 'Owner 30');
         $this->lead();
         Lead::query()->update(['owner_id' => $paused->id]);
 
         // Rows are told apart by e-mail: names also appear in the "hand over to" list, which holds every active owner.
-        $this->get('/owners')->assertOk()->assertSee('o1@routewise.test')->assertDontSee('o26@routewise.test')->assertSee('is paused and still has');
-        $this->get('/owners?page=2')->assertOk()->assertSee('o26@routewise.test')->assertDontSee('o1@routewise.test')->assertSee('is paused and still has');
+        $this->get('/owners')->assertOk()->assertSee('o1@hizflow.test')->assertDontSee('o26@hizflow.test')->assertSee('is paused and still has');
+        $this->get('/owners?page=2')->assertOk()->assertSee('o26@hizflow.test')->assertDontSee('o1@hizflow.test')->assertSee('is paused and still has');
         $this->get('/owners?page=99')->assertRedirect();
     }
 
@@ -178,7 +178,7 @@ class AdminUiTest extends TestCase
         // A form whose page shows no message next to the field still says that nothing was saved.
         $this->followingRedirects()->from("/leads/{$lead->uuid}")->post("/leads/{$lead->uuid}/message", ['body' => ''])->assertSee('Not saved.');
 
-        $paused = Owner::create(['name' => 'Paused Pat', 'email' => 'pat@routewise.test', 'capacity_per_day' => 5, 'active' => false]);
+        $paused = Owner::create(['name' => 'Paused Pat', 'email' => 'pat@hizflow.test', 'capacity_per_day' => 5, 'active' => false]);
         Lead::query()->update(['owner_id' => $paused->id]);
         $this->post("/owners/{$paused->id}/handover", ['to' => ''])->assertSessionHas('error');
         $this->assertSame($paused->id, Lead::first()->owner_id, 'nothing moved when no one was chosen');
@@ -192,7 +192,7 @@ class AdminUiTest extends TestCase
         $this->post('/owners', ['name' => '', 'email' => 'bad', 'capacity_per_day' => 0])->assertSessionHasErrors(['name', 'email', 'capacity_per_day']);
         $this->post('/owners', ['name' => 'A', 'email' => 'a@b.example', 'regions' => 'USA', 'capacity_per_day' => 5])->assertSessionHasErrors('regions');
         $this->post('/owners', ['name' => 'A', 'email' => 'a@b.example', 'segments' => 'gold', 'capacity_per_day' => 5])->assertSessionHasErrors('segments');
-        $this->post('/owners', ['name' => 'A', 'email' => 'sam.turner@routewise.test', 'capacity_per_day' => 5])->assertSessionHasErrors('email');
+        $this->post('/owners', ['name' => 'A', 'email' => 'sam.turner@hizflow.test', 'capacity_per_day' => 5])->assertSessionHasErrors('email');
     }
 
     // ------------------------------------------------------------------ scoring rules

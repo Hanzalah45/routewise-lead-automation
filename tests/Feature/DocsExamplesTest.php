@@ -6,13 +6,13 @@ use App\Docs\Guides;
 use App\Models\ApiToken;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The requests a reader copies from the guides are really accepted. */
 class DocsExamplesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     public function test_the_requests_written_in_the_guides_are_accepted(): void
     {
@@ -68,7 +68,7 @@ class DocsExamplesTest extends TestCase
         $this->assertStringContainsString($body, file_get_contents(resource_path('docs/send-enquiries.md')));
         $t = time();
         $signature = "t={$t},v1=".hash_hmac('sha256', "{$t}.{$body}", $source->secret());
-        $send = fn () => $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_ROUTEWISE_SIGNATURE' => $signature], $body);
+        $send = fn () => $this->call('POST', "/api/v1/webhooks/{$source->slug}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_HIZFLOW_SIGNATURE' => $signature], $body);
 
         $send()->assertCreated()->assertJsonStructure(['id', 'status', 'score', 'tier', 'owner']);
         $send()->assertOk()->assertJsonPath('replay', true);

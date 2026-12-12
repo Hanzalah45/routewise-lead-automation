@@ -1,6 +1,6 @@
 {
   "id": "RwFormIntake0001",
-  "name": "Routewise: website form to signed lead webhook",
+  "name": "HizFlow: website form to signed lead webhook",
   "nodes": [
     {
       "parameters": {
@@ -14,11 +14,11 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [240, 300],
-      "webhookId": "routewise-lead-form"
+      "webhookId": "hizflow-lead-form"
     },
     {
       "parameters": {
-        "jsCode": "// Map the form fields to the Routewise lead shape and prepare the exact string that will be signed.\nconst f = $input.first().json.body ?? {};\nconst yes = (v) => v === true || ['true', 'yes', 'on', '1'].includes(String(v).toLowerCase());\n\nconst payload = {\n  name: f.name,\n  email: f.email,\n  phone: f.phone,\n  company: f.company,\n  job_title: f.job_title ?? f.title,\n  country: f.country,\n  message: f.message,\n  consent: f.consent === undefined ? undefined : yes(f.consent),\n  // A stable id makes retries safe: Routewise returns the same lead instead of creating a second one.\n  external_id: f.submission_id ?? `n8n-${$execution.id}`,\n};\nfor (const k of Object.keys(payload)) if (payload[k] === undefined || payload[k] === '') delete payload[k];\n\nconst body = JSON.stringify(payload);\nconst t = Math.floor(Date.now() / 1000);\nreturn [{ json: { body, t, toSign: `${t}.${body}` } }];"
+        "jsCode": "// Map the form fields to the HizFlow lead shape and prepare the exact string that will be signed.\nconst f = $input.first().json.body ?? {};\nconst yes = (v) => v === true || ['true', 'yes', 'on', '1'].includes(String(v).toLowerCase());\n\nconst payload = {\n  name: f.name,\n  email: f.email,\n  phone: f.phone,\n  company: f.company,\n  job_title: f.job_title ?? f.title,\n  country: f.country,\n  message: f.message,\n  consent: f.consent === undefined ? undefined : yes(f.consent),\n  // A stable id makes retries safe: HizFlow returns the same lead instead of creating a second one.\n  external_id: f.submission_id ?? `n8n-${$execution.id}`,\n};\nfor (const k of Object.keys(payload)) if (payload[k] === undefined || payload[k] === '') delete payload[k];\n\nconst body = JSON.stringify(payload);\nconst t = Math.floor(Date.now() / 1000);\nreturn [{ json: { body, t, toSign: `${t}.${body}` } }];"
       },
       "id": "a1b2c3d4-0002-4a00-9000-000000000002",
       "name": "Build payload",
@@ -32,7 +32,7 @@
         "type": "SHA256",
         "value": "={{ $json.toSign }}",
         "dataPropertyName": "v1",
-        "secret": "={{ $env.ROUTEWISE_SECRET }}",
+        "secret": "={{ $env.HIZFLOW_SECRET }}",
         "encoding": "hex"
       },
       "id": "a1b2c3d4-0003-4a00-9000-000000000003",
@@ -44,11 +44,11 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ROUTEWISE_URL }}/api/v1/webhooks/{{ $env.ROUTEWISE_SOURCE || 'website' }}",
+        "url": "={{ $env.HIZFLOW_URL }}/api/v1/webhooks/{{ $env.HIZFLOW_SOURCE || 'website' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-Routewise-Signature", "value": "=t={{ $json.t }},v1={{ $json.v1 }}" }
+            { "name": "X-HizFlow-Signature", "value": "=t={{ $json.t }},v1={{ $json.v1 }}" }
           ]
         },
         "sendBody": true,
@@ -61,7 +61,7 @@
         }
       },
       "id": "a1b2c3d4-0004-4a00-9000-000000000004",
-      "name": "POST to Routewise",
+      "name": "POST to HizFlow",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [960, 300],
@@ -96,7 +96,7 @@
     },
     {
       "parameters": {
-        "content": "## Setup\n1. Set these environment variables on the n8n instance: `ROUTEWISE_URL` (for example https://your-app.example), `ROUTEWISE_SECRET` (the source's signing secret), optional `ROUTEWISE_SOURCE` (default `website`).\n2. n8n 2.x blocks `$env` access in nodes by default: set `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`, or replace `$env.*` with n8n Variables or a credential.\n3. Point your form at this workflow's production webhook URL.\n\nThe HTTP node retries 3 times (2 s apart). Retries are safe because every payload carries an `external_id`.",
+        "content": "## Setup\n1. Set these environment variables on the n8n instance: `HIZFLOW_URL` (for example https://your-app.example), `HIZFLOW_SECRET` (the source's signing secret), optional `HIZFLOW_SOURCE` (default `website`).\n2. n8n 2.x blocks `$env` access in nodes by default: set `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`, or replace `$env.*` with n8n Variables or a credential.\n3. Point your form at this workflow's production webhook URL.\n\nThe HTTP node retries 3 times (2 s apart). Retries are safe because every payload carries an `external_id`.",
         "height": 260,
         "width": 420
       },
@@ -110,8 +110,8 @@
   "connections": {
     "Form submitted (Webhook)": { "main": [[{ "node": "Build payload", "type": "main", "index": 0 }]] },
     "Build payload": { "main": [[{ "node": "Sign (HMAC-SHA256)", "type": "main", "index": 0 }]] },
-    "Sign (HMAC-SHA256)": { "main": [[{ "node": "POST to Routewise", "type": "main", "index": 0 }]] },
-    "POST to Routewise": {
+    "Sign (HMAC-SHA256)": { "main": [[{ "node": "POST to HizFlow", "type": "main", "index": 0 }]] },
+    "POST to HizFlow": {
       "main": [
         [{ "node": "Respond OK", "type": "main", "index": 0 }],
         [{ "node": "Respond failed", "type": "main", "index": 0 }]

@@ -10,7 +10,7 @@ use Throwable;
 
 class HealthCommand extends Command
 {
-    protected $signature = 'routewise:health {--alert : Email the operator when something is wrong (at most once an hour)}';
+    protected $signature = 'hizflow:health {--alert : Email the operator when something is wrong (at most once an hour)}';
 
     protected $description = 'Check the database, scheduler, queue, migrations, backups and disk. Exit code 1 when anything needs attention.';
 
@@ -37,8 +37,8 @@ class HealthCommand extends Command
     /** @param  list<string>  $bad */
     private function notifyOperator(array $bad): void
     {
-        $to = (string) config('routewise.health.alert_email');
-        if ($to === '' || ! Cache::add('routewise.health_alert_sent', 1, 3600)) {
+        $to = (string) config('hizflow.health.alert_email');
+        if ($to === '' || ! Cache::add('hizflow.health_alert_sent', 1, 3600)) {
             return;   // nobody to tell, or told within the last hour
         }
         $appUrl = (string) config('app.url');

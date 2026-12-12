@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
 
 /**
  * Facebook and Instagram Lead Ads (one Meta app serves every customer).
- *  GET  /api/v1/meta/leads   Meta's one-time check (hub.challenge) against ROUTEWISE_META_VERIFY_TOKEN.
+ *  GET  /api/v1/meta/leads   Meta's one-time check (hub.challenge) against HIZFLOW_META_VERIFY_TOKEN.
  *  POST /api/v1/meta/leads   "a new lead" notices, signed with X-Hub-Signature-256 (HMAC-SHA256 of the raw body with the app secret).
  * The Page id in a notice says whose lead it is; a notice for a Page nobody connected is dropped. Meta only sends the lead's id, so the
  * answers are fetched with the Page token the owner saved. Always answered 200 once the signature is right, so Meta does not retry what we
@@ -28,7 +28,7 @@ class MetaLeadController extends Controller
 
     public function verify(Request $request, ?string $key = null): Response
     {
-        $token = $this->metaApp($key, (string) config('routewise.meta.app_secret'), (string) config('routewise.meta.verify_token'))['verify'];
+        $token = $this->metaApp($key, (string) config('hizflow.meta.app_secret'), (string) config('hizflow.meta.verify_token'))['verify'];
         abort_if($token === '', 404);
 
         if ($request->query('hub_mode') === 'subscribe' && hash_equals($token, (string) $request->query('hub_verify_token'))) {
@@ -40,7 +40,7 @@ class MetaLeadController extends Controller
 
     public function receive(Request $request, MetaLeadProcessor $processor, ?string $key = null): JsonResponse
     {
-        ['secret' => $secret, 'only' => $only] = $this->metaApp($key, (string) config('routewise.meta.app_secret'), (string) config('routewise.meta.verify_token'));
+        ['secret' => $secret, 'only' => $only] = $this->metaApp($key, (string) config('hizflow.meta.app_secret'), (string) config('hizflow.meta.verify_token'));
         abort_if($secret === '', 404);
 
         $body = $request->getContent();

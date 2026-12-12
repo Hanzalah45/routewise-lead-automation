@@ -34,21 +34,21 @@ Schedule::command('connectors:deliver')->everyMinute()->withoutOverlapping(10);
 Schedule::command('zoom:sync')->hourly()->withoutOverlapping(10);
 
 // Old logs and abandoned uploads are cleared once a night.
-Schedule::command('routewise:prune')->dailyAt('03:30')->withoutOverlapping(10);
+Schedule::command('hizflow:prune')->dailyAt('03:30')->withoutOverlapping(10);
 
 // Paid periods that ran out make the workspace read-only.
 Schedule::command('billing:expire')->hourly()->withoutOverlapping(10);
-// Workspaces that ended 30 days ago are deleted (only when ROUTEWISE_AUTO_DELETE=true); owners are warned a week before.
+// Workspaces that ended 30 days ago are deleted (only when HIZFLOW_AUTO_DELETE=true); owners are warned a week before.
 Schedule::command('workspaces:delete-ended')->dailyAt('04:10')->withoutOverlapping(10);
 
 // The scheduler proves it is alive: the health check reads this heartbeat. Then a health check every 5 minutes emails the operator when something is wrong.
 Schedule::call(fn () => \App\Services\Health\HealthCheck::beat())->everyMinute()->name('heartbeat');
-Schedule::command('routewise:health --alert')->everyFiveMinutes()->withoutOverlapping(10)->when(fn () => filled(config('routewise.health.alert_email')));
+Schedule::command('hizflow:health --alert')->everyFiveMinutes()->withoutOverlapping(10)->when(fn () => filled(config('hizflow.health.alert_email')));
 
 // Encrypted backup every night and a restore drill every week, only once an operator has set a backup passphrase.
-Schedule::command('routewise:backup')->dailyAt('02:30')->withoutOverlapping(10)->when(fn () => strlen((string) config('routewise.backup.passphrase')) >= 16);
-Schedule::command('routewise:backup-verify')->weeklyOn(0, '04:00')->withoutOverlapping(10)->when(fn () => strlen((string) config('routewise.backup.passphrase')) >= 16);
+Schedule::command('hizflow:backup')->dailyAt('02:30')->withoutOverlapping(10)->when(fn () => strlen((string) config('hizflow.backup.passphrase')) >= 16);
+Schedule::command('hizflow:backup-verify')->weeklyOn(0, '04:00')->withoutOverlapping(10)->when(fn () => strlen((string) config('hizflow.backup.passphrase')) >= 16);
 
-if (config('routewise.public_demo')) {
-    Schedule::command('routewise:demo-reset')->dailyAt('03:00');
+if (config('hizflow.public_demo')) {
+    Schedule::command('hizflow:demo-reset')->dailyAt('03:00');
 }

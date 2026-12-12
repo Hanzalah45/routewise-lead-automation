@@ -25,8 +25,8 @@ Not legal advice. Have a lawyer confirm the wording the business promises its cu
 A team member's own address is refused here (remove them on the People page). Everything happens in one transaction: all of it or none.
 
 ## What it cannot reach (say so to the person and in the privacy text)
-- Encrypted **backups**: they hold the data until they age out (`ROUTEWISE_BACKUP_KEEP` nights). Tell the person the retention period.
-- Systems outside Routewise: a CRM the business connected (the page warns when one is connected), the WhatsApp, email, SMS or phone provider, Meta or Google ad platforms, recordings kept by a phone provider.
+- Encrypted **backups**: they hold the data until they age out (`HIZFLOW_BACKUP_KEEP` nights). Tell the person the retention period.
+- Systems outside HizFlow: a CRM the business connected (the page warns when one is connected), the WhatsApp, email, SMS or phone provider, Meta or Google ad platforms, recordings kept by a phone provider.
 - Free text a colleague typed about the person somewhere else (for example inside a deal's name or a note on another record). Search for it.
 - Anything the business exported or emailed to itself earlier.
 

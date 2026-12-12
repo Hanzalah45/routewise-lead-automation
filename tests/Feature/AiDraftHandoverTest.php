@@ -15,13 +15,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Suggested reply drafts (a person always sends) and the rules that say a lead needs a person. Provider calls are faked. */
 class AiDraftHandoverTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise, \Tests\Support\BindsSentWhatsApp;
+    use RefreshDatabase, SetsUpHizFlow, \Tests\Support\BindsSentWhatsApp;
 
     private const KEY = 'sk-ant-test-key-should-never-appear-12345';
 
@@ -31,7 +31,7 @@ class AiDraftHandoverTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@hizflow.example']);
         Mail::fake();
         $this->member = User::factory()->agent()->create(['name' => 'Mona Member', 'email' => 'mona@acme.example']);
         $this->lead = $this->makeLead($this->owner('Sam Turner'));
@@ -47,7 +47,7 @@ class AiDraftHandoverTest extends TestCase
 
     private function useAnthropic(string $text, int $status = 200): void
     {
-        config(['routewise.public_demo' => false, 'routewise.ai.driver' => 'anthropic', 'routewise.ai.anthropic.key' => self::KEY]);
+        config(['hizflow.public_demo' => false, 'hizflow.ai.driver' => 'anthropic', 'hizflow.ai.anthropic.key' => self::KEY]);
         Http::fake(['api.anthropic.com/*' => Http::response($status === 200 ? ['content' => [['text' => $text]]] : ['error' => 'boom'], $status)]);
     }
 

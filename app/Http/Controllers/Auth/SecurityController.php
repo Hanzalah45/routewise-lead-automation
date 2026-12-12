@@ -65,7 +65,7 @@ class SecurityController extends Controller
 
         return response()->streamDownload(
             fn () => print json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            'my-routewise-data-'.now()->format('Y-m-d').'.json',
+            'my-hizflow-data-'.now()->format('Y-m-d').'.json',
             ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store']
         );
     }

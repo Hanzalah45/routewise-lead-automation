@@ -15,7 +15,7 @@ class SeoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.url' => 'https://www.routewise.example', 'site.indexable' => true]);
+        config(['app.url' => 'https://www.hizflow.example', 'site.indexable' => true]);
     }
 
     /** @return list<string> */
@@ -123,9 +123,9 @@ class SeoTest extends TestCase
 
     public function test_canonical_uses_the_configured_host_and_ignores_query_strings(): void
     {
-        $this->assertSame('https://www.routewise.example/contact', $this->meta($this->get('/contact?interest=demo&utm_source=x')->getContent(), '#<link rel="canonical" href="([^"]+)"#'));
-        $this->assertSame('https://www.routewise.example/pricing', $this->meta($this->get('/pricing?ref=abc')->getContent(), '#<link rel="canonical" href="([^"]+)"#'));
-        $this->assertSame('https://www.routewise.example', $this->meta($this->get('/')->getContent(), '#<link rel="canonical" href="([^"]+)"#'));
+        $this->assertSame('https://www.hizflow.example/contact', $this->meta($this->get('/contact?interest=demo&utm_source=x')->getContent(), '#<link rel="canonical" href="([^"]+)"#'));
+        $this->assertSame('https://www.hizflow.example/pricing', $this->meta($this->get('/pricing?ref=abc')->getContent(), '#<link rel="canonical" href="([^"]+)"#'));
+        $this->assertSame('https://www.hizflow.example', $this->meta($this->get('/')->getContent(), '#<link rel="canonical" href="([^"]+)"#'));
     }
 
     public function test_a_trailing_slash_gets_one_permanent_redirect_with_no_chain(): void
@@ -173,8 +173,8 @@ class SeoTest extends TestCase
         }
         $this->assertSame('article', $this->meta($this->get('/resources/speed-to-lead')->getContent(), '#<meta property="og:type" content="([^"]+)"#'));
         $this->assertSame('website', $this->meta($this->get('/')->getContent(), '#<meta property="og:type" content="([^"]+)"#'));
-        $this->assertFileExists(public_path('images/og-routewise.png'));
-        $size = getimagesize(public_path('images/og-routewise.png'));
+        $this->assertFileExists(public_path('images/og-hizflow.png'));
+        $size = getimagesize(public_path('images/og-hizflow.png'));
         $this->assertSame([1200, 630], [$size[0], $size[1]], 'The share image is the size the tags promise');
     }
 
@@ -206,8 +206,8 @@ class SeoTest extends TestCase
         $this->assertStringNotContainsString('"offers"', json_encode($blocks), 'No price or offer is claimed');
         $this->assertStringNotContainsString('review', strtolower(json_encode($blocks)));
         $graph = collect($blocks)->firstWhere('@graph')['@graph'];
-        $this->assertSame('https://www.routewise.example/', $graph[0]['url']);
-        $this->assertSame('https://www.routewise.example/pwa/icon-512.png', $graph[0]['logo']);
+        $this->assertSame('https://www.hizflow.example/', $graph[0]['url']);
+        $this->assertSame('https://www.hizflow.example/pwa/icon-512.png', $graph[0]['logo']);
     }
 
     public function test_inner_pages_have_a_matching_visible_trail_and_breadcrumb_data(): void
@@ -217,7 +217,7 @@ class SeoTest extends TestCase
 
         $this->assertSame(['Home', 'Platform'], array_column($crumbs['itemListElement'], 'name'));
         $this->assertSame([1, 2], array_column($crumbs['itemListElement'], 'position'));
-        $this->assertSame('https://www.routewise.example/platform', $crumbs['itemListElement'][1]['item']);
+        $this->assertSame('https://www.hizflow.example/platform', $crumbs['itemListElement'][1]['item']);
         $this->assertStringContainsString('aria-label="Breadcrumb"', $html);
         $this->assertStringContainsString('aria-current="page">Platform', $html);
 
@@ -237,7 +237,7 @@ class SeoTest extends TestCase
             $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $article['datePublished']);
             $this->assertGreaterThanOrEqual($article['datePublished'], $article['dateModified']);
             $this->assertLessThanOrEqual(now()->toDateString(), $article['dateModified'], 'No date is in the future');
-            $this->assertSame('https://www.routewise.example/resources/'.$a['slug'], $article['mainEntityOfPage']);
+            $this->assertSame('https://www.hizflow.example/resources/'.$a['slug'], $article['mainEntityOfPage']);
             $this->assertArrayHasKey('publisher', $article);
         }
     }
@@ -253,10 +253,10 @@ class SeoTest extends TestCase
         $this->assertSame(count($urls), count(array_unique($urls)), 'No URL is listed twice');
         $this->assertCount(count($this->publicPaths()), $urls);
         foreach ($urls as $url) {
-            $this->assertStringStartsWith('https://www.routewise.example', $url);
+            $this->assertStringStartsWith('https://www.hizflow.example', $url);
             $this->assertStringNotContainsString('?', $url);
             $this->assertStringNotContainsString('#', $url);
-            $path = substr($url, strlen('https://www.routewise.example')) ?: '/';
+            $path = substr($url, strlen('https://www.hizflow.example')) ?: '/';
             $this->get($path)->assertOk();   // 200 itself: no redirect, no error, no private page
         }
         foreach (['/dashboard', '/login', '/register', '/api', '/contact?'] as $private) {

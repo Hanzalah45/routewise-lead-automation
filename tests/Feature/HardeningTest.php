@@ -6,13 +6,13 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Limits and clean-up that protect the platform from abuse and from growing without end. */
 class HardeningTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     public function test_the_prune_command_removes_old_logs_and_keeps_recent_ones(): void
     {
@@ -21,7 +21,7 @@ class HardeningTest extends TestCase
             ['method' => 'POST', 'path' => '/deals', 'status' => 201, 'created_at' => now()->subDay()],
         ]);
 
-        $this->artisan('routewise:prune')->assertSuccessful();
+        $this->artisan('hizflow:prune')->assertSuccessful();
 
         $this->assertSame(1, DB::table('mock_crm_requests')->count());
         $this->assertSame('/deals', DB::table('mock_crm_requests')->value('path'));

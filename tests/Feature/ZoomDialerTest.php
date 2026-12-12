@@ -12,13 +12,13 @@ use App\Support\CallSettings;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The Zoom Phone dialer inside HizFlow: when it is shown, what the page may load, and who a call is credited to. Nothing here talks to Zoom. */
 class ZoomDialerTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const PHONE = '+14155550142';
     private const SECRET = 'zoom-secret-token-abc123XYZ';

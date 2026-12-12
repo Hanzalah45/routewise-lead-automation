@@ -14,7 +14,7 @@ class MeetingReminders
 
     public static function leadMinutes(): int
     {
-        return max(5, (int) config('routewise.meeting_reminder_minutes', 60));
+        return max(5, (int) config('hizflow.meeting_reminder_minutes', 60));
     }
 
     public function run(): int

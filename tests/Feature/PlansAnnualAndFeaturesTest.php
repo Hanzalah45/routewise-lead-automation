@@ -11,13 +11,13 @@ use App\Services\Billing\StripeBillingProvider;
 use App\Services\Messaging\WhatsAppConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Yearly prices next to monthly ones, and the two features (custom roles, WhatsApp team alerts) that only some plans include. */
 class PlansAnnualAndFeaturesTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const SECRET = 'whsec_test_secret_0123456789';
     private const KEY = 'sk_test_never_appears_anywhere_12345';
@@ -194,7 +194,7 @@ class PlansAnnualAndFeaturesTest extends TestCase
     {
         $this->onPlan('growth');
         $this->connectWhatsApp();
-        WhatsAppConnection::saveAlertTemplate('routewise_alert', 'en');
+        WhatsAppConnection::saveAlertTemplate('hizflow_alert', 'en');
 
         return $this->owner('Sam Turner');
     }

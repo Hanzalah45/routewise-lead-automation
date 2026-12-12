@@ -12,7 +12,7 @@ if [ -z "$APP_URL" ] && [ -n "$RENDER_EXTERNAL_URL" ]; then
 fi
 
 # Fresh demo data on every start.
-php artisan routewise:demo-reset --no-interaction
+php artisan hizflow:demo-reset --no-interaction
 
 # CRM retries every minute, and the daily reset at 03:00, both need the scheduler.
 php artisan schedule:work --no-interaction >/dev/null 2>&1 &

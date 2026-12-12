@@ -13,13 +13,13 @@ use App\Support\IcsBuilder;
 use App\Support\RecordVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Meetings with a lead: planning rules, overlap, closing, reminders, the .ics file, and who can see what. */
 class MeetingTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private Lead $lead;

@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 /**
  * A super admin sign-in for development: superadmin@admin.com. Its password is public (it is written here), and a super admin
  * can see and suspend every company, so it is made only on a developer's machine and in tests. On a real server use
- * `php artisan routewise:superadmin {email}` for an account with its own strong password.
+ * `php artisan hizflow:superadmin {email}` for an account with its own strong password.
  *
  *   php artisan db:seed --class=SuperAdminSeeder
  */
@@ -18,8 +18,8 @@ class SuperAdminSeeder extends Seeder
 
     public function run(): void
     {
-        if (! app()->environment('local', 'testing') || config('routewise.public_demo')) {
-            $this->command?->error('The development super admin is only made on a local machine. On a server use: php artisan routewise:superadmin {email}');
+        if (! app()->environment('local', 'testing') || config('hizflow.public_demo')) {
+            $this->command?->error('The development super admin is only made on a local machine. On a server use: php artisan hizflow:superadmin {email}');
 
             return;
         }

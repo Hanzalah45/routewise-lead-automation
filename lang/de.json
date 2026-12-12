@@ -3075,7 +3075,7 @@
  "Written to the provider's documentation and tested with faked responses. Not yet run on a live account.": "Nach der Dokumentation des Anbieters geschrieben und mit gefälschten Antworten getestet. Noch nicht an einem Live-Konto ausgeführt.",
  "Wrong number": "Falsche Nummer",
  "Wrong number or not a real enquiry": "Falsche Nummer oder keine echte Anfrage",
- "X-Routewise-Signature: sha256=HMAC-SHA256 of the raw body": "X-Routewise-Signature: sha256=HMAC-SHA256 des rohen Body",
+ "X-HizFlow-Signature: sha256=HMAC-SHA256 of the raw body": "X-HizFlow-Signature: sha256=HMAC-SHA256 des rohen Body",
  "XSRF-TOKEN": "XSRF-TOKEN",
  "Yes": "Ja",
  "Yes, allow contact": "Ja, Kontakt erlauben",

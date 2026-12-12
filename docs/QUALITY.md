@@ -1,4 +1,4 @@
-# Routewise: quality, security and release status
+# HizFlow: quality, security and release status
 
 Honest status of what has been built and verified. Nothing here is claimed without a test or a stated reason. Last full run: **547 tests, all passing** (see `docs/RELEASE_REPORT.md`; the Stage 12 commit alone has a syntax slip fixed in the next commit) (see "How to re-check" at the end for the exact command).
 
@@ -67,7 +67,7 @@ Dependency audits (`composer audit`, `npm audit --omit=dev`) found no known advi
 | 13 | Plan limits for Starter and Growth are placeholders, unpriced and unapproved | Medium | Open |
 | 14 | Email delivery depends on the configured mailer; not tested against a real provider | Medium | Open |
 | 15 | WhatsApp adapter built from Meta's documentation, never run on a live account | Medium | Open (needs a Meta account) |
-| 16 | Adapters for outside CRMs were dormant code, never run on a live account | Low | Resolved: removed. Leads go to Routewise's own CRM; only the demo Mock CRM remains |
+| 16 | Adapters for outside CRMs were dormant code, never run on a live account | Low | Resolved: removed. Leads go to HizFlow's own CRM; only the demo Mock CRM remains |
 | 17 | No self-service data export or account deletion for customers | Medium | Open |
 | 18 | Terms and Privacy are drafts, not lawyer-reviewed; legal entity name and address missing | High before launch | Open |
 | 19 | Contact-form requests have no admin screen; they arrive by email only if `SITE_CONTACT_EMAIL` is set | Medium | Open |

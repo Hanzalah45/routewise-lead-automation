@@ -10,13 +10,13 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Merging two ordinary leads by hand, and undoing a merge (of either kind) within 30 days. */
 class MergeAnotherLeadTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private User $viewer;
@@ -239,7 +239,7 @@ class MergeAnotherLeadTest extends TestCase
 
         $this->mergeOther(null, $this->lead('Old', 'old@x.example'), $this->lead('Older', 'older@x.example'));
         DB::table('lead_merges')->update(['created_at' => now()->subDays(31)]);
-        $this->artisan('routewise:prune')->assertSuccessful();
+        $this->artisan('hizflow:prune')->assertSuccessful();
         $this->assertSame(0, LeadMerge::count());
     }
 }

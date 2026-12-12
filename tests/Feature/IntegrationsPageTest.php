@@ -9,13 +9,13 @@ use App\Services\Engage\EngageSettings;
 use App\Services\Messaging\WhatsAppConnection;
 use App\Services\Onboarding\WorkspaceFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The integrations page: honest states, a WhatsApp connect screen that never shows the token again, and admins-only changes. */
 class IntegrationsPageTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const TOKEN = 'EAAGm0PX4ZCpsBAJsecrettokenvalue1234567890';
 
@@ -121,7 +121,7 @@ class IntegrationsPageTest extends TestCase
 
     public function test_a_lead_in_a_workspace_with_no_provider_gets_a_recorded_message_never_a_delivered_one(): void
     {
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Sam Turner');
         $this->actingAs(User::factory()->agent()->create())->post('/leads', ['name' => 'Emma Anderson', 'email' => 'emma@bright.example', 'phone' => '+971 4 555 0188', 'consent' => '1'])->assertRedirect();

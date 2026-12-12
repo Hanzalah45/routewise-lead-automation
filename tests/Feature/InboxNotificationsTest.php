@@ -18,13 +18,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The inbound email address, the shared inbox, the unmatched queue, and real delivery of alerts by email and Slack (faked services only). */
 class InboxNotificationsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const SECRET = 'inbound-signing-secret-0123456789';
     private const SLACK = 'https://hooks.slack.com/services/T000/B000/XXXXXXXXXXXXXXXX';
@@ -51,7 +51,7 @@ class InboxNotificationsTest extends TestCase
         $raw = json_encode($body);
         $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
         if ($sign) {
-            $headers['HTTP_X_ROUTEWISE_SIGNATURE'] = 'sha256='.hash_hmac('sha256', $raw, $secret ?? self::SECRET);
+            $headers['HTTP_X_HIZFLOW_SIGNATURE'] = 'sha256='.hash_hmac('sha256', $raw, $secret ?? self::SECRET);
         }
 
         return $this->call('POST', '/api/v1/email/inbound/'.($key ?? $this->key), [], [], [], $headers, $raw);
@@ -81,7 +81,7 @@ class InboxNotificationsTest extends TestCase
         $this->inbound($this->mail(), null, null, false)->assertStatus(401);
         $this->inbound($this->mail(), null, 'nosuchkeynosuchkeynosuchkey')->assertNotFound();
         $this->inbound($this->mail(), null, 'short')->assertNotFound();
-        $this->call('POST', "/api/v1/email/inbound/{$this->key}", [], [], [], ['HTTP_X_ROUTEWISE_SIGNATURE' => 'sha256='.hash_hmac('sha256', 'not json', self::SECRET), 'HTTP_ACCEPT' => 'application/json'], 'not json')->assertStatus(422);
+        $this->call('POST', "/api/v1/email/inbound/{$this->key}", [], [], [], ['HTTP_X_HIZFLOW_SIGNATURE' => 'sha256='.hash_hmac('sha256', 'not json', self::SECRET), 'HTTP_ACCEPT' => 'application/json'], 'not json')->assertStatus(422);
         $big = $this->mail(['text' => str_repeat('a', 300000)]);
         $this->inbound($big)->assertStatus(413);
 
@@ -235,7 +235,7 @@ class InboxNotificationsTest extends TestCase
 
     public function test_an_email_alert_is_sent_when_the_mail_service_delivers_and_the_subject_cannot_inject_headers(): void
     {
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@hizflow.example']);
         Mail::fake();
         $row = $this->alert();
         $counts = app(OutboxDelivery::class)->run();
@@ -288,7 +288,7 @@ class InboxNotificationsTest extends TestCase
 
     public function test_the_public_demo_never_sends_anything(): void
     {
-        config(['routewise.public_demo' => true, 'mail.default' => 'smtp']);
+        config(['hizflow.public_demo' => true, 'mail.default' => 'smtp']);
         SlackConnection::save(self::SLACK);
         Mail::fake();
         Http::fake();
@@ -302,7 +302,7 @@ class InboxNotificationsTest extends TestCase
 
     public function test_the_command_delivers_for_every_workspace_with_waiting_alerts(): void
     {
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@routewise.example']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'noreply@hizflow.example']);
         Mail::fake();
         $this->alert();
         $this->artisan('outbox:deliver')->assertSuccessful();

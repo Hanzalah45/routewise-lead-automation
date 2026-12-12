@@ -1,6 +1,6 @@
 # HizFlow: lead-to-CRM automation
 
-![HizFlow](public/brand/routewise-logo.png)
+![HizFlow](public/brand/hizflow-logo.png)
 
 Leads from forms and ads need to be trusted, de-duplicated, given to the right owner, and saved to a CRM even when that CRM is down.
 
@@ -21,7 +21,7 @@ php artisan schedule:work     # runs CRM retries every minute (or: php artisan l
 
 **Retries and the scheduler.** Overdue CRM retries are processed by whichever of these runs first: the Laravel scheduler (`schedule:work` or a cron line `* * * * * php artisan schedule:run`), the worker loop (`leads:sync-pending --loop --every=30`, handy on Windows where there is no cron), or a small sweep that runs after any page visit or incoming lead (at most every 20 seconds, 5 leads at a time). The dashboard's **Retry checker** badge shows when retries were last processed and turns amber after 3 idle minutes. If nothing runs and nobody uses the app, retries wait: that is the one case where a scheduler is required.
 
-Sign in with `admin@routewise.test` or `agent@routewise.test`, password `password` (local environment only).
+Sign in with `admin@hizflow.test` or `agent@hizflow.test`, password `password` (local environment only).
 
 Sending a lead from the command line (demo source secret from the seeder):
 
@@ -29,7 +29,7 @@ Sending a lead from the command line (demo source secret from the seeder):
 SECRET='whsec_demo_website_000000000000000000000000'
 BODY='{"name":"Ada Lovelace","email":"ada@analytical.example","company":"Analytical Engines","message":"Pricing please","consent":true}'
 TS=$(date +%s); SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" -hex | sed 's/^.* //')
-curl -X POST http://127.0.0.1:8000/api/v1/webhooks/website -H "Content-Type: application/json" -H "X-Routewise-Signature: t=$TS,v1=$SIG" -d "$BODY"
+curl -X POST http://127.0.0.1:8000/api/v1/webhooks/website -H "Content-Type: application/json" -H "X-HizFlow-Signature: t=$TS,v1=$SIG" -d "$BODY"
 ```
 
 Production sources get random secrets (`whsec_` + 40 characters) shown once in the UI. The `whsec_demo_*` secrets exist only in seeded demo data.
@@ -56,14 +56,14 @@ Two importable workflows are in [`n8n/`](n8n): a generic website form and a Type
 
 ## Where leads go
 
-By default every lead becomes a contact, a company and a deal in HizFlow's own CRM (driver `native`). The sync service talks to a `CrmGateway` (two methods: `upsertContact`, `createDeal`). The only other implementation is the bundled Mock CRM (`ROUTEWISE_CRM_DRIVER=mock`), a sandbox for demos and tests. Adapters for outside CRMs were removed: HizFlow does not connect to other CRMs.
+By default every lead becomes a contact, a company and a deal in HizFlow's own CRM (driver `native`). The sync service talks to a `CrmGateway` (two methods: `upsertContact`, `createDeal`). The only other implementation is the bundled Mock CRM (`HIZFLOW_CRM_DRIVER=mock`), a sandbox for demos and tests. Adapters for outside CRMs were removed: HizFlow does not connect to other CRMs.
 
 ## Calibrating the scoring rules on real outcomes
 
 The shipped rules are sensible examples, **not tuned on real conversion data** (none exists for this demo). When you have real leads and outcomes, export `email,outcome` (won / lost) from the CRM and run:
 
 ```bash
-php artisan routewise:calibrate outcomes.csv
+php artisan hizflow:calibrate outcomes.csv
 ```
 
 It matches leads by canonical email and prints win rate by tier and, for every rule, the win rate with and without it plus a suggested point value (10 x ln of the odds ratio, smoothed, clamped to -30..30). Rules with fewer than 30 leads on either side are marked "too thin". It is advisory: it never edits a rule. Treat the output as a prompt to review, not a verdict (correlation is not cause, and a few dozen outcomes are noisy).
@@ -79,7 +79,7 @@ php artisan test
 ## Limitations (honest list)
 
 - **The built-in CRM is early.** No email sync, custom fields or mobile app. The Mock CRM is a demo sandbox only; HizFlow does not connect to outside CRMs.
-- **Scoring rules are examples.** There is no real conversion data in this project. `routewise:calibrate` exists so the rules can be checked against real won/lost outcomes once you have them.
+- **Scoring rules are examples.** There is no real conversion data in this project. `hizflow:calibrate` exists so the rules can be checked against real won/lost outcomes once you have them.
 - **Retries** run from the scheduler, the worker loop, or after page visits and incoming leads. If none of those happen (idle app, nothing running), nothing is retried until one does.
 - **n8n:** see docs/N8N.md for exactly what was and was not run inside n8n.
 - **Docker/Render:** the image itself has never been built (no Docker on the build machine). The container's start-up steps (key generation, demo reset, scheduler, server on `$PORT`) were run locally with a temporary database and the public-demo flow was exercised over HTTP. See docs/DEPLOY_DEMO.md.

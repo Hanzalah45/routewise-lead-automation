@@ -10,13 +10,13 @@ use App\Services\Leads\Import\LeadImportAnalyzer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** The workspace's own fields can be filled from columns of an imported file, checked like the same field typed on a lead page. */
 class LeadImportCustomFieldsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private User $member;
     private CustomField $service;
@@ -27,7 +27,7 @@ class LeadImportCustomFieldsTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->member = User::factory()->agent()->create();
         $this->owner('Sam Turner');

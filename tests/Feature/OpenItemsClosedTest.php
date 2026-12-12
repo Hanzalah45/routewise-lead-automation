@@ -16,13 +16,13 @@ use App\Services\Crm\Native\PipelineProvisioner;
 use App\Services\Messaging\InboundMessages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Items that the zero-based QA round left open on purpose, now closed. */
 class OpenItemsClosedTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     // ---- two owners cannot leave the workspace without an owner
 
@@ -68,7 +68,7 @@ class OpenItemsClosedTest extends TestCase
 
     public function test_an_email_without_a_message_id_delivered_twice_is_stored_once_but_the_same_words_a_day_later_are_heard(): void
     {
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $this->seedScoring();
         $this->owner('Ana Agent');
         Lead::create(['uuid' => (string) Str::uuid(), 'lead_source_id' => $this->source('site')->id, 'first_name' => 'Emma', 'email' => 'emma@x.example', 'email_normalized' => 'emma@x.example',
@@ -118,12 +118,12 @@ class OpenItemsClosedTest extends TestCase
             Deal::create(['pipeline_id' => $pipeline->id, 'stage_id' => $stage->id, 'name' => "Deal {$i}", 'owner_id' => $owner->id, 'amount_cents' => 100, 'amount_status' => 'confirmed', 'currency' => 'USD', 'status' => 'open']);
         }
 
-        config(['routewise.report_max_deals' => 3]);
+        config(['hizflow.report_max_deals' => 3]);
         $report = (new PipelineReport())->build(30);
         $this->assertSame(['limit' => 3, 'open' => 5, 'closed' => 0], $report['capped']);
         $this->assertSame(3, $report['open']['count']);
 
-        config(['routewise.report_max_deals' => 100]);
+        config(['hizflow.report_max_deals' => 100]);
         $this->assertNull((new PipelineReport())->build(30)['capped']);
     }
 

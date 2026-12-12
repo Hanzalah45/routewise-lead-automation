@@ -9,12 +9,12 @@ use App\Models\User;
 use App\Services\Engage\SlaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class EngageUiTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise, \Tests\Support\BindsSentWhatsApp;
+    use RefreshDatabase, SetsUpHizFlow, \Tests\Support\BindsSentWhatsApp;
 
     private User $admin;
     private User $agent;
@@ -149,7 +149,7 @@ class EngageUiTest extends TestCase
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/simulate-reply", ['body' => 'We are 30 people, start next month'])->assertSessionHas('status');
         $this->assertSame(30, $lead->refresh()->ai['team_size']);
 
-        config(['routewise.messaging.driver' => 'cloud']);
+        config(['hizflow.messaging.driver' => 'cloud']);
         $this->connectWhatsApp();
         $this->actingAs($this->agent)->post("/leads/{$lead->uuid}/simulate-reply", ['body' => 'Fake'])->assertSessionHas('error');
         $this->assertSame(1, $lead->messages()->where('direction', 'in')->count());

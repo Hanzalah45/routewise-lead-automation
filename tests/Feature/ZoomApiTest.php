@@ -14,13 +14,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Zoom Server-to-Server OAuth, call history and recordings, all against faked Zoom responses. Never run against a live Zoom account. */
 class ZoomApiTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private const PHONE = '+14155550142';
     private const CLIENT_SECRET = 'client-secret-value-ZZZ-9876543210';
@@ -178,7 +178,7 @@ class ZoomApiTest extends TestCase
         $this->assertNull(Setting::get('zoom.api_checked_at'));
     }
 
-    public function test_managers_play_a_recording_through_routewise_and_it_is_audited(): void
+    public function test_managers_play_a_recording_through_hizflow_and_it_is_audited(): void
     {
         $lead = $this->lead();
         $this->fakeZoom([$this->row('r-1')], [

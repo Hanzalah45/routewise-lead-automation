@@ -8,12 +8,12 @@ use App\Services\SchedulerHealth;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 class RetrySweepTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     protected function setUp(): void
     {
@@ -78,7 +78,7 @@ class RetrySweepTest extends TestCase
         $lead = $this->failedLead();
         Carbon::setTestNow('2026-10-28 10:05:00');
         Cache::flush();
-        Cache::put('routewise:sweep-lock', 1, 20);     // another request just swept
+        Cache::put('hizflow:sweep-lock', 1, 20);     // another request just swept
 
         $this->actingAs(User::factory()->agent()->create())->get('/dashboard');
 

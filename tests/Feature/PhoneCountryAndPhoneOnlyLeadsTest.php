@@ -12,13 +12,13 @@ use App\Support\CallingCodes;
 use App\Support\Countries;
 use App\Support\CurrentWorkspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\SetsUpRoutewise;
+use Tests\Support\SetsUpHizFlow;
 use Tests\TestCase;
 
 /** Found in the zero-based walkthrough: local phone numbers were read as US numbers, and a lead with only a phone number could not be saved to the CRM. */
 class PhoneCountryAndPhoneOnlyLeadsTest extends TestCase
 {
-    use RefreshDatabase, SetsUpRoutewise;
+    use RefreshDatabase, SetsUpHizFlow;
 
     private function inCountry(string $country, callable $do): mixed
     {
@@ -78,7 +78,7 @@ class PhoneCountryAndPhoneOnlyLeadsTest extends TestCase
     public function test_a_phone_only_lead_from_the_website_form_is_saved_to_the_built_in_crm_with_the_right_number(): void
     {
         $this->seedScoring();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $w = new Workspace(['name' => 'Karachi Dental', 'country' => 'PK', 'timezone' => 'Asia/Karachi']);
         $w->forceFill(['plan' => 'trial', 'status' => 'active'])->save();
 
@@ -99,7 +99,7 @@ class PhoneCountryAndPhoneOnlyLeadsTest extends TestCase
     public function test_the_same_phone_only_person_writing_again_reuses_the_contact(): void
     {
         $this->seedScoring();
-        config(['routewise.crm.driver' => 'native']);
+        config(['hizflow.crm.driver' => 'native']);
         $w = new Workspace(['name' => 'Karachi Dental', 'country' => 'PK', 'timezone' => 'Asia/Karachi']);
         $w->forceFill(['plan' => 'trial', 'status' => 'active'])->save();
         app(CurrentWorkspace::class)->runAs($w, function () {
